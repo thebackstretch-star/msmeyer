@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Written Response Review | Ms. Meyer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: calm, exact, a study tool
+   IDEA an exam answer booklet clipped to a code reference sheet (the PPR)
+   PICTURE the sample app running beside its two PPR screenshots, branches lighting up as it decides
+   COLOUR white ground, cobalt title strip and section heads, pale cobalt zones, warm yellow for the line that runs
+   TYPE Space Grotesk headings, Inter text, JetBrains Mono for code
+   LAYOUT laptop: title strip, then app phone left and PPR right; phone: title, app, code, prompts */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#101320,#e8ebf7);--mute:light-dark(#4a5068,#a3aac4);--cob:#1240e0;--cobt:light-dark(#1240e0,#8aa2ff);--zone:light-dark(#eef2ff,#141b33);--line:light-dark(#d5dcf3,#2a3354);--code:light-dark(#f7f8fc,#0f1426);--hit:light-dark(#ffd84a,#6b5a12);--ok:light-dark(#0b7a43,#58d394);--bad:light-dark(#b4232a,#ff8a8f);--card:light-dark(#ffffff,#10162b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(28px,4vw,44px);text-wrap:balance}
+h2{font-size:clamp(26px,3vw,34px)}
+h3{font-size:19px;line-height:1.25}
+p{margin:.5em 0}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-ligatures:none}
+code{overflow-wrap:anywhere;font-size:.92em;background:var(--zone);padding:1px 5px;border-radius:4px}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:var(--cob);color:#fff;padding-block:22px 18px}
+.strip .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;justify-content:space-between}
+.strip p{margin:6px 0 0;max-width:62ch;color:#dbe3ff}
+.timer{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:10px;padding:6px 8px 6px 14px}
+.timer b{font:600 26px "JetBrains Mono",monospace;min-width:5ch;white-space:nowrap}
+.timer button{background:#fff;color:#1240e0;border:0}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--cobt);background:var(--card);color:var(--cobt);cursor:pointer}
+button:hover{background:var(--zone)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #ffb400;outline-offset:2px}
+button.solid{background:var(--cob);color:#fff;border-color:var(--cob)}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px)}
+nav.tabs a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;padding:10px 12px;border-radius:8px;white-space:nowrap}
+nav.tabs a:hover{background:var(--zone)}
+.hero{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:start}
+.phone{background:#151a2e;border-radius:30px;padding:12px;box-shadow:0 2px 0 #0b0f1d,0 14px 30px -18px rgba(10,20,60,.6)}
+.scr{background:#fff;color:#18203a;border-radius:20px;padding:20px 18px 22px;min-height:440px;display:flex;flex-direction:column;gap:12px}
+.scr h3{font-size:24px;color:#1240e0;text-align:center}
+.scr .sub{text-align:center;color:#556;margin:-6px 0 4px;font-size:14px}
+.scr label{font-weight:600;font-size:14px}
+.scr input,.scr select{width:100%;font:16px Inter,sans-serif;min-height:44px;border:1.5px solid #b9c3e6;border-radius:8px;padding:0 10px;background:#fff;color:#18203a}
+.scr .go{width:100%;background:#1240e0;color:#fff;border:0}
+#resultLabel{margin-top:auto;min-height:84px;border-radius:12px;padding:14px;font:600 18px/1.3 "Space Grotesk",sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;background:#eef2ff;transition:background .3s}
+.watch{margin-top:12px;font-size:14px;background:var(--zone);border-radius:10px;padding:10px 12px}
+.watch div{display:flex;justify-content:space-between;gap:10px}
+.watch span{font-family:"JetBrains Mono",monospace;overflow-wrap:anywhere;text-align:right}
+.ppr{display:grid;gap:16px}
+.shot{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--code)}
+.shot header{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;background:var(--zone);font-size:14px;font-weight:600;border-bottom:1px solid var(--line)}
+.shot header em{font-style:normal;color:var(--mute);font-weight:500}
+pre.cd{margin:0;padding:8px 0;font-size:14px;line-height:1.6;overflow-x:auto}
+.ln{display:block;padding:0 14px 0 0;white-space:pre;border-left:4px solid transparent}
+.ln i{display:inline-block;width:3.2em;text-align:right;padding-right:1em;color:var(--mute);font-style:normal;user-select:none}
+.ln.run{background:var(--hit);border-left-color:#e0a800}
+.ln.yes{background:color-mix(in srgb,var(--ok) 18%,transparent);border-left-color:var(--ok)}
+.ln.no{background:color-mix(in srgb,var(--bad) 12%,transparent);border-left-color:var(--bad)}
+.k{color:light-dark(#7a1fb5,#d39bff);font-weight:600}.s{color:light-dark(#0b6b3a,#7fe0a6)}.n{color:light-dark(#b34700,#ffb27a)}
+.trace{font-size:15px;margin:0;padding:12px 14px;border-radius:10px;border:1px dashed var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute)}
+.legend b{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.zone{background:var(--zone)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px 16px}
+.field label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.field input{width:100%;font:16px Inter,sans-serif;min-height:44px;border:1.5px solid var(--line);border-radius:8px;padding:0 10px;background:var(--card);color:var(--ink)}
+.wrh{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;margin-bottom:6px}
+.wrh h2{color:var(--cobt)}
+.wrh span{color:var(--mute);font-weight:500}
+.flag{border-left:4px solid #e0a800;background:color-mix(in srgb,var(--hit) 22%,var(--bg));padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0 18px;max-width:900px}
+.item{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;margin-top:18px}
+.q{font-size:17px;font-weight:500}
+.q .tag{display:inline-block;font:600 13px Inter,sans-serif;background:var(--cob);color:#fff;border-radius:6px;padding:2px 8px;margin-right:8px;vertical-align:2px}
+.ref{color:var(--mute);font-size:14px}
+textarea{width:100%;min-height:170px;font:16px/1.5 Inter,sans-serif;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);color:var(--ink);resize:vertical}
+.cnt{font-size:13px;color:var(--mute);text-align:right}
+.side h4{margin:0 0 6px;font:600 15px Inter,sans-serif}
+.checks{list-style:none;margin:0 0 14px;padding:0}
+.checks li{display:flex;gap:10px;align-items:flex-start;padding:4px 0}
+.checks input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:#1240e0}
+.starters{margin:0 0 12px;padding-left:18px}
+.starters li{margin:4px 0}
+.blank{border-bottom:1.5px solid var(--mute);color:var(--mute);padding:0 2px}
+.fill{background:var(--zone);border-radius:4px;padding:0 4px;font-weight:600}
+details{border:1px solid var(--line);border-radius:10px;padding:0 14px;margin-top:10px;background:var(--card)}
+details[open]{padding-bottom:12px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.model{border-left:4px solid var(--ok);padding-left:12px}
+.drills{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.opts{display:grid;gap:6px;margin-top:10px}
+.opts button{text-align:left;font-weight:500;color:var(--ink);border-color:var(--line);padding:8px 12px;height:auto}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.fb{font-size:15px;margin-top:8px;min-height:1.5em}
+.score{font:600 20px "Space Grotesk",sans-serif}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.notes{columns:2 320px;column-gap:32px}
+.notes>div{break-inside:avoid;margin-bottom:18px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.phone{max-width:340px;margin:0 auto;width:100%}.item{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){#resultLabel{transition:none}}
+.backlink{display:inline-block;margin-bottom:8px;font-size:14px;font-weight:600;color:inherit;opacity:.85;text-decoration:none}.backlink:hover{text-decoration:underline;opacity:1}
+</style>
+</head>
+<body>
+<header class="strip band">
+ <div class="wrap">
+  <div>
+   <a class="backlink" href="ap-csp.html">&larr; Back to AP CSP</a>
+   <h1>Written response review: the decision app</h1>
+   <p>Practice all four Section II prompts the way you will on exam day: with nothing but your PPR in front of you. Run the sample app, watch the code decide, then write.</p>
+  </div>
+  <div class="timer" aria-label="Practice timer"><span>Exam clock</span><b id="clock">60:00</b><button id="tgo" type="button">Start</button><button id="treset" type="button">Reset</button></div>
+ </div>
+</header>
+<nav class="tabs" aria-label="Sections"><div class="wrap">
+ <a href="#app">Sample PPR</a><a href="#mine">My project</a><a href="#wr1">WR 1</a><a href="#wr2a">WR 2(a)</a><a href="#wr2b">WR 2(b)</a><a href="#wr2c">WR 2(c)</a><a href="#drills">Trace drills</a><a href="#notes">Teacher notes</a>
+</div></nav>
+
+<section class="band" id="app"><div class="wrap">
+ <div class="hero">
+  <div>
+   <div class="phone"><div class="scr">
+    <h3>Bike or Bus?</h3>
+    <p class="sub">Should I bike to school today?</p>
+    <label for="tempInput">Temperature outside (°F)</label>
+    <input id="tempInput" type="number" inputmode="numeric" value="45">
+    <label for="weatherDropdown">Sky right now</label>
+    <select id="weatherDropdown"><option>sunny</option><option selected>cloudy</option><option>rainy</option><option>snowy</option></select>
+    <button class="go" id="decideButton" type="button">Decide</button>
+    <div id="resultLabel" aria-live="polite">Tap Decide</div>
+   </div></div>
+   <div class="watch" aria-label="Global variables">
+    <div><b>temperature</b><span id="vT">0</span></div>
+    <div><b>weather</b><span id="vW">""</span></div>
+    <div><b>decision</b><span id="vD">""</span></div>
+   </div>
+  </div>
+  <div class="ppr">
+   <p style="margin:0">This is a <b>sample</b> Personalized Project Reference for a made-up student app that meets every class requirement: a number and a string stored in global variables, an update-screen function called in two places, and a conditional with <code>||</code> and <code>&amp;&amp;</code> that gives four different answers. Comments are removed, just like your real PPR.</p>
+   <div class="shot"><header>Procedure <em>screenshot i: the function</em></header><pre class="cd" id="procCode"></pre></div>
+   <div class="shot"><header>Procedure call <em>screenshot ii: where it is called</em></header><pre class="cd" id="callCode"></pre></div>
+   <p class="trace" id="trace">Tap Decide or change the sky to see which lines run.</p>
+   <div class="legend"><span><b style="background:var(--ok)"></b>condition true</span><span><b style="background:var(--bad)"></b>condition checked, false</span><span><b style="background:#ffd84a"></b>line that runs</span></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band zone" id="mine"><div class="wrap">
+ <h2>My project card</h2>
+ <p style="max-width:70ch">Fill this in from your own app. The sentence starters under each prompt will use your words, so you practice explaining <i>your</i> code, not the sample. Everything you type stays in this browser.</p>
+ <div class="grid2" id="cardFields" style="margin-top:14px"></div>
+</div></section>
+
+<div id="wrs"></div>
+
+<section class="band zone" id="drills"><div class="wrap">
+ <div class="wrh"><h2>Trace drills</h2><span>Read the sample PPR, predict the output, then check</span></div>
+ <p class="score" id="score">0 of 0 correct</p>
+ <div class="drills" id="drillList"></div>
+ <h3 style="margin-top:28px">What if the code changed?</h3>
+ <div class="drills" id="whatIf" style="margin-top:10px"></div>
+</div></section>
+
+<section class="band" id="notes"><div class="wrap">
+ <h2 style="margin-bottom:14px">Teacher notes</h2>
+ <div class="notes">
+  <div><h3>How to run a session</h3><p>Give students 60 minutes on the clock for all four prompts, about 15 each. Have them answer from their own PPR first, then switch to the sample app only to check how a strong answer is built. Use the trace drills as a 10-minute warm-up.</p></div>
+  <div><h3>Answering well</h3><p>Answers are short paragraphs. Strong ones name the exact code (variable, procedure and condition names from the PPR), give specific values, and answer every part of the prompt. The checklists under each prompt are a self-check modeled on that idea, not official scoring.</p></div>
+  <div><h3>About the prompts</h3><p>The prompts here are written for this project in the style of the AP written responses. They are not the official wording, which changes from year to year. Students should read every part of the real prompt carefully on exam day.</p></div>
+ </div>
+ <div class="tools"><button type="button" class="solid" id="copyAll">Copy all my answers</button><button type="button" id="clearAll">Clear my answers</button><span id="toolMsg" class="ref" aria-live="polite"></span></div>
+</div></section>
+<footer class="band"><div class="wrap">Bike or Bus? is a sample app made for this review. Your answers, checklist ticks and project card are saved only in this browser.</div></footer>
+
+<script>
+{
+const KEY='csp-wr-review-v1';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){S={}}
+S.ans=S.ans||{};S.chk=S.chk||{};S.card=S.card||{};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+/* ---------- sample PPR ---------- */
+const PROC=['function updateScreen() {','  if (weather == "snowy" || temperature < 32) {','    decision = "Take the bus today. Roads could be icy.";','  } else if (weather == "sunny" && temperature >= 60) {','    decision = "Perfect day to bike to school!";','  } else if (weather == "rainy") {','    decision = "You can bike, but pack a rain jacket.";','  } else {','    decision = "Bike, but bring a warm layer.";','  }','  setText("resultLabel", decision);','}'];
+const CALL=['onEvent("decideButton", "click", function( ) {','  temperature = getNumber("tempInput");','  weather = getText("weatherDropdown");','  updateScreen();','});','onEvent("weatherDropdown", "change", function( ) {','  weather = getText("weatherDropdown");','  updateScreen();','});'];
+const hl=l=>l.split(/("[^"]*"|\b(?:function|if|else|var)\b|\b\d+\b)/).map((t,i)=>!(i%2)?esc(t):t[0]=='"'?`<span class="s">${esc(t)}</span>`:/\d/.test(t[0])?`<span class="n">${t}</span>`:`<span class="k">${t}</span>`).join('');
+const paint=(el,lines,cls)=>{el.innerHTML=lines.map((l,i)=>`<span class="ln ${cls[i+1]||''}"><i>${i+1}</i>${hl(l)}</span>`).join('')};
+const OUT=['Take the bus today. Roads could be icy.','Perfect day to bike to school!','You can bike, but pack a rain jacket.','Bike, but bring a warm layer.'];
+const COL=['#d8e6ff','#d9f5e3','#e3e8f2','#fff1c7'];
+const decide=(t,w)=>(w=='snowy'||t<32)?0:(w=='sunny'&&t>=60)?1:(w=='rainy')?2:3;
+const G={temperature:0,weather:'',decision:''};
+paint($('procCode'),PROC,{});paint($('callCode'),CALL,{});
+const run=src=>{
+ if(src=='click'){G.temperature=Number($('tempInput').value);G.weather=$('weatherDropdown').value}
+ else{G.weather=$('weatherDropdown').value}
+ const t=G.temperature,w=G.weather,b=decide(t,w),pc={};
+ const conds=[2,4,6];
+ conds.forEach((ln,i)=>{if(i<b)pc[ln]='no';if(i==b)pc[ln]='yes'});
+ if(b==3){pc[2]='no';pc[4]='no';pc[6]='no';pc[8]='yes'}
+ pc[[3,5,7,9][b]]='run';pc[11]='run';
+ paint($('procCode'),PROC,pc);
+ const cc={};if(src=='click'){cc[2]='run';cc[3]='run';cc[4]='run'}else{cc[7]='run';cc[8]='run'}
+ paint($('callCode'),CALL,cc);
+ G.decision=OUT[b];
+ $('resultLabel').textContent=G.decision;$('resultLabel').style.background=COL[b];
+ $('vT').textContent=Number.isNaN(t)?'NaN':t;$('vW').textContent='"'+w+'"';$('vD').textContent='"'+G.decision+'"';
+ const why=['the first condition is true: '+(w=='snowy'?'weather is "snowy"':'temperature '+t+' is below 32')+' (|| needs only one side)','the first condition is false, and the second is true: weather is "sunny" AND '+t+' >= 60','the first two conditions are false, and weather is "rainy"','none of the three conditions is true, so the else branch runs'][b];
+ $('trace').innerHTML=`updateScreen() was called from the <b>${src=='click'?'decideButton click':'weatherDropdown change'}</b> handler. With temperature = <b>${esc(String(t))}</b> and weather = <b>"${esc(w)}"</b>, ${esc(why)}.`+(src=='change'&&!S.clicked?' Notice that temperature is still 0 because Decide has not been tapped yet. That is a real bug to talk about in WR 2(b).':'');
+};
+$('decideButton').onclick=()=>{S.clicked=true;run('click')};
+$('weatherDropdown').onchange=()=>run('change');
+
+/* ---------- my project card ---------- */
+const FIELDS=[['app','What decision does your app help make?','which sport to try out for'],['fn','Update-screen function name','updateScreen'],['num','Number variable (global)','age'],['str','String variable (global)','favoriteSeason'],['expr','Boolean expression with a logical operator','age >= 14 && season == "fall"'],['outs','Your possible outputs (short)','soccer, swimming, basketball'],['call1','Where is the function called first?','the submit button click'],['call2','Where is it called second?','the reset button click']];
+$('cardFields').innerHTML=FIELDS.map(([k,l,ph])=>`<div class="field"><label for="c_${k}">${l}</label><input id="c_${k}" data-k="${k}" placeholder="e.g. ${esc(ph)}" value="${esc(S.card[k]||'')}"></div>`).join('');
+}
+</script>
+<script>
+{
+/* prompts live in a separate block so a data typo can't blank the app above */
+window.WR=[
+{id:'wr1',name:'Written Response 1',topic:'Program design, function and purpose',flag:'',items:[
+ {id:'wr1a',q:'Your PPR does not show comments. Write the comment you would put above your update-screen function. Then explain how that comment would help another programmer who wants to add one more possible decision to your app.',ref:'Uses: your whole program, especially the function in screenshot i.',checks:['Comment states the purpose (what the function does)','Comment states the functionality (how it decides: which variables it checks)','Names a specific change the other programmer wants to make','Explains how the comment tells them where and how to make that change'],starters:['// {fn}: checks ____ and ____ and shows one of these results: {outs}.','A programmer who wanted to add a new result would read the comment and know that ____.','Without the comment, they would have to ____.'],model:'Comment: <code>// updateScreen picks one of four messages about getting to school. It checks the global variables weather and temperature in an if / else if chain and shows the result in resultLabel.</code><br><br>Suppose another programmer wants to add a fifth result for windy days. The comment tells them the decision is made inside updateScreen, that it only reads <code>weather</code> and <code>temperature</code>, and that the message is shown with resultLabel. So they know to add one new <code>else if (weather == "windy")</code> branch inside updateScreen, and they do not need to change either event handler.',pit:'Restating the code line by line is not documentation. Say what the function is for and how it does it, then connect that to a specific change.'},
+ {id:'wr1b',q:'Identify one input your program accepts. Describe how your program uses that input to help produce a result that fits the program\'s purpose.',ref:'Uses: screenshot ii (where input is read) and screenshot i.',checks:['Names a specific input and how the user gives it','Says which variable stores it','Explains how the stored value is used in the decision','Connects the result back to the app\'s purpose: {app}'],starters:['One input is ____, which the user enters by ____.','It is stored in the global variable {num} when ____.','{fn} uses it in the condition {expr}, so that ____.','This helps the user decide {app} because ____.'],model:'One input is the temperature the user types into the tempInput box, for example 45. When the user taps Decide, <code>getNumber("tempInput")</code> stores it in the global variable <code>temperature</code>. updateScreen compares temperature with 32 and 60, together with the weather string, to choose a message. With 45 and "cloudy," neither of the first three conditions is true, so the app shows "Bike, but bring a warm layer." That answers the user\'s question of whether to bike to school today.',pit:'"The user enters information and gets an answer" is too vague. Name the input, the variable, and the exact way it is used.'},
+ {id:'wr1c',q:'Identify who your program is for. Describe one part of your program\'s design that you changed or chose because of feedback from a classmate during testing.',ref:'Uses: your whole program and your planning packet (Steps 8 and 9).',checks:['Identifies the intended users','Describes the specific problem the classmate ran into or asked about','Describes the exact change made in the interface or code','Explains how the change helps those users'],starters:['My app is for ____ who need to decide {app}.','While testing, a classmate ____.','I changed ____ to ____.','This helps users because ____.'],model:'Bike or Bus? is for classmates who live close enough to bike to school and want a quick answer in the morning. During testing, a classmate typed "Sunny" with a capital S into a text box, and the app did not recognize it, so it skipped the sunny branch. I replaced the text box with a dropdown called weatherDropdown that only offers sunny, cloudy, rainy and snowy. Now the string stored in <code>weather</code> always matches one of the values my conditions check for.',pit:'Pick one specific change. A list of everything you did is weaker than one change explained clearly.'}]},
+{id:'wr2a',name:'Written Response 2(a)',topic:'Algorithm development',flag:'On the AP exam, 2(a) has often pointed to the first <b>loop</b> (iteration statement) in your procedure: how many times it runs, or what makes it stop. This project only requires selection, so the practice here uses your conditional. If your exam PPR has a loop, also practice: how many times does it run for a given input, and which condition ends it?',items:[
+ {id:'wr2a1',q:'Consider the conditional statement in your procedure. Identify one Boolean expression that uses a logical operator. Describe one set of input values that makes it true and one set that makes it false, and what the program shows in each case.',ref:'Uses: screenshot i.',checks:['Quotes the exact Boolean expression, with its logical operator','Gives specific values for the true case and its output','Gives specific values for the false case and its output','Explains why, using how the operator works (both sides for &&, either side for ||, opposite for !)'],starters:['The Boolean expression {expr} uses the operator ____.','When {num} is ____ and {str} is ____, it is true, so the app shows ____.','When {num} is ____ and {str} is ____, it is false because ____, so the app shows ____.'],model:'The expression <code>weather == "snowy" || temperature < 32</code> uses ||, so it is true when either side is true. With temperature 28 and weather "sunny," the right side is true, so the whole expression is true and the app shows "Take the bus today. Roads could be icy." With temperature 50 and weather "cloudy," both sides are false, so the expression is false. The program then checks the next conditions, which are also false, and the else branch shows "Bike, but bring a warm layer."',pit:'Don\'t just say "if the input is good it\'s true." Use numbers and strings that someone could type in.'},
+ {id:'wr2a2',q:'Explain why the order of the branches in your conditional matters. Describe a change to the order and an input that would give a different (worse) output after that change.',ref:'Uses: screenshot i.',checks:['Describes a specific reordering of two branches','Gives exact input values that are affected','States the output before and after the change','Explains that the first true condition wins, so later branches are skipped'],starters:['In an if / else if chain, only ____ runs.','If I moved the ____ branch above the ____ branch, an input of ____ would ____ instead of ____.'],model:'In an if / else if chain, only the first branch whose condition is true runs, and the rest are skipped. If the <code>weather == "rainy"</code> branch were moved to the top, an input of 25 degrees and "rainy" would match it first and show "You can bike, but pack a rain jacket." In the current order, the first condition (temperature < 32) is checked first, so the app correctly says "Take the bus today. Roads could be icy." Freezing rain is exactly when biking is unsafe, so the order matters for the app\'s purpose.',pit:'Pick an input that actually changes. Some swaps change nothing because no input can make both conditions true. Check yours.'}]},
+{id:'wr2b',name:'Written Response 2(b)',topic:'Errors and testing',flag:'AP prompts usually say "call your procedure with a different argument." Your update-screen function uses <b>global variables</b> instead of parameters, so answer with the values stored in those variables when the function is called. If your exam PPR has a parameter, practice naming the argument value directly.',items:[
+ {id:'wr2b1',q:'Describe two calls to your procedure, each with different values stored in your variables, that cause different parts of the procedure to run. For each, give the expected result.',ref:'Uses: screenshots i and ii.',checks:['Gives two complete sets of specific values (number and string)','Says which branch runs for each','States the exact output for each','The two tests reach different branches'],starters:['Test 1: {num} = ____ and {str} = ____. The condition ____ is true, so the app shows ____.','Test 2: {num} = ____ and {str} = ____. This time ____, so the app shows ____.'],model:'Test 1: temperature = 20 and weather = "cloudy." When updateScreen is called, <code>temperature < 32</code> is true, so the first branch runs and resultLabel shows "Take the bus today. Roads could be icy."<br><br>Test 2: temperature = 65 and weather = "sunny." The first condition is false, and <code>weather == "sunny" && temperature >= 60</code> is true, so the second branch runs and resultLabel shows "Perfect day to bike to school!"',pit:'Two tests that hit the same branch don\'t show different behavior. Use the trace above to confirm your branches.'},
+ {id:'wr2b2',q:'Suppose the logical operator in one of your Boolean expressions were changed (for example, && to ||). Describe an input that would now give the wrong result, and explain why this is a logic error rather than an error that stops the program.',ref:'Uses: screenshot i.',checks:['States the exact change to the expression','Gives specific input values','Gives the result after the change and the correct result','Explains that the program still runs but the decision is wrong'],starters:['If {expr} were changed to ____, then an input of ____ would ____.','The correct output is ____.','This is a logic error because ____.'],model:'If <code>weather == "sunny" && temperature >= 60</code> were changed to use ||, then an input of 85 and "rainy" would make the right side true. The second branch would run and the app would say "Perfect day to bike to school!" The correct result is "You can bike, but pack a rain jacket." The program would not crash or show an error message, it would just make the wrong decision, which is what makes it a logic error.',pit:'Explain both what happens and what should have happened.'},
+ {id:'wr2b3',q:'Describe one edge case your program should handle, such as a boundary value or using the app in an unexpected order. Explain what happens and whether the result is correct.',ref:'Uses: screenshots i and ii.',checks:['Names a specific edge case with values','Describes what the program does','Judges whether that is correct for the purpose','Describes a fix if one is needed'],starters:['An edge case is when {num} is exactly ____.','In this case the condition ____ is ____, so ____.','To fix this I could ____.'],model:'One edge case is a temperature of exactly 60 with "sunny." Because the condition uses >=, 60 counts, and the app says "Perfect day to bike to school!" If I had written > 60, the same input would fall to the else branch, which is an off-by-one mistake.<br><br>A second edge case: if the user changes the dropdown before tapping Decide, the change handler calls updateScreen while temperature still holds its starting value of 0. Since 0 < 32, the app says to take the bus even on a sunny day. A fix is to read tempInput in the change handler too.',pit:'Try your app with a boundary value (exactly the number in your condition) before the exam.'}]},
+{id:'wr2c',name:'Written Response 2(c)',topic:'Data and procedural abstraction',flag:'On the AP exam, 2(c) has often pointed to the <b>list</b> in your PPR and asked how it manages complexity. This project does not require a list, so practice here focuses on your function and your variables. If your exam PPR has a list, also practice: what data does it hold, and how would the code have to change without it?',items:[
+ {id:'wr2c1',q:'Explain how your update-screen procedure manages complexity in your program. Describe how the program would have to be written without it.',ref:'Uses: screenshots i and ii.',checks:['Names the procedure and the places it is called ({call1}, {call2})','Explains that the decision code is written once and reused','Describes the code without the procedure (duplicated in each place)','Explains why that is harder to change or fix'],starters:['{fn} is called in two places: {call1} and {call2}.','Because of it, the conditional is written ____.','Without it, I would have to ____.','If I wanted to change a rule, ____.'],model:'updateScreen is called in two places: when the user taps Decide, and when the weather dropdown changes. The whole if / else if chain and the setText call are written once inside it. Without updateScreen, those eleven lines would have to be copied into both event handlers. If I later changed the biking cutoff from 60 to 55, I would have to find and change it in two places, and missing one would make the app give different answers depending on which control the user touched. With the procedure, each handler just calls updateScreen and does not need to know how the decision is made.',pit:'"It makes the code shorter" is not enough. Explain what would be repeated and why that makes changes harder.'},
+ {id:'wr2c2',q:'Describe the data stored in your global variables and how your procedure uses it to make the decision. Explain why storing the data in variables is useful in your program.',ref:'Uses: screenshots i and ii.',checks:['Names each variable and the type of data it holds','Explains where each variable gets its value','Explains how the procedure uses the values','Explains why storing them (globally) helps, with a specific reason'],starters:['{num} stores a number: ____. {str} stores a string: ____.','They get their values when ____.','{fn} uses them in ____.','Because they are global, ____.'],model:'<code>temperature</code> stores a number, the temperature the user typed. <code>weather</code> stores a string, the sky choice from the dropdown. The event handlers store the user\'s input in these variables, and updateScreen reads them in its conditions to choose a message, which it saves in <code>decision</code>. Because the variables are global, both the event handlers and updateScreen can use the same values. This is why the dropdown handler only has to update weather: updateScreen still uses the temperature that was already stored.',pit:'Name the actual variables and values, not just "the variables store the data."'}]}
+];
+}
+</script>
+<script>
+{
+const KEY='csp-wr-review-v1';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){S={}}
+S.ans=S.ans||{};S.chk=S.chk||{};S.card=S.card||{};
+const save=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');o.ans=S.ans;o.chk=S.chk;o.card=S.card;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const LBL={app:'your decision',fn:'your function',num:'your number variable',str:'your string variable',expr:'your Boolean expression',outs:'your outputs',call1:'first call',call2:'second call'};
+const fill=t=>t.replace(/\{(\w+)\}/g,(m,k)=>{const v=(S.card[k]||'').trim();return v?`<span class="fill">${esc(v)}</span>`:`<span class="blank">${LBL[k]||k}</span>`}).replace(/____/g,'<span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>');
+const wc=t=>(t.trim().match(/\S+/g)||[]).length;
+const render=()=>{$('wrs').innerHTML=window.WR.map((w,wi)=>`<section class="band${wi%2?' zone':''}" id="${w.id}"><div class="wrap">
+<div class="wrh"><h2>${w.name}</h2><span>${w.topic}</span></div>
+${w.items.map((it,ii)=>`<div class="item"><div>
+<p class="q"><span class="tag">${w.name.replace('Written Response ','WR ')}, prompt ${ii+1}</span>${it.q}</p>
+<p class="ref">${it.ref}</p>
+<label for="a_${it.id}" class="ref" style="display:block;margin:8px 0 4px">My answer</label>
+<textarea id="a_${it.id}" data-id="${it.id}" placeholder="Write in full sentences. Name your exact variables, values and function.">${esc(S.ans[it.id]||'')}</textarea>
+<div class="cnt" id="n_${it.id}">${wc(S.ans[it.id]||'')} words</div>
+</div><div class="side">
+<h4>Self-check</h4><ul class="checks">${it.checks.map((c,ci)=>{const k=it.id+'_'+ci;return `<li><input type="checkbox" id="k_${k}" data-k="${k}" ${S.chk[k]?'checked':''}><label for="k_${k}">${fill(c)}</label></li>`}).join('')}</ul>
+<h4>Sentence starters</h4><ul class="starters">${it.starters.map(s=>`<li>${fill(s)}</li>`).join('')}</ul>
+<details><summary>Model answer for the sample app</summary><div class="model">${it.model}</div><p class="ref" style="margin-top:10px"><b>Watch out:</b> ${it.pit}</p></details>
+</div></div>`).join('')}
+</div></section>`).join('')};
+render();
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.matches('textarea[data-id]')){S.ans[t.dataset.id]=t.value;$('n_'+t.dataset.id).textContent=wc(t.value)+' words';save()}
+ if(t.matches('#cardFields input')){S.card[t.dataset.k]=t.value;save();clearTimeout(window._rt);window._rt=setTimeout(()=>{rerenderSides()},400)}
+});
+const rerenderSides=()=>{window.WR.forEach(w=>w.items.forEach(it=>{const side=document.querySelector(`#a_${it.id}`).closest('.item').querySelector('.side');
+ side.querySelectorAll('.checks label').forEach((l,ci)=>l.innerHTML=fill(it.checks[ci]));side.querySelectorAll('.starters li').forEach((l,si)=>l.innerHTML=fill(it.starters[si]))}))};
+document.addEventListener('change',e=>{const t=e.target;if(t.matches('.checks input')){S.chk[t.dataset.k]=t.checked;save()}});
+
+/* trace drills */
+const OUT=['Take the bus today. Roads could be icy.','Perfect day to bike to school!','You can bike, but pack a rain jacket.','Bike, but bring a warm layer.'];
+const decide=(t,w)=>(w=='snowy'||t<32)?0:(w=='sunny'&&t>=60)?1:(w=='rainy')?2:3;
+const D=[[28,'sunny','|| needs only one side: 28 < 32 is true even though it is sunny.'],[60,'sunny','>= includes 60, so the second condition is true.'],[59,'sunny','59 >= 60 is false, so && fails. Not rainy either, so else runs.'],[75,'rainy','First two conditions are false; the rainy branch runs.'],[45,'snowy','weather == "snowy" makes the first condition true at any temperature.'],[50,'cloudy','No condition is true, so the else branch runs.']];
+let right=0,done=0;
+$('drillList').innerHTML=D.map(([t,w],i)=>`<div class="card"><p style="margin:0"><b>Drill ${i+1}.</b> Tap Decide with temperature <b>${t}</b> and sky <b>"${w}"</b>. What does resultLabel show?</p><div class="opts" data-i="${i}">${OUT.map((o,oi)=>`<button type="button" data-o="${oi}">${o}</button>`).join('')}</div><p class="fb" id="fb${i}"></p></div>`).join('');
+$('drillList').addEventListener('click',e=>{const b=e.target.closest('button[data-o]');if(!b)return;const box=b.parentElement;if(box.dataset.done)return;box.dataset.done=1;
+ const i=+box.dataset.i,[t,w,why]=D[i],c=decide(t,w),o=+b.dataset.o;done++;if(o==c)right++;
+ box.querySelectorAll('button').forEach(x=>{if(+x.dataset.o==c)x.classList.add('right');else if(x==b)x.classList.add('wrong')});
+ $('fb'+i).textContent=(o==c?'Correct. ':'Not quite. ')+why;$('score').textContent=right+' of '+done+' correct';});
+const W=[['What if line 4 of the procedure used || instead of &&?','Any sunny day, or any day at 60 or above, would reach "Perfect day to bike to school!" (as long as the first condition is false). An input of 80 and "rainy" would now say to bike without a rain jacket. The program still runs, so this is a logic error.'],['What if line 2 said temperature <= 32 instead of < 32?','Only an input of exactly 32 changes. At 32 the app would now say to take the bus. Testing the boundary value (32) is how you would catch this.'],['What if the user picks "rainy" in the dropdown before ever tapping Decide?','The change handler calls updateScreen while temperature still holds its starting value 0. Because 0 < 32, the first branch runs and the app says to take the bus, even though the user never entered a temperature. Try it in the app above.'],['What if setText("resultLabel", decision) were moved to the top of updateScreen, before the if?','The label would show the decision from the previous call, because decision has not been updated yet. Sequencing matters: the decision has to be made before it is displayed.']];
+$('whatIf').innerHTML=W.map(([q,a])=>`<div class="card"><p style="margin:0;font-weight:600">${esc(q)}</p><details><summary>Show the answer</summary><p>${esc(a)}</p></details></div>`).join('');
+
+/* timer */
+let left=3600,iv=null;const show=()=>{$('clock').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0')};
+$('tgo').onclick=()=>{if(iv){clearInterval(iv);iv=null;$('tgo').textContent='Start'}else{iv=setInterval(()=>{if(left>0){left--;show()}else{clearInterval(iv);iv=null;$('tgo').textContent='Start'}},1000);$('tgo').textContent='Pause'}};
+$('treset').onclick=()=>{clearInterval(iv);iv=null;left=3600;show();$('tgo').textContent='Start'};
+
+/* copy / clear */
+$('copyAll').onclick=()=>{const txt=window.WR.map(w=>w.name+'\n'+w.items.map((it,i)=>'Prompt '+(i+1)+': '+it.q.replace(/<[^>]+>/g,'')+'\n'+(S.ans[it.id]||'(no answer yet)')).join('\n\n')).join('\n\n----\n\n');
+ navigator.clipboard.writeText(txt).then(()=>$('toolMsg').textContent='Copied. Paste into a doc or Canvas.',()=>$('toolMsg').textContent='Copy was blocked here. Select your answers and copy them by hand.')};
+let armed=false;$('clearAll').onclick=()=>{if(!armed){armed=true;$('clearAll').textContent='Tap again to clear';setTimeout(()=>{armed=false;$('clearAll').textContent='Clear my answers'},4000);return}
+ S.ans={};S.chk={};save();render();armed=false;$('clearAll').textContent='Clear my answers';$('toolMsg').textContent='Answers and checks cleared. Your project card was kept.'};
+
+}
+</script>
+</body>
+</html>
