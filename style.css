@@ -195,6 +195,23 @@ footer {
   nav.tabs a { padding: 8px 12px; font-size: 0.9rem; }
 }
 
+/* ---------- Side box + calendar row ---------- */
+.top-row {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.top-row .side-box { flex: 1; min-width: 0; }
+.top-row .calendar { flex: none; }
+
+.side-box a { color: var(--accent); font-weight: 600; }
+
+@media (max-width: 800px) {
+  .top-row { flex-direction: column; gap: 0; }
+  .top-row .side-box { width: 100%; }
+}
+
 /* ---------- Embedded calendars ---------- */
 .calendar {
   width: 66.67%;
@@ -209,6 +226,6 @@ footer {
 }
 
 @media (max-width: 600px) {
-  .calendar { width: 100%; }
+  .calendar, .top-row .calendar { width: 100%; }
   .calendar iframe { height: 500px; }
 }
