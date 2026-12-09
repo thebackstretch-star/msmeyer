@@ -153,6 +153,20 @@
     return own;
   }
 
+  // Use the first tab for its months, and other tabs for the rest.
+  function combine(main, extra) {
+    if (!main) return extra;
+    if (!extra) return main;
+    var out = {}, months = {}, k;
+    function monthOf(key) { return key.split("-").slice(0, 2).join("-"); }
+    for (k in extra) if (!main.months[monthOf(k)]) out[k] = extra[k];
+    for (k in main) out[k] = main[k];
+    for (k in extra.months) months[k] = true;
+    for (k in main.months) months[k] = true;
+    Object.defineProperty(out, "months", { value: months });
+    return out;
+  }
+
   // ---------- Reading every tab of the sheet (.xlsx download) ----------
   // The CSV download only holds the first tab, so we read the whole
   // workbook. An .xlsx file is a zip of XML files.
@@ -203,10 +217,11 @@
         else if (vEl) {
           val = vEl.textContent;
           var num = +val;
-          if (type !== "str" && type !== "b" && num > 30000 && num < 80000 && num === Math.floor(num)) {
-            // A real date stored in the cell: turn it into an exact date.
-            var d = new Date(Date.UTC(1899, 11, 30) + num * 86400000);
-            val = "@" + d.getUTCFullYear() + "-" + (d.getUTCMonth() + 1) + "-" + d.getUTCDate();
+          if (type !== "str" && type !== "b" && num > 30000 && num < 80000) {
+            // A real date stored in the cell and shown as just the day:
+            // keep only the day, as the sheet displays it (its year and
+            // month may be left over from a template).
+            val = String(new Date(Date.UTC(1899, 11, 30) + Math.floor(num) * 86400000).getUTCDate());
           }
         }
         row[colIndex(c.getAttribute("r"))] = val;
@@ -343,16 +358,20 @@
         return fetch(base + type, { cache: "no-store" })
           .then(function (r) { if (!r.ok) throw new Error(r.status); return r[how](); });
       }
-      var allTabs = window.DecompressionStream
-        ? get("xlsx", "arrayBuffer").then(readWorkbook)
-        : Promise.reject(new Error("no unzip"));
-      return allTabs
-        .catch(function () {
-          // Fall back to the first tab only.
-          return get("csv", "text").then(function (t) { return [parseCSV(t)]; });
-        })
-        .then(function (sheets) {
-          entries = mergeSheets(sheets, startOfToday());
+      var today = startOfToday();
+      // The first tab (as the sheet shows it) is the main source. Other
+      // tabs come from the whole-workbook download when the browser is
+      // allowed to read it; they only fill in months the first tab lacks.
+      var first = get("csv", "text").then(function (t) { return mergeSheets([parseCSV(t)], today); });
+      var others = (window.DecompressionStream
+        ? get("xlsx", "arrayBuffer").then(readWorkbook).then(function (sh) { return mergeSheets(sh, today); })
+        : Promise.reject(new Error("no unzip")))
+        .catch(function () { return null; });
+      return Promise.all([first.catch(function () { return null; }), others])
+        .then(function (r) {
+          var main = r[0], extra = r[1];
+          if (!main && !extra) throw new Error("no calendar");
+          entries = combine(main, extra);
           loadFailed = false;
         })
         .catch(function () { if (!entries) loadFailed = true; })
