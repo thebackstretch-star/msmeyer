@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CS Languages | Ms. Meyer</title>
 <link rel="canonical" href="https://msmeyercs.com/cs-languages.html">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body class="theme-languages">
   <header>
@@ -26,15 +26,16 @@
     <h2>CS Languages</h2>
     <p class="page-intro">7th Period</p>
 
-    <section class="card calendar">
-      <h2>Calendar</h2>
-      <iframe src="https://docs.google.com/spreadsheets/d/e/2PACX-1vRJqEncZjVdzhkDh0BU5hVnHV4bH6t-L8Kaa_B_wVaQrbLUi6OCizFHKq0O5SAVjwTLbJ1-OUjXwUKT/pubhtml?widget=true&amp;headers=false" title="Class calendar"></iframe>
-    </section>
-
-    <section class="card">
-      <h2>Announcements</h2>
-      <p class="placeholder">No announcements yet. Check back soon!</p>
-    </section>
+    <div class="top-row">
+      <section class="card side-box">
+        <h2>Announcements</h2>
+        <p class="placeholder">No announcements yet. Check back soon!</p>
+      </section>
+      <section class="card calendar" data-today-calendar>
+        <h2>Calendar</h2>
+        <iframe src="https://docs.google.com/spreadsheets/d/e/2PACX-1vRJqEncZjVdzhkDh0BU5hVnHV4bH6t-L8Kaa_B_wVaQrbLUi6OCizFHKq0O5SAVjwTLbJ1-OUjXwUKT/pubhtml?widget=true&amp;headers=false" title="Class calendar"></iframe>
+      </section>
+    </div>
 
 
     <section class="card">
@@ -45,6 +46,7 @@
     </section>
   </main>
 
+  <script src="today-calendar.js?v=5"></script>
   <footer>Ms. Meyer &middot; Computer Science &amp; Math</footer>
 </body>
 </html>
