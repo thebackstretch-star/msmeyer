@@ -246,8 +246,31 @@ footer {
 .today-items li { margin-bottom: 4px; }
 .today-items li.placeholder { list-style: none; margin-left: -20px; }
 
-.calendar-toggle {
+.today-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin-top: 12px;
+}
+
+.today-arrow {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--accent);
+  font: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.today-arrow:hover { background: var(--accent); color: #fff; }
+.today-arrow[hidden] { display: none; }
+
+.calendar-toggle {
   padding: 6px 14px;
   border: 1px solid var(--accent);
   border-radius: 8px;

@@ -97,6 +97,7 @@
       var diff = month - today.getMonth();
       if (diff > 6) year--; else if (diff < -6) year++;
     }
+    out.month = year + "-" + (month + 1);
 
     // Which month a day number belongs to: a grid that opens with a high
     // number (like 29) starts in last month; after that, each "1" moves on
@@ -138,13 +139,17 @@
   // Combine every month tab. A day's own month tab wins over another
   // tab's spill-over copy of the same day.
   function mergeSheets(sheets, today) {
-    var own = {}, spill = {}, k;
+    var own = {}, spill = {}, months = {}, k;
     sheets.forEach(function (rows) {
       var e = buildEntries(rows, today);
+      if (e.month) months[e.month] = true;
       for (k in e.own) own[k] = (own[k] || []).concat(e.own[k]);
       for (k in e.spill) if (!spill[k]) spill[k] = e.spill[k];
     });
     for (k in spill) if (!own[k]) own[k] = spill[k];
+    // Remember which months the sheet covers, to tell "nothing planned"
+    // apart from "that month isn't in the sheet".
+    Object.defineProperty(own, "months", { value: months });
     return own;
   }
 
@@ -275,25 +280,48 @@
     var toggle = document.createElement("button");
     toggle.type = "button";
     toggle.className = "calendar-toggle";
-    section.appendChild(toggle);
+    // Arrows on either side of the button step to the day before / after.
+    var nav = document.createElement("div");
+    nav.className = "today-nav";
+    function arrow(label, symbol, step) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "today-arrow";
+      b.setAttribute("aria-label", label);
+      b.textContent = symbol;
+      b.addEventListener("click", function () { dayOffset += step; render(); });
+      return b;
+    }
+    var prevBtn = arrow("Previous day", "\u2039", -1), nextBtn = arrow("Next day", "\u203A", 1);
+    nav.appendChild(prevBtn);
+    nav.appendChild(toggle);
+    nav.appendChild(nextBtn);
+    section.appendChild(nav);
 
     var dateEl = today.querySelector(".today-date");
     var listEl = today.querySelector(".today-items");
 
     var entries = null, loadedAt = 0, shownDay = null, timer = null, loadFailed = false;
+    var dayOffset = 0; // 0 = today, -1 = yesterday, 1 = tomorrow, ...
 
     function render() {
-      var d = startOfToday();
-      shownDay = d.getTime();
+      var t = startOfToday();
+      shownDay = t.getTime();
+      var d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + dayOffset);
+      var isToday = dayOffset === 0;
+      if (heading && !section.classList.contains("is-open")) heading.textContent = isToday ? "Today" : "Calendar";
       dateEl.textContent = d.toLocaleDateString(undefined,
         { weekday: "long", month: "long", day: "numeric" });
       listEl.innerHTML = "";
       var items = entries && entries[dateKey(d.getFullYear(), d.getMonth(), d.getDate())];
       var msg = null;
-      if (!entries) msg = loadFailed ? "Couldn't load today's plan. Use the button below to see the full calendar." : "Loading…";
+      var dayWord = isToday ? "today" : "this day";
+      if (!entries) msg = loadFailed ? "Couldn't load the calendar. Use the button below to see the full calendar." : "Loading…";
       else if (!items || !items.length) {
         var wd = d.getDay();
-        msg = (wd === 0 || wd === 6) ? "No class today. Enjoy the weekend!" : "Nothing on the calendar for today.";
+        if (wd === 0 || wd === 6) msg = isToday ? "No class today. Enjoy the weekend!" : "No class on weekends.";
+        else if (!entries.months[d.getFullYear() + "-" + (d.getMonth() + 1)]) msg = "This month isn't on the calendar yet. Use the button below to see the full calendar.";
+        else msg = "Nothing on the calendar for " + dayWord + ".";
       }
       if (msg) {
         var li = document.createElement("li");
@@ -334,13 +362,14 @@
     // Switch to the new day at midnight, even if the page is left open.
     function scheduleMidnight() {
       clearTimeout(timer);
-      timer = setTimeout(function () { load(); scheduleMidnight(); }, msUntilMidnight());
+      timer = setTimeout(function () { dayOffset = 0; load(); scheduleMidnight(); }, msUntilMidnight());
     }
 
     // Timers can pause while a laptop sleeps or a phone locks, so also
     // check the date whenever the page comes back into view.
     function recheck() {
       if (document.hidden) return;
+      if (startOfToday().getTime() !== shownDay) dayOffset = 0; // a new day: back to today
       if (startOfToday().getTime() !== shownDay || Date.now() - loadedAt > REFRESH_AFTER_MS) {
         load();
       }
@@ -358,13 +387,14 @@
       section.classList.toggle("is-open", open);
       toggle.setAttribute("aria-expanded", String(open));
       toggle.textContent = open ? "Show today only" : "Show full calendar";
-      if (heading) heading.textContent = open ? "Calendar" : "Today";
+      prevBtn.hidden = nextBtn.hidden = open;
+      if (open) { if (heading) heading.textContent = "Calendar"; }
+      else { dayOffset = 0; render(); }
     }
 
     toggle.addEventListener("click", function () { setOpen(full.hidden); });
 
     setOpen(false);
-    render();
     load();
     scheduleMidnight();
   }
