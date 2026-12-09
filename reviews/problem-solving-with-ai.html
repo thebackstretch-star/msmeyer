@@ -925,5 +925,116 @@ renderHud(); mountChecks(); gameIntro();
 })();
 
 </script>
+<!-- Sends game scores to the CSF Midterm Review Scores sheet -->
+<script data-review="Problem Solving with AI">
+/* CSF review score reporter for Ms. Meyer's review pages.
+   Adds a "Your name / Class period" box above the game and, when a game round
+   ends, sends the results to the CSF Midterm Review Scores Google Sheet.
+   Paste it just above </body> in a review page. */
+(function () {
+  // Paste the Apps Script web app URL between the quotes (it ends in /exec).
+  var SCORES_URL = 'https://script.google.com/macros/s/AKfycbzfwTX3cT5UFITD2x2swOzyPxubzYTfVMj6XOEoszQD0X9T9lrG3p1rvGPRB7hNrZ2IMA/exec';
+
+  var me = document.currentScript;
+  var REVIEW = (me && me.dataset.review) || document.title;
+  var NAME_KEY = 'csf-student-name', PERIOD_KEY = 'csf-student-period', QUEUE_KEY = 'csf-score-queue';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var get = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+  var set = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
+
+  var arena = $('#arena');
+  if (!arena) return;
+
+  /* ---- name box ---- */
+  var css = document.createElement('style');
+  css.textContent =
+    '.csf-id{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line,#ccc);border-radius:12px;background:var(--card,#fff)}' +
+    '.csf-id label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted,#555);font-weight:600}' +
+    '.csf-id input{font:inherit;font-size:1rem;padding:8px 10px;border:1px solid var(--line,#ccc);border-radius:8px;background:var(--paper,#fff);color:var(--ink,#111);min-width:200px}' +
+    '.csf-id input.csf-period{min-width:0;width:90px}' +
+    '.csf-id .csf-msg{flex-basis:100%;font-size:.88rem;color:var(--muted,#555)}' +
+    '.csf-id .csf-msg.warn{color:var(--bad,#b00);font-weight:700}.csf-id .csf-msg.ok{color:var(--good,#185);font-weight:700}';
+  document.head.appendChild(css);
+
+  var box = document.createElement('div');
+  box.className = 'csf-id';
+  box.innerHTML =
+    '<label>Your first and last name<input class="csf-name" autocomplete="name" maxlength="60"></label>' +
+    '<label>Class period<input class="csf-period" maxlength="20"></label>' +
+    '<div class="csf-msg">Your game score is sent to Ms. Meyer when each round ends.</div>';
+  arena.parentNode.insertBefore(box, arena);
+  var nameIn = $('.csf-name', box), periodIn = $('.csf-period', box), msg = $('.csf-msg', box);
+  nameIn.value = get(NAME_KEY); periodIn.value = get(PERIOD_KEY);
+  nameIn.addEventListener('input', function () { set(NAME_KEY, nameIn.value.trim()); });
+  periodIn.addEventListener('input', function () { set(PERIOD_KEY, periodIn.value.trim()); });
+  function say(text, cls) { msg.textContent = text; msg.className = 'csf-msg' + (cls ? ' ' + cls : ''); }
+
+  /* Require a name before a round starts, so every score has an owner. */
+  arena.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#gStart, #gAgain');
+    if (b && !nameIn.value.trim()) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      say('Type your name above before you start, so your score is recorded.', 'warn');
+      nameIn.focus();
+    }
+  }, true);
+
+  /* ---- sending ---- */
+  function queue() { try { return JSON.parse(get(QUEUE_KEY) || '[]'); } catch (e) { return []; } }
+  function post(row) {
+    return fetch(SCORES_URL, {
+      method: 'POST', mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(row)
+    });
+  }
+  function send(row) {
+    if (SCORES_URL.indexOf('https://') !== 0) { console.warn('csf-scores: SCORES_URL is not set'); return; }
+    var q = queue(); q.push(row); set(QUEUE_KEY, JSON.stringify(q));
+    flush();
+  }
+  var flushing = false;
+  function flush() {
+    if (flushing || SCORES_URL.indexOf('https://') !== 0) return;
+    var q = queue(); if (!q.length) return;
+    flushing = true;
+    post(q[0]).then(function () {
+      var rest = queue().slice(1); set(QUEUE_KEY, JSON.stringify(rest));
+      flushing = false;
+      say('Score sent to Ms. Meyer. Nice work, ' + (q[0].name.split(' ')[0] || '') + '.', 'ok');
+      if (rest.length) flush();
+    }).catch(function () {
+      flushing = false;
+      say('Could not send your score right now. It will be sent the next time you open this page.', 'warn');
+    });
+  }
+  flush(); // anything left over from a past visit
+
+  /* ---- read the results screen when a round ends ---- */
+  function numText(el) { var m = el ? el.textContent.match(/-?\d+/) : null; return m ? Number(m[0]) : ''; }
+  new MutationObserver(function () {
+    var sum = $('.summary', arena);
+    if (!sum || sum.dataset.csfSent) return;
+    sum.dataset.csfSent = '1';
+    var nums = sum.querySelectorAll('.nums b');
+    var correct = nums[1] ? nums[1].textContent.split('/') : [];
+    var eyebrow = $('.eyebrow', sum), rank = $('h3', sum);
+    send({
+      review: REVIEW,
+      name: nameIn.value.trim(),
+      period: periodIn.value.trim(),
+      result: eyebrow ? eyebrow.textContent.trim() : '',
+      score: numText(nums[0]),
+      correct: correct.length > 1 ? Number(correct[0]) : '',
+      answered: correct.length > 1 ? Number(correct[1]) : '',
+      streak: numText(nums[2]),
+      rank: rank ? rank.textContent.trim() : '',
+      xp: numText($('#hudXp')),
+      level: numText($('#hudLevel')),
+      badges: document.querySelectorAll('#hudLeds i.on').length
+    });
+  }).observe(arena, { childList: true });
+})();
+</script>
 </body>
 </html>
