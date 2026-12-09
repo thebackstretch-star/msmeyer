@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unit 1 Review Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky XP bar over a column of six review "stations" (learn, see it, check), ending in a timed practice game. Palette from a micro:bit: circuit-board green, LED red, copper pads. */
+:root{
+  --paper:#F1F5F2; --card:#FFFFFF; --ink:#13231C; --muted:#56685F; --line:#D2DDD7;
+  --pcb:#0E5A45; --pcb-soft:#E1EEE8; --led:#E3352B; --copper:#B06F33; --copper-soft:#F6E9DC;
+  --good:#1C8448; --good-soft:#E2F3E8; --bad:#BF3129; --bad-soft:#FBE6E4;
+  --c-id:#2563B0; --c-prop:#9A3FB0; --c-val:#B06F33;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0D1613; --card:#15211C; --ink:#E4EDE8; --muted:#94A69D; --line:#2A3A33;
+  --pcb:#4CC497; --pcb-soft:#173229; --led:#FF5B4F; --copper:#E1A068; --copper-soft:#33251A;
+  --good:#4FCB82; --good-soft:#15301F; --bad:#FF7A70; --bad-soft:#3A1A18;
+  --c-id:#7DB3F5; --c-prop:#D294E6; --c-val:#E1A068; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0D1613; --card:#15211C; --ink:#E4EDE8; --muted:#94A69D; --line:#2A3A33;
+  --pcb:#4CC497; --pcb-soft:#173229; --led:#FF5B4F; --copper:#E1A068; --copper-soft:#33251A;
+  --good:#4FCB82; --good-soft:#15301F; --bad:#FF7A70; --bad-soft:#3A1A18;
+  --c-id:#7DB3F5; --c-prop:#D294E6; --c-val:#E1A068; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--card)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.15;margin:0}
+code,pre{font-family:var(--mono);font-size:.88em}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--c-id);outline-offset:2px}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* HUD */
+.hud{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.hud .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding-block:10px}
+.hud .brand{font-family:var(--display);font-weight:800;font-size:1.05rem;margin-right:auto}
+.stat{display:flex;gap:6px;align-items:baseline;font-variant-numeric:tabular-nums;font-size:.95rem}
+.stat b{font-family:var(--display);font-size:1.15rem}
+.stat span{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+.xpbar{flex:1 1 140px;max-width:220px;height:10px;border-radius:5px;background:var(--pcb-soft);overflow:hidden}
+.xpbar i{display:block;height:100%;background:var(--pcb);width:0;transition:width .4s}
+.ledrow{display:flex;gap:4px}
+.ledrow i{width:12px;height:12px;border-radius:2px;background:var(--line)}
+.ledrow i.on{background:var(--led);box-shadow:0 0 6px var(--led)}
+
+/* Intro */
+header.intro{padding-block:36px 20px}
+.eyebrow{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--pcb);font-weight:700}
+header.intro h1{font-size:clamp(2rem,6vw,3.2rem);margin:6px 0 12px}
+header.intro p{max-width:62ch;color:var(--muted)}
+nav.stations{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+nav.stations a{display:flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:.92rem;background:var(--card)}
+nav.stations a .dot{width:10px;height:10px;border-radius:2px;background:var(--line)}
+nav.stations a.done .dot{background:var(--led);box-shadow:0 0 5px var(--led)}
+nav.stations a.game{background:var(--pcb);color:var(--paper);border-color:var(--pcb);font-weight:700}
+
+/* Stations */
+section.station{padding-block:34px;border-top:1px solid var(--line);scroll-margin-top:70px}
+.st-head{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.st-head .lesson{font-family:var(--mono);font-size:.78rem;color:var(--copper);background:var(--copper-soft);padding:2px 8px;border-radius:4px}
+.st-head h2{font-size:clamp(1.5rem,4vw,2rem)}
+.badge-state{margin-left:auto;font-size:.82rem;color:var(--muted)}
+.badge-state.won{color:var(--good);font-weight:700}
+.learn{max-width:64ch;display:grid;gap:10px;margin:8px 0 18px}
+.learn ul{margin:0;padding-left:1.2em;display:grid;gap:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.panel h3{font-size:1.05rem;margin-bottom:8px}
+.panel .hint{color:var(--muted);font-size:.88rem}
+pre.code{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;margin:8px 0;line-height:1.5}
+pre.code .ln{display:block;padding:0 6px;border-radius:4px;transition:background .2s}
+pre.code .ln.hot{background:var(--copper-soft);box-shadow:inset 3px 0 0 var(--copper)}
+pre.code .ln.dim{opacity:.45}
+.k-id{color:var(--c-id);font-weight:600}.k-prop{color:var(--c-prop);font-weight:600}.k-val{color:var(--c-val);font-weight:600}
+.cmt{color:var(--muted);font-style:italic}
+
+/* Checks */
+.checks{margin-top:18px;display:grid;gap:14px}
+.checks > h3{font-size:1.1rem;display:flex;gap:8px;align-items:center}
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:10px;min-width:0}
+.q .stem{font-weight:700}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--paper)}
+.opt:hover:not(:disabled){border-color:var(--pcb)}
+.opt.right{background:var(--good-soft);border-color:var(--good)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad);text-decoration:line-through}
+.opt:disabled{cursor:default}
+.fb{font-size:.92rem;padding:8px 12px;border-radius:8px}
+.fb.ok{background:var(--good-soft);color:var(--ink);border-left:4px solid var(--good)}
+.fb.no{background:var(--bad-soft);color:var(--ink);border-left:4px solid var(--bad)}
+
+/* Chips / small controls */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font-weight:700}
+.chip:disabled{opacity:.35;cursor:default}
+.chip.primary{background:var(--pcb);color:var(--paper);border-color:var(--pcb)}
+.slot-row{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;padding:8px;border:2px dashed var(--line);border-radius:8px;margin:8px 0}
+.slot-row .chip{background:var(--pcb-soft)}
+label.field{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
+select,input[type=text],input[type=number]{font:inherit;font-size:.95rem;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;width:100%}
+input[type=range]{width:100%;accent-color:var(--pcb)}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.out{font-family:var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 12px;overflow-wrap:anywhere}
+
+/* Phone mock */
+.phone{width:min(100%,230px);margin:10px auto 0;border:3px solid var(--ink);border-radius:22px;padding:18px 14px;background:#ffffff;color:#13231C;display:grid;gap:12px;justify-items:center;min-height:260px;align-content:start}
+.phone .lbl{font-family:var(--body);font-weight:700;padding:4px 8px;border-radius:4px;transition:all .25s;text-align:center}
+.phone .btn{padding:8px 18px;border-radius:6px;background:#1C6FD1;color:#ffffff;font-weight:700;transition:all .25s;border:0}
+.phone .pic{width:120px;height:80px;border-radius:6px;display:grid;place-items:center;font-family:var(--mono);font-size:.75rem;transition:all .25s}
+
+/* Cycle + microbit svg text */
+svg text{font-family:var(--body)}
+.svgbox{overflow-x:auto}
+.cyc-node{cursor:pointer}
+.cyc-node:focus-visible rect{stroke:var(--c-id);stroke-width:4}
+.mb-part{cursor:pointer}
+.mb-part:hover .hl,.mb-part.sel .hl{stroke:var(--led);stroke-width:3}
+.io-tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.78rem;font-weight:700}
+.io-in{background:var(--pcb-soft);color:var(--pcb)}.io-out{background:var(--copper-soft);color:var(--copper)}
+
+/* Sorter */
+.sort-card{font-family:var(--mono);font-size:.9rem;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-wrap:anywhere}
+.progress-dots{display:flex;gap:6px}
+.progress-dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.progress-dots i.ok{background:var(--good)}.progress-dots i.no{background:var(--bad)}
+
+/* Game */
+section.game{padding-block:40px 60px;border-top:1px solid var(--line)}
+.arena{background:var(--card);border:2px solid var(--pcb);border-radius:14px;padding:18px;display:grid;gap:14px;min-width:0}
+.arena-top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
+.hearts{display:flex;gap:4px}
+.hearts svg{width:22px;height:22px}
+.timer{flex:1 1 160px;height:8px;border-radius:4px;background:var(--pcb-soft);overflow:hidden}
+.timer i{display:block;height:100%;background:var(--copper);width:100%}
+.mult{font-family:var(--display);font-weight:800;color:var(--led)}
+.bigstart{display:grid;gap:12px;justify-items:start}
+.bigstart h3{font-size:1.4rem}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;width:100%}
+.rules div{background:var(--paper);border-radius:8px;padding:10px 12px;font-size:.9rem}
+.rules b{display:block;font-family:var(--display)}
+.summary{display:grid;gap:12px}
+.summary .nums{display:flex;flex-wrap:wrap;gap:22px}
+.summary .nums div{display:grid}
+.summary .nums b{font-family:var(--display);font-size:2rem;font-variant-numeric:tabular-nums}
+.summary .nums span{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}
+.missed{display:grid;gap:8px}
+.missed div{border-left:4px solid var(--bad);background:var(--paper);padding:8px 12px;border-radius:0 8px 8px 0;font-size:.92rem}
+.board{display:grid;gap:4px;font-variant-numeric:tabular-nums;font-size:.92rem}
+.toast{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-weight:700;transform:translateY(140%);transition:transform .3s;z-index:20;max-width:calc(100% - 32px)}
+.toast.show{transform:none}
+footer{padding-block:24px 40px;color:var(--muted);font-size:.85rem}
+footer button{background:none;border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:.85rem}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div class="hud" role="status" aria-live="polite">
+  <div class="wrap">
+    <div class="brand">Unit 1 Review Lab</div>
+    <div class="stat"><span>Level</span><b id="hudLevel">1</b></div>
+    <div class="xpbar" aria-label="Progress to next level"><i id="hudBar"></i></div>
+    <div class="stat"><span>XP</span><b id="hudXp">0</b></div>
+    <div class="stat"><span>Badges</span><div class="ledrow" id="hudLeds" aria-label="Stations completed"></div></div>
+  </div>
+</div>
+
+<main>
+<header class="intro wrap">
+  <div class="eyebrow">CS Fundamentals · Midterm review</div>
+  <h1>Creating Apps with Devices</h1>
+  <p>Work through the six stations. Each one has a quick refresher, something to try, and a few check questions. A correct first try earns 10 XP, and finishing every check in a station lights up one LED. When you're ready, take on Debug Dash at the bottom.</p>
+  <nav class="stations" id="nav"></nav>
+</header>
+
+<!-- STATION 1 -->
+<section class="station wrap" id="s1">
+  <div class="st-head"><span class="lesson">Lessons 0A–0B</span><h2>The problem solving process</h2><span class="badge-state" data-badge="s1"></span></div>
+  <div class="learn">
+    <p>Programmers solve problems in four steps, and they repeat them until the solution works. Click each step on the diagram to review it.</p>
+    <ul>
+      <li><b>Decomposition</b> means splitting a big problem into smaller parts you can solve one at a time.</li>
+      <li>The process is a <b>loop</b>. Reflecting often sends you back to an earlier step.</li>
+    </ul>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <h3>The cycle</h3>
+      <div class="svgbox">
+      <svg id="cycle" viewBox="0 0 360 300" width="100%" role="group" aria-label="Problem solving cycle">
+        <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+        <path d="M215 52 Q 290 60 298 112" fill="none" stroke="var(--muted)" stroke-width="2" marker-end="url(#arr)"/>
+        <path d="M298 188 Q 290 240 215 248" fill="none" stroke="var(--muted)" stroke-width="2" marker-end="url(#arr)"/>
+        <path d="M145 248 Q 70 240 62 188" fill="none" stroke="var(--muted)" stroke-width="2" marker-end="url(#arr)"/>
+        <path d="M62 112 Q 70 60 145 52" fill="none" stroke="var(--muted)" stroke-width="2" marker-end="url(#arr)"/>
+        <text x="180" y="146" text-anchor="middle" font-size="13" fill="var(--muted)">repeat until</text>
+        <text x="180" y="164" text-anchor="middle" font-size="13" fill="var(--muted)">it works</text>
+      </svg>
+      </div>
+      <div class="out" id="cycleInfo" style="font-family:var(--body)">Define: figure out exactly what the problem is and what a good solution must do.</div>
+    </div>
+    <div class="panel">
+      <h3>Put the steps in order</h3>
+      <p class="hint">Click the steps in the order they happen.</p>
+      <div class="slot-row" id="orderSlots" aria-label="Your order"></div>
+      <div class="chips" id="orderBank"></div>
+      <div id="orderFb" style="margin-top:10px"></div>
+    </div>
+  </div>
+  <div class="checks" data-checks="s1"></div>
+</section>
+
+<!-- STATION 2 -->
+<section class="station wrap" id="s2">
+  <div class="st-head"><span class="lesson">Lesson 0C</span><h2>Debugging: three kinds of errors</h2><span class="badge-state" data-badge="s2"></span></div>
+  <div class="learn">
+    <ul>
+      <li><b>Syntax error:</b> the code breaks the rules of the language, like a missing <code>)</code>, <code>}</code> or quote. The program won't run.</li>
+      <li><b>Run-time error:</b> the program starts, but crashes or shows an error when it reaches a bad line, like using an id that doesn't exist.</li>
+      <li><b>Logic error:</b> the program runs with no error message but does the wrong thing. These are the hardest to find.</li>
+      <li><b>Rubber duck debugging:</b> explain your code line by line, out loud. Saying what each line does helps you notice where it differs from what you meant.</li>
+    </ul>
+  </div>
+  <div class="panel">
+    <h3>Error sorter</h3>
+    <p class="hint">Read each bug report and sort it into the right bin.</p>
+    <div class="progress-dots" id="sortDots" style="margin:10px 0"></div>
+    <div class="sort-card" id="sortCard"></div>
+    <div class="chips" id="sortBtns" style="margin-top:10px">
+      <button class="chip" data-bin="syntax">Syntax</button>
+      <button class="chip" data-bin="runtime">Run-time</button>
+      <button class="chip" data-bin="logic">Logic</button>
+    </div>
+    <div id="sortFb" style="margin-top:10px"></div>
+  </div>
+  <div class="checks" data-checks="s2"></div>
+</section>
+
+<!-- STATION 3 -->
+<section class="station wrap" id="s3">
+  <div class="st-head"><span class="lesson">Lesson 1</span><h2>Names, comments and version history</h2><span class="badge-state" data-badge="s3"></span></div>
+  <div class="learn">
+    <ul>
+      <li><b>Good names</b> describe what something is or does. <code>redButton</code> tells you more than <code>button1</code>.</li>
+      <li><b>camelCase:</b> start lowercase, run the words together, and capitalize each new word, as in <code>scoreLabel</code> or <code>playAgainButton</code>.</li>
+      <li><b>Comments</b> (<code>// like this</code>) explain code to people. The computer skips them.</li>
+      <li><b>Version history</b> saves earlier copies, so you can go back to one that worked.</li>
+    </ul>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <h3>camelCase maker</h3>
+      <label class="field" for="camelIn">Describe the element in plain words
+        <input type="text" id="camelIn" value="play again button" autocomplete="off">
+      </label>
+      <p class="hint" style="margin-top:10px">camelCase id</p>
+      <div class="out" id="camelOut"></div>
+    </div>
+    <div class="panel">
+      <h3>Rate the name</h3>
+      <p class="hint">Is this a good id for the slider that sets the volume?</p>
+      <div class="chips" id="nameRate" style="margin-top:10px"></div>
+      <div id="nameFb" style="margin-top:10px"></div>
+    </div>
+  </div>
+  <div class="checks" data-checks="s3"></div>
+</section>
+
+<!-- STATION 4 -->
+<section class="station wrap" id="s4">
+  <div class="st-head"><span class="lesson">Lessons 1, 4</span><h2>Design mode, Code mode and setProperty</h2><span class="badge-state" data-badge="s4"></span></div>
+  <div class="learn">
+    <ul>
+      <li><b>Design mode:</b> drag elements onto the screen, give them ids, and set how they look when the app starts.</li>
+      <li><b>Code mode:</b> write instructions that run, such as changing elements when an event happens.</li>
+      <li><code>setText(id, text)</code> replaces the text shown in an element.</li>
+      <li><code>setProperty(<span class="k-id">id</span>, <span class="k-prop">property</span>, <span class="k-val">value</span>)</code> changes one property of one element. The order always goes: which element, what to change, the new value.</li>
+    </ul>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <h3>Build a setProperty call</h3>
+      <div class="controls">
+        <label class="field" for="spId">id<select id="spId"></select></label>
+        <label class="field" for="spProp">property<select id="spProp"></select></label>
+        <label class="field" for="spVal">value<select id="spVal"></select></label>
+      </div>
+      <pre class="code" id="spCode"></pre>
+      <div class="chips"><button class="chip primary" id="spRun">Run line</button><button class="chip" id="spReset">Reset app</button></div>
+    </div>
+    <div class="panel">
+      <h3>The app screen</h3>
+      <div class="phone" id="phone">
+        <div class="lbl" id="ph-titleLabel" style="color:#13231C;font-size:20px;background:transparent">Pet Picker</div>
+        <div class="pic" id="ph-petImage" style="background:#E1EEE8">cat.png</div>
+        <button class="btn" id="ph-goButton" style="background:#1C6FD1;color:#ffffff" tabindex="-1">Go</button>
+      </div>
+    </div>
+  </div>
+  <div class="checks" data-checks="s4"></div>
+</section>
+
+<!-- STATION 5 -->
+<section class="station wrap" id="s5">
+  <div class="st-head"><span class="lesson">Lessons 2, 3, 5</span><h2>The micro:bit and board events</h2><span class="badge-state" data-badge="s5"></span></div>
+  <div class="learn">
+    <ul>
+      <li>An <b>input</b> collects information (buttons, sensors). An <b>output</b> shows or plays something (LEDs, speaker).</li>
+      <li><code>onEvent(id, "click", ...)</code> listens to elements on the <b>app screen</b>. <code>onBoardEvent(buttonA, "down", ...)</code> listens to <b>hardware on the board</b>.</li>
+      <li>An event handler's code runs <b>every time</b> its event happens, and not before.</li>
+      <li>Good <b>physical design</b> starts from the user: how they hold the device, what they can reach and see.</li>
+    </ul>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <h3>Explore the board</h3>
+      <p class="hint">Click a part. Pressing button A or B also fires its board event.</p>
+      <div class="svgbox">
+      <svg id="mb" viewBox="0 0 340 250" width="100%" role="group" aria-label="micro:bit board">
+        <rect x="10" y="10" width="320" height="200" rx="18" fill="var(--pcb)"/>
+        <g class="mb-part" data-part="leds" tabindex="0" role="button" aria-label="LED screen">
+          <rect class="hl" x="110" y="45" width="120" height="120" rx="6" fill="none" stroke="transparent"/>
+          <g id="ledgrid"></g>
+        </g>
+        <g class="mb-part" data-part="A" tabindex="0" role="button" aria-label="Button A">
+          <rect class="hl" x="30" y="78" width="56" height="56" rx="8" fill="#20332B" stroke="transparent"/>
+          <circle id="btnA" cx="58" cy="106" r="15" fill="#E9EEEC"/>
+          <text x="58" y="152" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">A</text>
+        </g>
+        <g class="mb-part" data-part="B" tabindex="0" role="button" aria-label="Button B">
+          <rect class="hl" x="254" y="78" width="56" height="56" rx="8" fill="#20332B" stroke="transparent"/>
+          <circle id="btnB" cx="282" cy="106" r="15" fill="#E9EEEC"/>
+          <text x="282" y="152" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">B</text>
+        </g>
+        <g class="mb-part" data-part="accel" tabindex="0" role="button" aria-label="Accelerometer chip">
+          <rect class="hl" x="248" y="22" width="40" height="26" rx="3" fill="#1A1F1D" stroke="transparent"/>
+          <text x="268" y="39" text-anchor="middle" font-size="8" fill="#CFD8D3">ACCEL</text>
+        </g>
+        <g class="mb-part" data-part="speaker" tabindex="0" role="button" aria-label="Speaker">
+          <circle class="hl" cx="70" cy="34" r="14" fill="#1A1F1D" stroke="transparent"/>
+          <circle cx="70" cy="34" r="6" fill="#3A433F"/>
+        </g>
+        <g fill="#D9A15B">
+          <rect x="20" y="210" width="300" height="10" fill="#C08A4A"/>
+          <rect x="30" y="210" width="26" height="30" rx="3"/><rect x="104" y="210" width="26" height="30" rx="3"/><rect x="178" y="210" width="26" height="30" rx="3"/><rect x="252" y="210" width="26" height="30" rx="3"/>
+        </g>
+      </svg>
+      </div>
+      <div class="out" id="mbInfo" style="font-family:var(--body)">Click any part of the board.</div>
+    </div>
+    <div class="panel">
+      <h3>The code that's running</h3>
+<pre class="code" id="evCode"><span class="ln" data-l="0">var presses = 0;</span><span class="ln" data-l="1">onBoardEvent(buttonA, "down", function(event) {</span><span class="ln" data-l="2">  presses = presses + 1;</span><span class="ln" data-l="3">  setText("countLabel", presses);</span><span class="ln" data-l="4">});</span><span class="ln" data-l="5">onBoardEvent(buttonB, "down", function(event) {</span><span class="ln" data-l="6">  presses = 0;</span><span class="ln" data-l="7">  setText("countLabel", "reset");</span><span class="ln" data-l="8">});</span></pre>
+      <p class="hint">countLabel on the app screen:</p>
+      <div class="out" id="countLabel" style="font-size:1.3rem;text-align:center">0</div>
+    </div>
+  </div>
+  <div class="checks" data-checks="s5"></div>
+</section>
+
+<!-- STATION 6 -->
+<section class="station wrap" id="s6">
+  <div class="st-head"><span class="lesson">Lessons 6–9</span><h2>Variables, if statements and screen inputs</h2><span class="badge-state" data-badge="s6"></span></div>
+  <div class="learn">
+    <ul>
+      <li>A <b>global</b> variable is declared outside every function. It keeps its value between events.</li>
+      <li>A <b>local</b> variable is declared inside a function. It is created fresh every time the function runs.</li>
+      <li>In an <code>if / else if / else</code> chain, the computer checks from the top and runs <b>only the first</b> branch that is true.</li>
+      <li><code>getText(id)</code> returns text, so <code>+</code> joins it like words. <code>getNumber(id)</code> returns a number you can do math with.</li>
+    </ul>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <h3>Local or global?</h3>
+      <div class="chips" id="scopeToggle"><button class="chip primary" data-scope="local">Declared inside</button><button class="chip" data-scope="global">Declared outside</button></div>
+      <pre class="code" id="scopeCode"></pre>
+      <div class="chips"><button class="chip primary" id="scopeClick">Click upButton</button><span class="out" id="scopeOut" style="flex:1">countLabel: 0</span></div>
+    </div>
+    <div class="panel">
+      <h3>Trace the if statement</h3>
+      <label class="field" for="lightSl">light = <b id="lightVal" style="color:var(--ink)">120</b>
+        <input type="range" id="lightSl" min="0" max="255" value="120">
+      </label>
+<pre class="code" id="ifCode"><span class="ln" data-b="0">if (light &gt; 170) {</span><span class="ln" data-b="0">  setText("modeLabel", "Sunny");</span><span class="ln" data-b="1">} else if (light &gt; 60) {</span><span class="ln" data-b="1">  setText("modeLabel", "Cloudy");</span><span class="ln" data-b="2">} else {</span><span class="ln" data-b="2">  setText("modeLabel", "Night");</span><span class="ln" data-b="x">}</span></pre>
+      <div class="out" id="ifOut">modeLabel: Cloudy</div>
+    </div>
+    <div class="panel">
+      <h3>getText vs getNumber</h3>
+      <label class="field" for="gtIn">Type a number into <code>qtyInput</code>
+        <input type="text" id="gtIn" value="4" inputmode="numeric" autocomplete="off">
+      </label>
+      <p class="hint" style="margin-top:10px"><code>getText("qtyInput") + 1</code></p>
+      <div class="out" id="gtText"></div>
+      <p class="hint" style="margin-top:8px"><code>getNumber("qtyInput") + 1</code></p>
+      <div class="out" id="gtNum"></div>
+    </div>
+  </div>
+  <div class="checks" data-checks="s6"></div>
+</section>
+
+<!-- GAME -->
+<section class="game wrap" id="game">
+  <div class="st-head"><span class="lesson">All lessons</span><h2>Debug Dash</h2></div>
+  <div class="arena" id="arena"></div>
+</section>
+</main>
+
+<footer class="wrap">
+  <p>Practice questions are different from the midterm. Your XP and badges are saved in this browser only. <button id="resetAll">Reset my progress</button></p>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- state ---------- */
+const KEY = 'unit1-review-v1';
+let S = {xp:0, done:{}, solved:{}, best:0};
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+
+const STATIONS = [
+  {id:'s1', name:'Problem solving'}, {id:'s2', name:'Debugging'}, {id:'s3', name:'Names & comments'},
+  {id:'s4', name:'App Lab'}, {id:'s5', name:'micro:bit events'}, {id:'s6', name:'Variables & inputs'}
+];
+
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('show'),2200); }
+function addXp(n, msg){
+  const before = Math.floor(S.xp/100);
+  S.xp += n; save(); renderHud();
+  if (Math.floor(S.xp/100) > before) toast('Level up! You reached level ' + (Math.floor(S.xp/100)+1));
+  else if (msg) toast(msg);
+}
+function renderHud(){
+  $('#hudXp').textContent = S.xp;
+  $('#hudLevel').textContent = Math.floor(S.xp/100)+1;
+  $('#hudBar').style.width = (S.xp%100) + '%';
+  $('#hudLeds').innerHTML = STATIONS.map(s => `<i class="${S.done[s.id]?'on':''}" title="${s.name}"></i>`).join('');
+  $('#nav').innerHTML = STATIONS.map(s => `<a href="#${s.id}" class="${S.done[s.id]?'done':''}"><span class="dot"></span>${s.name}</a>`).join('') + '<a href="#game" class="game">Play Debug Dash</a>';
+  $$('[data-badge]').forEach(el => { const d = S.done[el.dataset.badge]; el.textContent = d ? 'Station complete' : 'Finish every check to light this LED'; el.classList.toggle('won', !!d); });
+}
+
+/* ---------- station checks ---------- */
+// Each station's "tasks" = its MC checks + any activity ids. Station is done when all are solved.
+const CHECKS = {
+  s1: [
+    {q:'A student builds the first version of their app and tests whether each button works. Which step is this?', o:['Define','Prepare','Try','Reflect'], a:2, why:'Building and testing a solution is Try.'},
+    {q:'Which question belongs in the Define step?', o:['Which materials should I use?','What exactly needs to be solved, and how will I know it worked?','Did my solution work?','Which plan should I pick?'], a:1, why:'Define is about understanding the problem and the goal.'},
+    {q:'A team must make a school event app. They split it into a schedule screen, a map screen, and a reminder feature. What strategy is this?', o:['Decomposition','Debugging','Version control','Reflection'], a:0, why:'Splitting a big problem into smaller parts is decomposition.'}
+  ],
+  s2: [
+    {q:'Which bug is the hardest to find, because there is no error message?', o:['Syntax error','Run-time error','Logic error','They are all equally easy'], a:2, why:'Logic errors run without complaint, so you have to notice the wrong result yourself.'},
+    {q:'Why does explaining your code to a rubber duck help?', o:['It checks spelling for you','Saying each step out loud makes you compare what the code does with what you meant','It speeds up the program','It saves a new version'], a:1, why:'Explaining forces you to slow down and check every line.'}
+  ],
+  s3: [
+    {q:'Which comment is most helpful?', code:'var lives = 3;', o:['// variable','// lives','// The player starts with 3 lives; lose one per wrong answer','// var lives = 3;'], a:2, why:'A helpful comment says what the code is for, not just repeats it.'},
+    {q:'Your app worked yesterday, but today\'s changes broke it. What is the quickest safe fix?', o:['Rename every element','Restore yesterday\'s version from version history','Delete all comments','Start a new project'], a:1, why:'Version history lets you return to a working copy.'}
+  ],
+  s4: [
+    {q:'Which line makes the text in titleLabel size 30?', o:['setProperty("font-size", "titleLabel", 30);','setProperty("titleLabel", 30, "font-size");','setProperty("titleLabel", "font-size", 30);','setText("titleLabel", 30);'], a:2, why:'The order is id, property, value.'},
+    {q:'You want a button to turn red when it is clicked. Where do you make this happen?', o:['Design mode, by setting its color to red','Code mode, with setProperty inside an onEvent handler','Design mode, by renaming it redButton','Either one, they do the same thing'], a:1, why:'Changes that happen while the app runs, in response to an event, are written in Code mode.'},
+    {q:'What does the label show after this runs?', code:'setText("msg", "Ready");\nsetText("msg", "Set");\nsetText("msg", "Go!");', o:['Ready','ReadySetGo!','Go!','Ready Set Go! on three lines'], a:2, why:'Each setText replaces the text, so the last one wins.'}
+  ],
+  s5: [
+    {q:'Which is an input on the micro:bit?', o:['The LED screen','The speaker','The accelerometer','The app label'], a:2, why:'The accelerometer senses movement, so it collects information.'},
+    {q:'When does this code run?', code:'onBoardEvent(buttonB, "down", function(event) {\n  setText("msg", "Hi");\n});', o:['Once, when the app starts','Every time button B is pressed down','Only the first time button B is pressed','When the user clicks msg'], a:1, why:'Handlers run every time their event happens.'},
+    {q:'A designer makes a device for kids with small hands. What should guide where the buttons go?', o:['Which variable names are shortest','How kids will hold the device and what they can reach','How many lines of code it takes','What color the board is'], a:1, why:'Physical design starts from how the user interacts with the device.'}
+  ],
+  s6: [
+    {q:'A user types 6 in an input. What does this show?', code:'var n = getText("numInput");\nsetText("out", n + 2);', o:['8','62','n2','An error'], a:1, why:'getText returns "6" as text, so + joins it with 2.'},
+    {q:'What does the label show?', code:'var score = 85;\nif (score >= 90) {\n  setText("grade", "A");\n} else if (score >= 80) {\n  setText("grade", "B");\n} else {\n  setText("grade", "C");\n}', o:['A','B','C','B and C'], a:1, why:'85 fails the first test and passes the second, and only that branch runs.'},
+    {q:'Where should you declare a variable that must remember a total across many button clicks?', o:['Inside the click handler','Outside all functions, as a global variable','Inside an if statement','In a comment'], a:1, why:'A global variable keeps its value between events.'}
+  ]
+};
+const ACTIVITIES = {s1:['order'], s2:['sorter'], s3:['rate'], s4:[], s5:['pressA','pressB'], s6:[]};
+
+function codeBlock(code){ return `<pre class="code">${esc(code)}</pre>`; }
+
+function mountChecks(){
+  $$('[data-checks]').forEach(box => {
+    const sid = box.dataset.checks;
+    let html = '<h3>Check for understanding</h3>';
+    CHECKS[sid].forEach((c,i) => {
+      const key = sid+'-'+i;
+      html += `<div class="q" data-key="${key}"><div class="stem">${i+1}. ${esc(c.q)}</div>${c.code?codeBlock(c.code):''}<div class="opts">${c.o.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join('')}</div><div class="fbbox"></div></div>`;
+    });
+    box.innerHTML = html;
+    CHECKS[sid].forEach((c,i) => {
+      const key = sid+'-'+i, el = $(`[data-key="${key}"]`, box);
+      let tries = 0;
+      const lock = () => { $$('.opt', el).forEach((b,j)=>{ b.disabled = true; if (j===c.a) b.classList.add('right'); }); $('.fbbox', el).innerHTML = `<div class="fb ok">Correct. ${esc(c.why)}</div>`; };
+      if (S.solved[key]) lock();
+      $$('.opt', el).forEach(b => b.addEventListener('click', () => {
+        const j = +b.dataset.j;
+        if (j === c.a){
+          lock();
+          if (!S.solved[key]){ S.solved[key] = true; if (tries===0) addXp(10, '+10 XP'); else save(); checkStation(sid); }
+        } else {
+          tries++; b.classList.add('wrong'); b.disabled = true;
+          $('.fbbox', el).innerHTML = `<div class="fb no">Not quite. Look back at the notes above and try again.</div>`;
+        }
+      }));
+    });
+  });
+}
+function solveActivity(sid, act, xp){
+  const key = sid+'-'+act;
+  if (S.solved[key]) return;
+  S.solved[key] = true;
+  if (xp) addXp(xp, '+'+xp+' XP'); else save();
+  checkStation(sid);
+}
+function checkStation(sid){
+  if (S.done[sid]) return;
+  const all = CHECKS[sid].every((_,i)=>S.solved[sid+'-'+i]) && ACTIVITIES[sid].every(a=>S.solved[sid+'-'+a]);
+  if (all){ S.done[sid] = true; save(); renderHud(); const n = Object.keys(S.done).length; setTimeout(()=>toast(`Station complete! ${n} of 6 LEDs lit`), 900); }
+}
+
+/* ---------- S1: cycle + order ---------- */
+const STEPS = [
+  {n:'Define', d:'Define: figure out exactly what the problem is and what a good solution must do.', x:180, y:52},
+  {n:'Prepare', d:'Prepare: brainstorm possible solutions, compare them, choose a plan, and gather what you need.', x:298, y:150},
+  {n:'Try', d:'Try: build your solution and test it.', x:180, y:248},
+  {n:'Reflect', d:'Reflect: did it work? What would you change? Go back to an earlier step if needed.', x:62, y:150}
+];
+(function(){
+  const svg = $('#cycle');
+  STEPS.forEach((s,i) => {
+    const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.setAttribute('class','cyc-node'); g.setAttribute('tabindex','0'); g.setAttribute('role','button'); g.setAttribute('aria-label', s.n);
+    g.innerHTML = `<rect x="${s.x-46}" y="${s.y-22}" width="92" height="44" rx="10" fill="${i===0?'var(--pcb)':'var(--card)'}" stroke="var(--pcb)" stroke-width="2"/><text x="${s.x}" y="${s.y+6}" text-anchor="middle" font-size="16" font-weight="700" fill="${i===0?'var(--paper)':'var(--ink)'}">${s.n}</text>`;
+    const pick = () => {
+      $$('.cyc-node', svg).forEach((n,k) => { n.querySelector('rect').setAttribute('fill', k===i?'var(--pcb)':'var(--card)'); n.querySelector('text').setAttribute('fill', k===i?'var(--paper)':'var(--ink)'); });
+      $('#cycleInfo').textContent = s.d;
+    };
+    g.addEventListener('click', pick); g.addEventListener('keydown', e => { if (e.key==='Enter'||e.key===' '){ e.preventDefault(); pick(); } });
+    svg.appendChild(g);
+  });
+  const order = ['Define','Prepare','Try','Reflect'];
+  let picked = [];
+  const shuffled = ['Try','Reflect','Define','Prepare'];
+  function draw(){
+    $('#orderSlots').innerHTML = picked.map(p=>`<span class="chip">${p}</span>`).join('') || '<span class="hint">Your order shows here</span>';
+    $('#orderBank').innerHTML = shuffled.map(s=>`<button class="chip" data-s="${s}" ${picked.includes(s)?'disabled':''}>${s}</button>`).join('') + `<button class="chip" id="orderClear">Clear</button>`;
+    $$('#orderBank [data-s]').forEach(b => b.onclick = () => { picked.push(b.dataset.s); draw(); if (picked.length===4) grade(); });
+    $('#orderClear').onclick = () => { picked = []; $('#orderFb').innerHTML=''; draw(); };
+  }
+  function grade(){
+    const ok = picked.every((p,i)=>p===order[i]);
+    $('#orderFb').innerHTML = ok ? '<div class="fb ok">Correct: Define, Prepare, Try, Reflect.</div>' : '<div class="fb no">Not yet. Hint: you have to understand the problem before you plan. Click Clear and try again.</div>';
+    if (ok) solveActivity('s1','order',10);
+  }
+  if (S.solved['s1-order']) { picked = order.slice(); draw(); grade(); } else draw();
+})();
+
+/* ---------- S2: sorter ---------- */
+(function(){
+  const CARDS = [
+    {t:'if (lives > 0 {\n  setText("msg", "Keep going");\n}', note:'The editor shows a red mark and the app will not start.', b:'syntax', why:'The ( after if is never closed, which breaks the rules of JavaScript.'},
+    {t:'setText("timerLbl", 30);', note:'The app opens fine. When this line runs, an error says the element "timerLbl" was not found. Its real id is timerLabel.', b:'runtime', why:'The program started, then failed while running.'},
+    {t:'var area = width + height;', note:'The rectangle area calculator runs, but 3 by 4 gives 7 instead of 12.', b:'logic', why:'It runs without errors but uses + where it needs *.'},
+    {t:'setText("msg", "Hello);', note:'The app will not run at all.', b:'syntax', why:'The closing quote is missing.'},
+    {t:'if (score > 10) {\n  setText("msg", "You lose");\n}', note:'No errors, but players with high scores are told they lost.', b:'logic', why:'The code runs; the message is just wrong for the condition.'}
+  ];
+  let i = 0, results = [];
+  function draw(){
+    $('#sortDots').innerHTML = CARDS.map((_,k)=>`<i class="${results[k]===true?'ok':results[k]===false?'no':''}"></i>`).join('');
+    if (i >= CARDS.length){
+      const score = results.filter(Boolean).length;
+      $('#sortCard').innerHTML = `<b style="font-family:var(--body)">You sorted ${score} of ${CARDS.length} correctly.</b>`;
+      $$('#sortBtns .chip').forEach(b=>b.disabled=true);
+      $('#sortFb').innerHTML = score===CARDS.length ? '<div class="fb ok">Perfect sort.</div>' : '<div class="fb no">Review the three error types above. <button class="chip" id="sortAgain">Sort again</button></div>';
+      if (score===CARDS.length) solveActivity('s2','sorter',15);
+      const again = $('#sortAgain'); if (again) again.onclick = () => { i=0; results=[]; $('#sortFb').innerHTML=''; $$('#sortBtns .chip').forEach(b=>b.disabled=false); draw(); };
+      return;
+    }
+    const c = CARDS[i];
+    $('#sortCard').innerHTML = `<div>${esc(c.t).replace(/\n/g,'<br>')}</div><div style="font-family:var(--body);margin-top:8px;color:var(--muted)">${esc(c.note)}</div>`;
+  }
+  $$('#sortBtns .chip').forEach(b => b.addEventListener('click', () => {
+    if (i >= CARDS.length) return;
+    const c = CARDS[i], ok = b.dataset.bin === c.b;
+    results[i] = ok;
+    $('#sortFb').innerHTML = `<div class="fb ${ok?'ok':'no'}">${ok?'Correct.':'That one is a '+(c.b==='runtime'?'run-time':c.b)+' error.'} ${esc(c.why)}</div>`;
+    i++; setTimeout(draw, ok ? 700 : 1600);
+  }));
+  if (S.solved['s2-sorter']) { results = CARDS.map(()=>true); i = CARDS.length; }
+  draw();
+})();
+
+/* ---------- S3: camelCase + rate ---------- */
+(function(){
+  const camel = s => s.trim().replace(/[^a-zA-Z0-9 ]/g,' ').split(/\s+/).filter(Boolean).map((w,i)=> i===0 ? w.toLowerCase() : w[0].toUpperCase()+w.slice(1).toLowerCase()).join('');
+  const upd = () => { const v = camel($('#camelIn').value); $('#camelOut').textContent = v || '(type some words)'; };
+  $('#camelIn').addEventListener('input', upd); upd();
+  const NAMES = [
+    {n:'slider1', ok:false, why:'It says what kind of element it is, but not what it does.'},
+    {n:'VolumeSlider', ok:false, why:'Close, but camelCase starts with a lowercase letter.'},
+    {n:'volumeSlider', ok:true, why:'Descriptive and in camelCase.'},
+    {n:'volume slider', ok:false, why:'Ids can\'t contain spaces.'}
+  ];
+  $('#nameRate').innerHTML = NAMES.map((x,k)=>`<button class="chip" data-k="${k}"><code>${x.n}</code></button>`).join('');
+  $$('#nameRate .chip').forEach(b => b.onclick = () => {
+    const x = NAMES[+b.dataset.k];
+    $('#nameFb').innerHTML = `<div class="fb ${x.ok?'ok':'no'}"><code>${x.n}</code>: ${x.ok?'Best choice. ':''}${esc(x.why)}</div>`;
+    if (x.ok) solveActivity('s3','rate',5);
+  });
+})();
+
+/* ---------- S4: setProperty builder ---------- */
+(function(){
+  const PROPS = {
+    titleLabel: {'text-color':['"red"','"blue"','"green"'], 'font-size':['14','20','32'], 'background-color':['"yellow"','"pink"','"white"']},
+    goButton: {'background-color':['"red"','"green"','"purple"'], 'text-color':['"white"','"black"','"yellow"'], 'font-size':['12','16','24']},
+    petImage: {'image':['"dog.png"','"cat.png"','"fish.png"']}
+  };
+  const CSS = {red:'#D6342A',blue:'#1C6FD1',green:'#1C8448',yellow:'#F7D84A',pink:'#F4B3C8',white:'#ffffff',purple:'#7A3FB0',black:'#13231C'};
+  const PIC = {'dog.png':'#F3DDBF','cat.png':'#E1EEE8','fish.png':'#CFE6F7'};
+  const fill = (sel, arr) => { sel.innerHTML = arr.map(v=>`<option>${esc(v)}</option>`).join(''); };
+  fill($('#spId'), Object.keys(PROPS));
+  const upProp = () => { fill($('#spProp'), Object.keys(PROPS[$('#spId').value])); upVal(); };
+  const upVal = () => { fill($('#spVal'), PROPS[$('#spId').value][$('#spProp').value]); upCode(); };
+  const upCode = () => { $('#spCode').innerHTML = `setProperty(<span class="k-id">"${$('#spId').value}"</span>, <span class="k-prop">"${$('#spProp').value}"</span>, <span class="k-val">${esc($('#spVal').value)}</span>);`; };
+  $('#spId').onchange = upProp; $('#spProp').onchange = upVal; $('#spVal').onchange = upCode;
+  upProp();
+  const initial = {};
+  ['titleLabel','petImage','goButton'].forEach(id => { const el=$('#ph-'+id); initial[id] = {style: el.getAttribute('style'), text: el.textContent}; });
+  let runs = 0;
+  $('#spRun').onclick = () => {
+    const id=$('#spId').value, p=$('#spProp').value, raw=$('#spVal').value.replace(/"/g,''), el=$('#ph-'+id);
+    if (p==='text-color') el.style.color = CSS[raw];
+    if (p==='background-color') el.style.background = CSS[raw];
+    if (p==='font-size') el.style.fontSize = raw+'px';
+    if (p==='image'){ el.textContent = raw; el.style.background = PIC[raw]; }
+    el.animate && el.animate([{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:250});
+    runs++; if (runs===3) toast('Nice experimenting');
+  };
+  $('#spReset').onclick = () => { Object.keys(initial).forEach(id => { const el=$('#ph-'+id); el.setAttribute('style', initial[id].style); el.textContent = initial[id].text; }); };
+})();
+
+/* ---------- S5: micro:bit ---------- */
+(function(){
+  const grid = $('#ledgrid');
+  let h = '';
+  for (let r=0;r<5;r++) for (let c=0;c<5;c++) h += `<rect id="led${r}${c}" x="${122+c*21}" y="${57+r*21}" width="12" height="12" rx="2" fill="#2F4A40"/>`;
+  grid.innerHTML = h;
+  const HEART = ['01010','11111','11111','01110','00100'], CLEAR=['00000','00000','00000','00000','00000'];
+  const DIGITS = {0:['01110','10010','10010','10010','01110'],1:['00100','01100','00100','00100','01110'],2:['11100','00010','01100','10000','11110'],3:['11110','00010','00100','10010','01100'],4:['00110','01010','10010','11111','00010'],5:['11111','10000','11110','00001','11110'],6:['00010','00100','01110','10001','01110'],7:['11111','00010','00100','01000','10000'],8:['01110','10001','01110','10001','01110'],9:['01110','10001','01111','00100','01000']};
+  const show = pat => { for (let r=0;r<5;r++) for (let c=0;c<5;c++) $('#led'+r+c).setAttribute('fill', pat[r][c]==='1' ? 'var(--led)' : '#2F4A40'); };
+  const INFO = {
+    leds:'<span class="io-tag io-out">Output</span> The 5×5 LED screen shows pictures, numbers and scrolling text.',
+    A:'<span class="io-tag io-in">Input</span> Button A. Pressing it fires the board event <code>onBoardEvent(buttonA, "down", ...)</code>.',
+    B:'<span class="io-tag io-in">Input</span> Button B. Pressing it fires <code>onBoardEvent(buttonB, "down", ...)</code>.',
+    accel:'<span class="io-tag io-in">Input</span> The accelerometer senses tilting and shaking.',
+    speaker:'<span class="io-tag io-out">Output</span> The speaker plays sounds.'
+  };
+  let presses = 0;
+  const hot = lines => { $$('#evCode .ln').forEach(l => { const n=+l.dataset.l; l.classList.toggle('hot', lines.includes(n)); l.classList.toggle('dim', lines.length && !lines.includes(n)); }); clearTimeout(hot.t); hot.t = setTimeout(()=>$$('#evCode .ln').forEach(l=>l.classList.remove('hot','dim')), 1400); };
+  const press = btn => { const c=$('#btn'+btn); c.setAttribute('r','12'); setTimeout(()=>c.setAttribute('r','15'),150); };
+  function choose(part, el){
+    $$('.mb-part').forEach(p=>p.classList.toggle('sel', p===el));
+    $('#mbInfo').innerHTML = INFO[part];
+    if (part==='A'){ press('A'); presses++; $('#countLabel').textContent = presses; hot([1,2,3,4]); show(DIGITS[presses%10]); solveActivity('s5','pressA',0); }
+    if (part==='B'){ press('B'); presses=0; $('#countLabel').textContent = 'reset'; hot([5,6,7,8]); show(CLEAR); solveActivity('s5','pressB',0); }
+    if (part==='leds'){ show(HEART); }
+  }
+  $$('.mb-part').forEach(el => {
+    el.addEventListener('click', () => choose(el.dataset.part, el));
+    el.addEventListener('keydown', e => { if (e.key==='Enter'||e.key===' '){ e.preventDefault(); choose(el.dataset.part, el); } });
+  });
+  show(HEART);
+})();
+
+/* ---------- S6: scope, if, getText ---------- */
+(function(){
+  let scope = 'local', globalCount = 0;
+  const CODE = {
+    local:'onEvent("upButton", "click", function() {\n  var count = 0;      // local: made fresh every click\n  count = count + 1;\n  setText("countLabel", count);\n});',
+    global:'var count = 0;        // global: made once\nonEvent("upButton", "click", function() {\n  count = count + 1;\n  setText("countLabel", count);\n});'
+  };
+  const draw = () => { $('#scopeCode').innerHTML = esc(CODE[scope]).replace(/(\/\/.*)/g,'<span class="cmt">$1</span>'); $$('#scopeToggle .chip').forEach(b=>b.classList.toggle('primary', b.dataset.scope===scope)); };
+  $$('#scopeToggle .chip').forEach(b => b.onclick = () => { scope = b.dataset.scope; globalCount = 0; $('#scopeOut').textContent='countLabel: 0'; draw(); });
+  $('#scopeClick').onclick = () => { const v = scope==='local' ? 1 : ++globalCount; $('#scopeOut').textContent = 'countLabel: ' + v; };
+  draw();
+  const ifUpd = () => {
+    const v = +$('#lightSl').value; $('#lightVal').textContent = v;
+    const b = v>170 ? 0 : v>60 ? 1 : 2;
+    $$('#ifCode .ln').forEach(l => { const d=l.dataset.b; l.classList.toggle('hot', d==String(b)); l.classList.toggle('dim', d!=='x' && d!=String(b)); });
+    $('#ifOut').textContent = 'modeLabel: ' + ['Sunny','Cloudy','Night'][b];
+  };
+  $('#lightSl').addEventListener('input', ifUpd); ifUpd();
+  const gt = () => {
+    const raw = $('#gtIn').value;
+    $('#gtText').textContent = JSON.stringify(raw + 1) + '   (text joined)';
+    const n = Number(raw);
+    $('#gtNum').textContent = raw.trim()==='' || isNaN(n) ? 'Type a number to see the result' : (n + 1) + '   (math)';
+  };
+  $('#gtIn').addEventListener('input', gt); gt();
+})();
+
+/* ---------- GAME: Debug Dash ---------- */
+const POOL = [
+  {t:'Process', q:'After testing, a student notices the text is too small and plans to make it larger next time. Which step?', o:['Define','Prepare','Try','Reflect'], a:3, why:'Looking back and deciding what to change is Reflect.'},
+  {t:'Process', q:'Turning "build a quiz app" into screens, scoring, and feedback is an example of…', o:['Debugging','Decomposition','Version control','A logic error'], a:1, why:'Breaking a problem into parts is decomposition.'},
+  {t:'Process', q:'A team compares three sketches and chooses one to build. Which step?', o:['Define','Prepare','Try','Reflect'], a:1, why:'Choosing a plan is Prepare.'},
+  {t:'Debugging', q:'What kind of error?', code:'onEvent("goBtn", "click", function() {\n  setText("msg", "Go");\n);', o:['Syntax','Run-time','Logic','No error'], a:0, why:'The function\'s } is missing, which breaks the language rules.'},
+  {t:'Debugging', q:'A quiz app says "Correct!" for every answer, even wrong ones. No error appears. What kind of error?', o:['Syntax','Run-time','Logic','Naming'], a:2, why:'It runs but does the wrong thing.'},
+  {t:'Debugging', q:'The app starts, but clicking Next shows "element not found: nxtScreen". What kind of error?', o:['Syntax','Run-time','Logic','No error'], a:1, why:'The failure happens while the program is running.'},
+  {t:'Naming', q:'Which id follows camelCase?', o:['SoundSlider','sound_slider','soundSlider','soundslider'], a:2, why:'Lowercase first word, capital on each new word.'},
+  {t:'Naming', q:'A button starts the game. Which id is best?', o:['button3','startButton','b','thing'], a:1, why:'It describes what the button does.'},
+  {t:'Naming', q:'What does the computer do with a line that starts with // ?', o:['Runs it first','Skips it','Shows it on screen','Saves a version'], a:1, why:'It is a comment for people, so the computer ignores it.'},
+  {t:'App Lab', q:'What does this line do?', code:'setProperty("scoreLabel", "text-color", "red");', o:['Makes scoreLabel\'s text red','Makes the screen red','Renames scoreLabel to red','Changes the text to the word red'], a:0, why:'id = scoreLabel, property = text-color, value = red.'},
+  {t:'App Lab', q:'You drag a label onto the screen and set its starting font. Which mode is that?', o:['Design mode','Code mode','Debug mode','Board mode'], a:0, why:'Layout and starting properties are set in Design mode.'},
+  {t:'App Lab', q:'What does the label show?', code:'setText("out", "Score: " + 5);', o:['Score: + 5','Score: 5','5','Score:'], a:1, why:'The text and the number are joined into "Score: 5".'},
+  {t:'App Lab', q:'What must be true for this handler to run?', code:'onEvent("helpBtn", "click", function() { ... });', o:['Button A is pressed','An element with id helpBtn exists and the user clicks it','The app has just started','helpBtn is a variable'], a:1, why:'onEvent listens for a click on that screen element.'},
+  {t:'micro:bit', q:'Which is an output on the micro:bit?', o:['Button A','The light sensor','The LED screen','The accelerometer'], a:2, why:'The LED screen shows information.'},
+  {t:'micro:bit', q:'Which code runs when button B is pressed down?', o:['onEvent("buttonB", "click", ...)','onBoardEvent(buttonB, "down", ...)','setProperty(buttonB, "down")','onBoardEvent(buttonA, "down", ...)'], a:1, why:'Board hardware uses onBoardEvent.'},
+  {t:'micro:bit', q:'Code written outside every event handler runs…', o:['Each time a button is pressed','Once, when the program starts','Never','Only after an error'], a:1, why:'Only code inside handlers waits for events.'},
+  {t:'Variables', q:'What is x at the end?', code:'var x = 4;\nx = x * 2;\nx = x - 3;', o:['4','5','8','11'], a:1, why:'4 × 2 = 8, then 8 − 3 = 5.'},
+  {t:'Variables', q:'The user clicks plusButton 3 times. What does the label show?', code:'var total = 0;\nonEvent("plusButton", "click", function() {\n  total = total + 2;\n  setText("totalLabel", total);\n});', o:['2','3','6','0'], a:2, why:'total is global, so it keeps growing: 2, 4, 6.'},
+  {t:'If', q:'lives is 0. What shows?', code:'if (lives > 0) {\n  setText("msg", "Keep going");\n} else {\n  setText("msg", "Game over");\n}', o:['Keep going','Game over','Both','Nothing'], a:1, why:'0 > 0 is false, so the else branch runs.'},
+  {t:'If', q:'temp is 90. What shows?', code:'if (temp > 50) {\n  setText("msg", "Warm");\n} else if (temp > 80) {\n  setText("msg", "Hot");\n}', o:['Warm','Hot','Warm then Hot','Nothing'], a:0, why:'The first true test wins. 90 > 50 is checked first.'},
+  {t:'Inputs', q:'The user types 3 in both boxes. What shows?', code:'var a = getNumber("in1");\nvar b = getNumber("in2");\nsetText("out", a + b);', o:['33','6','a + b','An error'], a:1, why:'getNumber returns numbers, so + adds.'},
+  {t:'Inputs', q:'The user types 7. What shows?', code:'setText("out", getText("in") + 2);', o:['9','72','7 + 2','2'], a:1, why:'getText returns "7" as text, so + joins it.'},
+  {t:'Variables', q:'What does presses = presses + 1 do?', o:['Checks if presses equals presses + 1','Adds 1 to the value stored in presses','Creates a new variable','Nothing, it is always false'], a:1, why:'It takes the old value, adds 1, and stores it back.'},
+  {t:'Naming', q:'Why save versions as you build?', o:['To make the app faster','So you can go back to a working copy if something breaks','To add comments','To rename elements'], a:1, why:'Version history protects working code.'}
+];
+const ROUND = 12, TIME = 20;
+const heartSvg = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.6.7-1.4 2.2-2.6 4.3-2.6 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="${on?'var(--led)':'var(--line)'}"/></svg>`;
+let G = null, timerId = null;
+
+function gameIntro(){
+  $('#arena').innerHTML = `<div class="bigstart">
+    <h3>${ROUND} questions. 3 lives. ${TIME} seconds each.</h3>
+    <div class="rules">
+      <div><b>Streak bonus</b>Each correct answer in a row raises your multiplier, up to ×3.</div>
+      <div><b>Lives</b>A wrong answer or running out of time costs one heart.</div>
+      <div><b>Review</b>At the end you'll see every question you missed, with the reason.</div>
+    </div>
+    <p class="hint">Your best score: <b style="color:var(--ink)">${S.best}</b></p>
+    <button class="chip primary" id="gStart">Start Debug Dash</button></div>`;
+  $('#gStart').onclick = startGame;
+}
+function startGame(){
+  const qs = POOL.slice().sort(()=>Math.random()-0.5).slice(0, ROUND);
+  G = {qs, i:0, lives:3, score:0, streak:0, best:0, right:0, missed:[]};
+  nextQ();
+}
+function nextQ(){
+  if (G.i >= G.qs.length || G.lives <= 0) return endGame();
+  const q = G.qs[G.i], mult = Math.min(3, 1 + Math.floor(G.streak/2));
+  $('#arena').innerHTML = `<div class="arena-top">
+      <div class="hearts" aria-label="${G.lives} lives">${[0,1,2].map(k=>heartSvg(k<G.lives)).join('')}</div>
+      <div class="stat"><span>Q</span><b>${G.i+1}/${G.qs.length}</b></div>
+      <div class="stat"><span>Score</span><b>${G.score}</b></div>
+      <div class="mult" aria-label="multiplier">×${mult}</div>
+      <div class="timer"><i id="tbar"></i></div>
+    </div>
+    <div class="q" style="border:0;padding:0"><div class="eyebrow">${esc(q.t)}</div><div class="stem">${esc(q.q)}</div>${q.code?codeBlock(q.code):''}
+    <div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join('')}</div><div id="gfb"></div></div>`;
+  let left = TIME * 10;
+  clearInterval(timerId);
+  timerId = setInterval(() => { left--; const b=$('#tbar'); if (b) b.style.width = (left/(TIME*10)*100)+'%'; if (left<=0){ clearInterval(timerId); answer(-1); } }, 100);
+  $$('#arena .opt').forEach(b => b.onclick = () => answer(+b.dataset.j));
+}
+function answer(j){
+  clearInterval(timerId);
+  const q = G.qs[G.i], ok = j === q.a, mult = Math.min(3, 1 + Math.floor(G.streak/2));
+  $$('#arena .opt').forEach((b,k) => { b.disabled = true; if (k===q.a) b.classList.add('right'); if (k===j && !ok) b.classList.add('wrong'); });
+  if (ok){ const pts = 10*mult; G.score += pts; G.streak++; G.right++; G.best = Math.max(G.best, G.streak); $('#gfb').innerHTML = `<div class="fb ok">+${pts}. ${esc(q.why)}</div>`; }
+  else { G.lives--; G.streak = 0; G.missed.push(q); $('#gfb').innerHTML = `<div class="fb no">${j<0?'Time\'s up. ':''}${esc(q.why)}</div>`; }
+  G.i++;
+  const nb = document.createElement('button'); nb.className='chip primary'; nb.style.marginTop='10px';
+  nb.textContent = (G.i>=G.qs.length || G.lives<=0) ? 'See results' : 'Next question';
+  nb.onclick = nextQ; $('#gfb').appendChild(nb); nb.focus();
+}
+function endGame(){
+  clearInterval(timerId);
+  const newBest = G.score > S.best;
+  if (newBest) S.best = G.score;
+  const earned = Math.round(G.score/2);
+  addXp(earned, '+'+earned+' XP from Debug Dash');
+  const rank = G.right>=11?'Bug Exterminator':G.right>=8?'Senior Debugger':G.right>=5?'Junior Debugger':'Rubber Duck in Training';
+  $('#arena').innerHTML = `<div class="summary">
+    <div class="eyebrow">${G.lives<=0?'Out of lives':'Round complete'}</div>
+    <h3 style="font-size:1.5rem">${rank}</h3>
+    <div class="nums">
+      <div><b>${G.score}</b><span>Score${newBest?' · new best':''}</span></div>
+      <div><b>${G.right}/${G.i}</b><span>Correct</span></div>
+      <div><b>${G.best}</b><span>Best streak</span></div>
+      <div><b>+${earned}</b><span>XP earned</span></div>
+    </div>
+    ${G.missed.length?`<h3>Review what you missed</h3><div class="missed">${G.missed.map(q=>`<div><b>${esc(q.q)}</b>${q.code?codeBlock(q.code):''}<br>Answer: ${esc(q.o[q.a])}. ${esc(q.why)}</div>`).join('')}</div>`:'<p>No misses. You\'re ready for the midterm.</p>'}
+    <div class="chips"><button class="chip primary" id="gAgain">Play again</button></div></div>`;
+  $('#gAgain').onclick = startGame;
+}
+
+$('#resetAll').onclick = () => {
+  if ($('#resetAll').dataset.arm){ S = {xp:0, done:{}, solved:{}, best:0}; save(); location.reload(); }
+  else { $('#resetAll').dataset.arm = '1'; $('#resetAll').textContent = 'Click again to confirm reset'; }
+};
+
+renderHud(); mountChecks(); gameIntro();
+})();
+</script>
+</body>
+</html>

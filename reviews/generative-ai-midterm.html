@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generative AI Midterm Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a lab notebook. Narrow reading column, each topic = explain → interact → check. Teal = model/AI, amber = "pay attention here". */
+:root{
+  --paper:#f3f5f8; --card:#ffffff; --ink:#172033; --muted:#58637a; --line:#d5dbe5;
+  --accent:#0d7480; --accent-soft:#d9f0f1; --signal:#c98a00; --signal-soft:#fbefd2;
+  --good:#1d7f47; --good-soft:#dff3e7; --bad:#b83a26; --bad-soft:#f9e1dc;
+  --font-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0e131b; --card:#161d29; --ink:#e6ebf2; --muted:#9ba7b9; --line:#2a3445;
+    --accent:#45c3cb; --accent-soft:#143338; --signal:#f0b52b; --signal-soft:#3a2e12;
+    --good:#4fc47f; --good-soft:#15301f; --bad:#f0745e; --bad-soft:#3a1c17;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0e131b; --card:#161d29; --ink:#e6ebf2; --muted:#9ba7b9; --line:#2a3445;
+  --accent:#45c3cb; --accent-soft:#143338; --signal:#f0b52b; --signal-soft:#3a2e12;
+  --good:#4fc47f; --good-soft:#15301f; --bad:#f0745e; --bad-soft:#3a1c17;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.6}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(2rem,5vw,3rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.75rem;font-weight:800;letter-spacing:-.01em}
+h3{font-size:1.1rem;font-weight:600}
+p{margin:0}
+a{color:var(--accent)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--signal);outline-offset:2px;border-radius:6px}
+.mono{font-family:var(--font-mono);font-size:.9em}
+
+header.top{padding:40px 16px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+.top .wrap{display:grid;gap:12px}
+.kicker{font-family:var(--font-mono);font-size:.8rem;color:var(--accent);text-transform:uppercase;letter-spacing:.08em}
+.top p.lead{color:var(--muted);max-width:62ch}
+.progress{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:.95rem;color:var(--muted)}
+.meter{flex:1;min-width:160px;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.meter span{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+
+nav.toc{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:thin}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink);font-size:.88rem;padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);white-space:nowrap}
+nav.toc a.game{background:var(--accent);color:var(--card);border-color:var(--accent);font-weight:700}
+
+main{padding:24px 0 80px}
+section.topic{padding:40px 0;border-bottom:1px solid var(--line);display:grid;gap:18px}
+.tag{font-family:var(--font-mono);font-size:.78rem;color:var(--muted)}
+.tag b{color:var(--accent)}
+.prose{display:grid;gap:12px;max-width:66ch}
+.keys{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.keys li{padding-left:14px;border-left:3px solid var(--accent)}
+.keys b{color:var(--ink)}
+.vocab{display:flex;flex-wrap:wrap;gap:6px}
+.vocab span{font-size:.82rem;font-family:var(--font-mono);background:var(--accent-soft);color:var(--ink);padding:2px 8px;border-radius:6px}
+
+.fig{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px}
+.fig .cap{font-size:.9rem;color:var(--muted)}
+.fig svg{width:100%;height:auto;display:block}
+.scroll{overflow-x:auto}
+.illus{font-family:var(--font-mono);font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--card);padding:7px 14px;border-radius:10px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.on{background:var(--accent);color:var(--card);border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--card);border-color:var(--accent);font-weight:700}
+label.ctl{display:grid;grid-template-columns:130px 1fr 44px;gap:10px;align-items:center;font-size:.92rem}
+input[type=range]{accent-color:var(--accent);width:100%}
+
+/* SVG roles */
+.s-box{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.s-box-a{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.s-box-s{fill:var(--signal-soft);stroke:var(--signal);stroke-width:1.5}
+.s-t{fill:var(--ink);font-family:var(--font-body);font-size:14px}
+.s-tb{fill:var(--ink);font-family:var(--font-display);font-weight:800;font-size:16px}
+.s-tm{fill:var(--muted);font-family:var(--font-body);font-size:12.5px}
+.s-arrow{stroke:var(--muted);stroke-width:2;fill:none}
+.s-grid{stroke:var(--line);stroke-width:1}
+
+/* Bars */
+.bars{display:grid;gap:7px}
+.bar{display:grid;grid-template-columns:110px 1fr 52px;gap:10px;align-items:center;font-size:.92rem}
+.bar .track{height:18px;background:var(--paper);border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+.bar .fill{height:100%;background:var(--accent);transition:width .35s}
+.bar .val{font-variant-numeric:tabular-nums;text-align:right;font-family:var(--font-mono);font-size:.85rem}
+.bar.top .fill{background:var(--signal)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:30px}
+.chips span{font-family:var(--font-mono);font-size:.85rem;padding:3px 9px;border-radius:7px;background:var(--accent-soft)}
+.botsay{border-left:4px solid var(--accent);background:var(--paper);padding:10px 14px;border-radius:0 10px 10px 0;font-size:.95rem}
+.botsay b{font-family:var(--font-mono);font-size:.78rem;color:var(--accent);display:block}
+
+/* Attention */
+.sent{display:flex;flex-wrap:wrap;gap:6px;font-size:1.15rem}
+.sent span{padding:4px 8px;border-radius:8px;border:1px solid transparent;transition:background .3s}
+.sent span.focus{border-color:var(--signal);font-weight:700;background:var(--signal-soft)}
+.sent span sub{font-family:var(--font-mono);font-size:.62rem;color:var(--muted);margin-left:3px}
+
+/* Prompt anatomy */
+.prompt{font-family:var(--font-mono);font-size:.9rem;line-height:1.9;background:var(--paper);padding:14px;border-radius:10px;border:1px solid var(--line)}
+.prompt mark{background:none;color:var(--ink);border-bottom:3px solid;padding:1px 2px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.85rem}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+.fixer{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.fixer button{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;cursor:pointer;display:grid;gap:4px}
+.fixer button .sol{display:none;color:var(--accent);font-weight:700;font-size:.92rem}
+.fixer button.open{border-color:var(--accent);background:var(--accent-soft)}
+.fixer button.open .sol{display:block}
+.fixer .prob{font-size:.93rem}
+
+.mcard{border:2px solid var(--ink);border-radius:12px;padding:16px;display:grid;gap:8px;font-size:.92rem;background:var(--card)}
+.mcard h3{border-bottom:2px solid var(--ink);padding-bottom:6px}
+.mcard dl{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;margin:0}
+.mcard dt{font-weight:700}
+.mcard dd{margin:0}
+
+/* MC questions */
+.cfu{background:var(--card);border:1px dashed var(--accent);border-radius:14px;padding:18px;display:grid;gap:16px}
+.cfu > h3{color:var(--accent)}
+.q{display:grid;gap:8px}
+.q .stem{font-weight:700}
+.opts{display:grid;gap:6px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:9px 12px;cursor:pointer;display:flex;gap:10px;align-items:flex-start}
+.opt:hover:not([disabled]){border-color:var(--accent)}
+.opt .l{font-family:var(--font-mono);font-weight:600;color:var(--muted);flex:none}
+.opt.right{background:var(--good-soft);border-color:var(--good)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.opt[disabled]{cursor:default}
+.why{font-size:.93rem;padding:8px 12px;border-radius:8px;background:var(--paper);display:none}
+.why.show{display:block}
+.why b.ok{color:var(--good)} .why b.no{color:var(--bad)}
+
+/* Game */
+#game{padding-top:48px}
+.arena{background:var(--card);border:2px solid var(--accent);border-radius:18px;padding:22px;display:grid;gap:16px;min-height:380px}
+.hud{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:.92rem}
+.hud .score{font-size:1.4rem;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
+.hearts{display:flex;gap:4px}
+.hearts svg{width:22px;height:22px}
+.timer{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.timer span{display:block;height:100%;background:var(--signal);width:100%}
+.streak{color:var(--signal);font-weight:600}
+.gq{font-size:1.2rem;font-weight:700;font-family:var(--font-display)}
+.splash{display:grid;gap:14px;justify-items:start}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;width:100%}
+.stat div{background:var(--paper);border-radius:10px;padding:12px}
+.stat b{display:block;font-size:1.6rem;font-family:var(--font-display);font-variant-numeric:tabular-nums}
+.missed{display:grid;gap:10px;width:100%}
+.missed div{border-left:4px solid var(--bad);background:var(--paper);padding:8px 12px;border-radius:0 8px 8px 0;font-size:.93rem}
+.toast{font-family:var(--font-mono);font-size:.9rem;min-height:1.4em}
+.toast.ok{color:var(--good)} .toast.no{color:var(--bad)}
+footer{color:var(--muted);font-size:.85rem;padding:24px 0 48px}
+@media (max-width:520px){
+  label.ctl{grid-template-columns:96px 1fr 40px}
+  .bar{grid-template-columns:84px 1fr 46px}
+  .mcard dl{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="kicker">Code.org · Exploring Generative AI · Units 1 &amp; 2</div>
+    <h1>Generative AI Midterm Review</h1>
+    <p class="lead">Nine topics. For each one, read the idea, play with the model, then answer the check for understanding. Finish with Prompt Sprint, a timed game with all-new questions.</p>
+    <div class="progress"><span id="progText">0 of 20 checks answered correctly</span><div class="meter"><span id="progBar"></span></div></div>
+  </div>
+</header>
+<nav class="toc" aria-label="Topics">
+  <div class="wrap">
+    <a href="#ispo">1 · ISPO</a><a href="#data">2 · Data &amp; bias</a><a href="#embed">3 · Embeddings</a><a href="#nn">4 · Neural nets</a><a href="#attn">5 · Attention</a><a href="#prob">6 · Probability &amp; temperature</a><a href="#halluc">7 · Hallucinations &amp; audits</a><a href="#sysprompt">8 · System prompts</a><a href="#retrieval">9 · Retrieval &amp; model cards</a><a href="#game" class="game">Play Prompt Sprint</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 ISPO -->
+<section class="topic" id="ispo">
+  <div class="tag"><b>Topic 1</b> · Unit 1, Lessons 1–2</div>
+  <h2>How a chatbot works: Input, Storage, Processing, Output</h2>
+  <div class="prose">
+    <p>Every generative AI model can be described with four stages. Knowing which stage you are talking about helps you explain what the model can and cannot do.</p>
+    <ul class="keys">
+      <li><b>Input:</b> the training data (huge amounts of text) plus the prompt you type.</li>
+      <li><b>Storage:</b> what the model learned, kept as numbers. Word meanings are stored as embeddings.</li>
+      <li><b>Processing:</b> a neural network uses weights and attention to combine meanings with context.</li>
+      <li><b>Output:</b> the model predicts the next word (token) again and again, using probabilities.</li>
+    </ul>
+    <p>A chatbot does not "know" or "understand" like a person. It is very good at predicting text that fits the patterns it learned.</p>
+  </div>
+  <div class="fig">
+    <div class="scroll"><svg viewBox="0 0 820 230" role="img" aria-label="Flow diagram: Input to Storage to Processing to Output">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+      <g>
+        <rect class="s-box-a" x="10" y="30" width="175" height="150" rx="12"/>
+        <text class="s-tb" x="26" y="60">INPUT</text>
+        <text class="s-t" x="26" y="88">Training data:</text><text class="s-tm" x="26" y="106">books, websites, articles</text>
+        <text class="s-t" x="26" y="134">Your prompt:</text><text class="s-tm" x="26" y="152">"Write a haiku about rain"</text>
+      </g>
+      <path class="s-arrow" d="M188 105 H 218" marker-end="url(#ah)"/>
+      <g>
+        <rect class="s-box-a" x="222" y="30" width="175" height="150" rx="12"/>
+        <text class="s-tb" x="238" y="60">STORAGE</text>
+        <text class="s-t" x="238" y="88">Embeddings</text><text class="s-tm" x="238" y="106">rain → [0.82, −0.14, 0.57…]</text>
+        <text class="s-tm" x="238" y="134">Similar words get</text><text class="s-tm" x="238" y="152">similar number lists</text>
+      </g>
+      <path class="s-arrow" d="M400 105 H 430" marker-end="url(#ah)"/>
+      <g>
+        <rect class="s-box-a" x="434" y="30" width="175" height="150" rx="12"/>
+        <text class="s-tb" x="450" y="60">PROCESSING</text>
+        <text class="s-t" x="450" y="88">Neural network</text><text class="s-tm" x="450" y="106">weights + hidden layers</text>
+        <text class="s-t" x="450" y="134">Attention</text><text class="s-tm" x="450" y="152">context updates meaning</text>
+      </g>
+      <path class="s-arrow" d="M612 105 H 642" marker-end="url(#ah)"/>
+      <g>
+        <rect class="s-box-s" x="646" y="30" width="165" height="150" rx="12"/>
+        <text class="s-tb" x="662" y="60">OUTPUT</text>
+        <text class="s-t" x="662" y="88">Next-token</text><text class="s-t" x="662" y="106">prediction</text>
+        <text class="s-tm" x="662" y="134">"Soft rain taps" → 62%</text><text class="s-tm" x="662" y="152">repeat, word by word</text>
+      </g>
+      <path class="s-arrow" d="M728 184 C 728 220, 520 222, 520 186" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+      <text class="s-tm" x="560" y="222">each new word feeds back in</text>
+    </svg></div>
+    <p class="cap">The loop at the end matters: the model writes one token, adds it to the text, and predicts again.</p>
+  </div>
+  <div class="cfu" data-cfu="ispo"><h3>Check for understanding</h3></div>
+</section>
+
+<!-- 2 Data & bias -->
+<section class="topic" id="data">
+  <div class="tag"><b>Topic 2</b> · Unit 1, Lessons 3–5</div>
+  <h2>Training data and bias</h2>
+  <div class="prose">
+    <p>A model can only learn patterns that appear in its training data. That is why models need enormous datasets, and why the <em>choice</em> of data matters so much.</p>
+    <ul class="keys">
+      <li><b>Bias</b> is a pattern of favoring some information, groups, or outcomes over others.</li>
+      <li>Bias usually sneaks in through the data: what was collected, who wrote it, when, and what was left out.</li>
+      <li>To spot it, ask: <b>Who or what is missing? Who is over-represented? What time period?</b></li>
+      <li>Users can reduce biased output by refining prompts, but they still need to read responses critically.</li>
+    </ul>
+  </div>
+  <div class="fig">
+    <div class="row" role="group" aria-label="Choose a dataset">
+      <button class="btn on" id="dsSkew">Data from top search results</button>
+      <button class="btn" id="dsBal">Curated, balanced data</button>
+    </div>
+    <div class="illus">Example RecipeBot training data · share of recipes by cuisine</div>
+    <div class="bars" id="dsBars"></div>
+    <div class="botsay" id="dsSay"></div>
+    <p class="cap">Switch datasets and read the bot's answer. Nothing about the model changed, only its data.</p>
+  </div>
+  <div class="cfu" data-cfu="data"><h3>Check for understanding</h3></div>
+</section>
+
+<!-- 3 Embeddings -->
+<section class="topic" id="embed">
+  <div class="tag"><b>Topic 3</b> · Unit 1, Lesson 6 (Storage)</div>
+  <h2>Embeddings: words as lists of numbers</h2>
+  <div class="prose">
+    <p>An <b>embedding</b> is a list of numbers that describes a word, a bit like a character's trait scores in the character quiz. Words used in similar ways end up with similar numbers, so they sit <em>close together</em>.</p>
+    <p>Real embeddings have hundreds of numbers. The map below squeezes them into two so you can see the idea.</p>
+  </div>
+  <div class="fig">
+    <div class="illus">Example embedding map · tap a word to find its nearest neighbors</div>
+    <div class="scroll"><svg id="embSvg" viewBox="0 0 640 380" role="img" aria-label="Scatter plot of words grouped by meaning"></svg></div>
+    <div class="botsay" id="embSay"><b>NEAREST NEIGHBORS</b>Tap any word on the map.</div>
+  </div>
+  <div class="cfu" data-cfu="embed"><h3>Check for understanding</h3></div>
+</section>
+
+<!-- 4 Neural nets -->
+<section class="topic" id="nn">
+  <div class="tag"><b>Topic 4</b> · Unit 1, Lessons 7 &amp; 9 (Processing)</div>
+  <h2>Neural networks: weights and hidden layers</h2>
+  <div class="prose">
+    <p>Remember the cafeteria lunch recommender. Inputs flow through <b>hidden layers</b> to an output. Each connection has a <b>weight</b> that sets how much that input matters. Training means adjusting the weights until predictions get better.</p>
+    <ul class="keys">
+      <li><b>Thick line</b> = big weight = strong influence. <b>Dashed line</b> = negative weight (pushes the score down).</li>
+      <li>Hidden nodes combine inputs into bigger ideas, like "hearty meal" or "bold flavor."</li>
+    </ul>
+  </div>
+  <div class="fig">
+    <div class="illus">Example lunch recommender · move the sliders</div>
+    <div style="display:grid;gap:8px">
+      <label class="ctl" for="inHunger">How hungry<input type="range" id="inHunger" min="0" max="1" step="0.05" value="0.8"><span class="mono" id="vHunger"></span></label>
+      <label class="ctl" for="inSpicy">Likes spicy<input type="range" id="inSpicy" min="0" max="1" step="0.05" value="0.3"><span class="mono" id="vSpicy"></span></label>
+      <label class="ctl" for="inVeg">Wants veggies<input type="range" id="inVeg" min="0" max="1" step="0.05" value="0.2"><span class="mono" id="vVeg"></span></label>
+    </div>
+    <div class="scroll"><svg id="nnSvg" viewBox="0 0 640 300" role="img" aria-label="Neural network with three inputs, two hidden nodes and three outputs"></svg></div>
+    <p class="cap">The weights stay fixed here. During training, the computer would nudge each weight up or down after every wrong guess.</p>
+  </div>
+  <div class="cfu" data-cfu="nn"><h3>Check for understanding</h3></div>
+</section>
+
+<!-- 5 Attention -->
+<section class="topic" id="attn">
+  <div class="tag"><b>Topic 5</b> · Unit 1, Lesson 8 (Processing)</div>
+  <h2>Attention: context changes meaning</h2>
+  <div class="prose">
+    <p>Many words have more than one meaning. <b>Attention</b> lets each word look at the other words in the sentence and update its meaning based on context. The words that give the most context get the most attention.</p>
+  </div>
+  <div class="fig">
+    <div class="row" role="group" aria-label="Choose a sentence">
+      <button class="btn on" data-s="0">Sentence A</button>
+      <button class="btn" data-s="1">Sentence B</button>
+      <button class="btn" data-s="2">Sentence C</button>
+    </div>
+    <div class="illus">Example attention from the highlighted word · darker = more attention</div>
+    <div class="sent" id="attnSent"></div>
+    <div class="botsay" id="attnSay"></div>
+  </div>
+  <div class="cfu" data-cfu="attn"><h3>Check for understanding</h3></div>
+</section>
+
+<!-- 6 Probability & temperature -->
+<section class="topic" id="prob">
+  <div class="tag"><b>Topic 6</b> · Unit 1, Lesson 10 + Unit 2, Lesson 2 (Output)</div>
+  <h2>Output, probabilities, and temperature</h2>
+  <div class="prose">
+    <p>The model scores every possible next token and turns the scores into probabilities. Like the class Mad Lib app, popular choices from the training data get the highest probability.</p>
+    <ul class="keys">
+      <li><b>Low temperature</b>: the top choice wins almost every time. Predictable and consistent. Good for facts, rules, and directions.</li>
+      <li><b>High temperature</b>: less likely words get a real chance. More varied and creative, but also more likely to go off track.</li>
+    </ul>
+  </div>
+  <div class="fig">
+    <div class="illus">Example next-token probabilities</div>
+    <p class="mono" style="font-size:1rem">The cat sat on the <span style="color:var(--signal);font-weight:600">___</span></p>
+    <label class="ctl" for="temp">Temperature<input type="range" id="temp" min="0.1" max="2" step="0.1" value="1"><span class="mono" id="vTemp"></span></label>
+    <div class="bars" id="probBars"></div>
+    <div class="row"><button class="btn primary" id="sampleBtn">Generate 10 times</button><span class="cap" id="sampleNote"></span></div>
+    <div class="chips" id="samples" aria-live="polite"></div>
+    <p class="cap">Try temperature 0.1, then 2.0, and generate each time. Count how many different words you get.</p>
+  </div>
+  <div class="cfu" data-cfu="prob"><h3>Check for understanding</h3></div>
+</section>
+
+<!-- 7 Hallucinations & audits -->
+<section class="topic" id="halluc">
+  <div class="tag"><b>Topic 7</b> · Unit 1, Lessons 11–12 + Unit 2, Lesson 2</div>
+  <h2>Hallucinations and AI audits</h2>
+  <div class="prose">
+    <p>A <b>hallucination</b> is confident-sounding information that is false or made up: a fake quote, a study that doesn't exist, a broken link, a wrong score. It happens because the model predicts text that <em>sounds</em> right; it does not check facts against a verified source.</p>
+    <p>An <b>AI audit</b> is a planned, recorded test of a system to look for patterns of problems like bias or inaccuracy. Asking the bot "are you biased?" is not an audit.</p>
+  </div>
+  <div class="fig">
+    <div class="scroll"><svg viewBox="0 0 820 170" role="img" aria-label="Audit cycle: plan, run, record, compare, report">
+      <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+      <g font-size="14">
+        <rect class="s-box-a" x="10" y="20" width="140" height="96" rx="10"/><text class="s-tb" x="24" y="46">1 Plan</text><text class="s-tm" x="24" y="70">Write test prompts</text><text class="s-tm" x="24" y="88">that change one</text><text class="s-tm" x="24" y="106">detail at a time</text>
+        <path class="s-arrow" d="M152 68 H172" marker-end="url(#ah2)"/>
+        <rect class="s-box-a" x="176" y="20" width="140" height="96" rx="10"/><text class="s-tb" x="190" y="46">2 Run</text><text class="s-tm" x="190" y="70">Send every prompt,</text><text class="s-tm" x="190" y="88">several times each</text>
+        <path class="s-arrow" d="M318 68 H338" marker-end="url(#ah2)"/>
+        <rect class="s-box-a" x="342" y="20" width="140" height="96" rx="10"/><text class="s-tb" x="356" y="46">3 Record</text><text class="s-tm" x="356" y="70">Save the exact</text><text class="s-tm" x="356" y="88">responses in a table</text>
+        <path class="s-arrow" d="M484 68 H504" marker-end="url(#ah2)"/>
+        <rect class="s-box-a" x="508" y="20" width="140" height="96" rx="10"/><text class="s-tb" x="522" y="46">4 Compare</text><text class="s-tm" x="522" y="70">Look for patterns,</text><text class="s-tm" x="522" y="88">errors, stereotypes</text>
+        <path class="s-arrow" d="M650 68 H670" marker-end="url(#ah2)"/>
+        <rect class="s-box-s" x="674" y="20" width="136" height="96" rx="10"/><text class="s-tb" x="688" y="46">5 Report</text><text class="s-tm" x="688" y="70">Share findings,</text><text class="s-tm" x="688" y="88">suggest fixes</text>
+        <path class="s-arrow" d="M742 120 C 742 160, 80 160, 80 122" stroke-dasharray="5 4" marker-end="url(#ah2)"/>
+        <text class="s-tm" x="330" y="160">retest after every fix</text>
+      </g>
+    </svg></div>
+    <div class="botsay"><b>TRUST CHECK</b>Before you repeat a chatbot's fact, quote, statistic, or link: find the original source yourself. If you can't find it, treat it as unverified.</div>
+  </div>
+  <div class="cfu" data-cfu="halluc"><h3>Check for understanding</h3></div>
+</section>
+
+<!-- 8 System prompts -->
+<section class="topic" id="sysprompt">
+  <div class="tag"><b>Topic 8</b> · Unit 2, Lessons 3–5</div>
+  <h2>System prompts and prompting techniques</h2>
+  <div class="prose">
+    <p>A <b>system prompt</b> is written by the chatbot's designer. It shapes the bot's behavior for the whole conversation, usually without the user seeing it. A strong system prompt is specific about each of the parts below.</p>
+  </div>
+  <div class="fig">
+    <div class="illus">Anatomy of a strong system prompt</div>
+    <div class="prompt" id="anat">
+      <mark style="border-color:#0d7480">You are a friendly chemistry lab assistant</mark>
+      <mark style="border-color:#7a5bd1">for 9th-grade students.</mark>
+      <mark style="border-color:#c98a00">Use a calm, encouraging tone and short sentences.</mark>
+      <mark style="border-color:#b83a26">Only answer questions about lab safety and today's experiment; for anything else, say you can only help with the lab.</mark>
+      <mark style="border-color:#1d7f47">When a student asks for help: 1) ask what they observed, 2) give one hint, 3) let them try again before explaining.</mark>
+      <mark style="border-color:#5a6b85">Example — Student: "Why did it bubble?" You: "Good observation! What two substances did you mix?"</mark>
+    </div>
+    <div class="legend">
+      <span><i style="background:#0d7480"></i>Role</span><span><i style="background:#7a5bd1"></i>Audience</span><span><i style="background:#c98a00"></i>Tone &amp; style</span><span><i style="background:#b83a26"></i>Scope (limits)</span><span><i style="background:#1d7f47"></i>Chain of reasoning</span><span><i style="background:#5a6b85"></i>Example</span>
+    </div>
+  </div>
+  <div class="fig">
+    <div class="illus">Which tool fixes it? Tap a problem</div>
+    <div class="fixer" id="fixer"></div>
+  </div>
+  <div class="cfu" data-cfu="sysprompt"><h3>Check for understanding</h3></div>
+</section>
+
+<!-- 9 Retrieval & model cards -->
+<section class="topic" id="retrieval">
+  <div class="tag"><b>Topic 9</b> · Unit 2: retrieval and model cards</div>
+  <h2>Retrieval and model cards</h2>
+  <div class="prose">
+    <p><b>Retrieval</b> gives a chatbot specific documents to search when it answers, such as a handbook, a schedule, or a syllabus. The model itself does not change; it just gets the right facts handed to it at answer time. This is the best fix when a bot needs current or local information.</p>
+    <p>A <b>model card</b> is the label on the box. It tells anyone deciding whether to use the model what it is for, what it is good at, and where it fails.</p>
+  </div>
+  <div class="fig">
+    <div class="scroll"><svg viewBox="0 0 820 190" role="img" aria-label="Retrieval flow: question, search documents, relevant passage, model, answer">
+      <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+      <rect class="s-box" x="10" y="45" width="140" height="90" rx="10"/><text class="s-tb" x="24" y="72">Question</text><text class="s-tm" x="24" y="96">"When is the</text><text class="s-tm" x="24" y="114">next home game?"</text>
+      <path class="s-arrow" d="M152 90 H172" marker-end="url(#ah3)"/>
+      <rect class="s-box-s" x="176" y="45" width="140" height="90" rx="10"/><text class="s-tb" x="190" y="72">Search docs</text><text class="s-tm" x="190" y="96">Team schedule</text><text class="s-tm" x="190" y="114">2026–27 season</text>
+      <path class="s-arrow" d="M318 90 H338" marker-end="url(#ah3)"/>
+      <rect class="s-box-s" x="342" y="45" width="140" height="90" rx="10"/><text class="s-tb" x="356" y="72">Passage found</text><text class="s-tm" x="356" y="96">"Fri Nov 20, home</text><text class="s-tm" x="356" y="114">vs. Central, 7 pm"</text>
+      <path class="s-arrow" d="M484 90 H504" marker-end="url(#ah3)"/>
+      <rect class="s-box-a" x="508" y="45" width="140" height="90" rx="10"/><text class="s-tb" x="522" y="72">Model</text><text class="s-tm" x="522" y="96">question +</text><text class="s-tm" x="522" y="114">passage together</text>
+      <path class="s-arrow" d="M650 90 H670" marker-end="url(#ah3)"/>
+      <rect class="s-box" x="674" y="45" width="136" height="90" rx="10"/><text class="s-tb" x="688" y="72">Answer</text><text class="s-tm" x="688" y="96">grounded in the</text><text class="s-tm" x="688" y="114">real schedule</text>
+      <text class="s-tm" x="176" y="165">Without retrieval, the model can only guess from old training patterns, a common cause of hallucinations.</text>
+    </svg></div>
+  </div>
+  <div class="mcard" aria-label="Sample model card">
+    <h3>Model card · LabBuddy chatbot (example)</h3>
+    <dl>
+      <dt>Intended use</dt><dd>Lab-safety help for 9th-grade chemistry students during class.</dd>
+      <dt>Not intended for</dt><dd>Medical advice, homework answers, topics outside chemistry lab.</dd>
+      <dt>How it was built</dt><dd>General language model + system prompt + retrieval from the school's lab-safety guide.</dd>
+      <dt>Known limitations</dt><dd>May hallucinate chemical facts not in the guide. Not tested with non-English speakers.</dd>
+      <dt>Testing done</dt><dd>120 test prompts, including attempts to get off-topic or unsafe answers.</dd>
+      <dt>Settings</dt><dd>Low temperature for consistent safety answers.</dd>
+    </dl>
+  </div>
+  <div class="cfu" data-cfu="retrieval"><h3>Check for understanding</h3></div>
+</section>
+
+<!-- GAME -->
+<section class="topic" id="game">
+  <div class="tag"><b>Practice game</b> · all-new questions, 15 per round</div>
+  <h2>Prompt Sprint</h2>
+  <div class="prose"><p>20 seconds per question and 3 lives. Faster answers earn more points, and a streak of 3 or more doubles your points. Every round draws a new mix from the question bank.</p></div>
+  <div class="arena" id="arena" aria-live="polite"></div>
+</section>
+
+<footer>Review built for Code.org's <em>Exploring Generative AI</em> course. Charts and maps marked "example" are simplified illustrations of the ideas, not real model data.</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+const $ = (s, r=document) => r.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+const L = "ABCD";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function svgEl(tag, attrs, parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k, attrs[k]); if(parent) parent.appendChild(e); return e; }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+
+/* ---------- Checks for understanding (new questions, not on the midterm) ---------- */
+const CFU = {
+ ispo:[
+  {q:"The model is choosing its next word from a list of likely options. Which ISPO stage is this?", c:["Input","Storage","Processing","Output"], a:3, w:"Picking the next token from probabilities is the Output stage."},
+  {q:"A neural network is combining word meanings with the context of the sentence. Which stage is this?", c:["Input","Storage","Processing","Output"], a:2, w:"Weights, hidden layers, and attention all do their work in Processing."}
+ ],
+ data:[
+  {q:"A homework-help bot was trained mostly on college textbooks. Which problem is most likely for middle school users?", c:["It will refuse to answer math questions","Its explanations may be too advanced or use unfamiliar vocabulary","It will only answer in other languages","It will run more slowly"], a:1, w:"The data's audience shapes the output. College-level data produces college-level explanations."},
+  {q:"Which question is most useful when checking a dataset for bias?", c:["How many files are in the dataset?","Which voices, places, or time periods are missing or underrepresented?","How fast can the data be downloaded?","Is the data stored in the cloud?"], a:1, w:"Bias usually comes from who or what is missing or over-represented in the data."}
+ ],
+ embed:[
+  {q:"On an embedding map, \"truck\" sits right next to \"car\" and \"bus.\" What does that tell you?", c:["The words are spelled similarly","The model learned they are used in similar contexts","The words are all the same length","The words were added to the dataset at the same time"], a:1, w:"Closeness in embedding space reflects similar usage and meaning, not spelling."},
+  {q:"In the character quiz, each character was described by trait scores. How is that like an embedding?", c:["Both describe something with a list of numbers that can be compared","Both store pictures of the character","Both are written by the user","Both decide the temperature setting"], a:0, w:"An embedding is a list of numbers describing a word's features, so words can be compared mathematically."}
+ ],
+ nn:[
+  {q:"In the lunch network, the weight from \"Likes spicy\" to \"Bold flavor\" is increased. What happens?", c:["Spicy preference now has a bigger effect on the Bold flavor node","The network ignores the spicy slider","Salad always wins","The number of inputs increases"], a:0, w:"A larger weight means that input has more influence on the next node."},
+  {q:"During training, what does the computer adjust so the network makes better predictions?", c:["The inputs the user types","The weights on the connections","The names of the output options","The number of students in the class"], a:1, w:"Training nudges the weights after each prediction until the outputs improve."}
+ ],
+ attn:[
+  {q:"In \"The bat flew out of the cave at dusk,\" which words help most to decide what \"bat\" means?", c:["The, of, the","flew, cave, dusk","out, at","bat only"], a:1, w:"Words like flew, cave, and dusk give the context that bat is an animal, so attention weighs them heavily."},
+  {q:"Why do language models need attention?", c:["To make responses shorter","Because the same word can mean different things depending on context","To check facts on the internet","To set the temperature"], a:1, w:"Attention lets context update each word's meaning."}
+ ],
+ prob:[
+  {q:"A model sees \"Peanut butter and ___.\" Why is \"jelly\" the most likely next word?", c:["It is the shortest option","It followed that phrase most often in the training data","The model looked it up in a dictionary","The user asked for jelly"], a:1, w:"Probabilities come from patterns in training data. That phrase is usually followed by jelly."},
+  {q:"You ask the same question three times at temperature 0.1. What should you expect?", c:["Three very different creative answers","Nearly the same answer each time","No answer at all","An answer in a different language"], a:1, w:"Low temperature makes the top choice win almost every time, so answers are consistent."}
+ ],
+ halluc:[
+  {q:"A chatbot gives you a statistic for your report. What is the best next step?", c:["Use it because chatbots are trained on lots of data","Find the original source of the statistic before using it","Ask the chatbot if it is sure","Round the number so it looks less exact"], a:1, w:"Chatbots can hallucinate convincing numbers. Verify with an original source."},
+  {q:"Which audit plan best tests a chatbot for name-based bias?", c:["Ask one question and read the answer","Send the same prompt many times, changing only the person's name, and compare responses","Ask the chatbot to rate its own fairness","Count the words in each answer"], a:1, w:"A good audit changes one detail at a time and records results so patterns show up."}
+ ],
+ sysprompt:[
+  {q:"A quiz bot gives answers in a different format every time. Which technique would help most?", c:["Raise the temperature","Include examples of the exact format you want in the system prompt","Remove the system prompt","Use retrieval with a dictionary"], a:1, w:"Examples show the model the format to copy."},
+  {q:"A math tutor bot just gives students the final answer. Which system-prompt change fixes this best?", c:["Add steps: ask the student to try first, give a hint, then check their work","Tell it to answer faster","Lower the temperature to 0","Add more training data"], a:0, w:"Chain of reasoning gives the bot explicit steps to follow in order."}
+ ],
+ retrieval:[
+  {q:"When a chatbot uses retrieval, what changes?", c:["The model's weights are retrained","The information the model is given at answer time","The model's temperature","The model's name"], a:1, w:"Retrieval hands the model relevant documents when it answers. The model itself stays the same."},
+  {q:"A teacher is deciding whether a chatbot is safe for her students. Which part of a model card helps most?", c:["The model's color scheme","Intended use and known limitations","The number of letters in its name","The date the logo was made"], a:1, w:"Intended use and limitations tell people when the model should and shouldn't be used."}
+ ]
+};
+
+let correctSet = new Set();
+const TOTAL = Object.values(CFU).reduce((n,a)=>n+a.length,0);
+function updateProgress(){
+  $("#progText").textContent = correctSet.size + " of " + TOTAL + " checks answered correctly";
+  $("#progBar").style.width = (100*correctSet.size/TOTAL)+"%";
+}
+function renderQ(host, item, id, onDone){
+  const box = document.createElement("div"); box.className="q";
+  box.innerHTML = '<div class="stem">'+esc(item.q)+'</div><div class="opts"></div><div class="why"></div>';
+  const opts = box.querySelector(".opts"), why = box.querySelector(".why");
+  item.c.forEach((c,i)=>{
+    const b=document.createElement("button"); b.className="opt"; b.type="button";
+    b.innerHTML='<span class="l">'+L[i]+'</span><span>'+esc(c)+'</span>';
+    b.addEventListener("click",()=>{
+      const ok = i===item.a;
+      opts.querySelectorAll(".opt").forEach((o,k)=>{ o.disabled=true; if(k===item.a) o.classList.add("right"); });
+      if(!ok) b.classList.add("wrong");
+      why.innerHTML = (ok?'<b class="ok">Correct.</b> ':'<b class="no">Not quite.</b> ')+esc(item.w);
+      why.classList.add("show");
+      if(onDone) onDone(ok, id);
+    });
+    opts.appendChild(b);
+  });
+  host.appendChild(box);
+}
+document.querySelectorAll(".cfu").forEach(host=>{
+  const key=host.dataset.cfu;
+  CFU[key].forEach((item,i)=>renderQ(host,item,key+i,(ok,id)=>{ if(ok){correctSet.add(id); updateProgress();} }));
+  const r=document.createElement("button"); r.className="btn"; r.type="button"; r.textContent="Try these again";
+  r.addEventListener("click",()=>{ host.querySelectorAll(".q").forEach(q=>q.remove()); r.remove(); CFU[key].forEach((item,i)=>{correctSet.delete(key+i);}); updateProgress(); CFU[key].forEach((item,i)=>renderQ(host,item,key+i,(ok,id)=>{ if(ok){correctSet.add(id); updateProgress();} })); host.appendChild(r); });
+  host.appendChild(r);
+});
+updateProgress();
+
+/* ---------- Topic 2: dataset bars ---------- */
+const DS = {
+  skew:{rows:[["American",62],["Italian",14],["Mexican",10],["Chinese",8],["Indian",4],["Ethiopian",2]], say:"Try a lentil sloppy joe on a bun, or a classic lentil chili. (Every idea is American-style. Lentils are central to Indian and Ethiopian cooking, but the bot barely saw those recipes.)"},
+  bal:{rows:[["American",20],["Italian",16],["Mexican",16],["Chinese",16],["Indian",16],["Ethiopian",16]], say:"Try Indian dal tadka, Ethiopian misir wot, a Mexican lentil soup, or an Italian lentil ragù. (With balanced data, the suggestions cover many traditions.)"}
+};
+function drawDS(k){
+  const host=$("#dsBars"); host.innerHTML="";
+  const max=Math.max(...DS[k].rows.map(r=>r[1]));
+  DS[k].rows.forEach(([n,v])=>{
+    const d=document.createElement("div"); d.className="bar"+(v===max&&k==="skew"?" top":"");
+    d.innerHTML='<span>'+n+'</span><div class="track"><div class="fill" style="width:'+(v/70*100)+'%"></div></div><span class="val">'+v+'%</span>';
+    host.appendChild(d);
+  });
+  $("#dsSay").innerHTML='<b>USER: "Suggest a dinner with lentils."</b>'+esc(DS[k].say);
+  $("#dsSkew").classList.toggle("on",k==="skew"); $("#dsBal").classList.toggle("on",k==="bal");
+}
+$("#dsSkew").addEventListener("click",()=>drawDS("skew"));
+$("#dsBal").addEventListener("click",()=>drawDS("bal"));
+drawDS("skew");
+
+/* ---------- Topic 3: embedding map ---------- */
+const WORDS = [
+  ["puppy",14,22,"Animals"],["dog",20,18,"Animals"],["kitten",6,36,"Animals"],["cat",18,30,"Animals"],["wolf",28,12,"Animals"],
+  ["car",72,20,"Vehicles"],["truck",80,16,"Vehicles"],["bus",76,28,"Vehicles"],["bicycle",64,30,"Vehicles"],
+  ["pizza",20,74,"Food"],["taco",28,82,"Food"],["salad",12,84,"Food"],["burger",26,70,"Food"],
+  ["rain",74,72,"Weather"],["snow",82,78,"Weather"],["storm",78,64,"Weather"],["sunny",66,84,"Weather"],
+  ["happy",44,47,"Feelings"],["joyful",54,38,"Feelings"],["sad",44,56,"Feelings"]
+];
+const GCOL = {Animals:"var(--accent)",Vehicles:"#7a5bd1",Food:"var(--signal)",Weather:"#3b82c4",Feelings:"var(--bad)"};
+const emb=$("#embSvg");
+const X=v=>40+v*5.6, Y=v=>20+v*3.4;
+for(let i=0;i<=10;i++){ svgEl("line",{x1:X(i*10),y1:Y(0),x2:X(i*10),y2:Y(100),class:"s-grid"},emb); svgEl("line",{x1:X(0),y1:Y(i*10),x2:X(100),y2:Y(i*10),class:"s-grid"},emb); }
+const linkG=svgEl("g",{},emb), ptG=svgEl("g",{},emb);
+const nodes=[];
+WORDS.forEach((w,i)=>{
+  const g=svgEl("g",{tabindex:"0",role:"button","aria-label":w[0],style:"cursor:pointer"},ptG);
+  const c=svgEl("circle",{cx:X(w[1]),cy:Y(w[2]),r:6,fill:GCOL[w[3]]},g);
+  const t=svgEl("text",{x:X(w[1])+9,y:Y(w[2])+4,class:"s-t"},g); t.textContent=w[0];
+  const pick=()=>selectWord(i);
+  g.addEventListener("click",pick); g.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();pick();} });
+  nodes.push({g,c,t});
+});
+function selectWord(i){
+  const w=WORDS[i];
+  const d=WORDS.map((o,k)=>({k,dist:Math.hypot(o[1]-w[1],o[2]-w[2])})).filter(o=>o.k!==i).sort((a,b)=>a.dist-b.dist);
+  const near=d.slice(0,3), far=d[d.length-1];
+  linkG.innerHTML="";
+  near.forEach(n=>svgEl("line",{x1:X(w[1]),y1:Y(w[2]),x2:X(WORDS[n.k][1]),y2:Y(WORDS[n.k][2]),stroke:"var(--signal)","stroke-width":2.5},linkG));
+  nodes.forEach((n,k)=>{ const on=k===i||near.some(x=>x.k===k); n.g.style.opacity=on?1:.35; n.c.setAttribute("r",k===i?9:6); n.t.style.fontWeight=k===i?"700":"400"; });
+  $("#embSay").innerHTML='<b>NEAREST TO "'+esc(w[0].toUpperCase())+'"</b>'+near.map(n=>esc(WORDS[n.k][0])+' <span class="mono">('+n.dist.toFixed(1)+')</span>').join(", ")+'. Farthest: '+esc(WORDS[far.k][0])+' <span class="mono">('+far.dist.toFixed(1)+')</span>. Smaller distance = more similar meaning.';
+}
+const legendY=372; let lx=40;
+Object.keys(GCOL).forEach(k=>{ svgEl("circle",{cx:lx,cy:legendY-4,r:5,fill:GCOL[k]},emb); const t=svgEl("text",{x:lx+9,y:legendY,class:"s-tm"},emb); t.textContent=k; lx+=k.length*8+40; });
+
+/* ---------- Topic 4: neural network ---------- */
+const IN=[["How hungry","inHunger","vHunger"],["Likes spicy","inSpicy","vSpicy"],["Wants veggies","inVeg","vVeg"]];
+const HID=["Hearty meal","Bold flavor"];
+const OUT=["Pizza","Tacos","Salad"];
+const W1=[[2.2,0.4],[0.3,2.6],[-1.6,0.2]]; // input -> hidden
+const B1=[-0.6,-0.8];
+const W2=[[2.4,0.2,-1.4],[0.3,2.6,0.4]]; // hidden -> output
+const B2=[0.0,-0.4,0.6];
+const nn=$("#nnSvg");
+const sig=x=>1/(1+Math.exp(-x));
+function drawNN(){
+  const x=IN.map(i=>parseFloat($("#"+i[1]).value));
+  IN.forEach((i,k)=>$("#"+i[2]).textContent=x[k].toFixed(2));
+  const h=HID.map((_,j)=>sig(x.reduce((s,v,i)=>s+v*W1[i][j],B1[j])));
+  const z=OUT.map((_,k)=>h.reduce((s,v,j)=>s+v*W2[j][k],B2[k]));
+  const m=Math.max(...z), e=z.map(v=>Math.exp(v-m)), se=e.reduce((a,b)=>a+b,0), p=e.map(v=>v/se);
+  const best=p.indexOf(Math.max(...p));
+  nn.innerHTML="";
+  const ix=140, hx=340, ox=530;
+  const iy=[60,150,240], hy=[100,200], oy=[60,150,240];
+  const line=(x1,y1,x2,y2,w)=>svgEl("line",{x1,y1,x2,y2,stroke:w>=0?"var(--accent)":"var(--bad)","stroke-width":Math.max(1,Math.abs(w)*2.2),"stroke-dasharray":w<0?"6 5":"","stroke-opacity":.75},nn);
+  W1.forEach((r,i)=>r.forEach((w,j)=>line(ix,iy[i],hx,hy[j],w)));
+  W2.forEach((r,j)=>r.forEach((w,k)=>line(hx,hy[j],ox,oy[k],w)));
+  const t=(x,y,s,cls,anchor)=>{const e=svgEl("text",{x,y,class:cls,"text-anchor":anchor||"middle"},nn); e.textContent=s; return e;};
+  t(ix,22,"INPUT","s-tm"); t(hx,22,"HIDDEN LAYER","s-tm"); t(ox,22,"OUTPUT","s-tm");
+  IN.forEach((n,i)=>{ svgEl("circle",{cx:ix,cy:iy[i],r:20,class:"s-box-a"},nn); t(ix,iy[i]+5,x[i].toFixed(1),"s-t"); t(ix-28,iy[i]+5,n[0],"s-tm","end"); });
+  HID.forEach((n,j)=>{ svgEl("circle",{cx:hx,cy:hy[j],r:24,class:"s-box"},nn); t(hx,hy[j]+5,h[j].toFixed(2),"s-t"); t(hx,hy[j]+42,n,"s-tm"); });
+  OUT.forEach((n,k)=>{ svgEl("circle",{cx:ox,cy:oy[k],r:22,class:k===best?"s-box-s":"s-box"},nn); t(ox,oy[k]+5,Math.round(p[k]*100)+"%","s-t"); const lab=t(ox+32,oy[k]+5,n+(k===best?"  ← pick":""),"s-t","start"); if(k===best) lab.style.fontWeight="700"; });
+}
+IN.forEach(i=>$("#"+i[1]).addEventListener("input",drawNN));
+drawNN();
+
+/* ---------- Topic 5: attention ---------- */
+const SENTS=[
+  {w:["We","had","a","picnic","on","the","river","bank"], f:7, a:[.02,.04,.01,.35,.06,.02,.48,0], say:"Most attention goes to \"river\" and \"picnic,\" so the model updates \"bank\" to mean the land beside water."},
+  {w:["I","deposited","money","at","the","bank"], f:5, a:[.03,.45,.42,.05,.05,0], say:"Most attention goes to \"deposited\" and \"money,\" so \"bank\" now means a place that keeps money."},
+  {w:["The","pilot","had","to","bank","the","plane","left"], f:4, a:[.02,.33,.03,.04,0,.02,.38,.18], say:"\"Pilot,\" \"plane,\" and \"left\" tell the model that \"bank\" is an action here: tilting an airplane to turn."}
+];
+function drawAttn(n){
+  const s=SENTS[n], host=$("#attnSent"); host.innerHTML="";
+  s.w.forEach((w,i)=>{
+    const sp=document.createElement("span");
+    if(i===s.f){ sp.className="focus"; sp.textContent=w; }
+    else { sp.style.background="color-mix(in srgb, var(--accent) "+Math.round(s.a[i]*160)+"%, transparent)"; sp.innerHTML=esc(w)+"<sub>"+Math.round(s.a[i]*100)+"%</sub>"; }
+    host.appendChild(sp);
+  });
+  $("#attnSay").innerHTML="<b>WHAT ATTENTION DOES</b>"+esc(s.say);
+  document.querySelectorAll("#attn [data-s]").forEach(b=>b.classList.toggle("on",+b.dataset.s===n));
+}
+document.querySelectorAll("#attn [data-s]").forEach(b=>b.addEventListener("click",()=>drawAttn(+b.dataset.s)));
+drawAttn(0);
+
+/* ---------- Topic 6: probabilities + temperature ---------- */
+const TOK=[["mat",3.2],["floor",2.5],["couch",2.2],["roof",1.4],["keyboard",1.0],["moon",-0.5]];
+let probs=[];
+function drawProb(){
+  const T=parseFloat($("#temp").value); $("#vTemp").textContent=T.toFixed(1);
+  const z=TOK.map(t=>t[1]/T), m=Math.max(...z), e=z.map(v=>Math.exp(v-m)), s=e.reduce((a,b)=>a+b,0);
+  probs=e.map(v=>v/s);
+  const host=$("#probBars"); host.innerHTML="";
+  TOK.forEach((t,i)=>{
+    const d=document.createElement("div"); d.className="bar"+(i===0?" top":"");
+    d.innerHTML='<span class="mono">'+t[0]+'</span><div class="track"><div class="fill" style="width:'+(probs[i]*100)+'%"></div></div><span class="val">'+(probs[i]*100).toFixed(probs[i]<0.1?1:0)+'%</span>';
+    host.appendChild(d);
+  });
+  $("#sampleNote").textContent = T<=0.3 ? "Low temperature: expect the same word almost every time." : (T>=1.5 ? "High temperature: expect variety, even \"moon.\"" : "Medium temperature: mostly the top words.");
+}
+$("#temp").addEventListener("input",drawProb);
+$("#sampleBtn").addEventListener("click",()=>{
+  const host=$("#samples"); host.innerHTML="";
+  const seen=new Set();
+  for(let n=0;n<10;n++){
+    let r=Math.random(), k=0; while(k<probs.length-1 && r>probs[k]){ r-=probs[k]; k++; }
+    seen.add(k);
+    const c=document.createElement("span"); c.textContent=TOK[k][0]; host.appendChild(c);
+  }
+  const note=document.createElement("span"); note.style.background="var(--signal-soft)"; note.textContent=seen.size+" different word"+(seen.size>1?"s":""); host.appendChild(note);
+});
+drawProb();
+
+/* ---------- Topic 8: which tool fixes it ---------- */
+const FIX=[
+  ["The bot sounds stiff and formal with teens.","System prompt: set the role and tone."],
+  ["A cafeteria bot answers history homework.","System prompt: limit the scope and redirect politely."],
+  ["Answers come back in a different layout every time.","Give examples of the format in the system prompt."],
+  ["A tutor bot skips straight to the final answer.","Chain of reasoning: list the steps to follow in order."],
+  ["The bot doesn't know this year's bell schedule.","Retrieval: give it the current schedule document."],
+  ["Safety answers change each time you ask.","Lower the temperature."],
+  ["Story ideas all sound the same.","Raise the temperature."],
+  ["Teachers can't tell what the bot should be used for.","Publish a model card with intended use and limits."]
+];
+const fx=$("#fixer");
+FIX.forEach(([p,s])=>{ const b=document.createElement("button"); b.type="button"; b.innerHTML='<span class="prob">'+esc(p)+'</span><span class="sol">'+esc(s)+'</span>'; b.addEventListener("click",()=>b.classList.toggle("open")); fx.appendChild(b); });
+
+/* ---------- Prompt Sprint game (new question bank) ---------- */
+const BANK=[
+ {q:"Which of these is an example of generative AI?",c:["A spam filter sorting email","A tool that writes a poem from a prompt","A calculator app","A thermostat"],a:1,w:"Generative AI creates new content, like text or images, from patterns it learned."},
+ {q:"What is a token?",c:["A password for the chatbot","A small chunk of text, like a word or part of a word","A reward points system","A type of hidden layer"],a:1,w:"Models read and write text in tokens, small chunks such as words or word pieces."},
+ {q:"A model has seen almost no data about a topic. What is it most likely to do when asked about it?",c:["Refuse every time","Give a vague or made-up answer","Search the internet automatically","Ask a human expert"],a:1,w:"With little data, the model still predicts plausible text, which can be vague or invented."},
+ {q:"Training data that leaves out rural communities could lead to…",c:["Faster responses","Answers that ignore or misrepresent rural life","More accurate weather reports","Lower temperature"],a:1,w:"What's missing from the data tends to be missing or distorted in the output."},
+ {q:"Which dataset is best for a fair music-recommendation bot?",c:["Only this week's top 10 songs","Songs from many genres, eras, and countries","One artist's albums","Songs chosen by one person"],a:1,w:"Diverse data reduces bias toward any one group or period."},
+ {q:"On an embedding map, which word would sit closest to \"happy\"?",c:["joyful","table","seven","highway"],a:0,w:"Words with similar meanings have similar embeddings, so they sit close together."},
+ {q:"Why might \"king\" and \"queen\" have similar embeddings?",c:["They have the same number of letters","They appear in similar kinds of sentences","They start with consonants","They are both nouns in the dictionary"],a:1,w:"Embeddings come from how words are used. Similar contexts produce similar numbers."},
+ {q:"Two connections have weights of 0.9 and 0.1. Which input matters more to the next node?",c:["The one with weight 0.1","The one with weight 0.9","They matter equally","Neither one matters"],a:1,w:"A larger weight means a stronger influence."},
+ {q:"What does the output layer of a neural network give you?",c:["The raw training data","The final scores or prediction","The user's password","The list of hidden layers"],a:1,w:"The output layer produces the final prediction, such as a recommendation or next-word scores."},
+ {q:"In \"I can't bear the noise,\" what does \"bear\" mean?",c:["A large animal","To tolerate","To carry a baby","A falling stock market"],a:1,w:"Context words like \"can't\" and \"noise\" point attention to the meaning \"tolerate.\""},
+ {q:"What does attention let each word do?",c:["Look at other words in the sentence to refine its meaning","Delete itself if it is unimportant","Change its spelling","Pick the temperature"],a:0,w:"Attention updates each word's meaning using the surrounding words."},
+ {q:"The model sees \"Happy birthday to ___.\" What is the most likely next token?",c:["you","Tuesday","volcano","seven"],a:0,w:"\"You\" follows that phrase far more often than anything else in the training data."},
+ {q:"Next-word probabilities: rain 60%, snow 25%, sun 15%. At very low temperature, the model will usually pick…",c:["sun","snow","rain","a random word"],a:2,w:"Low temperature makes the most probable token win almost every time."},
+ {q:"Using the same probabilities at a high temperature…",c:["Only \"rain\" can be picked","\"sun\" and \"snow\" get picked more often","The model stops working","The probabilities are ignored entirely"],a:1,w:"Higher temperature flattens the odds, giving less likely words a bigger chance."},
+ {q:"Which temperature fits a bot that gives medication-schedule reminders?",c:["Very high, for creativity","Low, for consistency","It doesn't matter","Change it every message"],a:1,w:"When accuracy and consistency matter, use a low temperature."},
+ {q:"A chatbot gives you a link that leads to \"page not found.\" This is most likely…",c:["A hallucination","A system prompt","Retrieval working correctly","A model card"],a:0,w:"Invented links are a common kind of hallucination."},
+ {q:"A chatbot quotes a famous person. What should you do before using the quote?",c:["Use it, since chatbots never make up quotes","Verify it in a reliable original source","Ask the chatbot to repeat it","Change a few words"],a:1,w:"Chatbots can invent quotes. Always verify before repeating them."},
+ {q:"To audit a résumé-review bot for gender bias, you should…",c:["Submit identical résumés that differ only in the name and compare the results","Ask the bot if it treats everyone fairly","Read the bot's advertisement","Submit one résumé"],a:0,w:"Change one detail at a time and compare recorded results."},
+ {q:"Who usually writes a chatbot's system prompt?",c:["The user","The chatbot's designer or developer","The training data","The model card"],a:1,w:"The designer writes the system prompt to shape behavior for all users."},
+ {q:"Which line belongs in a system prompt for a library help bot?",c:["\"Answer anything about anything.\"","\"Only answer questions about library hours, events, and finding books.\"","\"Set temperature to 2.\"","\"Train on the whole internet.\""],a:1,w:"Clear scope keeps the bot focused on its purpose."},
+ {q:"A bot sounds too formal and robotic for a teen audience. Best fix?",c:["Add a tone instruction to the system prompt","Retrain the whole model","Add a model card","Use retrieval"],a:0,w:"Tone and style are set in the system prompt."},
+ {q:"Putting two sample question-and-answer pairs in a system prompt is called…",c:["Retrieval","Providing examples","Raising temperature","Auditing"],a:1,w:"Examples show the model the pattern to follow."},
+ {q:"A science bot must 1) ask for the hypothesis, 2) ask about variables, 3) give feedback. Which technique is this?",c:["Chain of reasoning","Retrieval","Model card","Temperature"],a:0,w:"Explicit ordered steps in the prompt are chain of reasoning."},
+ {q:"A team chatbot needs this season's game schedule. Best technique?",c:["Higher temperature","Retrieval with the schedule document","A longer persona","More hidden layers"],a:1,w:"Retrieval provides current, specific facts at answer time."},
+ {q:"Why does retrieval help reduce hallucinations?",c:["It makes the model faster","The model can draw on specific provided facts instead of guessing from patterns","It removes the system prompt","It raises the temperature"],a:1,w:"Grounding answers in real documents means less guessing."},
+ {q:"Which of these belongs on a model card?",c:["Known limitations, such as \"not reliable for advanced math\"","The developer's favorite color","A list of every user","The chatbot's password"],a:0,w:"Model cards document purpose, capabilities, and limitations."},
+ {q:"Who benefits from reading a model card?",c:["Only the programmer who built it","Anyone deciding whether or how to use the model","Nobody; it is just for decoration","Only the training data"],a:1,w:"Model cards give users, teachers, and decision-makers transparency."},
+ {q:"A student turns in a chatbot-written essay as entirely their own work, against class rules. What is the main issue?",c:["The essay is too long","Academic honesty and transparency about AI use","The temperature was too low","The chatbot used retrieval"],a:1,w:"Responsible AI use means being honest about when and how AI helped."},
+ {q:"Deliberately trying to make a chatbot break its rules, to find weaknesses before release, is…",c:["Red-teaming (misuse testing)","Lowering the temperature","Writing a model card","Embedding"],a:0,w:"Testing with misuse attempts finds problems before real users do."},
+ {q:"Which prompt is likely to get the most useful answer?",c:["\"Tell me about space.\"","\"Explain black holes to a 9th grader in 3 short paragraphs with one everyday comparison.\"","\"Space?\"","\"Say something.\""],a:1,w:"Specific prompts that name the audience, length, and format get better results."},
+ {q:"A chatbot's answers about a 2026 event are wrong because its training data ends in 2024. What is this called?",c:["A knowledge cutoff","Attention","A hidden layer","A token"],a:0,w:"Models only know patterns from data up to the date their training data was collected."},
+ {q:"Which statement about chatbot \"confidence\" is true?",c:["A confident tone means the answer is correct","A chatbot can sound confident even when it is wrong","Chatbots only answer when they are sure","Confidence is set by the model card"],a:1,w:"Fluent, confident wording comes from patterns, not from fact-checking."}
+];
+const arena=$("#arena");
+const ROUND=15, TIME=20, LIVES=3;
+let st=null, timerId=null;
+function bestScore(){ try{ return +(localStorage.getItem("promptSprintBest")||0); }catch(e){ return 0; } }
+function saveBest(v){ try{ localStorage.setItem("promptSprintBest",String(v)); }catch(e){} }
+function heart(full){ return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.5 1.2 4.3 2.4.8-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="'+(full?"var(--bad)":"none")+'" stroke="var(--bad)" stroke-width="1.6"/></svg>'; }
+function splash(){
+  clearInterval(timerId);
+  const b=bestScore();
+  arena.innerHTML='<div class="splash"><h3 style="font-size:1.4rem">Ready?</h3><p>15 questions · 20 seconds each · 3 lives. Up to 200 points per question, doubled on a streak of 3+.</p>'+(b?'<p class="mono">Your best on this device: '+b+'</p>':'')+'<button class="btn primary" id="go">Start round</button></div>';
+  $("#go").addEventListener("click",start);
+}
+function start(){
+  st={qs:shuffle(BANK).slice(0,ROUND).map(q=>{ const order=shuffle([0,1,2,3]); return {q:q.q,c:order.map(i=>q.c[i]),a:order.indexOf(q.a),w:q.w}; }),i:0,score:0,lives:LIVES,streak:0,right:0,missed:[]};
+  ask();
+}
+function hud(){
+  return '<div class="hud"><span>Question '+(st.i+1)+' / '+st.qs.length+'</span><span class="streak">'+(st.streak>=3?'Streak ×2':(st.streak?'Streak '+st.streak:''))+'</span><span class="hearts" aria-label="'+st.lives+' lives left">'+[0,1,2].map(k=>heart(k<st.lives)).join("")+'</span><span class="score">'+st.score+'</span></div><div class="timer"><span id="tbar"></span></div>';
+}
+function ask(){
+  const item=st.qs[st.i];
+  arena.innerHTML=hud()+'<div class="gq">'+esc(item.q)+'</div><div class="opts" id="gopts"></div><div class="toast" id="toast"></div>';
+  const opts=$("#gopts");
+  item.c.forEach((c,k)=>{ const b=document.createElement("button"); b.className="opt"; b.type="button"; b.innerHTML='<span class="l">'+L[k]+'</span><span>'+esc(c)+'</span>'; b.addEventListener("click",()=>answer(k)); opts.appendChild(b); });
+  let left=TIME*10; const bar=$("#tbar");
+  clearInterval(timerId);
+  timerId=setInterval(()=>{ left--; bar.style.width=(left/(TIME*10)*100)+"%"; if(left<=0){ clearInterval(timerId); answer(-1); } },100);
+  st.started=performance.now();
+}
+function answer(k){
+  clearInterval(timerId);
+  const item=st.qs[st.i], ok=k===item.a;
+  const secs=Math.max(0,TIME-(performance.now()-st.started)/1000);
+  document.querySelectorAll("#gopts .opt").forEach((o,j)=>{ o.disabled=true; if(j===item.a) o.classList.add("right"); if(j===k&&!ok) o.classList.add("wrong"); });
+  const t=$("#toast");
+  if(ok){ st.streak++; st.right++; let pts=100+Math.round(secs*5); if(st.streak>=3) pts*=2; st.score+=pts; t.className="toast ok"; t.textContent="+"+pts+"  "+item.w; }
+  else { st.streak=0; st.lives--; st.missed.push(item); t.className="toast no"; t.textContent=(k<0?"Time's up. ":"Not quite. ")+item.w; }
+  const s=arena.querySelector(".score"); if(s) s.textContent=st.score;
+  const nb=document.createElement("button"); nb.className="btn primary"; nb.type="button";
+  const over = st.lives<=0 || st.i>=st.qs.length-1;
+  nb.textContent= over ? "See results" : "Next question";
+  nb.addEventListener("click",()=>{ if(over) finish(); else { st.i++; ask(); } });
+  arena.appendChild(nb); nb.focus();
+}
+function finish(){
+  const answered=st.i+1, b=bestScore(), isBest=st.score>b;
+  if(isBest) saveBest(st.score);
+  const msg = st.lives<=0 ? "Out of lives. Review what you missed, then try a new round." : (st.right>=13?"Midterm ready. Excellent work.":(st.right>=10?"Solid. Review the misses below.":"Keep practicing. Reread the topics for the questions you missed."));
+  arena.innerHTML='<div class="splash"><h3 style="font-size:1.4rem">'+(isBest?"New best score!":"Round complete")+'</h3><p>'+esc(msg)+'</p><div class="stat"><div>Score<b>'+st.score+'</b></div><div>Correct<b>'+st.right+' / '+answered+'</b></div><div>Accuracy<b>'+Math.round(100*st.right/answered)+'%</b></div></div>'+(st.missed.length?'<h3>Review your misses</h3><div class="missed">'+st.missed.map(m=>'<div><b>'+esc(m.q)+'</b><br>Answer: '+esc(m.c[m.a])+'. '+esc(m.w)+'</div>').join("")+'</div>':'')+'<button class="btn primary" id="again">Play a new round</button></div>';
+  $("#again").addEventListener("click",start);
+}
+splash();
+})();
+</script>
+</body>
+</html>

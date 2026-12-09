@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Review Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky XP bar over six review "stations" (learn, diagram, try it, check), ending in a timed game. Palette: indigo "model" color, magenta spark for achievements, amber for prompts/highlights. */
+:root{
+  --paper:#F4F4FA; --card:#FFFFFF; --ink:#1A1B2E; --muted:#5C5E78; --line:#D9DAE8;
+  --pri:#3F3DB8; --pri-soft:#E7E7F8; --spark:#D6336C; --amber:#A86412; --amber-soft:#F8EBD8;
+  --good:#1C8448; --good-soft:#E2F3E8; --bad:#BF3129; --bad-soft:#FBE6E4;
+  --c-id:#2563B0; --c-prop:#9A3FB0; --c-val:#A86412;
+  --t:#2F6FD0; --c:#1C8448; --r:#9A3FB0; --f:#A86412; --o:#D6336C;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#11121E; --card:#1A1B2B; --ink:#E7E7F3; --muted:#9C9EB8; --line:#2E3047;
+  --pri:#9A98F5; --pri-soft:#262650; --spark:#FF6B9A; --amber:#E7A65A; --amber-soft:#35281A;
+  --good:#4FCB82; --good-soft:#15301F; --bad:#FF7A70; --bad-soft:#3A1A18;
+  --c-id:#7DB3F5; --c-prop:#D294E6; --c-val:#E7A65A;
+  --t:#7DB3F5; --c:#4FCB82; --r:#D294E6; --f:#E7A65A; --o:#FF6B9A; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#11121E; --card:#1A1B2B; --ink:#E7E7F3; --muted:#9C9EB8; --line:#2E3047;
+  --pri:#9A98F5; --pri-soft:#262650; --spark:#FF6B9A; --amber:#E7A65A; --amber-soft:#35281A;
+  --good:#4FCB82; --good-soft:#15301F; --bad:#FF7A70; --bad-soft:#3A1A18;
+  --c-id:#7DB3F5; --c-prop:#D294E6; --c-val:#E7A65A;
+  --t:#7DB3F5; --c:#4FCB82; --r:#D294E6; --f:#E7A65A; --o:#FF6B9A; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--card)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.15;margin:0}
+code,pre{font-family:var(--mono);font-size:.88em}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--c-id);outline-offset:2px}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* HUD */
+.hud{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.hud .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding-block:10px}
+.hud .brand{font-family:var(--display);font-weight:800;font-size:1.05rem;margin-right:auto}
+.stat{display:flex;gap:6px;align-items:baseline;font-variant-numeric:tabular-nums;font-size:.95rem}
+.stat b{font-family:var(--display);font-size:1.15rem}
+.stat span{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+.xpbar{flex:1 1 140px;max-width:220px;height:10px;border-radius:5px;background:var(--pri-soft);overflow:hidden}
+.xpbar i{display:block;height:100%;background:var(--pri);width:0;transition:width .4s}
+.ledrow{display:flex;gap:4px}
+.ledrow i{width:12px;height:12px;border-radius:2px;background:var(--line)}
+.ledrow i.on{background:var(--spark);box-shadow:0 0 6px var(--spark)}
+
+/* Intro */
+header.intro{padding-block:36px 20px}
+.eyebrow{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--pri);font-weight:700}
+header.intro h1{font-size:clamp(2rem,6vw,3.2rem);margin:6px 0 12px}
+header.intro p{max-width:62ch;color:var(--muted)}
+nav.stations{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+nav.stations a{display:flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:.92rem;background:var(--card)}
+nav.stations a .dot{width:10px;height:10px;border-radius:2px;background:var(--line)}
+nav.stations a.done .dot{background:var(--spark);box-shadow:0 0 5px var(--spark)}
+nav.stations a.game{background:var(--pri);color:var(--paper);border-color:var(--pri);font-weight:700}
+
+/* Stations */
+section.station{padding-block:34px;border-top:1px solid var(--line);scroll-margin-top:70px}
+.st-head{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.st-head .lesson{font-family:var(--mono);font-size:.78rem;color:var(--amber);background:var(--amber-soft);padding:2px 8px;border-radius:4px}
+.st-head h2{font-size:clamp(1.5rem,4vw,2rem)}
+.badge-state{margin-left:auto;font-size:.82rem;color:var(--muted)}
+.badge-state.won{color:var(--good);font-weight:700}
+.learn{max-width:64ch;display:grid;gap:10px;margin:8px 0 18px}
+.learn ul{margin:0;padding-left:1.2em;display:grid;gap:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.panel h3{font-size:1.05rem;margin-bottom:8px}
+.panel .hint{color:var(--muted);font-size:.88rem}
+pre.code{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;margin:8px 0;line-height:1.5}
+pre.code .ln{display:block;padding:0 6px;border-radius:4px;transition:background .2s}
+pre.code .ln.hot{background:var(--amber-soft);box-shadow:inset 3px 0 0 var(--amber)}
+pre.code .ln.dim{opacity:.45}
+.k-id{color:var(--c-id);font-weight:600}.k-prop{color:var(--c-prop);font-weight:600}.k-val{color:var(--c-val);font-weight:600}
+.cmt{color:var(--muted);font-style:italic}
+
+/* Checks */
+.checks{margin-top:18px;display:grid;gap:14px}
+.checks > h3{font-size:1.1rem;display:flex;gap:8px;align-items:center}
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:10px;min-width:0}
+.q .stem{font-weight:700}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--paper)}
+.opt:hover:not(:disabled){border-color:var(--pri)}
+.opt.right{background:var(--good-soft);border-color:var(--good)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad);text-decoration:line-through}
+.opt:disabled{cursor:default}
+.fb{font-size:.92rem;padding:8px 12px;border-radius:8px}
+.fb.ok{background:var(--good-soft);color:var(--ink);border-left:4px solid var(--good)}
+.fb.no{background:var(--bad-soft);color:var(--ink);border-left:4px solid var(--bad)}
+
+/* Chips / small controls */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font-weight:700}
+.chip:disabled{opacity:.35;cursor:default}
+.chip.primary{background:var(--pri);color:var(--paper);border-color:var(--pri)}
+.slot-row{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;padding:8px;border:2px dashed var(--line);border-radius:8px;margin:8px 0}
+.slot-row .chip{background:var(--pri-soft)}
+label.field{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
+select,input[type=text],input[type=number]{font:inherit;font-size:.95rem;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;width:100%}
+input[type=range]{width:100%;accent-color:var(--pri)}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.out{font-family:var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 12px;overflow-wrap:anywhere}
+
+/* Sorter */
+.sort-card{font-family:var(--mono);font-size:.9rem;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-wrap:anywhere}
+.progress-dots{display:flex;gap:6px}
+.progress-dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.progress-dots i.ok{background:var(--good)}.progress-dots i.no{background:var(--bad)}
+
+/* Game */
+section.game{padding-block:40px 60px;border-top:1px solid var(--line)}
+.arena{background:var(--card);border:2px solid var(--pri);border-radius:14px;padding:18px;display:grid;gap:14px;min-width:0}
+.arena-top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
+.hearts{display:flex;gap:4px}
+.hearts svg{width:22px;height:22px}
+.timer{flex:1 1 160px;height:8px;border-radius:4px;background:var(--pri-soft);overflow:hidden}
+.timer i{display:block;height:100%;background:var(--amber);width:100%}
+.mult{font-family:var(--display);font-weight:800;color:var(--spark)}
+.bigstart{display:grid;gap:12px;justify-items:start}
+.bigstart h3{font-size:1.4rem}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;width:100%}
+.rules div{background:var(--paper);border-radius:8px;padding:10px 12px;font-size:.9rem}
+.rules b{display:block;font-family:var(--display)}
+.summary{display:grid;gap:12px}
+.summary .nums{display:flex;flex-wrap:wrap;gap:22px}
+.summary .nums div{display:grid}
+.summary .nums b{font-family:var(--display);font-size:2rem;font-variant-numeric:tabular-nums}
+.summary .nums span{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}
+.missed{display:grid;gap:8px}
+.missed div{border-left:4px solid var(--bad);background:var(--paper);padding:8px 12px;border-radius:0 8px 8px 0;font-size:.92rem}
+.board{display:grid;gap:4px;font-variant-numeric:tabular-nums;font-size:.92rem}
+.toast{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-weight:700;transform:translateY(140%);transition:transform .3s;z-index:20;max-width:calc(100% - 32px)}
+.toast.show{transform:none}
+footer{padding-block:24px 40px;color:var(--muted);font-size:.85rem}
+footer button{background:none;border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:.85rem}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+
+/* Unit-specific */
+body{margin:0}
+.toast{visibility:hidden}.toast.show{visibility:visible}
+.ledrow i.on{background:var(--spark);box-shadow:0 0 6px var(--spark)}
+.vocab{display:flex;flex-wrap:wrap;gap:6px}
+.vocab span{font-size:.82rem;padding:2px 9px;border-radius:999px;background:var(--pri-soft);color:var(--pri);font-weight:700}
+.bars{display:grid;gap:7px;margin-top:10px}
+.bar{display:grid;grid-template-columns:minmax(80px,120px) 1fr 44px;gap:8px;align-items:center;font-size:.92rem}
+.bar .track{height:16px;background:var(--pri-soft);border-radius:4px;overflow:hidden}
+.bar .track i{display:block;height:100%;background:var(--pri);border-radius:4px;transition:width .45s}
+.bar.top .track i{background:var(--spark)}
+.bar .pct{font-family:var(--mono);font-size:.82rem;text-align:right;font-variant-numeric:tabular-nums}
+.prompt-box{font-family:var(--mono);font-size:.9rem;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-wrap:anywhere}
+.prompt-box .blank{color:var(--spark);font-weight:700}
+.seg-t{color:var(--t);font-weight:600}.seg-c{color:var(--c);font-weight:600}.seg-r{color:var(--r);font-weight:600}.seg-f{color:var(--f);font-weight:600}.seg-o{color:var(--o);font-weight:600}
+.taco{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:6px 0 14px}
+.taco div{background:var(--card);border:1px solid var(--line);border-top:5px solid;border-radius:10px;padding:10px 12px;font-size:.88rem}
+.taco b{display:block;font-family:var(--display);font-size:1.05rem}
+.meter{height:12px;border-radius:6px;background:var(--pri-soft);overflow:hidden;margin:8px 0 4px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--good));transition:width .4s}
+.chip.on{background:var(--pri);color:var(--card);border-color:var(--pri)}
+.tagrow{display:grid;grid-template-columns:1fr minmax(120px,160px);gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.tagrow:last-child{border-bottom:0}
+.tagrow .txt{font-family:var(--mono);font-size:.86rem;overflow-wrap:anywhere}
+.tagrow select.ok,#ethRows select.ok{border-color:var(--good);background:var(--good-soft)}
+.tagrow select.no{border-color:var(--bad);background:var(--bad-soft)}
+.hands{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0}
+.hands span{display:grid;place-items:center;aspect-ratio:1;border-radius:8px;background:var(--paper);border:1px solid var(--line);font-size:1.4rem}
+.hands span.new{border-color:var(--spark);background:var(--amber-soft)}
+.hands span em{font-style:normal;display:inline-block}
+.testimg{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.testimg .big{font-size:2.4rem;width:64px;height:64px;display:grid;place-items:center;border-radius:12px;border:2px dashed var(--spark)}
+.pred{font-weight:700}
+.flow{display:grid;gap:10px}
+.sort-bins{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.sort-bins .chip{white-space:normal}
+.sort-card{font-family:var(--body)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.82rem;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.nn-node{cursor:pointer}
+.nn-node:focus-visible circle,.nn-node:focus-visible rect{stroke:var(--c-id);stroke-width:4}
+.match-row{display:grid;gap:6px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.match-row:last-child{border-bottom:0}
+@media (max-width:520px){.tagrow{grid-template-columns:1fr}.sort-bins{grid-template-columns:1fr}.bar{grid-template-columns:84px 1fr 40px}}
+</style>
+</head>
+<body>
+
+<div class="hud" role="status" aria-live="polite">
+  <div class="wrap">
+    <div class="brand">AI Review Quest</div>
+    <div class="stat"><span>Level</span><b id="hudLevel">1</b></div>
+    <div class="xpbar" aria-label="Progress to next level"><i id="hudBar"></i></div>
+    <div class="stat"><span>XP</span><b id="hudXp">0</b></div>
+    <div class="stat"><span>Badges</span><div class="ledrow" id="hudLeds" aria-label="Stations completed"></div></div>
+  </div>
+</div>
+
+<main>
+<header class="intro wrap">
+  <div class="eyebrow">AI Foundations · Unit 1 review</div>
+  <h1>Problem Solving with AI</h1>
+  <p>Work through the six stations. Each one has a quick refresher, a diagram or activity to try, and a few check questions. A correct first try earns 10 XP, and finishing everything in a station lights up a badge. When you're ready, take on Hallucination Hunt at the bottom.</p>
+  <nav class="stations" id="nav"></nav>
+</header>
+
+<!-- STATION 1 -->
+<section class="station wrap" id="s1">
+  <div class="st-head"><span class="lesson">Lessons 1 &amp; 3</span><h2>How AI predicts the next word</h2><span class="badge-state" data-badge="s1"></span></div>
+  <div class="learn">
+    <p>Generative AI is like a <b>"Yes, and…" machine</b>. It builds a response one piece at a time by predicting what is most likely to come next, based on patterns it saw in its <b>training data</b>.</p>
+    <ul>
+      <li><b>Probability</b> is the likelihood that an outcome will happen. The AI usually picks a high-probability next word.</li>
+      <li><b>Context</b> is the extra information around a prompt. More context narrows down the likely next words, so predictions get more accurate.</li>
+      <li>AI recognizes patterns, but it <b>does not understand meaning</b>. It can <b>abstract</b> a prompt down to a few key words and miss the point of the whole sentence.</li>
+    </ul>
+    <div class="vocab"><span>artificial intelligence</span><span>prompt</span><span>probability</span><span>abstraction</span><span>context</span></div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <h3>Diagram: how context changes the prediction</h3>
+      <p class="hint">Pick a prompt. The bars show how likely the AI thinks each next word is. The pink bar is the word it would most likely choose.</p>
+      <div class="chips" id="ctxBtns" style="margin-top:8px">
+        <button class="chip" data-c="0">Little context</button>
+        <button class="chip" data-c="1">Some context</button>
+        <button class="chip" data-c="2">Lots of context</button>
+      </div>
+      <div class="prompt-box" id="ctxPrompt" style="margin-top:10px"></div>
+      <div class="bars" id="ctxBars"></div>
+      <p class="hint" id="ctxNote" style="margin-top:8px"></p>
+    </div>
+    <div class="panel">
+      <h3>Diagram: the "Yes, and…" loop</h3>
+      <div class="svgbox">
+      <svg viewBox="0 0 360 230" width="100%" role="img" aria-label="Loop: prompt goes in, model predicts next word, word is added to the text, repeat until done">
+        <defs><marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+        <rect x="10" y="20" width="120" height="50" rx="10" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2"/>
+        <text x="70" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">Text so far</text>
+        <text x="70" y="59" text-anchor="middle" font-size="11" fill="var(--muted)">prompt + words added</text>
+        <rect x="220" y="20" width="130" height="50" rx="10" fill="var(--pri-soft)" stroke="var(--pri)" stroke-width="2"/>
+        <text x="285" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">Predict</text>
+        <text x="285" y="59" text-anchor="middle" font-size="11" fill="var(--muted)">likely next words</text>
+        <rect x="220" y="150" width="130" height="50" rx="10" fill="var(--card)" stroke="var(--spark)" stroke-width="2"/>
+        <text x="285" y="172" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">Pick one</text>
+        <text x="285" y="189" text-anchor="middle" font-size="11" fill="var(--muted)">often the likeliest word</text>
+        <rect x="10" y="150" width="120" height="50" rx="10" fill="var(--card)" stroke="var(--good)" stroke-width="2"/>
+        <text x="70" y="172" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">"Yes, and…"</text>
+        <text x="70" y="189" text-anchor="middle" font-size="11" fill="var(--muted)">add it and repeat</text>
+        <path d="M130 45H216" stroke="var(--muted)" stroke-width="2" fill="none" marker-end="url(#ar1)"/>
+        <path d="M285 70V146" stroke="var(--muted)" stroke-width="2" fill="none" marker-end="url(#ar1)"/>
+        <path d="M220 175H134" stroke="var(--muted)" stroke-width="2" fill="none" marker-end="url(#ar1)"/>
+        <path d="M70 150V74" stroke="var(--muted)" stroke-width="2" fill="none" marker-end="url(#ar1)"/>
+        <text x="180" y="118" text-anchor="middle" font-size="12" fill="var(--muted)">No step checks</text>
+        <text x="180" y="134" text-anchor="middle" font-size="12" fill="var(--muted)">whether it's true</text>
+      </svg>
+      </div>
+    </div>
+  </div>
+  <div class="checks" data-checks="s1"></div>
+</section>
+
+<!-- STATION 2 -->
+<section class="station wrap" id="s2">
+  <div class="st-head"><span class="lesson">Lessons 2 &amp; 3</span><h2>Inside the AI's brain</h2><span class="badge-state" data-badge="s2"></span></div>
+  <div class="learn">
+    <p>A <b>large language model (LLM)</b> is a general-purpose AI trained on a huge body of text. It uses a <b>neural network</b>: layers of connected nodes with <b>weights</b> that represent how strongly words relate. <b>Training</b> adjusts those weights using <b>training data</b>, and <b>human feedback</b> helps refine the responses.</p>
+    <ul>
+      <li>A typical neural network does one specific job (like recognizing handwritten digits). An LLM handles many language tasks.</li>
+      <li>A <b>multimodal model</b> can take in more than one type of input, such as text plus images. Images can reveal more than you expect, like locations or faces, so think about privacy before uploading.</li>
+      <li><b>Zero-shot</b> = no examples in the prompt. <b>One-shot</b> = one example. <b>Multi-shot</b> = several examples.</li>
+    </ul>
+    <div class="vocab"><span>large language model</span><span>neural network</span><span>training</span><span>training data</span><span>multimodal model</span></div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <h3>Diagram: a tiny neural network</h3>
+      <p class="hint">Click an input word. Thicker lines are stronger weights. Watch which output gets the most signal.</p>
+      <div class="svgbox"><svg id="nn" viewBox="0 0 360 240" width="100%" role="img" aria-label="Neural network with three input words, a hidden layer, and three output words"></svg></div>
+      <div class="out" id="nnOut">Click an input word on the left.</div>
+      <div class="legend"><span><i style="background:var(--amber)"></i>Input layer</span><span><i style="background:var(--pri)"></i>Hidden layer</span><span><i style="background:var(--spark)"></i>Output layer</span></div>
+    </div>
+    <div class="panel">
+      <h3>Zero, one, or multi-shot?</h3>
+      <p class="hint">Sort each prompt by how many examples it gives the AI.</p>
+      <div class="progress-dots" id="shotDots" style="margin:8px 0"></div>
+      <div class="sort-card" id="shotCard"></div>
+      <div class="chips" id="shotBtns" style="margin-top:10px">
+        <button class="chip" data-bin="zero">Zero-shot</button>
+        <button class="chip" data-bin="one">One-shot</button>
+        <button class="chip" data-bin="multi">Multi-shot</button>
+      </div>
+      <div id="shotFb" style="margin-top:8px"></div>
+    </div>
+  </div>
+  <div class="checks" data-checks="s2"></div>
+</section>
+
+<!-- STATION 3 -->
+<section class="station wrap" id="s3">
+  <div class="st-head"><span class="lesson">Lessons 4, 5 &amp; 7</span><h2>Smart, or just predictable?</h2><span class="badge-state" data-badge="s3"></span></div>
+  <div class="learn">
+    <p>AI is strong at <b>structured, data-driven tasks</b> but struggles with judgment, emotion, intuition, and unusual situations. Because it predicts instead of knowing, it can:</p>
+    <ul>
+      <li><b>Hallucinate</b>: make up false or misleading information that sounds real, like fake quotes, sources, or court cases.</li>
+      <li><b>Contradict itself</b>: give conflicting answers to similar questions, often because the wording (framing) of the prompt changed the context.</li>
+    </ul>
+    <p>Be a <b>critical consumer</b>: the higher the stakes (health, law, money, safety), the more human oversight and fact-checking you need.</p>
+    <div class="vocab"><span>hallucination</span><span>contradiction</span><span>context</span></div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <h3>Diagram: should I trust this AI answer?</h3>
+      <div class="svgbox">
+      <svg viewBox="0 0 360 300" width="100%" role="img" aria-label="Decision flow for checking an AI answer">
+        <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+        <rect x="90" y="8" width="180" height="40" rx="10" fill="var(--pri-soft)" stroke="var(--pri)" stroke-width="2"/>
+        <text x="180" y="33" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">AI gives an answer</text>
+        <path d="M180 48V70" stroke="var(--muted)" stroke-width="2" marker-end="url(#ar3)"/>
+        <rect x="70" y="74" width="220" height="44" rx="10" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2"/>
+        <text x="180" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">High stakes? Facts, names,</text>
+        <text x="180" y="110" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">numbers, or sources?</text>
+        <path d="M120 118L70 160" stroke="var(--muted)" stroke-width="2" marker-end="url(#ar3)"/>
+        <path d="M240 118L290 160" stroke="var(--muted)" stroke-width="2" marker-end="url(#ar3)"/>
+        <text x="72" y="134" font-size="12" fill="var(--muted)">yes</text>
+        <text x="276" y="134" font-size="12" fill="var(--muted)">no</text>
+        <rect x="8" y="164" width="160" height="58" rx="10" fill="var(--bad-soft)" stroke="var(--bad)" stroke-width="2"/>
+        <text x="88" y="186" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">Verify in a trusted</text>
+        <text x="88" y="202" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">source; cross-check 2+</text>
+        <rect x="192" y="164" width="160" height="58" rx="10" fill="var(--good-soft)" stroke="var(--good)" stroke-width="2"/>
+        <text x="272" y="186" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">Use as a draft;</text>
+        <text x="272" y="202" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">still read it critically</text>
+        <path d="M88 222V246" stroke="var(--muted)" stroke-width="2" marker-end="url(#ar3)"/>
+        <rect x="8" y="250" width="344" height="42" rx="10" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>
+        <text x="180" y="276" text-anchor="middle" font-size="12.5" fill="var(--ink)">Conflicting answers? Ask neutrally, then ask an expert.</text>
+      </svg>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>AI strength or human job?</h3>
+      <p class="hint">Decide whether AI handles each task well, or whether it needs a human in charge.</p>
+      <div class="progress-dots" id="taskDots" style="margin:8px 0"></div>
+      <div class="sort-card" id="taskCard"></div>
+      <div class="sort-bins" id="taskBtns">
+        <button class="chip" data-bin="ai">AI handles it well</button>
+        <button class="chip" data-bin="human">Needs a human in charge</button>
+      </div>
+      <div id="taskFb" style="margin-top:8px"></div>
+    </div>
+  </div>
+  <div class="checks" data-checks="s3"></div>
+</section>
+
+<!-- STATION 4 -->
+<section class="station wrap" id="s4">
+  <div class="st-head"><span class="lesson">Lesson 6</span><h2>Bias in, bias out</h2><span class="badge-state" data-badge="s4"></span></div>
+  <div class="learn">
+    <p><b>AI bias</b> is when a model favors certain information over others. It usually comes from <b>training data</b> that is incomplete or unbalanced, not from someone typing "be unfair" into the code. Adding <i>more</i> of the same biased data does not fix it.</p>
+    <ul>
+      <li>Ways to reduce bias: use <b>diverse, representative data</b>, <b>audit</b> the AI's outputs, keep <b>humans reviewing</b> important decisions, and write <b>neutral prompts</b>.</li>
+      <li><b>Alignment</b> means making sure an AI system's goals and outputs match human values, fairness, and safety.</li>
+    </ul>
+    <div class="vocab"><span>AI bias</span><span>alignment</span><span>training data</span></div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <h3>Diagram: the rock, paper, scissors bot</h3>
+      <p class="hint">This bot learned from the photos below. Every hand faces the same way. Test it, then fix the data and test again.</p>
+      <div class="hands" id="handGrid" aria-label="Training photos"></div>
+      <div class="testimg"><div class="big" aria-label="Test photo: scissors held sideways"><span style="display:inline-block;transform:rotate(90deg)">✌️</span></div>
+        <div><div class="hint">Test photo: scissors, held sideways</div><div class="pred" id="handPred">Prediction: ?</div></div></div>
+      <div class="chips" style="margin-top:10px"><button class="chip primary" id="handTest">Test the bot</button><button class="chip" id="handFix">Add sideways photos to the data</button></div>
+      <div id="handFb" style="margin-top:8px"></div>
+    </div>
+    <div class="panel">
+      <h3>Diagram: where bias sneaks in</h3>
+      <div class="svgbox">
+      <svg viewBox="0 0 360 250" width="100%" role="img" aria-label="Pipeline: training data, model, output, with human audit feeding back to the data">
+        <defs><marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+        <rect x="6" y="30" width="100" height="60" rx="10" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2"/>
+        <text x="56" y="56" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Training</text>
+        <text x="56" y="73" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">data</text>
+        <rect x="130" y="30" width="100" height="60" rx="10" fill="var(--pri-soft)" stroke="var(--pri)" stroke-width="2"/>
+        <text x="180" y="65" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Model</text>
+        <rect x="254" y="30" width="100" height="60" rx="10" fill="var(--card)" stroke="var(--spark)" stroke-width="2"/>
+        <text x="304" y="65" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Output</text>
+        <path d="M106 60H126" stroke="var(--muted)" stroke-width="2" marker-end="url(#ar4)"/>
+        <path d="M230 60H250" stroke="var(--muted)" stroke-width="2" marker-end="url(#ar4)"/>
+        <text x="56" y="112" text-anchor="middle" font-size="11.5" fill="var(--bad)">Missing groups?</text>
+        <text x="56" y="127" text-anchor="middle" font-size="11.5" fill="var(--bad)">Old patterns?</text>
+        <text x="296" y="112" text-anchor="middle" font-size="11.5" fill="var(--bad)">Repeats the</text>
+        <text x="296" y="127" text-anchor="middle" font-size="11.5" fill="var(--bad)">same patterns</text>
+        <rect x="100" y="170" width="160" height="50" rx="10" fill="var(--good-soft)" stroke="var(--good)" stroke-width="2"/>
+        <text x="180" y="192" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Human audit</text>
+        <text x="180" y="209" text-anchor="middle" font-size="11.5" fill="var(--muted)">check outputs for fairness</text>
+        <path d="M344 90V195H264" stroke="var(--good)" stroke-width="2" fill="none" marker-end="url(#ar4)"/>
+        <path d="M100 195H56V142" stroke="var(--good)" stroke-width="2" fill="none" marker-end="url(#ar4)"/>
+        <text x="180" y="240" text-anchor="middle" font-size="11.5" fill="var(--muted)">Fix: more representative data, then retrain</text>
+      </svg>
+      </div>
+    </div>
+  </div>
+  <div class="checks" data-checks="s4"></div>
+</section>
+
+<!-- STATION 5 -->
+<section class="station wrap" id="s5">
+  <div class="st-head"><span class="lesson">Lesson 8</span><h2>Debug your prompt with TaCo FoRT</h2><span class="badge-state" data-badge="s5"></span></div>
+  <div class="learn">
+    <p><b>Prompt engineering</b> is creating precise, effective prompts. AI doesn't understand your intent, so each element gives it more structure to predict from. Refining a prompt works like <b>debugging</b>: test the output, find what's off, change one part, and test again.</p>
+    <div class="vocab"><span>prompt engineering</span><span>prompt</span><span>context</span></div>
+  </div>
+  <div class="taco">
+    <div style="border-top-color:var(--t)"><b style="color:var(--t)">Ta · Task</b>What do you want the AI to do?</div>
+    <div style="border-top-color:var(--c)"><b style="color:var(--c)">Co · Context</b>Background: who it's for, why, what you already know.</div>
+    <div style="border-top-color:var(--f)"><b style="color:var(--f)">Fo · Format</b>The shape of the answer: list, table, song, 100 words.</div>
+    <div style="border-top-color:var(--r)"><b style="color:var(--r)">R · Reference</b>An example or model to follow.</div>
+    <div style="border-top-color:var(--o)"><b style="color:var(--o)">T · Tone</b>The voice or mood: formal, friendly, funny.</div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <h3>Prompt builder</h3>
+      <p class="hint">Start with the task, then switch elements on and watch the prompt grow.</p>
+      <div class="chips" id="tacoBtns" style="margin-top:8px">
+        <button class="chip on" data-k="t" disabled>Task</button>
+        <button class="chip" data-k="c">+ Context</button>
+        <button class="chip" data-k="f">+ Format</button>
+        <button class="chip" data-k="r">+ Reference</button>
+        <button class="chip" data-k="o">+ Tone</button>
+      </div>
+      <div class="prompt-box" id="tacoPrompt" style="margin-top:10px"></div>
+      <div class="meter" aria-hidden="true"><i id="tacoMeter"></i></div>
+      <p class="hint" id="tacoNote"></p>
+    </div>
+    <div class="panel">
+      <h3>Label each part</h3>
+      <p class="hint">Prompt: "Make a packing checklist for a 3-day camping trip with my scout troop in October. Put it in a table with columns for item and who brings it. Make it sound fun and upbeat. Use this list from last year as a model: [list]"</p>
+      <div id="tagRows" style="margin-top:6px"></div>
+      <button class="chip primary" id="tagCheck" style="margin-top:10px">Check my labels</button>
+      <div id="tagFb" style="margin-top:8px"></div>
+    </div>
+  </div>
+  <div class="checks" data-checks="s5"></div>
+</section>
+
+<!-- STATION 6 -->
+<section class="station wrap" id="s6">
+  <div class="st-head"><span class="lesson">Lessons 9 – 12</span><h2>Co-creating responsibly</h2><span class="badge-state" data-badge="s6"></span></div>
+  <div class="learn">
+    <p><b>Co-creating</b> means humans provide creativity and direction while AI helps with research, ideas, drafts, and editing. The <b>pilot</b> leads and makes the final calls; the <b>co-pilot</b> suggests. Either way, human judgment brings originality, nuance, and meaning.</p>
+    <ul>
+      <li><b>Copyright</b>: a creator's legal right to use, distribute, and modify their original work.</li>
+      <li><b>Attribution</b>: giving credit to the original creator.</li>
+      <li><b>Transparency</b>: openly sharing how something works, including what data was used.</li>
+      <li><b>Ethics</b>: a guide for responsible choices that protect privacy, consent, and safety.</li>
+      <li>AI in society: ask <b>who benefits and who could be harmed</b>, and remember the <b>environmental cost</b>: data centers use a lot of energy and water.</li>
+    </ul>
+    <div class="vocab"><span>co-creating</span><span>copyright</span><span>attribution</span><span>transparency</span><span>ethics</span></div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <h3>Diagram: who's flying?</h3>
+      <div class="chips" id="pilotBtns" style="margin:8px 0"><button class="chip on" data-m="human">Student is the pilot</button><button class="chip" data-m="ai">AI is the pilot</button></div>
+      <div class="svgbox"><svg id="pilotSvg" viewBox="0 0 360 210" width="100%" role="img" aria-label="Pilot and co-pilot roles"></svg></div>
+      <p class="hint" id="pilotNote"></p>
+    </div>
+    <div class="panel">
+      <h3>Name the issue</h3>
+      <p class="hint">Pick the idea that best fits each situation.</p>
+      <div id="ethRows"></div>
+      <div id="ethFb" style="margin-top:8px"></div>
+    </div>
+  </div>
+  <div class="checks" data-checks="s6"></div>
+</section>
+
+<section class="game wrap" id="game">
+  <div class="st-head"><span class="lesson">All lessons</span><h2>Hallucination Hunt</h2></div>
+  <div class="arena" id="arena"></div>
+</section>
+</main>
+
+<footer class="wrap">
+  <p>Practice questions here are different from the unit quiz. Your XP and badges are saved in this browser only. <button id="resetAll">Reset my progress</button></p>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+/* ---------- state ---------- */
+const KEY = 'aif-unit1-review-v1';
+let S = {xp:0, done:{}, solved:{}, best:0};
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+
+const STATIONS = [
+  {id:'s1', name:'Predicting words'}, {id:'s2', name:'AI\'s brain'}, {id:'s3', name:'Smart or predictable'},
+  {id:'s4', name:'Bias'}, {id:'s5', name:'TaCo FoRT'}, {id:'s6', name:'Co-creating'}
+];
+
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('show'),2200); }
+function addXp(n, msg){
+  const before = Math.floor(S.xp/100);
+  S.xp += n; save(); renderHud();
+  if (Math.floor(S.xp/100) > before) toast('Level up! You reached level ' + (Math.floor(S.xp/100)+1));
+  else if (msg) toast(msg);
+}
+function renderHud(){
+  $('#hudXp').textContent = S.xp;
+  $('#hudLevel').textContent = Math.floor(S.xp/100)+1;
+  $('#hudBar').style.width = (S.xp%100) + '%';
+  $('#hudLeds').innerHTML = STATIONS.map(s => `<i class="${S.done[s.id]?'on':''}" title="${s.name}"></i>`).join('');
+  $('#nav').innerHTML = STATIONS.map(s => `<a href="#${s.id}" class="${S.done[s.id]?'done':''}"><span class="dot"></span>${s.name}</a>`).join('') + '<a href="#game" class="game">Play Hallucination Hunt</a>';
+  $$('[data-badge]').forEach(el => { const d = S.done[el.dataset.badge]; el.textContent = d ? 'Station complete' : 'Finish everything here to earn this badge'; el.classList.toggle('won', !!d); });
+}
+
+/* ---------- station checks (practice items; different from the quiz) ---------- */
+const CHECKS = {
+  s1: [
+    {q:'Which change would most likely make an AI\'s next-word prediction more accurate?', o:['Using fewer words in the prompt','Adding more relevant details to the prompt','Typing the prompt in all capital letters','Sending the same prompt faster'], a:1, why:'Relevant details are context, and context narrows down which words are likely.'},
+    {q:'Two students type the exact same prompt and get slightly different stories back. Why can this happen?', o:['One student has a faster computer','The AI does not always pick the single most likely word, so its choices can branch in different directions','The AI remembers which student it likes better','Only one of them typed the prompt correctly'], a:1, why:'Like the "Yes, and…" game, small differences in word choice early on lead to very different endings.'},
+    {q:'You ask for "a bat flying over the baseball field at night" and get a wooden baseball bat floating in the sky. What does this show?', o:['The prompt had too much context','AI images are completely random','The AI focused on key words and missed the meaning a person would understand','The AI was only trained on baseball'], a:2, why:'The AI abstracted to "bat," "flying," and "baseball" without understanding which kind of bat made sense.'}
+  ],
+  s2: [
+    {q:'In a neural network, what does a weight represent?', o:['How heavy the computer is','How strongly one node\'s signal affects the next node','The number of people using the AI','How long the prompt is'], a:1, why:'Weights set the strength of each connection, which is how the network represents relationships between words.'},
+    {q:'A student uploads a photo of their science graph and asks "What trend do you see?" Why can this work better than typing the question alone?', o:['Images are always more accurate than text','The AI ignores the words when an image is attached','A multimodal model can use the image and the text together, so it has more information','Graphs make the AI respond faster'], a:2, why:'Multimodal models process more than one type of input at once.'},
+    {q:'An LLM with no web search was trained on text from before 2023. You ask about an event from last month. What is most likely?', o:['It may give outdated or made-up information because the event isn\'t in its training data','It gives a perfect, up-to-date answer','It automatically retrains itself overnight','It refuses every question you ask'], a:0, why:'A model only learns patterns from its training data. Missing information is a common cause of hallucinations.'}
+  ],
+  s3: [
+    {q:'AI gives you a powerful quote it says is from Abraham Lincoln, but you can\'t find it anywhere else. What is the best next step?', o:['Use it, since AI is usually right','Check trusted sources such as an archive or library database, and leave it out if you can\'t confirm it','Ask the AI to make the quote longer','Put it in quotation marks so readers know it\'s a quote'], a:1, why:'A quote you can\'t verify may be a hallucination. Fact-check before you use it.'},
+    {q:'In Two Truths and a Lie, the AI\'s made-up statement sounded just as believable as the true ones. What does that show?', o:['AI is trying to trick people on purpose','The lie was obviously longer','AI only makes mistakes about history','AI-generated text can sound convincing whether or not it is true'], a:3, why:'Fluent, confident wording is not evidence that something is correct.'},
+    {q:'Which is a common reason an AI contradicts itself?', o:['Small changes in how a question is worded change the context it predicts from','It has two separate brains that disagree','It gets tired after many questions','It forgets how to spell'], a:0, why:'Different framing leads to different "most likely" answers.'}
+  ],
+  s4: [
+    {q:'A face-unlock feature works well for some users but often fails for people with darker skin. What is the most likely cause?', o:['The phones were built in different factories','The training photos did not include enough people with darker skin','The users typed the wrong passcode','Cameras cannot photograph darker skin'], a:1, why:'Unbalanced training data leads to a model that works better for some groups than others.'},
+    {q:'Which prompt is the most neutral?', o:['Write a story about a nurse and her patients','Write a story about why men can\'t be nurses','Write a story about a nurse','Write a story about a male nurse who is bad at his job'], a:2, why:'It doesn\'t assume a gender or push the AI toward a stereotype.'},
+    {q:'An audit finds a school\'s AI recommends advanced classes less often for students from one neighborhood. Which response best reflects alignment?', o:['Ignore it, since the AI is just doing math','Use the AI only on certain days','Stop letting students from that neighborhood see the results','Fix the data and the system, and keep testing until recommendations are fair'], a:3, why:'Alignment means making the AI\'s outputs match human values like fairness, and that takes ongoing testing.'}
+  ],
+  s5: [
+    {q:'Prompt: "Summarize chapter 3." The output is way too long and too formal. Which two elements should you add?', o:['Task and Reference','Context and Task','Format and Tone','Reference and Context'], a:2, why:'Length is part of format, and how formal it sounds is tone.'},
+    {q:'An AI answer misses the mark. Which is the best "debugging" move?', o:['Retype the exact same prompt and hope','Accept the first answer','Switch to a different topic','Change one part of the prompt, such as adding context, then compare the new output'], a:3, why:'Change one thing, test, and compare, just like debugging code.'},
+    {q:'"As a 9th grader new to coding, explain what a loop is in 3 bullet points." Which part is the Task?', o:['explain what a loop is','As a 9th grader new to coding','in 3 bullet points','There is no task'], a:0, why:'The task is the action you want. The other parts are context and format.'}
+  ],
+  s6: [
+    {q:'A student uses AI to make the yearbook cover and adds a note: "Image made with an AI tool, edited by Sam." What is the student practicing?', o:['Hallucination','Being transparent about how the work was made','Bias','Copyright infringement'], a:1, why:'Openly sharing how the work was created, including the AI tool, is transparency.'},
+    {q:'Your class suggests letting AI grade every essay so teachers never read them. What is the strongest concern?', o:['AI would grade too slowly','Essays are too short for AI to read','AI can miss nuance, creativity, and meaning, and its mistakes would go unchecked','AI cannot read typed text'], a:2, why:'Judging meaning and growth needs human judgment and oversight.'},
+    {q:'In a remix challenge, AI wrote a song and a student rewrote the lyrics to tell a personal story. What did the student mainly add?', o:['Original meaning and a personal voice','More training data','Faster processing','Higher probability'], a:0, why:'AI works from patterns. Humans bring originality, nuance, and meaning.'}
+  ]
+};
+const ACTIVITIES = {s1:['ctx'], s2:['nn','shots'], s3:['tasks'], s4:['bias'], s5:['build','tag'], s6:['pilot','eth']};
+
+function mountChecks(){
+  $$('[data-checks]').forEach(box => {
+    const sid = box.dataset.checks;
+    let html = '<h3>Check for understanding</h3>';
+    CHECKS[sid].forEach((c,i) => {
+      const key = sid+'-'+i;
+      html += `<div class="q" data-key="${key}"><div class="stem">${i+1}. ${esc(c.q)}</div><div class="opts">${c.o.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join('')}</div><div class="fbbox"></div></div>`;
+    });
+    box.innerHTML = html;
+    CHECKS[sid].forEach((c,i) => {
+      const key = sid+'-'+i, el = $(`[data-key="${key}"]`, box);
+      let tries = 0;
+      const lock = () => { $$('.opt', el).forEach((b,j)=>{ b.disabled = true; if (j===c.a) b.classList.add('right'); }); $('.fbbox', el).innerHTML = `<div class="fb ok">Correct. ${esc(c.why)}</div>`; };
+      if (S.solved[key]) lock();
+      $$('.opt', el).forEach(b => b.addEventListener('click', () => {
+        const j = +b.dataset.j;
+        if (j === c.a){
+          lock();
+          if (!S.solved[key]){ S.solved[key] = true; if (tries===0) addXp(10, '+10 XP'); else save(); checkStation(sid); }
+        } else {
+          tries++; b.classList.add('wrong'); b.disabled = true;
+          $('.fbbox', el).innerHTML = `<div class="fb no">Not quite. Look back at the notes above and try again.</div>`;
+        }
+      }));
+    });
+  });
+}
+function solveActivity(sid, act, xp){
+  const key = sid+'-'+act;
+  if (S.solved[key]) return;
+  S.solved[key] = true;
+  if (xp) addXp(xp, '+'+xp+' XP'); else save();
+  checkStation(sid);
+}
+function checkStation(sid){
+  if (S.done[sid]) return;
+  const all = CHECKS[sid].every((_,i)=>S.solved[sid+'-'+i]) && ACTIVITIES[sid].every(a=>S.solved[sid+'-'+a]);
+  if (all){ S.done[sid] = true; save(); renderHud(); const n = Object.keys(S.done).length; setTimeout(()=>toast(`Station complete! ${n} of 6 badges earned`), 900); }
+}
+
+/* generic one-at-a-time sorter */
+function sorter({cards, card, dots, btns, fb, sid, act, xp, label}){
+  let i = 0, results = [];
+  const btnEls = $$(btns+' .chip');
+  function draw(){
+    $(dots).innerHTML = cards.map((_,k)=>`<i class="${results[k]===true?'ok':results[k]===false?'no':''}"></i>`).join('');
+    if (i >= cards.length){
+      const score = results.filter(Boolean).length;
+      $(card).innerHTML = `<b>You sorted ${score} of ${cards.length} correctly.</b>`;
+      btnEls.forEach(b=>b.disabled=true);
+      $(fb).innerHTML = score===cards.length ? '<div class="fb ok">Perfect sort.</div>' : `<div class="fb no">Review the notes above, then try again. <button class="chip" data-again>Sort again</button></div>`;
+      if (score===cards.length) solveActivity(sid, act, xp);
+      const again = $(fb+' [data-again]'); if (again) again.onclick = () => { i=0; results=[]; $(fb).innerHTML=''; btnEls.forEach(b=>b.disabled=false); draw(); };
+      return;
+    }
+    $(card).innerHTML = esc(cards[i].t);
+  }
+  btnEls.forEach(b => b.addEventListener('click', () => {
+    if (i >= cards.length) return;
+    const c = cards[i], ok = b.dataset.bin === c.b;
+    results[i] = ok;
+    $(fb).innerHTML = `<div class="fb ${ok?'ok':'no'}">${ok?'Correct.':'That one is '+esc(label[c.b])+'.'} ${esc(c.why)}</div>`;
+    btnEls.forEach(x=>x.disabled=true);
+    setTimeout(()=>{ btnEls.forEach(x=>x.disabled=false); i++; draw(); }, ok ? 900 : 2000);
+  }));
+  if (S.solved[sid+'-'+act]) { results = cards.map(()=>true); i = cards.length; }
+  draw();
+}
+
+/* ---------- S1: context bars ---------- */
+(function(){
+  const LV = [
+    {p:'I went to the', w:[['store',18],['park',15],['beach',12],['doctor',10],['movies',9]], n:'With only a few words, lots of endings are about equally likely. The AI is mostly guessing.'},
+    {p:'On Saturday I went to the', w:[['park',22],['mall',20],['beach',17],['movies',15],['store',12]], n:'"On Saturday" shifts things toward weekend activities, but it\'s still a close race.'},
+    {p:'On Saturday I packed my swimsuit, sunscreen, and a towel and went to the', w:[['beach',71],['pool',22],['lake',4],['park',2],['mall',1]], n:'Rich context makes one answer far more likely. This is why detailed prompts get better results.'}
+  ];
+  const seen = new Set();
+  function show(k){
+    const L = LV[k]; seen.add(k);
+    $$('#ctxBtns .chip').forEach(b=>b.classList.toggle('on', +b.dataset.c===k));
+    $('#ctxPrompt').innerHTML = esc(L.p) + ' <span class="blank">___</span>';
+    const max = Math.max(...L.w.map(x=>x[1]));
+    $('#ctxBars').innerHTML = L.w.map(([w,v]) => `<div class="bar ${v===max?'top':''}"><span>${w}</span><div class="track"><i style="width:${v}%"></i></div><span class="pct">${v}%</span></div>`).join('');
+    $('#ctxNote').textContent = L.n + ' (Percentages are illustrations.)';
+    if (seen.size===3) solveActivity('s1','ctx',5);
+  }
+  $$('#ctxBtns .chip').forEach(b => b.onclick = () => show(+b.dataset.c));
+  show(0);
+})();
+
+/* ---------- S2: neural network + shot sorter ---------- */
+(function(){
+  const svg = $('#nn');
+  const IN = ['ocean','snow','sand'], OUT = ['waves','winter','beach'];
+  const W1 = [[.9,.2,.6,.1],[.1,.9,.1,.7],[.3,.1,.9,.2]];
+  const W2 = [[.9,.1,.4],[.1,.8,.1],[.3,.1,.9],[.1,.9,.2]];
+  const iy = k => 50+k*70, hy = k => 30+k*60, oy = k => 50+k*70;
+  let h = '';
+  for (let a=0;a<3;a++) for (let b=0;b<4;b++) h += `<line id="e1-${a}-${b}" x1="78" y1="${iy(a)}" x2="180" y2="${hy(b)}" stroke="var(--line)" stroke-width="2"/>`;
+  for (let b=0;b<4;b++) for (let c=0;c<3;c++) h += `<line id="e2-${b}-${c}" x1="180" y1="${hy(b)}" x2="282" y2="${oy(c)}" stroke="var(--line)" stroke-width="2"/>`;
+  IN.forEach((w,k)=> h += `<g class="nn-node" tabindex="0" role="button" aria-label="Input ${w}" data-k="${k}"><rect x="8" y="${iy(k)-17}" width="70" height="34" rx="8" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2"/><text x="43" y="${iy(k)+5}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${w}</text></g>`);
+  for (let b=0;b<4;b++) h += `<circle id="hn${b}" cx="180" cy="${hy(b)}" r="13" fill="var(--pri-soft)" stroke="var(--pri)" stroke-width="2"/>`;
+  OUT.forEach((w,k)=> h += `<rect id="on${k}" x="282" y="${oy(k)-17}" width="72" height="34" rx="8" fill="var(--card)" stroke="var(--spark)" stroke-width="2"/><text x="318" y="${oy(k)+5}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${w}</text>`);
+  h += `<text x="43" y="232" text-anchor="middle" font-size="11" fill="var(--muted)">input</text><text x="180" y="232" text-anchor="middle" font-size="11" fill="var(--muted)">hidden layer</text><text x="318" y="232" text-anchor="middle" font-size="11" fill="var(--muted)">output</text>`;
+  svg.innerHTML = h;
+  const seen = new Set();
+  function fire(k){
+    seen.add(k);
+    const hid = W1[k];
+    for (let a=0;a<3;a++) for (let b=0;b<4;b++){ const e=$('#e1-'+a+'-'+b); e.setAttribute('stroke', a===k?'var(--amber)':'var(--line)'); e.setAttribute('stroke-width', a===k? (1+hid[b]*6).toFixed(1) : 2); }
+    const out = [0,1,2].map(c => hid.reduce((s,v,b)=>s+v*W2[b][c],0));
+    for (let b=0;b<4;b++){ $('#hn'+b).setAttribute('fill', hid[b]>.5?'var(--pri)':'var(--pri-soft)'); for (let c=0;c<3;c++){ const e=$('#e2-'+b+'-'+c); const s=hid[b]*W2[b][c]; e.setAttribute('stroke', s>.15?'var(--pri)':'var(--line)'); e.setAttribute('stroke-width', (1+s*7).toFixed(1)); } }
+    const tot = out.reduce((a,b)=>a+b,0), pct = out.map(v=>Math.round(v/tot*100)), top = pct.indexOf(Math.max(...pct));
+    OUT.forEach((_,c)=> $('#on'+c).setAttribute('fill', c===top?'var(--spark)':'var(--card)'));
+    $('#nnOut').textContent = `"${IN[k]}" → ` + OUT.map((w,c)=>`${w} ${pct[c]}%`).join(' · ') + `. Strongest: ${OUT[top]}.`;
+    if (seen.size===3) solveActivity('s2','nn',0);
+  }
+  $$('.nn-node', svg).forEach(g => { g.addEventListener('click',()=>fire(+g.dataset.k)); g.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fire(+g.dataset.k);} }); });
+
+  sorter({sid:'s2', act:'shots', xp:15, card:'#shotCard', dots:'#shotDots', btns:'#shotBtns', fb:'#shotFb',
+    label:{zero:'zero-shot', one:'one-shot', multi:'multi-shot'},
+    cards:[
+      {t:'"Write a riddle about a cloud."', b:'zero', why:'No examples, just the request.'},
+      {t:'"Turn sentences into headlines. Example: \'The cat sat in the sun all day\' → \'LOCAL CAT CLAIMS SUNNY SPOT\'. Now do: \'Our team won in overtime.\'"', b:'one', why:'Exactly one example to copy.'},
+      {t:'"Label each review. \'Loved it!\' → positive. \'Total waste of money\' → negative. \'Okay but too long\' → mixed. Now label: \'Best pizza in town.\'"', b:'multi', why:'Three examples show the pattern.'},
+      {t:'"Translate \'good morning\' into French."', b:'zero', why:'No examples given.'},
+      {t:'"Here is a product description I wrote: [example]. Write one for a water bottle in the same style."', b:'one', why:'One example to follow.'}
+    ]});
+})();
+
+/* ---------- S3: task sorter ---------- */
+sorter({sid:'s3', act:'tasks', xp:15, card:'#taskCard', dots:'#taskDots', btns:'#taskBtns', fb:'#taskFb',
+  label:{ai:'something AI handles well', human:'a job that needs a human in charge'},
+  cards:[
+    {t:'Finding the average of 300 test scores', b:'ai', why:'Structured math on data is an AI strength.'},
+    {t:'Deciding whether a student should be suspended', b:'human', why:'High-stakes decisions about people need human judgment and context.'},
+    {t:'Spotting spelling errors in a 10-page report', b:'ai', why:'Pattern-matching text is a strength. You still review the changes.'},
+    {t:'Choosing a treatment for a patient\'s illness', b:'human', why:'AI can assist, but a doctor must decide because errors could cause harm.'},
+    {t:'Brainstorming 15 possible names for a new club', b:'ai', why:'Generating many ideas quickly is a great AI use. People pick the best.'},
+    {t:'Writing a heartfelt apology to a friend', b:'human', why:'Real feelings and personal meaning come from you.'}
+  ]});
+
+/* ---------- S4: bias bot ---------- */
+(function(){
+  const base = ['✊','✋','✌️','✊','✋','✌️','✋','✊','✌️','✊','✌️','✋'];
+  const extra = ['✌️','✊','✋','✌️','✋','✊'];
+  let fixed = !!S.solved['s4-bias'], tested = false;
+  function draw(){
+    $('#handGrid').innerHTML = base.map(e=>`<span>${e}</span>`).join('') + (fixed ? extra.map(e=>`<span class="new"><em style="transform:rotate(90deg)">${e}</em></span>`).join('') : '');
+    $('#handFix').disabled = fixed;
+    $('#handFix').textContent = fixed ? 'Sideways photos added' : 'Add sideways photos to the data';
+  }
+  $('#handTest').onclick = () => {
+    tested = true;
+    if (!fixed){
+      $('#handPred').innerHTML = 'Prediction: <span style="color:var(--bad)">Paper ✗</span>';
+      $('#handFb').innerHTML = '<div class="fb no">Wrong! The bot never saw a sideways hand, so it matched the closest pattern it knew. That\'s bias from incomplete training data. Try fixing the data.</div>';
+    } else {
+      $('#handPred').innerHTML = 'Prediction: <span style="color:var(--good)">Scissors ✓</span>';
+      $('#handFb').innerHTML = '<div class="fb ok">With more representative data, the bot learned that scissors can face different directions. Better data, fairer results.</div>';
+      solveActivity('s4','bias',10);
+    }
+  };
+  $('#handFix').onclick = () => { fixed = true; draw(); $('#handPred').textContent = 'Prediction: ? (retrain done, test again)'; $('#handFb').innerHTML=''; };
+  draw();
+})();
+
+/* ---------- S5: TaCo FoRT ---------- */
+(function(){
+  const PARTS = {
+    t:'Make a study guide about photosynthesis.',
+    c:'It\'s for my 9th grade biology test on Friday. I understand the light reactions but get confused by the Calvin cycle.',
+    f:'Use 5 bullet points and end with 3 practice questions.',
+    r:'Follow the style of this sample study guide from my teacher: [sample].',
+    o:'Keep it encouraging and simple.'
+  };
+  const NOTE = ['Just a task. The AI will guess at the level, length, and focus.','Better. Keep adding elements.','Getting specific.','Almost there.','Every element included. This prompt gives the AI lots of structure to predict from.'];
+  const on = {t:true,c:false,f:false,r:false,o:false};
+  function draw(){
+    $('#tacoPrompt').innerHTML = ['t','c','f','r','o'].filter(k=>on[k]).map(k=>`<span class="seg-${k}">${esc(PARTS[k])}</span>`).join(' ');
+    const n = Object.values(on).filter(Boolean).length;
+    $('#tacoMeter').style.width = (n/5*100)+'%';
+    $('#tacoNote').textContent = NOTE[n-1];
+    $$('#tacoBtns .chip').forEach(b=>b.classList.toggle('on', on[b.dataset.k]));
+    if (n===5) solveActivity('s5','build',5);
+  }
+  $$('#tacoBtns .chip').forEach(b => { if (b.dataset.k!=='t') b.onclick = () => { on[b.dataset.k] = !on[b.dataset.k]; draw(); }; });
+  draw();
+
+  const ROWS = [
+    ['Make a packing checklist','Task'],
+    ['for a 3-day camping trip with my scout troop in October','Context'],
+    ['Put it in a table with columns for item and who brings it','Format'],
+    ['Make it sound fun and upbeat','Tone'],
+    ['Use this list from last year as a model: [list]','Reference']
+  ];
+  const OPTS = ['Task','Context','Format','Reference','Tone'];
+  $('#tagRows').innerHTML = ROWS.map((r,i)=>`<div class="tagrow"><span class="txt">"${esc(r[0])}"</span><select aria-label="Element for part ${i+1}" data-i="${i}"><option value="">Choose…</option>${OPTS.map(o=>`<option>${o}</option>`).join('')}</select></div>`).join('');
+  if (S.solved['s5-tag']) $$('#tagRows select').forEach((s,i)=>{ s.value = ROWS[i][1]; s.classList.add('ok'); });
+  $('#tagCheck').onclick = () => {
+    let right = 0;
+    $$('#tagRows select').forEach((s,i)=>{ const ok = s.value===ROWS[i][1]; s.classList.toggle('ok',ok); s.classList.toggle('no',!ok); if (ok) right++; });
+    if (right===ROWS.length){ $('#tagFb').innerHTML = '<div class="fb ok">All five labeled correctly. That\'s a complete TaCo FoRT prompt.</div>'; solveActivity('s5','tag',15); }
+    else $('#tagFb').innerHTML = `<div class="fb no">${right} of ${ROWS.length} correct. Red boxes need another look. Hint: an example to copy is a Reference.</div>`;
+  };
+})();
+
+/* ---------- S6: pilot diagram + ethics matcher ---------- */
+(function(){
+  const seen = new Set();
+  function draw(m){
+    seen.add(m);
+    $$('#pilotBtns .chip').forEach(b=>b.classList.toggle('on', b.dataset.m===m));
+    const human = m==='human';
+    const L = human ? {who:'Student',role:'PILOT',d1:'Writes the draft',d2:'Decides what to keep'} : {who:'AI',role:'PILOT',d1:'Writes the first draft',d2:'from your prompt'};
+    const R = human ? {who:'AI',role:'CO-PILOT',d1:'Suggests edits',d2:'and ideas'} : {who:'Student',role:'CO-PILOT',d1:'Reviews and gives feedback',d2:'checks fit and accuracy'};
+    const box = (x,o,col) => `<rect x="${x}" y="20" width="150" height="110" rx="12" fill="var(--card)" stroke="${col}" stroke-width="2.5"/>
+      <text x="${x+75}" y="46" text-anchor="middle" font-size="11" letter-spacing="1.5" font-weight="700" fill="${col}">${o.role}</text>
+      <text x="${x+75}" y="72" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">${o.who}</text>
+      <text x="${x+75}" y="98" text-anchor="middle" font-size="12" fill="var(--muted)">${o.d1}</text>
+      <text x="${x+75}" y="114" text-anchor="middle" font-size="12" fill="var(--muted)">${o.d2}</text>`;
+    $('#pilotSvg').innerHTML = `<defs><marker id="ar6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+      ${box(4,L,'var(--spark)')}${box(206,R,'var(--pri)')}
+      <path d="M156 60H202" stroke="var(--muted)" stroke-width="2" marker-end="url(#ar6)"/><text x="180" y="52" text-anchor="middle" font-size="10" fill="var(--muted)">draft</text>
+      <path d="M204 95H158" stroke="var(--muted)" stroke-width="2" marker-end="url(#ar6)"/><text x="180" y="112" text-anchor="middle" font-size="10" fill="var(--muted)">${human?'ideas':'feedback'}</text>
+      <rect x="60" y="150" width="240" height="44" rx="10" fill="var(--good-soft)" stroke="var(--good)" stroke-width="2"/>
+      <text x="180" y="170" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">Final version</text>
+      <text x="180" y="186" text-anchor="middle" font-size="11.5" fill="var(--muted)">a human checks and approves it</text>
+      <path d="M180 130V146" stroke="var(--muted)" stroke-width="2" marker-end="url(#ar6)"/>`;
+    $('#pilotNote').textContent = human ? 'You lead and AI assists. Evaluate each suggestion instead of accepting all of them.' : 'AI drafts and you refine. Your feedback adds the originality, nuance, and audience fit AI misses.';
+    if (seen.size===2) solveActivity('s6','pilot',0);
+  }
+  $$('#pilotBtns .chip').forEach(b => b.onclick = () => draw(b.dataset.m));
+  draw('human');
+
+  const OPTS = ['Transparency','Attribution','Copyright','Environmental cost','Community impact'];
+  const ROWS = [
+    ['An AI app won\'t say what data it was trained on, so artists can\'t tell whether their work was used.','Transparency'],
+    ['A blogger posts an AI-edited version of someone else\'s photo without naming the photographer.','Attribution'],
+    ['A shop sells T-shirts with a famous cartoon character that AI generated, without permission from the company that owns it.','Copyright'],
+    ['A town learns a new AI data center will use millions of gallons of water from the local supply.','Environmental cost'],
+    ['A bus app uses AI to plan routes, and neighborhoods with fewer smartphone users end up with fewer stops.','Community impact']
+  ];
+  $('#ethRows').innerHTML = ROWS.map((r,i)=>`<div class="match-row"><span>${esc(r[0])}</span><select aria-label="Issue for situation ${i+1}" data-i="${i}"><option value="">Choose…</option>${OPTS.map(o=>`<option>${o}</option>`).join('')}</select></div>`).join('');
+  const sels = $$('#ethRows select');
+  if (S.solved['s6-eth']) sels.forEach((s,i)=>{ s.value = ROWS[i][1]; s.classList.add('ok'); });
+  sels.forEach(s => s.addEventListener('change', () => {
+    const ok = s.value===ROWS[+s.dataset.i][1];
+    s.style.borderColor = ok ? 'var(--good)' : 'var(--bad)'; s.style.background = ok ? 'var(--good-soft)' : 'var(--bad-soft)';
+    const right = sels.filter((x,i)=>x.value===ROWS[i][1]).length;
+    $('#ethFb').innerHTML = right===ROWS.length ? '<div class="fb ok">All five matched. You can name the ethical issue in each situation.</div>' : `<div class="hint">${right} of ${ROWS.length} matched.</div>`;
+    if (right===ROWS.length) solveActivity('s6','eth',15);
+  }));
+})();
+
+/* ---------- GAME: Hallucination Hunt ---------- */
+const POOL = [
+  {t:'Prediction', q:'AI Chat finishes "Peanut butter and ___" with "jelly." Why?', o:['It has tasted both','"Jelly" most often follows that phrase in its training data','It asked a chef','It picked a word at random'], a:1, why:'High-probability next word from patterns.'},
+  {t:'Prompting', q:'Which prompt is the most specific?', o:['Help me study','Make me smarter','Help me study for Friday\'s fractions quiz with 5 practice problems and answers','Study tips?'], a:2, why:'It gives task, context, and format.'},
+  {t:'Vocab', q:'A question, instruction, or statement you give an AI to guide its response is a…', o:['weight','dataset','hidden layer','prompt'], a:3, why:'That\'s the definition of a prompt.'},
+  {t:'Vocab', q:'Focusing on the important information and ignoring irrelevant details is…', o:['abstraction','alignment','attribution','bias'], a:0, why:'That\'s abstraction.'},
+  {t:'Multimodal', q:'You send AI a photo of a broken bike chain and ask how to fix it. Why does the photo help?', o:['Photos make AI faster','It shows details your words left out','AI can\'t read text','It hides your location'], a:1, why:'Multimodal input gives the model more information.'},
+  {t:'Privacy', q:'Before uploading a screenshot to an AI tool, what should you check first?', o:['Whether it shows personal info like names, addresses, or faces','Whether it\'s in color','The file size','Whether it\'s landscape'], a:0, why:'Images can reveal more than you expect.'},
+  {t:'LLMs', q:'What makes a large language model "large"?', o:['It runs on large screens','It writes long answers','It is trained on a huge amount of text and has a huge number of weights','It has many users'], a:2, why:'Large refers to its training data and size.'},
+  {t:'Prompting', q:'"Write a limerick about a turtle." What kind of prompt is this?', o:['One-shot','Multi-shot','Reference prompt','Zero-shot'], a:3, why:'No examples are given.'},
+  {t:'Hallucination', q:'AI says the Eiffel Tower was moved to London in 1999. This is a…', o:['hallucination','contradiction','reference','format error'], a:0, why:'Made-up information that sounds real.'},
+  {t:'Contradiction', q:'You ask "Is chocolate healthy?" in two chats and get "yes" in one and "no" in the other. This is a…', o:['hallucination only','contradiction','bias audit','zero-shot'], a:1, why:'Conflicting answers to a similar input.'},
+  {t:'Strengths', q:'Which job is the best fit for AI with light human checking?', o:['Deciding a court sentence','Choosing who gets a scholarship','Sorting a spreadsheet of library books by genre','Talking someone through a crisis'], a:2, why:'Structured, data-driven tasks are AI strengths.'},
+  {t:'Oversight', q:'Why should a doctor review an AI\'s diagnosis suggestion?', o:['AI predicts from patterns and can be wrong in ways that harm patients','Doctors type faster','AI can\'t read charts','Computers aren\'t allowed in hospitals'], a:0, why:'High stakes need human oversight.'},
+  {t:'Bias', q:'A voice assistant understands some accents much better than others. Most likely cause?', o:['Microphones dislike accents','Users speak too fast','The training data had fewer recordings of some accents','Voice assistants only learn one language'], a:2, why:'Unbalanced training data leads to bias.'},
+  {t:'Bias', q:'"Adding more data always fixes AI bias." True?', o:['Yes, always','Only if the new data is more diverse and representative','Yes, but only for images','More data makes bias worse every time'], a:1, why:'More of the same biased data won\'t help.'},
+  {t:'Alignment', q:'A chatbot is adjusted so it refuses to give dangerous instructions. This is an example of…', o:['hallucination','abstraction','alignment','multi-shot prompting'], a:2, why:'Matching AI behavior to human values and safety.'},
+  {t:'Hallucination', q:'Which line added to a prompt helps reduce hallucinations?', o:['"Make it sound confident."','"If you\'re not sure, say so, and list sources I can check."','"Answer in one word."','"Be as creative as possible."'], a:1, why:'Asking for uncertainty and sources makes checking easier.'},
+  {t:'TaCo FoRT', q:'"Write it as a haiku" is which element?', o:['Task','Tone','Reference','Format'], a:3, why:'The shape of the answer is Format.'},
+  {t:'TaCo FoRT', q:'"Sound like an excited sports announcer" is which element?', o:['Tone','Context','Format','Task'], a:0, why:'The voice or mood is Tone.'},
+  {t:'TaCo FoRT', q:'"I\'m presenting this to the PTA next week" is which element?', o:['Reference','Context','Tone','Format'], a:1, why:'Background about audience and purpose is Context.'},
+  {t:'Debugging', q:'The AI\'s explanation is accurate but way too advanced for your 8-year-old brother. Best fix?', o:['Ask again with no changes','Add a reference','Add context about who it\'s for and their age','Use all caps'], a:2, why:'Context tells the AI the audience.'},
+  {t:'Co-creating', q:'Which is the best use of AI as a co-creator for a school event poster?', o:['Brainstorm 10 headlines, then you pick one and edit it','Let AI choose the event date','Print AI\'s first draft without reading it','Have AI copy a famous artist\'s poster'], a:0, why:'AI suggests; humans direct and decide.'},
+  {t:'Co-creating', q:'AI writes a first draft and you review and revise it. What is your role?', o:['Pilot','Co-pilot','Training data','Audience only'], a:1, why:'When AI leads the draft, you are the co-pilot.'},
+  {t:'Ethics', q:'Which is a fair way to build on an artist\'s work in an AI project?', o:['Use it and don\'t mention it','Remove their signature','Claim it as your own','Get permission and credit the artist'], a:3, why:'Consent and attribution respect creators.'},
+  {t:'Society', q:'Before a school adopts a new AI tool, which question matters most?', o:['What color is the logo?','Who benefits, and who could be harmed?','How new is it?','How many buttons does it have?'], a:1, why:'Evaluate the impact on different groups.'},
+  {t:'Society', q:'Which habit reduces AI\'s environmental impact?', o:['Generating 100 images to pick one','Running the same prompt over and over for fun','Using AI when it adds real value, not for every tiny task','Opening a new chat for every sentence'], a:2, why:'Every request uses energy in a data center.'},
+  {t:'Ethics', q:'The EU AI Act puts stricter rules on AI systems that…', o:['pose higher risk to people\'s safety or rights','are newer','are more popular','use more colors'], a:0, why:'Rules are based on risk level.'}
+];
+const ROUND = 12, TIME = 20;
+const heartSvg = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.6.7-1.4 2.2-2.6 4.3-2.6 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="${on?'var(--spark)':'var(--line)'}"/></svg>`;
+let G = null, timerId = null;
+
+function gameIntro(){
+  $('#arena').innerHTML = `<div class="bigstart">
+    <h3>${ROUND} questions. 3 lives. ${TIME} seconds each.</h3>
+    <div class="rules">
+      <div><b>Streak bonus</b>Each correct answer in a row raises your multiplier, up to ×3.</div>
+      <div><b>Lives</b>A wrong answer or running out of time costs one heart.</div>
+      <div><b>Review</b>At the end you'll see every question you missed, with the reason.</div>
+    </div>
+    <p class="hint">Your best score: <b style="color:var(--ink)">${S.best}</b></p>
+    <button class="chip primary" id="gStart">Start Hallucination Hunt</button></div>`;
+  $('#gStart').onclick = startGame;
+}
+function startGame(){
+  const qs = POOL.slice().sort(()=>Math.random()-0.5).slice(0, ROUND);
+  G = {qs, i:0, lives:3, score:0, streak:0, best:0, right:0, missed:[]};
+  nextQ();
+}
+function nextQ(){
+  if (G.i >= G.qs.length || G.lives <= 0) return endGame();
+  const q = G.qs[G.i], mult = Math.min(3, 1 + Math.floor(G.streak/2));
+  $('#arena').innerHTML = `<div class="arena-top">
+      <div class="hearts" aria-label="${G.lives} lives">${[0,1,2].map(k=>heartSvg(k<G.lives)).join('')}</div>
+      <div class="stat"><span>Q</span><b>${G.i+1}/${G.qs.length}</b></div>
+      <div class="stat"><span>Score</span><b>${G.score}</b></div>
+      <div class="mult" aria-label="multiplier">×${mult}</div>
+      <div class="timer"><i id="tbar"></i></div>
+    </div>
+    <div class="q" style="border:0;padding:0"><div class="eyebrow">${esc(q.t)}</div><div class="stem">${esc(q.q)}</div>
+    <div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join('')}</div><div id="gfb"></div></div>`;
+  let left = TIME * 10;
+  clearInterval(timerId);
+  timerId = setInterval(() => { left--; const b=$('#tbar'); if (b) b.style.width = (left/(TIME*10)*100)+'%'; if (left<=0){ clearInterval(timerId); answer(-1); } }, 100);
+  $$('#arena .opt').forEach(b => b.onclick = () => answer(+b.dataset.j));
+}
+function answer(j){
+  clearInterval(timerId);
+  const q = G.qs[G.i], ok = j === q.a, mult = Math.min(3, 1 + Math.floor(G.streak/2));
+  $$('#arena .opt').forEach((b,k) => { b.disabled = true; if (k===q.a) b.classList.add('right'); if (k===j && !ok) b.classList.add('wrong'); });
+  if (ok){ const pts = 10*mult; G.score += pts; G.streak++; G.right++; G.best = Math.max(G.best, G.streak); $('#gfb').innerHTML = `<div class="fb ok">+${pts}. ${esc(q.why)}</div>`; }
+  else { G.lives--; G.streak = 0; G.missed.push(q); $('#gfb').innerHTML = `<div class="fb no">${j<0?'Time\'s up. ':''}${esc(q.why)}</div>`; }
+  G.i++;
+  const nb = document.createElement('button'); nb.className='chip primary'; nb.style.marginTop='10px';
+  nb.textContent = (G.i>=G.qs.length || G.lives<=0) ? 'See results' : 'Next question';
+  nb.onclick = nextQ; $('#gfb').appendChild(nb); nb.focus();
+}
+function endGame(){
+  clearInterval(timerId);
+  const newBest = G.score > S.best;
+  if (newBest) S.best = G.score;
+  const earned = Math.round(G.score/2);
+  addXp(earned, '+'+earned+' XP from Hallucination Hunt');
+  const rank = G.right>=11?'AI Whisperer':G.right>=8?'Prompt Engineer':G.right>=5?'Critical Consumer':'Still in Training';
+  $('#arena').innerHTML = `<div class="summary">
+    <div class="eyebrow">${G.lives<=0?'Out of lives':'Round complete'}</div>
+    <h3 style="font-size:1.5rem">${rank}</h3>
+    <div class="nums">
+      <div><b>${G.score}</b><span>Score${newBest?' · new best':''}</span></div>
+      <div><b>${G.right}/${G.i}</b><span>Correct</span></div>
+      <div><b>${G.best}</b><span>Best streak</span></div>
+      <div><b>+${earned}</b><span>XP earned</span></div>
+    </div>
+    ${G.missed.length?`<h3>Review what you missed</h3><div class="missed">${G.missed.map(q=>`<div><b>${esc(q.q)}</b><br>Answer: ${esc(q.o[q.a])}. ${esc(q.why)}</div>`).join('')}</div>`:'<p>No misses. You\'re ready for the quiz.</p>'}
+    <div class="chips"><button class="chip primary" id="gAgain">Play again</button></div></div>`;
+  $('#gAgain').onclick = startGame;
+}
+
+$('#resetAll').onclick = () => {
+  if ($('#resetAll').dataset.arm){ S = {xp:0, done:{}, solved:{}, best:0}; save(); location.reload(); }
+  else { $('#resetAll').dataset.arm = '1'; $('#resetAll').textContent = 'Click again to confirm reset'; }
+};
+
+renderHud(); mountChecks(); gameIntro();
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Music Lab Review Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky XP bar over six review "stations" (learn, diagram, try it, check), ending in a timed game. Same system as the earlier unit reviews, plus a mini Music Lab timeline that can play sound. */
+:root{
+  --paper:#F4F4FA; --card:#FFFFFF; --ink:#1A1B2E; --muted:#5C5E78; --line:#D9DAE8;
+  --pri:#3F3DB8; --pri-soft:#E7E7F8; --spark:#D6336C; --amber:#A86412; --amber-soft:#F8EBD8;
+  --good:#1C8448; --good-soft:#E2F3E8; --bad:#BF3129; --bad-soft:#FBE6E4;
+  --c-id:#2563B0; --c-prop:#9A3FB0; --c-val:#A86412;
+  --t:#2F6FD0; --c:#1C8448; --r:#9A3FB0; --f:#A86412; --o:#D6336C;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#11121E; --card:#1A1B2B; --ink:#E7E7F3; --muted:#9C9EB8; --line:#2E3047;
+  --pri:#9A98F5; --pri-soft:#262650; --spark:#FF6B9A; --amber:#E7A65A; --amber-soft:#35281A;
+  --good:#4FCB82; --good-soft:#15301F; --bad:#FF7A70; --bad-soft:#3A1A18;
+  --c-id:#7DB3F5; --c-prop:#D294E6; --c-val:#E7A65A;
+  --t:#7DB3F5; --c:#4FCB82; --r:#D294E6; --f:#E7A65A; --o:#FF6B9A; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#11121E; --card:#1A1B2B; --ink:#E7E7F3; --muted:#9C9EB8; --line:#2E3047;
+  --pri:#9A98F5; --pri-soft:#262650; --spark:#FF6B9A; --amber:#E7A65A; --amber-soft:#35281A;
+  --good:#4FCB82; --good-soft:#15301F; --bad:#FF7A70; --bad-soft:#3A1A18;
+  --c-id:#7DB3F5; --c-prop:#D294E6; --c-val:#E7A65A;
+  --t:#7DB3F5; --c:#4FCB82; --r:#D294E6; --f:#E7A65A; --o:#FF6B9A; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--card)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.15;margin:0}
+code,pre{font-family:var(--mono);font-size:.88em}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--c-id);outline-offset:2px}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* HUD */
+.hud{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.hud .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding-block:10px}
+.hud .brand{font-family:var(--display);font-weight:800;font-size:1.05rem;margin-right:auto}
+.stat{display:flex;gap:6px;align-items:baseline;font-variant-numeric:tabular-nums;font-size:.95rem}
+.stat b{font-family:var(--display);font-size:1.15rem}
+.stat span{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+.xpbar{flex:1 1 140px;max-width:220px;height:10px;border-radius:5px;background:var(--pri-soft);overflow:hidden}
+.xpbar i{display:block;height:100%;background:var(--pri);width:0;transition:width .4s}
+.ledrow{display:flex;gap:4px}
+.ledrow i{width:12px;height:12px;border-radius:2px;background:var(--line)}
+.ledrow i.on{background:var(--spark);box-shadow:0 0 6px var(--spark)}
+
+/* Intro */
+header.intro{padding-block:36px 20px}
+.eyebrow{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--pri);font-weight:700}
+header.intro h1{font-size:clamp(2rem,6vw,3.2rem);margin:6px 0 12px}
+header.intro p{max-width:62ch;color:var(--muted)}
+nav.stations{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+nav.stations a{display:flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:.92rem;background:var(--card)}
+nav.stations a .dot{width:10px;height:10px;border-radius:2px;background:var(--line)}
+nav.stations a.done .dot{background:var(--spark);box-shadow:0 0 5px var(--spark)}
+nav.stations a.game{background:var(--pri);color:var(--paper);border-color:var(--pri);font-weight:700}
+
+/* Stations */
+section.station{padding-block:34px;border-top:1px solid var(--line);scroll-margin-top:70px}
+.st-head{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.st-head .lesson{font-family:var(--mono);font-size:.78rem;color:var(--amber);background:var(--amber-soft);padding:2px 8px;border-radius:4px}
+.st-head h2{font-size:clamp(1.5rem,4vw,2rem)}
+.badge-state{margin-left:auto;font-size:.82rem;color:var(--muted)}
+.badge-state.won{color:var(--good);font-weight:700}
+.learn{max-width:64ch;display:grid;gap:10px;margin:8px 0 18px}
+.learn ul{margin:0;padding-left:1.2em;display:grid;gap:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.panel h3{font-size:1.05rem;margin-bottom:8px}
+.panel .hint{color:var(--muted);font-size:.88rem}
+pre.code{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;margin:8px 0;line-height:1.5}
+pre.code .ln{display:block;padding:0 6px;border-radius:4px;transition:background .2s}
+pre.code .ln.hot{background:var(--amber-soft);box-shadow:inset 3px 0 0 var(--amber)}
+pre.code .ln.dim{opacity:.45}
+.k-id{color:var(--c-id);font-weight:600}.k-prop{color:var(--c-prop);font-weight:600}.k-val{color:var(--c-val);font-weight:600}
+.cmt{color:var(--muted);font-style:italic}
+
+/* Checks */
+.checks{margin-top:18px;display:grid;gap:14px}
+.checks > h3{font-size:1.1rem;display:flex;gap:8px;align-items:center}
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:10px;min-width:0}
+.q .stem{font-weight:700}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--paper)}
+.opt:hover:not(:disabled){border-color:var(--pri)}
+.opt.right{background:var(--good-soft);border-color:var(--good)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad);text-decoration:line-through}
+.opt:disabled{cursor:default}
+.fb{font-size:.92rem;padding:8px 12px;border-radius:8px}
+.fb.ok{background:var(--good-soft);color:var(--ink);border-left:4px solid var(--good)}
+.fb.no{background:var(--bad-soft);color:var(--ink);border-left:4px solid var(--bad)}
+
+/* Chips / small controls */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font-weight:700}
+.chip:disabled{opacity:.35;cursor:default}
+.chip.primary{background:var(--pri);color:var(--paper);border-color:var(--pri)}
+.slot-row{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;padding:8px;border:2px dashed var(--line);border-radius:8px;margin:8px 0}
+.slot-row .chip{background:var(--pri-soft)}
+label.field{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
+select,input[type=text],input[type=number]{font:inherit;font-size:.95rem;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);min-width:0;width:100%}
+input[type=range]{width:100%;accent-color:var(--pri)}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.out{font-family:var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 12px;overflow-wrap:anywhere}
+
+/* Sorter */
+.sort-card{font-family:var(--mono);font-size:.9rem;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-wrap:anywhere}
+.progress-dots{display:flex;gap:6px}
+.progress-dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.progress-dots i.ok{background:var(--good)}.progress-dots i.no{background:var(--bad)}
+
+/* Game */
+section.game{padding-block:40px 60px;border-top:1px solid var(--line)}
+.arena{background:var(--card);border:2px solid var(--pri);border-radius:14px;padding:18px;display:grid;gap:14px;min-width:0}
+.arena-top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
+.hearts{display:flex;gap:4px}
+.hearts svg{width:22px;height:22px}
+.timer{flex:1 1 160px;height:8px;border-radius:4px;background:var(--pri-soft);overflow:hidden}
+.timer i{display:block;height:100%;background:var(--amber);width:100%}
+.mult{font-family:var(--display);font-weight:800;color:var(--spark)}
+.bigstart{display:grid;gap:12px;justify-items:start}
+.bigstart h3{font-size:1.4rem}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;width:100%}
+.rules div{background:var(--paper);border-radius:8px;padding:10px 12px;font-size:.9rem}
+.rules b{display:block;font-family:var(--display)}
+.summary{display:grid;gap:12px}
+.summary .nums{display:flex;flex-wrap:wrap;gap:22px}
+.summary .nums div{display:grid}
+.summary .nums b{font-family:var(--display);font-size:2rem;font-variant-numeric:tabular-nums}
+.summary .nums span{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}
+.missed{display:grid;gap:8px}
+.missed div{border-left:4px solid var(--bad);background:var(--paper);padding:8px 12px;border-radius:0 8px 8px 0;font-size:.92rem}
+.board{display:grid;gap:4px;font-variant-numeric:tabular-nums;font-size:.92rem}
+.toast{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-weight:700;transform:translateY(140%);transition:transform .3s;z-index:20;max-width:calc(100% - 32px)}
+.toast.show{transform:none}
+footer{padding-block:24px 40px;color:var(--muted);font-size:.85rem}
+footer button{background:none;border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:.85rem}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+
+
+/* Unit-specific */
+body{margin:0}
+.toast{visibility:hidden}.toast.show{visibility:visible}
+.vocab{display:flex;flex-wrap:wrap;gap:6px}
+.vocab span{font-size:.82rem;padding:2px 9px;border-radius:999px;background:var(--pri-soft);color:var(--pri);font-weight:700}
+.chip.on{background:var(--pri);color:var(--card);border-color:var(--pri)}
+.sort-bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:8px;margin-top:8px}
+.sort-bins .chip{white-space:normal}
+.sort-card{font-family:var(--body)}
+.match-row{display:grid;gap:6px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.match-row:last-child{border-bottom:0}
+.match-row select.ok{border-color:var(--good);background:var(--good-soft)}
+.match-row select.no{border-color:var(--bad);background:var(--bad-soft)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.82rem;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.row-flex{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* Block code (Music Lab style) */
+.blocks{font-family:var(--mono);font-size:.86rem;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;overflow-x:auto;line-height:1.7;white-space:pre}
+.blocks .b-play{color:var(--c-id);font-weight:600}
+.blocks .b-ctl{color:var(--c-prop);font-weight:600}
+.blocks .b-fx{color:var(--amber);font-weight:600}
+.blocks .b-fn{color:var(--spark);font-weight:600}
+.blocks .b-len{color:var(--muted)}
+
+/* Timeline */
+.tl{position:relative;margin-top:10px;min-width:0}
+.tl-head,.tl-row{display:grid;grid-template-columns:72px 1fr;gap:6px;align-items:center}
+.tl-head .nums{display:grid;font-family:var(--mono);font-size:.7rem;color:var(--muted);text-align:center}
+.tl-row{margin-top:4px}
+.tl-row .name{font-size:.78rem;color:var(--muted);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lane{position:relative;height:26px;border-radius:5px;background-color:var(--paper);border:1px solid var(--line);overflow:hidden}
+.lane .bar{position:absolute;top:2px;bottom:2px;border-radius:4px;color:#fff;font-size:.68rem;font-weight:700;padding:0 5px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.lane .mark{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed var(--ink)}
+.k-beat{background:#3F3DB8}.k-bass{background:#A86412}.k-lead{background:#D6336C}.k-vocal{background:#1C8448}.k-fx{background:#9A3FB0}.k-meow{background:#2563B0}
+:root[data-theme="dark"] .lane .bar{color:#11121E}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .k-beat{background:#9A98F5}:root:not([data-theme="light"]) .k-bass{background:#E7A65A}:root:not([data-theme="light"]) .k-lead{background:#FF6B9A}:root:not([data-theme="light"]) .k-vocal{background:#4FCB82}:root:not([data-theme="light"]) .k-fx{background:#D294E6}:root:not([data-theme="light"]) .k-meow{background:#7DB3F5}:root:not([data-theme="light"]) .lane .bar{color:#11121E}}
+:root[data-theme="dark"] .k-beat{background:#9A98F5}:root[data-theme="dark"] .k-bass{background:#E7A65A}:root[data-theme="dark"] .k-lead{background:#FF6B9A}:root[data-theme="dark"] .k-vocal{background:#4FCB82}:root[data-theme="dark"] .k-fx{background:#D294E6}:root[data-theme="dark"] .k-meow{background:#7DB3F5}
+.playhead{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);pointer-events:none;display:none;left:calc(78px + (100% - 78px) * var(--p,0))}
+.tl.playing .playhead{display:block}
+.player{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.player .chip{padding:6px 12px}
+.player .hint{font-size:.82rem}
+
+/* Song builder */
+.slot-row{display:flex;flex-wrap:wrap;gap:6px;min-height:46px;padding:8px;border:2px dashed var(--line);border-radius:8px;margin:8px 0;align-items:center}
+.slot-row .empty{color:var(--muted);font-size:.88rem}
+.fn-chip{font-family:var(--mono);font-size:.85rem;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.fn-chip.call{background:var(--pri-soft);border-color:var(--pri)}
+.cycle text{font-family:var(--body)}
+.picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.picks span{font-family:var(--mono);font-size:.82rem;padding:5px 9px;border-radius:6px;background:var(--pri-soft);color:var(--ink)}
+.trig-pad{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.trig-btn{width:72px;height:72px;border-radius:14px;border:3px solid var(--spark);background:var(--card);font-family:var(--display);font-weight:800;font-size:1.4rem;color:var(--spark)}
+.trig-btn:active:not(:disabled){transform:scale(.96)}
+.trig-btn:disabled{opacity:.4;cursor:default}
+.challenge{display:grid;gap:6px;margin-top:8px}
+.challenge div{display:flex;gap:8px;align-items:flex-start;font-size:.92rem}
+.challenge i{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--line);margin-top:3px}
+.challenge .met i{background:var(--good);border-color:var(--good)}
+.counts{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px}
+.counts div{display:grid}
+.counts b{font-family:var(--display);font-size:1.5rem;font-variant-numeric:tabular-nums}
+.counts span{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+@media (max-width:520px){.tl-head,.tl-row{grid-template-columns:54px 1fr}.playhead{left:calc(60px + (100% - 60px) * var(--p,0))}}
+</style>
+</head>
+<body>
+
+<div class="hud" role="status" aria-live="polite">
+  <div class="wrap">
+    <div class="brand">Music Lab Review Quest</div>
+    <div class="stat"><span>Level</span><b id="hudLevel">1</b></div>
+    <div class="xpbar" aria-label="Progress to next level"><i id="hudBar"></i></div>
+    <div class="stat"><span>XP</span><b id="hudXp">0</b></div>
+    <div class="stat"><span>Badges</span><div class="ledrow" id="hudLeds" aria-label="Stations completed"></div></div>
+  </div>
+</div>
+
+<main>
+<header class="intro wrap">
+  <div class="eyebrow">CS Discoveries · Unit 3 review</div>
+  <h1>Programming with Music Lab</h1>
+  <p>Work through the six stations. Each one has a quick refresher, a diagram or activity to try, and a few check questions. Many diagrams have a ▶ Play button so you can hear the code. A correct first try earns 10 XP, and finishing everything in a station lights up a badge. When you're ready, take on Drop the Beat at the bottom.</p>
+  <nav class="stations" id="nav"></nav>
+</header>
+
+<!-- STATION 1 -->
+<section class="station wrap" id="s1">
+  <div class="st-head"><span class="lesson">Lessons 1 – 2</span><h2>Designing music for a client</h2><span class="badge-state" data-badge="s1"></span></div>
+  <div class="learn">
+    <p>In this unit you are a <b>music experience designer</b>. Good designs start with the <b>user's needs</b>, not your own favorite genre. A song draft you can test and improve is a <b>prototype</b>. The <b>Problem Solving Process</b> has four steps that loop:</p>
+    <ul>
+      <li><b>Define</b>: who is the song for, and what mood or goal do they want?</li>
+      <li><b>Prepare</b>: listen to examples, explore the Sound Library, and plan your tracks.</li>
+      <li><b>Try</b>: build a version of the song in Music Lab.</li>
+      <li><b>Reflect</b>: get feedback, decide what to improve, and go back to Try.</li>
+    </ul>
+    <p>Programmers also use <b>computational thinking</b>: <b>algorithmic thinking</b> (a step-by-step plan), <b>pattern recognition</b> (spotting what repeats), <b>decomposition</b> (breaking a big problem into smaller parts), <b>abstraction</b> (focusing on what matters and hiding the details), and <b>debugging</b> (finding and fixing what's wrong).</p>
+    <div class="vocab"><span>user needs</span><span>prototype</span><span>Define</span><span>Prepare</span><span>Try</span><span>Reflect</span><span>computational thinking</span></div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <h3>Diagram: the Problem Solving Process</h3>
+      <svg class="cycle" viewBox="0 0 360 260" width="100%" role="img" aria-label="Cycle: Define, then Prepare, then Try, then Reflect, which loops back to Try or Define">
+        <defs><marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+        <rect x="120" y="8" width="120" height="52" rx="12" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2"/>
+        <text x="180" y="31" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">Define</text>
+        <text x="180" y="49" text-anchor="middle" font-size="11" fill="var(--muted)">client, goal, mood</text>
+        <rect x="236" y="104" width="118" height="52" rx="12" fill="var(--pri-soft)" stroke="var(--pri)" stroke-width="2"/>
+        <text x="295" y="127" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">Prepare</text>
+        <text x="295" y="145" text-anchor="middle" font-size="11" fill="var(--muted)">listen, explore, plan</text>
+        <rect x="120" y="200" width="120" height="52" rx="12" fill="var(--card)" stroke="var(--spark)" stroke-width="2"/>
+        <text x="180" y="223" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">Try</text>
+        <text x="180" y="241" text-anchor="middle" font-size="11" fill="var(--muted)">build the song</text>
+        <rect x="6" y="104" width="118" height="52" rx="12" fill="var(--good-soft)" stroke="var(--good)" stroke-width="2"/>
+        <text x="65" y="127" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">Reflect</text>
+        <text x="65" y="145" text-anchor="middle" font-size="11" fill="var(--muted)">feedback, improve</text>
+        <path d="M240 40Q290 50 295 100" stroke="var(--muted)" stroke-width="2" fill="none" marker-end="url(#ar1)"/>
+        <path d="M295 156Q290 215 244 224" stroke="var(--muted)" stroke-width="2" fill="none" marker-end="url(#ar1)"/>
+        <path d="M120 226Q70 215 65 160" stroke="var(--muted)" stroke-width="2" fill="none" marker-end="url(#ar1)"/>
+        <path d="M65 104Q70 50 116 40" stroke="var(--muted)" stroke-width="2" fill="none" marker-end="url(#ar1)"/>
+        <path d="M124 140Q180 170 176 196" stroke="var(--spark)" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#ar1)"/>
+        <text x="180" y="128" text-anchor="middle" font-size="11.5" fill="var(--spark)">try again</text>
+      </svg>
+    </div>
+    <div class="panel">
+      <h3>Which step is it?</h3>
+      <p class="hint">A pair is making a "pump-up song" for the school's spirit week video. Sort each action into its step.</p>
+      <div class="progress-dots" id="stepDots" style="margin:8px 0"></div>
+      <div class="sort-card" id="stepCard"></div>
+      <div class="sort-bins" id="stepBtns">
+        <button class="chip" data-bin="define">Define</button>
+        <button class="chip" data-bin="prepare">Prepare</button>
+        <button class="chip" data-bin="try">Try</button>
+        <button class="chip" data-bin="reflect">Reflect</button>
+      </div>
+      <div id="stepFb" style="margin-top:8px"></div>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:18px">
+    <h3>Name the thinking</h3>
+    <p class="hint">Pick the computational thinking practice each student is using.</p>
+    <div id="ctRows"></div>
+    <div id="ctFb" style="margin-top:8px"></div>
+  </div>
+  <div class="checks" data-checks="s1"></div>
+</section>
+
+<!-- STATION 2 -->
+<section class="station wrap" id="s2">
+  <div class="st-head"><span class="lesson">Lessons 2 – 3</span><h2>Sequencing: what plays when?</h2><span class="badge-state" data-badge="s2"></span></div>
+  <div class="learn">
+    <p><b>Sequencing</b> means code runs in order, top to bottom. In Music Lab, time is counted in <b>measures</b> (4 beats each), and each sound has its own length.</p>
+    <ul>
+      <li><b>play</b>: plays one sound. The next block waits until it finishes.</li>
+      <li><b>play together</b>: everything inside starts at the same moment, which <b>layers</b> tracks. It lasts as long as its longest track.</li>
+      <li><b>play sequential</b>: inside a play together, it lets one track play several sounds in order while other tracks play alongside.</li>
+      <li><b>rest</b>: silence in that track only. Rests create <b>offsets</b> so a sound comes in later.</li>
+    </ul>
+    <p>Before pressing Run, <b>predict</b> what will happen. In <b>pair programming</b>, the <b>Driver</b> controls the keyboard and mouse, the <b>Navigator</b> reads instructions and checks for bugs, and you switch after each level.</p>
+    <div class="vocab"><span>sequencing</span><span>measure</span><span>beat</span><span>track</span><span>layering</span><span>rest</span><span>offset</span></div>
+  </div>
+  <div class="panel">
+    <h3>Timeline lab: predict, then run</h3>
+    <p class="hint">Read the code, predict the answer, then check the timeline and press ▶ to hear it.</p>
+    <div class="tabs" id="seqTabs"></div>
+    <div class="blocks" id="seqCode"></div>
+    <div class="q" style="border:0;padding:0"><div class="stem" id="seqQ"></div><div class="chips" id="seqOpts"></div><div id="seqFb"></div></div>
+    <div id="seqTl"></div>
+  </div>
+  <div class="panel" style="margin-top:18px">
+    <h3>Driver or Navigator?</h3>
+    <p class="hint">Sort each pair programming action.</p>
+    <div class="progress-dots" id="pairDots" style="margin:8px 0"></div>
+    <div class="sort-card" id="pairCard"></div>
+    <div class="sort-bins" id="pairBtns">
+      <button class="chip" data-bin="driver">Driver</button>
+      <button class="chip" data-bin="nav">Navigator</button>
+    </div>
+    <div id="pairFb" style="margin-top:8px"></div>
+  </div>
+  <div class="checks" data-checks="s2"></div>
+</section>
+
+<!-- STATION 3 -->
+<section class="station wrap" id="s3">
+  <div class="st-head"><span class="lesson">Lessons 4 – 5</span><h2>Effects and triggers</h2><span class="badge-state" data-badge="s3"></span></div>
+  <div class="learn">
+    <p><b>Effect blocks</b> like <code>set Volume to Full</code> change how sounds are played. An effect applies to the sounds that come <b>after</b> it, until another effect block changes it. Record producer <b>Henny Tha Bizness</b> layers tracks and adds effects with production tools, the same way you do with play together and effect blocks.</p>
+    <ul>
+      <li>A <b>trigger</b> (<code>when 1 triggered … do</code>) runs its code only when someone presses that trigger button while the song plays. That makes a song <b>interactive</b>, like a walk-up song that drops a sound right as a character enters.</li>
+      <li>Trigger timing: <b>immediately</b> (right when pressed), <b>next beat</b>, or <b>next measure</b> (waits so the sound lines up with the music).</li>
+    </ul>
+    <div class="vocab"><span>effect</span><span>volume</span><span>trigger</span><span>interactive</span><span>record producer</span></div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <h3>Where does the effect reach?</h3>
+      <p class="hint">Choose the volume each sound plays at, then check.</p>
+      <div class="blocks" id="fxCode"></div>
+      <div id="fxRows"></div>
+      <button class="chip primary" id="fxCheck" style="margin-top:10px">Check</button>
+      <div id="fxFb" style="margin-top:8px"></div>
+      <div id="fxTl"></div>
+    </div>
+    <div class="panel">
+      <h3>Trigger pad</h3>
+      <p class="hint">Start the song, pick a timing, then hit the pad mid-song. Watch where the cheer lands. Try all three timings.</p>
+      <div class="blocks" id="trigCode"></div>
+      <div class="trig-pad">
+        <button class="chip primary" id="trigStart">▶ Start song</button>
+        <label class="field" style="min-width:150px">Timing<select id="trigMode"><option value="imm">immediately</option><option value="beat">next beat</option><option value="meas">next measure</option></select></label>
+        <button class="trig-btn" id="trigBtn" disabled aria-label="Trigger 1">1</button>
+      </div>
+      <div id="trigTl"></div>
+      <div id="trigFb" style="margin-top:8px"></div>
+    </div>
+  </div>
+  <div class="checks" data-checks="s3"></div>
+</section>
+
+<!-- STATION 4 -->
+<section class="station wrap" id="s4">
+  <div class="st-head"><span class="lesson">Lessons 6 – 9</span><h2>Loops and randomness</h2><span class="badge-state" data-badge="s4"></span></div>
+  <div class="learn">
+    <p>A <b>loop</b> repeats code. <code>repeat 4 times</code> is shorter than four copies of the same blocks, and you can change the count in one place. Loop-pedal artists build backing tracks the same way, by repeating a recorded sound.</p>
+    <ul>
+      <li><b>Shadow blocks</b> show the long, repeated "old" code so you can spot the pattern to put in a loop.</li>
+      <li><b>Nested loops</b>: a loop inside a loop. The inner code runs (outer count × inner count) times.</li>
+      <li><b>Loops with rests</b>: a rest inside the loop adds space every time through.</li>
+      <li><b>Live coding</b>: creative coder <b>Roxanne Harris</b> edits code while the music plays, as a performance.</li>
+      <li><b>play random</b> picks one of the blocks inside it each time it runs, which adds surprise, like in the Cat GIF Loops project.</li>
+    </ul>
+    <div class="vocab"><span>loop</span><span>repeat</span><span>nested loop</span><span>shadow blocks</span><span>live coding</span><span>play random</span></div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <h3>Loop builder</h3>
+      <p class="hint">Change the counts and the rest. Complete all three challenges.</p>
+      <div class="controls">
+        <label class="field">Outer repeat<input type="range" id="lpOuter" min="1" max="4" value="2"></label>
+        <label class="field">Inner repeat<input type="range" id="lpInner" min="1" max="4" value="2"></label>
+        <label class="field" style="align-content:end"><span><input type="checkbox" id="lpRest"> rest 1 measure</span></label>
+      </div>
+      <div class="blocks" id="lpCode"></div>
+      <div class="counts" id="lpCounts"></div>
+      <div id="lpTl"></div>
+      <div class="challenge" id="lpGoals"></div>
+    </div>
+    <div class="panel">
+      <h3>Cat GIF jukebox</h3>
+      <p class="hint">Run this loop a few times. Does it sound the same every run?</p>
+      <div class="blocks" id="rndCode"></div>
+      <button class="chip primary" id="rndRun">▶ Run</button>
+      <div id="rndRuns"></div>
+      <div id="rndFb" style="margin-top:8px"></div>
+    </div>
+  </div>
+  <div class="checks" data-checks="s4"></div>
+</section>
+
+<!-- STATION 5 -->
+<section class="station wrap" id="s5">
+  <div class="st-head"><span class="lesson">Lessons 10 – 11</span><h2>Functions: name the parts of a song</h2><span class="badge-state" data-badge="s5"></span></div>
+  <div class="learn">
+    <p>A <b>function</b> is a named group of code you can reuse. Songs have a <b>structure</b> (intro, verse, chorus, bridge, outro), and each section can be one function.</p>
+    <ul>
+      <li><b>Define</b> a function to describe what's inside it and give it a name. <b>Call</b> the function to actually run it. A function that is never called never plays.</li>
+      <li><b>Reuse</b>: call the same function many times. Change the definition once, and every call changes.</li>
+      <li><b>Composing functions</b>: functions can call other functions, and can go inside loops.</li>
+      <li><b>Abstraction</b>: good names like <code>chorus</code> hide the details so you can read the song's structure at a glance.</li>
+    </ul>
+    <div class="vocab"><span>function</span><span>define</span><span>call</span><span>reuse</span><span>song structure</span><span>abstraction</span></div>
+  </div>
+  <div class="panel">
+    <h3>Song builder</h3>
+    <p class="hint">The client asked for: <b>intro → verse → chorus → verse → chorus → outro</b>. Click functions to call them in order. Click a call to remove it.</p>
+    <div class="grid2" style="gap:12px">
+      <div><div class="blocks" id="fnDefs"></div>
+        <label class="field" style="max-width:260px">Edit the chorus definition: lead sound<select id="fnLead"><option value="bright">lead_bright</option><option value="warm">lead_warm</option></select></label></div>
+      <div>
+        <div class="chips" id="fnPalette"></div>
+        <div class="slot-row" id="fnMain" aria-label="Main program"></div>
+        <div class="row-flex"><button class="chip primary" id="fnCheck">Check my song</button><button class="chip" id="fnClear">Clear</button></div>
+        <div id="fnFb" style="margin-top:8px"></div>
+      </div>
+    </div>
+    <div id="fnTl"></div>
+  </div>
+  <div class="panel" style="margin-top:18px">
+    <h3>Which tool fits?</h3>
+    <p class="hint">Pick the best tool for each problem.</p>
+    <div class="progress-dots" id="toolDots" style="margin:8px 0"></div>
+    <div class="sort-card" id="toolCard"></div>
+    <div class="sort-bins" id="toolBtns">
+      <button class="chip" data-bin="together">play together</button>
+      <button class="chip" data-bin="loop">repeat loop</button>
+      <button class="chip" data-bin="func">function</button>
+    </div>
+    <div id="toolFb" style="margin-top:8px"></div>
+  </div>
+  <div class="checks" data-checks="s5"></div>
+</section>
+
+<!-- STATION 6 -->
+<section class="station wrap" id="s6">
+  <div class="st-head"><span class="lesson">Lessons 12 – 13</span><h2>Remixes and the genre mash-up</h2><span class="badge-state" data-badge="s6"></span></div>
+  <div class="learn">
+    <p>A <b>remix</b> reworks an existing song into something new. Remix artist <b>Altrice</b> took the exact tracks from Caribou's "Sun" and rearranged them into a remix with a completely different feel. In the <b>Genre Mash-Up</b> project, you keep a song's structure in functions and change the sounds and effects inside them to move it into a new <b>genre</b>.</p>
+    <ul>
+      <li>A <b>mashup</b> cuts parts of different songs together into one track. A <b>medley</b> plays parts of songs one after another.</li>
+      <li>Give feedback with <b>"I like…"</b> and <b>"What if…"</b> so it is specific, kind, and useful.</li>
+    </ul>
+    <div class="vocab"><span>remix</span><span>genre</span><span>mashup</span><span>medley</span><span>feedback</span></div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <h3>Genre switcher</h3>
+      <p class="hint">The main program stays the same. Switch genres and see what changes inside the functions. Try at least three.</p>
+      <div class="chips" id="gnBtns"></div>
+      <div class="blocks" id="gnCode"></div>
+      <div id="gnTl"></div>
+      <p class="hint" id="gnNote"></p>
+    </div>
+    <div class="panel">
+      <h3>Name it</h3>
+      <p class="hint">Pick the term that fits each description.</p>
+      <div id="termRows"></div>
+      <div id="termFb" style="margin-top:8px"></div>
+    </div>
+  </div>
+  <div class="checks" data-checks="s6"></div>
+</section>
+
+<section class="game wrap" id="game">
+  <div class="st-head"><span class="lesson">All lessons</span><h2>Drop the Beat</h2></div>
+  <div class="arena" id="arena"></div>
+</section>
+</main>
+
+<footer class="wrap">
+  <p>Practice questions here are different from the unit quiz. Your XP and badges are saved in this browser only. <button id="resetAll">Reset my progress</button></p>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- state ---------- */
+const KEY = 'csd-unit3-music-review-v1';
+let S = {xp:0, done:{}, solved:{}, best:0};
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+
+const STATIONS = [
+  {id:'s1', name:'Design process'}, {id:'s2', name:'Sequencing'}, {id:'s3', name:'Effects & triggers'},
+  {id:'s4', name:'Loops & random'}, {id:'s5', name:'Functions'}, {id:'s6', name:'Remix'}
+];
+
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('show'),2200); }
+function addXp(n, msg){
+  const before = Math.floor(S.xp/100);
+  S.xp += n; save(); renderHud();
+  if (Math.floor(S.xp/100) > before) toast('Level up! You reached level ' + (Math.floor(S.xp/100)+1));
+  else if (msg) toast(msg);
+}
+function renderHud(){
+  $('#hudXp').textContent = S.xp;
+  $('#hudLevel').textContent = Math.floor(S.xp/100)+1;
+  $('#hudBar').style.width = (S.xp%100) + '%';
+  $('#hudLeds').innerHTML = STATIONS.map(s => `<i class="${S.done[s.id]?'on':''}" title="${s.name}"></i>`).join('');
+  $('#nav').innerHTML = STATIONS.map(s => `<a href="#${s.id}" class="${S.done[s.id]?'done':''}"><span class="dot"></span>${s.name}</a>`).join('') + '<a href="#game" class="game">Play Drop the Beat</a>';
+  $$('[data-badge]').forEach(el => { const d = S.done[el.dataset.badge]; el.textContent = d ? 'Station complete' : 'Finish everything here to earn this badge'; el.classList.toggle('won', !!d); });
+}
+
+/* ---------- block code formatting ---------- */
+function blk(src){
+  let s = esc(src);
+  s = s.replace(/\(([^)]*)\)/g, '<span class="b-len">($1)</span>');
+  s = s.replace(/play (together|sequential|random)/g, '<span class="b-ctl">play $1</span>');
+  s = s.replace(/(^|\n)(\s*)play(?= +\w)/g, '$1$2<span class="b-play">play</span>');
+  s = s.replace(/(repeat \d+ times|rest for \S+ \w+)/g, '<span class="b-ctl">$1</span>');
+  s = s.replace(/(set \w+ to \w+|when 1 triggered [\w ]+? do)/g, '<span class="b-fx">$1</span>');
+  s = s.replace(/(define \w+|main:)/g, '<span class="b-fn">$1</span>');
+  return s;
+}
+
+/* ---------- audio: a tiny synth so diagrams can be heard ---------- */
+const BPM = 120, BEAT = 60/BPM, MEAS = BEAT*4;
+let AC = null, NOISE = null, current = null;
+function ac(){
+  if (!AC){
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+    try { AC = new C(); } catch(e) { return null; }
+    const n = AC.sampleRate; NOISE = AC.createBuffer(1, n, n); const d = NOISE.getChannelData(0); for (let i=0;i<n;i++) d[i] = Math.random()*2-1;
+  }
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function env(g,t,a,d,peak){ g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(Math.max(peak,0.0002),t+a); g.gain.exponentialRampToValueAtTime(0.0001,t+a+d); }
+function osc(out,type,f,t,dur,peak,o={}){
+  const s=AC.createOscillator(), g=AC.createGain(); s.type=type; s.frequency.setValueAtTime(f,t);
+  if (o.to) s.frequency.exponentialRampToValueAtTime(o.to,t+dur);
+  let node=s; if (o.lp){ const fl=AC.createBiquadFilter(); fl.type='lowpass'; fl.frequency.value=o.lp; s.connect(fl); node=fl; }
+  node.connect(g); g.connect(out); const a=o.a||0.005; env(g,t,a,dur,peak); s.start(t); s.stop(t+a+dur+0.05);
+}
+function noise(out,t,dur,peak,o={}){
+  const s=AC.createBufferSource(), f=AC.createBiquadFilter(), g=AC.createGain(); s.buffer=NOISE; s.loop=true;
+  f.type=o.type||'bandpass'; f.frequency.setValueAtTime(o.f||1800,t); if (o.to) f.frequency.exponentialRampToValueAtTime(o.to,t+dur); f.Q.value=o.q||1;
+  s.connect(f); f.connect(g); g.connect(out); const a=o.a||0.002; env(g,t,a,dur,peak); s.start(t); s.stop(t+a+dur+0.05);
+}
+const GEN = {
+  pop:{lead:'square',lp:2200,bass:'sawtooth',drums:1},
+  lofi:{lead:'sine',lp:800,bass:'triangle',drums:.55},
+  rock:{lead:'sawtooth',lp:3500,bass:'sawtooth',drums:1.3},
+  orch:{lead:'sawtooth',lp:1600,bass:'triangle',drums:0,strings:true}
+};
+function voice(out,kind,t0,len,vol,genre,variant){
+  const G = GEN[genre||'pop'], v = vol==null ? 1 : vol;
+  const beats = Math.round(len*4);
+  for (let k=0;k<beats;k++){
+    const b = k%4, m = Math.floor(k/4), t = t0 + k*BEAT;
+    if (kind==='beat'){
+      if (G.drums===0){ if (b===0) osc(out,'sine',95,t,0.7,0.6*v,{to:55}); continue; }
+      if (b%2===0) osc(out,'sine',150,t,0.18,0.9*v*G.drums,{to:45});
+      else noise(out,t,0.12,0.3*v*G.drums,{f:2200,q:.8});
+      if (genre==='rock' || genre==='pop') noise(out,t+BEAT/2,0.04,0.08*v*G.drums,{type:'highpass',f:7000});
+    } else if (kind==='bass'){
+      osc(out,G.bass,[55,55,65.41,82.41][b],t,BEAT*0.8,0.3*v,{lp:600,a:G.strings?0.08:0.005});
+    } else if (kind==='lead'){
+      const arp = variant==='warm' ? [392,493.9,587.3,493.9] : [440,523.3,659.3,523.3];
+      if (G.strings){ if (b===0){ osc(out,'sawtooth',arp[0],t,MEAS*0.85,0.1*v,{lp:G.lp,a:0.3}); osc(out,'sawtooth',arp[2],t,MEAS*0.85,0.07*v,{lp:G.lp,a:0.3}); } continue; }
+      for (let e=0;e<2;e++) osc(out, variant==='warm'?'triangle':G.lead, arp[(b*2+e)%4], t+e*BEAT/2, BEAT/2*0.8, 0.08*v, {lp:G.lp});
+    } else if (kind==='vocal'){
+      if (b%2===0) osc(out,'sine',[659.3,587.3][b/2],t,BEAT*1.8,0.2*v,{a:0.06});
+    } else if (kind==='fx'){
+      if (k===0) noise(out,t,Math.min(len,1)*MEAS*0.9,0.35*v,{f:500,to:4000,q:1.5,a:0.1});
+    } else if (kind==='meow'){
+      if (b!==0) continue;
+      if (variant==='P') noise(out,t,MEAS*0.85,0.5*v,{type:'lowpass',f:180,q:2,a:0.05});
+      else { const p = variant==='B' ? [800,420] : [520,950]; osc(out,'sawtooth',p[0],t,0.5,0.14*v,{to:p[1],lp:1800,a:0.03}); }
+    }
+  }
+}
+function stopAll(){ if (current){ const h=current; current=null; h.stop(); } }
+function play(tl, tracks, measures, opts={}){
+  stopAll();
+  const c = ac();
+  const now = () => c ? c.currentTime : performance.now()/1000;
+  const start = now() + 0.08, total = measures*MEAS;
+  let out = null;
+  if (c){ out = c.createGain(); out.gain.value = 0.7; out.connect(c.destination);
+    tracks.forEach(tr => { if (tr.kind && tr.len > 0) voice(out, tr.kind, start+(tr.start-1)*MEAS, tr.len, tr.vol, opts.genre, tr.variant); }); }
+  const h = {out, start, ctx:c, raf:0, stopped:false, stop(){
+    if (h.stopped) return; h.stopped = true; cancelAnimationFrame(h.raf);
+    if (out){ try { out.gain.cancelScheduledValues(c.currentTime); out.gain.setValueAtTime(0.0001,c.currentTime); setTimeout(()=>{ try{ out.disconnect(); }catch(e){} },100); } catch(e){} }
+    if (tl){ tl.classList.remove('playing'); tl.style.setProperty('--p',0); }
+    if (opts.onStop) opts.onStop();
+  }};
+  if (tl) tl.classList.add('playing');
+  const tick = () => {
+    const el = now()-start, p = el/total;
+    if (p >= 1){ if (current===h) current=null; h.stop(); return; }
+    if (tl) tl.style.setProperty('--p', Math.max(0,p));
+    if (opts.onTick) opts.onTick(Math.max(0,el)/BEAT);
+    h.raf = requestAnimationFrame(tick);
+  };
+  current = h; tick();
+  return h;
+}
+
+/* ---------- timeline renderer ---------- */
+const ROWNAME = {beat:'Beat', bass:'Bass', lead:'Lead', vocal:'Vocals', fx:'FX', meow:'Cat'};
+function timeline(host, tracks, measures, o={}){
+  const rows = o.rows ? o.rows.slice() : [];
+  tracks.forEach(t => { const r = t.row || ROWNAME[t.kind]; if (!rows.includes(r)) rows.push(r); });
+  const step = measures<=12 ? 1 : measures<=24 ? 2 : 4;
+  const grid = `background-image:linear-gradient(to right,var(--line) 1px,transparent 1px);background-size:${100/measures}% 100%`;
+  let h = `<div class="tl" role="img" aria-label="${esc(o.aria || 'Timeline of the song, '+measures+' measures')}"><div class="tl-head"><span></span><div class="nums" style="grid-template-columns:repeat(${measures},1fr)">${Array.from({length:measures},(_,i)=>`<span>${i%step===0?i+1:''}</span>`).join('')}</div></div>`;
+  rows.forEach(r => {
+    h += `<div class="tl-row"><span class="name" title="${esc(r)}">${esc(r)}</span><div class="lane" data-row="${esc(r)}" style="${grid}">`;
+    tracks.filter(t => (t.row || ROWNAME[t.kind]) === r && t.len > 0).forEach(t => {
+      const op = t.vol==null ? 1 : 0.3 + 0.7*t.vol;
+      h += `<div class="bar k-${t.kind}" style="left:${(t.start-1)/measures*100}%;width:calc(${t.len/measures*100}% - 2px);opacity:${op}" title="${esc(t.name||'')}">${esc(t.name||'')}</div>`;
+    });
+    h += `</div></div>`;
+  });
+  h += `<div class="playhead"></div></div>`;
+  if (o.player !== false) h += `<div class="player"><button class="chip primary" data-play>▶ Play</button><button class="chip" data-stop>■ Stop</button><span class="hint">${measures} measures · 4 beats per measure</span></div>`;
+  host.innerHTML = h;
+  const tl = $('.tl', host);
+  const p = $('[data-play]', host), s = $('[data-stop]', host);
+  if (p) p.onclick = () => { play(tl, tracks, measures, {genre:o.genre}); if (o.onPlay) o.onPlay(); };
+  if (s) s.onclick = stopAll;
+  return tl;
+}
+
+/* ---------- station checks (practice items; different from the quiz) ---------- */
+const CHECKS = {
+  s1: [
+    {q:'A student is clicking through the Sound Library and writing down sounds that might fit their client\'s spooky Halloween video. Which step are they in?', o:['Define','Prepare','Try','Reflect'], a:1, why:'Exploring sounds and planning which ones to use happens in Prepare, before building the song.'},
+    {q:'Which of these is a client need, not just a designer\'s personal preference?', o:['"I think trap beats are the coolest."','"Purple is my favorite color."','"The song has to be under 30 seconds to fit the video intro."','"I always use the same lead sound."'], a:2, why:'A need comes from the client\'s goal. A length limit for their video is a real requirement the design must meet.'},
+    {q:'A student\'s vocals come in too early, so they read the code one block at a time to find where the timing goes wrong. Which computational thinking practice is this?', o:['Pattern recognition','Decomposition','Abstraction','Debugging'], a:3, why:'Finding and fixing a problem in your code is debugging.'}
+  ],
+  s2: [
+    {q:'You want a vocal to come in halfway through a 2-measure beat, while the beat keeps playing. Which code structure works?', o:['play beat, then play vocal, as two separate blocks','play together with the beat, plus a play sequential holding "rest for 1 measure" and then the vocal','play sequential with the beat and the vocal inside','A rest placed before the play together block'], a:1, why:'play together keeps both tracks layered, and the rest inside the play sequential offsets the vocal.'},
+    {q:'Why put a play sequential inside a play together?', o:['So one track can play several sounds in order while other tracks play at the same time','So every sound plays at once','To make the song repeat forever','To change the volume'], a:0, why:'play sequential keeps its sounds in order, and play together lines that sequence up with the other tracks.'},
+    {q:'What is a short rest, like "rest for ½ beat," most useful for?', o:['Ending the song early','Shifting a sound slightly so it lands just after the beat','Making every track silent','Doubling the tempo'], a:1, why:'Small rests create small offsets, which can make a rhythm bounce or feel off-beat on purpose.'}
+  ],
+  s3: [
+    {q:'Which sounds are filtered when this code runs?  set Filter to Low → play pad → play beat → play drop', o:['Only the pad','Only the drop','The pad, the beat, and the drop','None of them'], a:2, why:'An effect applies to every sound after it until another effect block changes it, and nothing changes it here.'},
+    {q:'Record producer Henny Tha Bizness works with an editing machine. How is his work like what you do in Music Lab?', o:['He writes lyrics but never uses technology','He only performs live with no recording','He uses technology to layer tracks and add effects, like play together and effect blocks','He builds the speakers that play the music'], a:2, why:'Producers combine tracks and shape them with effects, which is what layering and effect blocks do in your code.'},
+    {q:'Which is true about the code inside a "when 1 triggered" block?', o:['It runs only if someone presses trigger 1 while the song is playing','It always runs first, before the main program','It runs once the song is completely over','It runs every measure automatically'], a:0, why:'Trigger code waits for the button press. Pressing Run alone will not play it.'}
+  ],
+  s4: [
+    {q:'Which code plays: tick, tick, tock, tick, tick, tock?', o:['repeat 2 times { repeat 2 times { play tick }  play tock }','repeat 2 times { play tick }  play tock','repeat 3 times { play tick  play tock }','repeat 6 times { play tick }'], a:0, why:'The inner loop plays tick twice, then tock plays, and the outer loop does that whole pattern 2 times.'},
+    {q:'repeat 2 times { play bass_riff (2 measures) }. How long does this code play?', o:['2 measures','3 measures','4 measures','8 measures'], a:2, why:'2 measures each time × 2 times = 4 measures.'},
+    {q:'A Cat GIF shows a sleepy cat slowly closing its eyes over and over. Which loop design best matches the mood?', o:['A fast, loud drum loop with a siren','A slow, soft loop with play random choosing between gentle purr and yawn sounds','No loop, one sound played once','A loop of crowd cheers'], a:1, why:'Matching the GIF\'s mood is the goal. A soft loop keeps it repeating like the GIF, and play random adds gentle variety.'}
+  ],
+  s5: [
+    {q:'What is the difference between defining and calling a function?', o:['There is no difference','Defining runs the code; calling deletes it','Defining names it and describes what is inside; calling runs that code','Calling gives it a name; defining plays it twice'], a:2, why:'You define a function once, then call it every time you want its code to run.'},
+    {q:'What does "composing functions" mean?', o:['Writing songs only with functions that have rests','Using functions inside other functions, like a drop function that calls build and groove','Giving every function the same name','Deleting functions you no longer need'], a:1, why:'Functions can call other functions, which lets you build big sections out of smaller ones.'},
+    {q:'verse is 4 measures and chorus is 4 measures. The main program calls verse, verse, chorus. How long is the song?', o:['8 measures','12 measures','3 measures','16 measures'], a:1, why:'4 + 4 + 4 = 12 measures. Each call plays the full function.'}
+  ],
+  s6: [
+    {q:'Altrice\'s remix of "Sun" used the exact same tracks as the original, yet felt completely different. What changed?', o:['The tracks were replaced with new instruments','Only the title changed','The song was played backward','How the tracks were arranged, layered, and repeated'], a:3, why:'A remix can reorganize the same material into something new, like changing which functions you call and how.'},
+    {q:'Which feedback best uses the "I like… / What if…" stems?', o:['"It\'s fine."','"I like it. What if it was better?"','"I like how the bass comes in at the chorus. What if the intro were shorter so it gets going sooner?"','"What if you started over?"'], a:2, why:'Good feedback names something specific that works and offers a specific, kind idea to improve.'},
+    {q:'You are making a genre mash-up for a client who loves country music. What should guide your sound choices most?', o:['The client\'s genre and the mood they want','Whatever sounds are first in the library','Your own favorite genre','Using as many sounds as possible'], a:0, why:'Just like in Lesson 1, design decisions should meet the user\'s needs.'}
+  ]
+};
+const ACTIVITIES = {s1:['steps','ct'], s2:['seq','pair'], s3:['fx','trig'], s4:['loops','rnd'], s5:['song','tools'], s6:['genre','terms']};
+
+function mountChecks(){
+  $$('[data-checks]').forEach(box => {
+    const sid = box.dataset.checks;
+    let html = '<h3>Check for understanding</h3>';
+    CHECKS[sid].forEach((c,i) => {
+      const key = sid+'-'+i;
+      html += `<div class="q" data-key="${key}"><div class="stem">${i+1}. ${esc(c.q)}</div><div class="opts">${c.o.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join('')}</div><div class="fbbox"></div></div>`;
+    });
+    box.innerHTML = html;
+    CHECKS[sid].forEach((c,i) => {
+      const key = sid+'-'+i, el = $(`[data-key="${key}"]`, box);
+      let tries = 0;
+      const lock = () => { $$('.opt', el).forEach((b,j)=>{ b.disabled = true; if (j===c.a) b.classList.add('right'); }); $('.fbbox', el).innerHTML = `<div class="fb ok">Correct. ${esc(c.why)}</div>`; };
+      if (S.solved[key]) lock();
+      $$('.opt', el).forEach(b => b.addEventListener('click', () => {
+        const j = +b.dataset.j;
+        if (j === c.a){
+          lock();
+          if (!S.solved[key]){ S.solved[key] = true; if (tries===0) addXp(10, '+10 XP'); else save(); checkStation(sid); }
+        } else {
+          tries++; b.classList.add('wrong'); b.disabled = true;
+          $('.fbbox', el).innerHTML = `<div class="fb no">Not quite. Look back at the notes above and try again.</div>`;
+        }
+      }));
+    });
+  });
+}
+function solveActivity(sid, act, xp){
+  const key = sid+'-'+act;
+  if (S.solved[key]) return;
+  S.solved[key] = true;
+  if (xp) addXp(xp, '+'+xp+' XP'); else save();
+  checkStation(sid);
+}
+function checkStation(sid){
+  if (S.done[sid]) return;
+  const all = CHECKS[sid].every((_,i)=>S.solved[sid+'-'+i]) && ACTIVITIES[sid].every(a=>S.solved[sid+'-'+a]);
+  if (all){ S.done[sid] = true; save(); renderHud(); const n = Object.keys(S.done).length; setTimeout(()=>toast(`Station complete! ${n} of 6 badges earned`), 900); }
+}
+
+/* generic one-at-a-time sorter */
+function sorter({cards, card, dots, btns, fb, sid, act, xp, label}){
+  let i = 0, results = [];
+  const btnEls = $$(btns+' .chip');
+  function draw(){
+    $(dots).innerHTML = cards.map((_,k)=>`<i class="${results[k]===true?'ok':results[k]===false?'no':''}"></i>`).join('');
+    if (i >= cards.length){
+      const score = results.filter(Boolean).length;
+      $(card).innerHTML = `<b>You sorted ${score} of ${cards.length} correctly.</b>`;
+      btnEls.forEach(b=>b.disabled=true);
+      $(fb).innerHTML = score===cards.length ? '<div class="fb ok">Perfect sort.</div>' : `<div class="fb no">Review the notes above, then try again. <button class="chip" data-again>Sort again</button></div>`;
+      if (score===cards.length) solveActivity(sid, act, xp);
+      const again = $(fb+' [data-again]'); if (again) again.onclick = () => { i=0; results=[]; $(fb).innerHTML=''; btnEls.forEach(b=>b.disabled=false); draw(); };
+      return;
+    }
+    $(card).innerHTML = esc(cards[i].t);
+  }
+  btnEls.forEach(b => b.addEventListener('click', () => {
+    if (i >= cards.length) return;
+    const c = cards[i], ok = b.dataset.bin === c.b;
+    results[i] = ok;
+    $(fb).innerHTML = `<div class="fb ${ok?'ok':'no'}">${ok?'Correct.':'That one is '+esc(label[c.b])+'.'} ${esc(c.why)}</div>`;
+    btnEls.forEach(x=>x.disabled=true);
+    setTimeout(()=>{ btnEls.forEach(x=>x.disabled=false); i++; draw(); }, ok ? 900 : 2000);
+  }));
+  if (S.solved[sid+'-'+act]) { results = cards.map(()=>true); i = cards.length; }
+  draw();
+}
+
+/* generic select matcher */
+function matcher({rows, opts, host, fb, sid, act, xp, done}){
+  $(host).innerHTML = rows.map((r,i)=>`<div class="match-row"><span>${esc(r[0])}</span><select aria-label="Answer for item ${i+1}" data-i="${i}"><option value="">Choose…</option>${opts.map(o=>`<option>${esc(o)}</option>`).join('')}</select></div>`).join('');
+  const sels = $$(host+' select');
+  if (S.solved[sid+'-'+act]) sels.forEach((s,i)=>{ s.value = rows[i][1]; s.classList.add('ok'); });
+  sels.forEach(s => s.addEventListener('change', () => {
+    const ok = s.value===rows[+s.dataset.i][1];
+    s.classList.toggle('ok', ok); s.classList.toggle('no', !ok && s.value!=='');
+    const right = sels.filter((x,i)=>x.value===rows[i][1]).length;
+    $(fb).innerHTML = right===rows.length ? `<div class="fb ok">${esc(done)}</div>` : `<div class="hint">${right} of ${rows.length} matched.</div>`;
+    if (right===rows.length) solveActivity(sid, act, xp);
+  }));
+}
+
+/* ---------- S1 ---------- */
+sorter({sid:'s1', act:'steps', xp:15, card:'#stepCard', dots:'#stepDots', btns:'#stepBtns', fb:'#stepFb',
+  label:{define:'Define', prepare:'Prepare', try:'Try', reflect:'Reflect'},
+  cards:[
+    {t:'Ask the student council what feeling the video should give viewers', b:'define', why:'Figuring out the user\'s goal is Define.'},
+    {t:'Listen to three pump-up songs and note what makes them feel energetic', b:'prepare', why:'Studying examples to get ideas is Prepare.'},
+    {t:'Build a first 8-measure version in Music Lab', b:'try', why:'Making a working version is Try.'},
+    {t:'Decide the song must be under 20 seconds to fit the video', b:'define', why:'Setting the requirements of the problem is Define.'},
+    {t:'Play it for two classmates and write down their suggestions', b:'reflect', why:'Getting feedback to improve is Reflect.'},
+    {t:'Pick a fast beat and a bright lead from the Sound Library to use', b:'prepare', why:'Exploring and choosing sounds before building is Prepare.'}
+  ]});
+matcher({sid:'s1', act:'ct', xp:15, host:'#ctRows', fb:'#ctFb', done:'All five matched. You can spot computational thinking in action.',
+  opts:['Algorithmic thinking','Pattern recognition','Decomposition','Abstraction','Debugging'],
+  rows:[
+    ['Maya writes numbered steps so a partner could rebuild her song exactly the same way.','Algorithmic thinking'],
+    ['Leo notices the snare hits on beats 2 and 4 in every measure of the example song.','Pattern recognition'],
+    ['Ava splits a big project into smaller jobs: choose the song, plan each section, then build one section at a time.','Decomposition'],
+    ['Sam groups 12 blocks into a function named "drop" so the main program is easy to read.','Abstraction'],
+    ['Jay hears a sound play twice, then finds the extra block that caused it and removes it.','Debugging']
+  ]});
+
+/* ---------- S2: timeline lab + pair sorter ---------- */
+(function(){
+  const P = [
+    {name:'Program 1', code:'play  drum_beat     (2 measures)\nplay  bass_line     (2 measures)\nplay  vocal_hook    (2 measures)',
+     q:'At which measure does vocal_hook start?', o:[1,3,5,7], a:2, m:6,
+     tr:[{kind:'beat',start:1,len:2,name:'drum_beat'},{kind:'bass',start:3,len:2,name:'bass_line'},{kind:'vocal',start:5,len:2,name:'vocal_hook'}],
+     why:'Each play block waits for the one above it: 2 + 2 measures, so the vocal starts at measure 5.'},
+    {name:'Program 2', code:'play together\n    play  beat      (2 measures)\n    play  bass      (3 measures)\nplay  lead          (2 measures)',
+     q:'At which measure does the lead start?', o:[2,3,4,6], a:2, m:5,
+     tr:[{kind:'beat',start:1,len:2,name:'beat'},{kind:'bass',start:1,len:3,name:'bass'},{kind:'lead',start:4,len:2,name:'lead'}],
+     why:'The play together block lasts as long as its longest track (3 measures). The lead is outside it, so it starts at measure 4.'},
+    {name:'Program 3', code:'play together\n    play  beat             (4 measures)\n    play sequential\n        rest for 2 measures\n        play  vocal        (2 measures)',
+     q:'At which measure does the vocal start?', o:[1,2,3,5], a:2, m:4,
+     tr:[{kind:'beat',start:1,len:4,name:'beat'},{kind:'vocal',start:3,len:2,name:'vocal'}],
+     why:'The rest delays only the vocal track by 2 measures, so the vocal starts at measure 3 while the beat keeps going.'}
+  ];
+  const got = S.solved['s2-seq'] ? [true,true,true] : [false,false,false];
+  let cur = 0;
+  function show(k){
+    cur = k; stopAll();
+    $('#seqTabs').innerHTML = P.map((p,i)=>`<button class="chip ${i===k?'on':''}" data-k="${i}">${got[i]?'✓ ':''}${p.name}</button>`).join('');
+    $$('#seqTabs .chip').forEach(b => b.onclick = () => show(+b.dataset.k));
+    const p = P[k];
+    $('#seqCode').innerHTML = blk(p.code);
+    $('#seqQ').textContent = 'Predict: ' + p.q;
+    $('#seqOpts').innerHTML = p.o.map((o,j)=>`<button class="chip" data-j="${j}">Measure ${o}</button>`).join('');
+    $('#seqFb').innerHTML = ''; $('#seqTl').innerHTML = '';
+    const reveal = () => timeline($('#seqTl'), p.tr, p.m);
+    if (got[k]){ $$('#seqOpts .chip')[p.a].classList.add('on'); $('#seqFb').innerHTML = `<div class="fb ok">${esc(p.why)}</div>`; reveal(); }
+    $$('#seqOpts .chip').forEach(b => b.onclick = () => {
+      const j = +b.dataset.j;
+      if (j === p.a){
+        got[k] = true; $$('#seqOpts .chip').forEach(x=>x.disabled=true); b.disabled=false; b.classList.add('on');
+        $('#seqFb').innerHTML = `<div class="fb ok">Correct. ${esc(p.why)} Press ▶ to hear it.</div>`; reveal();
+        $$('#seqTabs .chip')[k].textContent = '✓ ' + p.name;
+        if (got.every(Boolean)) solveActivity('s2','seq',15);
+      } else {
+        b.disabled = true;
+        $('#seqFb').innerHTML = `<div class="fb no">Not quite. Remember: a play block waits for the block above it, and play together lasts as long as its longest track.</div>`;
+      }
+    });
+  }
+  show(0);
+})();
+sorter({sid:'s2', act:'pair', xp:10, card:'#pairCard', dots:'#pairDots', btns:'#pairBtns', fb:'#pairFb',
+  label:{driver:'the Driver\'s job', nav:'the Navigator\'s job'},
+  cards:[
+    {t:'Drags the play together block into the workspace', b:'driver', why:'The Driver controls the mouse and keyboard.'},
+    {t:'Reads the level\'s instructions out loud', b:'nav', why:'The Navigator keeps track of what the level asks for.'},
+    {t:'Says, "Wait, that rest is in the wrong track."', b:'nav', why:'Spotting bugs is a big part of navigating.'},
+    {t:'Types the new repeat count and presses Run', b:'driver', why:'Making the edits is driving.'},
+    {t:'Suggests listening to the example song for clues', b:'nav', why:'The Navigator helps think through next steps.'}
+  ]});
+
+/* ---------- S3: effects scope + trigger pad ---------- */
+(function(){
+  $('#fxCode').innerHTML = blk('set Volume to Low\nplay  intro_pad     (2 measures)\nplay  beat          (2 measures)\nset Volume to Full\nplay  drop          (2 measures)');
+  const ROWS = [['intro_pad','Low','lead'],['beat','Low','beat'],['drop','Full','bass']];
+  $('#fxRows').innerHTML = ROWS.map((r,i)=>`<div class="match-row" style="grid-template-columns:1fr minmax(110px,150px);align-items:center"><code>${r[0]}</code><select aria-label="Volume for ${r[0]}" data-i="${i}"><option value="">Volume…</option><option>Low</option><option>Full</option></select></div>`).join('');
+  const sels = $$('#fxRows select');
+  const reveal = () => timeline($('#fxTl'), [
+    {kind:'lead',start:1,len:2,name:'intro_pad (Low)',vol:.25,row:'intro_pad'},
+    {kind:'beat',start:3,len:2,name:'beat (Low)',vol:.25,row:'beat'},
+    {kind:'bass',start:5,len:2,name:'drop (Full)',vol:1,row:'drop'}
+  ], 6);
+  if (S.solved['s3-fx']){ sels.forEach((s,i)=>{ s.value = ROWS[i][1]; s.classList.add('ok'); }); reveal(); }
+  $('#fxCheck').onclick = () => {
+    let right = 0;
+    sels.forEach((s,i)=>{ const ok = s.value===ROWS[i][1]; s.classList.toggle('ok',ok); s.classList.toggle('no',!ok); if (ok) right++; });
+    if (right===3){ $('#fxFb').innerHTML = '<div class="fb ok">Right. "set Volume to Low" reaches every sound after it until "set Volume to Full" changes it. Faded bars below are quieter. Press ▶ to hear the jump.</div>'; reveal(); solveActivity('s3','fx',10); }
+    else $('#fxFb').innerHTML = `<div class="fb no">${right} of 3 correct. Hint: an effect keeps going until another effect block changes it.</div>`;
+  };
+
+  /* trigger pad */
+  const MODES = {imm:'immediately', beat:'next beat', meas:'next measure'};
+  const tried = new Set(S.solved['s3-trig'] ? ['imm','beat','meas'] : []);
+  const codeFor = m => blk(`play together\n    play  beat           (4 measures)\n    play  bass           (4 measures)\n\nwhen 1 triggered ${MODES[m]} do\n    play  crowd_cheer    (1 measure)`);
+  const mode = $('#trigMode');
+  $('#trigCode').innerHTML = codeFor(mode.value);
+  mode.onchange = () => { $('#trigCode').innerHTML = codeFor(mode.value); };
+  const base = [{kind:'beat',start:1,len:4,name:'beat'},{kind:'bass',start:1,len:4,name:'bass'}];
+  let tl = timeline($('#trigTl'), base, 4, {player:false, rows:['Beat','Bass','Trigger 1']});
+  let pos = 0, h = null;
+  const btn = $('#trigBtn');
+  $('#trigStart').onclick = () => {
+    tl = timeline($('#trigTl'), base, 4, {player:false, rows:['Beat','Bass','Trigger 1']});
+    h = play(tl, base, 4, {onTick: p => { pos = p; }, onStop: () => { btn.disabled = true; $('#trigStart').textContent = '▶ Start song'; }});
+    btn.disabled = false; $('#trigStart').textContent = '↻ Restart song'; btn.focus();
+  };
+  const fmt = b => `measure ${Math.floor(b/4)+1}, beat ${((b%4)+1).toFixed(1).replace('.0','')}`;
+  btn.onclick = () => {
+    const m = mode.value, p = pos;
+    let s = m==='imm' ? p : m==='beat' ? Math.floor(p)+1 : (Math.floor(p/4)+1)*4;
+    const lane = $('.lane[data-row="Trigger 1"]', $('#trigTl'));
+    const mark = `<div class="mark" style="left:${p/16*100}%" title="pressed"></div>`;
+    if (s >= 16){
+      lane.innerHTML = mark;
+      $('#trigFb').innerHTML = `<div class="fb no">You pressed at ${fmt(p)} with "${MODES[m]}". The song ended before the next ${m==='meas'?'measure':'beat'} came, so the cheer never played. Try pressing earlier.</div>`;
+    } else {
+      const len = Math.min(4, 16-s)/4;
+      lane.innerHTML = mark + `<div class="bar k-fx" style="left:${s/16*100}%;width:calc(${len/4*100}% - 2px)">cheer</div>`;
+      if (h && h.out && h.ctx) voice(h.out, 'fx', h.start + s*BEAT, len, 1);
+      tried.add(m);
+      $('#trigFb').innerHTML = `<div class="fb ok">Pressed at ${fmt(p)} → with "${MODES[m]}" the cheer starts at ${fmt(s)}. The dashed line is your press.${tried.size<3?' Restart and try another timing.':''}</div>`;
+      if (tried.size===3) solveActivity('s3','trig',15);
+    }
+    btn.disabled = true;
+  };
+})();
+
+/* ---------- S4: loop builder + random ---------- */
+(function(){
+  const o = $('#lpOuter'), i = $('#lpInner'), r = $('#lpRest');
+  const GOALS = [
+    {t:'Make kick_loop play exactly 6 times.', f:(a,b,c)=>a*b===6},
+    {t:'Turn the rest on and make the whole song exactly 12 measures long.', f:(a,b,c)=>c && a*(b+2)===12},
+    {t:'Turn the rest off and make drum_fill play 4 times in a 12-measure song.', f:(a,b,c)=>!c && a===4 && b===2}
+  ];
+  const met = new Set(S.solved['s4-loops'] ? [0,1,2] : []);
+  function draw(){
+    const a = +o.value, b = +i.value, c = r.checked;
+    $('#lpCode').innerHTML = blk(`repeat ${a} times\n    repeat ${b} times\n        play  kick_loop    (1 measure)\n    play  drum_fill        (1 measure)` + (c ? '\n    rest for 1 measure' : ''));
+    const per = b + 1 + (c?1:0), total = a*per, tr = [];
+    for (let k=0;k<a;k++){ const s = 1 + k*per; for (let j=0;j<b;j++) tr.push({kind:'beat',start:s+j,len:1,row:'kick_loop',name:''}); tr.push({kind:'lead',start:s+b,len:1,row:'drum_fill',name:''}); }
+    $('#lpCounts').innerHTML = `<div><b>${a} × ${b} = ${a*b}</b><span>kick_loop plays</span></div><div><b>${a}</b><span>drum_fill plays</span></div><div><b>${total}</b><span>measures total</span></div>`;
+    timeline($('#lpTl'), tr, total, {rows:['kick_loop','drum_fill']});
+    GOALS.forEach((g,k)=>{ if (g.f(a,b,c)) met.add(k); });
+    $('#lpGoals').innerHTML = GOALS.map((g,k)=>`<div class="${met.has(k)?'met':''}"><i></i><span>${esc(g.t)}</span></div>`).join('');
+    if (met.size===3) solveActivity('s4','loops',15);
+  }
+  [o,i,r].forEach(el => el.addEventListener('input', () => { stopAll(); draw(); }));
+  draw();
+
+  $('#rndCode').innerHTML = blk('repeat 4 times\n    play random\n        play  meow_high   (1 measure)\n        play  meow_low    (1 measure)\n        play  purr        (1 measure)');
+  const SOUNDS = [['meow_high','A'],['meow_low','B'],['purr','P']];
+  const runs = [];
+  $('#rndRun').onclick = () => {
+    const picks = Array.from({length:4}, () => SOUNDS[Math.floor(Math.random()*3)]);
+    runs.push(picks.map(p=>p[0]).join(','));
+    const tr = picks.map((p,k)=>({kind:'meow',variant:p[1],start:k+1,len:1,name:p[0],row:'random pick'}));
+    $('#rndRuns').insertAdjacentHTML('afterbegin', `<div class="picks"><b style="font-size:.85rem">Run ${runs.length}:</b>${picks.map(p=>`<span>${p[0]}</span>`).join('')}</div>`);
+    const holder = document.createElement('div'); timeline(holder, tr, 4, {player:false});
+    const tl = $('.tl', holder); const old = $('#rndTl'); if (old) old.remove(); holder.id = 'rndTl'; $('#rndRuns').after(holder);
+    play(tl, tr, 4);
+    if (runs.length >= 3){
+      const diff = new Set(runs).size > 1;
+      $('#rndFb').innerHTML = `<div class="fb ok">${diff ? 'The runs came out different.' : 'These runs happened to match, which is rare.'} play random chooses again every time the loop reaches it, so the same code can sound different on each run. That\'s how a Cat GIF loop stays surprising.</div>`;
+      solveActivity('s4','rnd',10);
+    } else $('#rndFb').innerHTML = `<div class="hint">Run it ${3-runs.length} more time${runs.length===2?'':'s'} and compare.</div>`;
+  };
+})();
+
+/* ---------- S5: song builder + tool sorter ---------- */
+(function(){
+  const FN = {
+    intro:{len:2, parts:[['lead','lead_soft']]},
+    verse:{len:4, parts:[['beat','beat_main'],['bass','bass_line']]},
+    chorus:{len:4, parts:[['beat','beat_main'],['bass','bass_line'],['lead','LEAD'],['vocal','vocal_hook']]},
+    bridge:{len:2, parts:[['vocal','vocal_ooh'],['fx','riser']]},
+    outro:{len:2, parts:[['beat','beat_main']]}
+  };
+  const TARGET = ['intro','verse','chorus','verse','chorus','outro'];
+  let main = S.solved['s5-song'] ? TARGET.slice() : [];
+  const leadSel = $('#fnLead');
+  const leadName = () => 'lead_' + leadSel.value;
+  function defs(){
+    return Object.entries(FN).map(([n,f]) => {
+      const ps = f.parts.map(p => p[1]==='LEAD' ? leadName() : p[1]);
+      if (ps.length === 1) return `define ${n}\n    play  ${ps[0]}   (${f.len} measures)`;
+      return `define ${n}\n    play together\n` + ps.map(x=>`        play  ${x}   (${f.len} measures)`).join('\n');
+    }).join('\n');
+  }
+  function draw(){
+    $('#fnDefs').innerHTML = blk(defs());
+    $('#fnPalette').innerHTML = Object.keys(FN).map(n=>`<button class="fn-chip" data-n="${n}">+ ${n} <span style="color:var(--muted);font-weight:400">${FN[n].len}m</span></button>`).join('');
+    $$('#fnPalette .fn-chip').forEach(b => b.onclick = () => { if (main.length < 10){ main.push(b.dataset.n); stopAll(); draw(); } });
+    $('#fnMain').innerHTML = '<span class="b-fn" style="font-family:var(--mono);font-size:.85rem;color:var(--spark);font-weight:600">main:</span>' + (main.length ? main.map((n,k)=>`<button class="fn-chip call" data-k="${k}" aria-label="Remove ${n} call">${n}</button>`).join('') : '<span class="empty">Click a function above to call it.</span>');
+    $$('#fnMain .fn-chip').forEach(b => b.onclick = () => { main.splice(+b.dataset.k,1); stopAll(); draw(); });
+    const tr = []; let t = 1;
+    main.forEach(n => { const f = FN[n]; f.parts.forEach(p => tr.push({kind:p[0], start:t, len:f.len, name:n, variant: p[1]==='LEAD' ? leadSel.value : undefined})); t += f.len; });
+    if (main.length) timeline($('#fnTl'), tr, t-1, {rows:['Beat','Bass','Lead','Vocals','FX']});
+    else $('#fnTl').innerHTML = '';
+  }
+  leadSel.onchange = () => { stopAll(); draw(); const n = main.filter(x=>x==='chorus').length; $('#fnFb').innerHTML = `<div class="hint">You edited the chorus definition once${n?`, and all ${n} chorus call${n>1?'s':''} now use ${leadName()}`:''}. That's the power of reuse.</div>`; };
+  $('#fnClear').onclick = () => { main = []; stopAll(); draw(); $('#fnFb').innerHTML=''; };
+  $('#fnCheck').onclick = () => {
+    if (main.join() === TARGET.join()){ $('#fnFb').innerHTML = '<div class="fb ok">That matches the client\'s structure: 6 calls and 20 measures, built from 5 short definitions. Press ▶ to hear it, then try editing the chorus lead.</div>'; solveActivity('s5','song',15); }
+    else {
+      const k = TARGET.findIndex((x,j)=>main[j]!==x);
+      $('#fnFb').innerHTML = `<div class="fb no">Not yet. ${k < main.length ? `Call ${k+1} should be <b>${TARGET[k]}</b>.` : `You need ${TARGET.length - main.length} more call${TARGET.length-main.length>1?'s':''}.`}</div>`;
+    }
+  };
+  draw();
+})();
+sorter({sid:'s5', act:'tools', xp:15, card:'#toolCard', dots:'#toolDots', btns:'#toolBtns', fb:'#toolFb',
+  label:{together:'a job for play together', loop:'a job for a repeat loop', func:'a job for a function'},
+  cards:[
+    {t:'A clap needs to play 8 times in a row under the verse.', b:'loop', why:'The same thing many times in a row is a loop.'},
+    {t:'The same 6-block chorus appears in 3 different places in the song.', b:'func', why:'A section reused in different places belongs in a function.'},
+    {t:'The bass and the drums should start at exactly the same moment.', b:'together', why:'Starting tracks at once is layering with play together.'},
+    {t:'You want the main program to read like the song: intro, verse, chorus.', b:'func', why:'Named functions make the structure readable. That\'s abstraction.'},
+    {t:'A 1-measure hi-hat repeats for the whole 16-measure song.', b:'loop', why:'repeat 16 times beats 16 copies.'},
+    {t:'The vocals should sound on top of the beat, not after it.', b:'together', why:'play together layers the vocals over the beat.'}
+  ]});
+
+/* ---------- S6: genre switcher + terms ---------- */
+(function(){
+  const G = {
+    pop:{name:'Pop (original)', v:['pop_beat','pop_bass'], c:['synth_lead','vocal_hook'], fx:'', note:'The original: punchy drums, a bright synth lead, and a vocal hook in the chorus.'},
+    lofi:{name:'Lo-fi', v:['dusty_beat','soft_bass'], c:['mellow_keys','vocal_hook'], fx:'set Filter to Low', note:'Softer drums, mellow keys, and a filter effect that rounds off the bright sounds. Same structure, chill mood.'},
+    rock:{name:'Rock', v:['rock_drums','grit_bass'], c:['guitar_lead','vocal_hook'], fx:'set Volume to Full', note:'Heavier drums and gritty bass and guitar. Still verse, chorus, verse, chorus.'},
+    orch:{name:'Orchestral', v:['timpani','cellos'], c:['violins','vocal_hook'], fx:'', note:'No drum kit: timpani and strings carry the same sections. You can still recognize the song by its structure and hook.'}
+  };
+  const seen = new Set(S.solved['s6-genre'] ? ['pop','lofi','rock','orch'] : []);
+  function show(k){
+    stopAll(); seen.add(k);
+    $$('#gnBtns .chip').forEach(b=>b.classList.toggle('on', b.dataset.g===k));
+    const g = G[k], fx = g.fx ? `    ${g.fx}\n` : '';
+    $('#gnCode').innerHTML = blk(`main:\n    verse\n    chorus\n    verse\n    chorus\n\ndefine verse\n${fx}    play together\n        play  ${g.v[0]}   (4 measures)\n        play  ${g.v[1]}   (4 measures)\n\ndefine chorus\n${fx}    play together\n        verse\n        play  ${g.c[0]}   (4 measures)\n        play  ${g.c[1]}   (4 measures)`);
+    const tr = [];
+    [['verse',1],['chorus',5],['verse',9],['chorus',13]].forEach(([n,s]) => {
+      tr.push({kind:'beat',start:s,len:4,name:g.v[0]}); tr.push({kind:'bass',start:s,len:4,name:g.v[1]});
+      if (n==='chorus'){ tr.push({kind:'lead',start:s,len:4,name:g.c[0]}); tr.push({kind:'vocal',start:s,len:4,name:g.c[1]}); }
+    });
+    timeline($('#gnTl'), tr, 16, {genre:k, rows:['Beat','Bass','Lead','Vocals']});
+    $('#gnNote').textContent = g.note + (seen.size<3 ? ` (${seen.size} of 3 genres tried)` : ' Notice the main program never changed. The chorus even reuses the verse function.');
+    if (seen.size>=3) solveActivity('s6','genre',10);
+  }
+  $('#gnBtns').innerHTML = Object.entries(G).map(([k,g])=>`<button class="chip" data-g="${k}">${g.name}</button>`).join('');
+  $$('#gnBtns .chip').forEach(b => b.onclick = () => show(b.dataset.g));
+  show('pop');
+})();
+matcher({sid:'s6', act:'terms', xp:15, host:'#termRows', fb:'#termFb', done:'All five matched. You know your remix vocabulary.',
+  opts:['Remix','Mashup','Medley','Genre','Record producer'],
+  rows:[
+    ['Altrice rearranges the exact tracks from Caribou\'s "Sun" into a new version with a different feel.','Remix'],
+    ['A DJ layers the drums from one song with the chorus of a second song and the bassline of a third.','Mashup'],
+    ['A choir sings the first verse of five holiday songs, one right after another.','Medley'],
+    ['Pop, hip-hop, classical, country, and indie are all examples of this.','Genre'],
+    ['Henny Tha Bizness uses production tools to combine tracks and add effects for artists.','Record producer']
+  ]});
+
+/* ---------- GAME: Drop the Beat ---------- */
+const POOL = [
+  {t:'Sequencing', q:'In Music Lab, how many beats are in one measure?', o:['2','3','4','8'], a:2, why:'Music Lab counts 4 beats per measure.'},
+  {t:'Sequencing', q:'Three 1-measure sounds are stacked as separate play blocks. How long is the song?', o:['1 measure','2 measures','3 measures','6 measures'], a:2, why:'They play one after another: 1 + 1 + 1.'},
+  {t:'Sequencing', q:'Which block makes sounds start at the same moment?', o:['play sequential','play together','rest','repeat'], a:1, why:'play together layers tracks.'},
+  {t:'Rests', q:'Inside a play sequential, "rest for 1 measure" comes before a lead. What does the rest do?', o:['Delays the lead by 1 measure','Stops every track for 1 measure','Makes the lead 1 measure longer','Deletes the lead'], a:0, why:'A rest adds silence only in its own track.'},
+  {t:'Pair programming', q:'When should pair programming partners switch roles?', o:['Never','Only when stuck','After each level','Only at the end of class'], a:2, why:'Switching after each level keeps both partners learning.'},
+  {t:'Design', q:'A prototype is…', o:['a finished song you can\'t change','an early version you can test and improve','a type of effect block','a song with no client'], a:1, why:'Prototypes are made to be tested and improved.'},
+  {t:'Triggers', q:'Which project used triggers to drop a sound right as a character enters?', o:['Cat GIF Loops','Walk-Up Songs','Genre Mash-Up','Live Coding'], a:1, why:'Walk-Up Songs introduced triggers.'},
+  {t:'Triggers', q:'Which trigger timing starts the sound the instant you press the button?', o:['next measure','next beat','immediately','after the song'], a:2, why:'"immediately" doesn\'t wait for the beat.'},
+  {t:'Loops', q:'You change "repeat 4 times" to "repeat 8 times." What happens?', o:['The code inside runs twice as many times','The sounds play twice as loud','Nothing changes','The loop runs once'], a:0, why:'The count controls how many times the loop runs.'},
+  {t:'Loops', q:'repeat 2 times { repeat 4 times { play tick } }. How many ticks?', o:['6','8','2','4'], a:1, why:'2 × 4 = 8.'},
+  {t:'Loops', q:'Which is the best clue that you should use a loop?', o:['Two sounds must start together','The same blocks appear several times in a row','The song needs an intro','You want a quieter sound'], a:1, why:'Repeated blocks in a row are a pattern a loop can replace.'},
+  {t:'Loops', q:'repeat 3 times { play hit (1 measure)  rest for 1 measure }. Total length?', o:['3 measures','4 measures','6 measures','9 measures'], a:2, why:'Each pass is 2 measures, and 3 × 2 = 6.'},
+  {t:'Live coding', q:'What makes live coding different from regular coding in Music Lab?', o:['You change the code while the music plays','You can\'t use loops','The code runs backward','Only teachers can do it'], a:0, why:'Live coders edit in real time as a performance.'},
+  {t:'Random', q:'A play random holds 2 sounds and sits inside repeat 6. How many sounds play in total?', o:['2','12','6','1'], a:2, why:'play random picks one sound each pass, and there are 6 passes.'},
+  {t:'Random', q:'You run a play random loop twice and hear different orders. This is…', o:['a bug to fix','expected, because it picks again each time','caused by a missing rest','a trigger problem'], a:1, why:'Variety is the point of play random.'},
+  {t:'Functions', q:'Which part of a song is the best candidate for a function?', o:['A chorus that appears three times','A single clap that plays once','The song\'s title','A rest'], a:0, why:'Functions shine when a section is reused.'},
+  {t:'Functions', q:'Which function name best supports abstraction?', o:['thing2','asdf','blocks','bridge'], a:3, why:'A meaningful name tells you what the section is.'},
+  {t:'Abstraction', q:'Abstraction means…', o:['adding every detail you can','focusing on what matters and hiding the details that don\'t','repeating code','making random choices'], a:1, why:'That\'s abstraction.'},
+  {t:'Functions', q:'Main program: repeat 2 times { chorus }. chorus is 4 measures. How long is the song?', o:['2 measures','4 measures','6 measures','8 measures'], a:3, why:'Functions can go inside loops: 2 × 4 = 8.'},
+  {t:'Song structure', q:'Which section usually ends a song?', o:['Intro','Verse','Outro','Chorus'], a:2, why:'The outro wraps the song up.'},
+  {t:'Song structure', q:'Which section usually repeats the catchiest part of a song?', o:['Intro','Chorus','Outro','Rest'], a:1, why:'The chorus is the part that keeps coming back.'},
+  {t:'Remix', q:'A mashup is…', o:['parts of different songs cut together into one track','one song played twice','parts of songs played one after another','a song with no drums'], a:0, why:'One after another is a medley. Cut together is a mashup.'},
+  {t:'Genre', q:'Turning a hip-hop song into a string-quartet version mostly changes…', o:['the song\'s title only','how many measures it has','the instruments and style','the client'], a:2, why:'A genre change swaps the sounds and style.'},
+  {t:'Effects', q:'Which block would change how loud the sounds after it are?', o:['set Volume to Low','play together','repeat 2 times','rest for 1 measure'], a:0, why:'Volume is an effect.'},
+  {t:'Careers', q:'Henny Tha Bizness, Roxanne Harris, and Altrice all show that…', o:['music careers can combine creativity and technology','only musicians can code','coding is only for games','remixes are not allowed'], a:0, why:'Producer, creative coder, and remix artist all mix music with tech.'},
+  {t:'Thinking', q:'Planning "first the beat, then the hook, then the outro" before coding is mostly…', o:['debugging','algorithmic thinking','randomness','a trigger'], a:1, why:'A step-by-step plan is algorithmic thinking.'}
+];
+const ROUND = 12, TIME = 20;
+const heartSvg = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.6.7-1.4 2.2-2.6 4.3-2.6 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="${on?'var(--spark)':'var(--line)'}"/></svg>`;
+let G = null, timerId = null;
+
+function gameIntro(){
+  $('#arena').innerHTML = `<div class="bigstart">
+    <h3>${ROUND} questions. 3 lives. ${TIME} seconds each.</h3>
+    <div class="rules">
+      <div><b>Streak bonus</b>Each correct answer in a row raises your multiplier, up to ×3.</div>
+      <div><b>Lives</b>A wrong answer or running out of time costs one heart.</div>
+      <div><b>Review</b>At the end you'll see every question you missed, with the reason.</div>
+    </div>
+    <p class="hint">Your best score: <b style="color:var(--ink)">${S.best}</b></p>
+    <button class="chip primary" id="gStart">Start Drop the Beat</button></div>`;
+  $('#gStart').onclick = startGame;
+}
+function blip(ok){ const c = ac(); if (!c) return; const g = c.createGain(); g.gain.value = .5; g.connect(c.destination); const t = c.currentTime+.01; if (ok){ osc(g,'triangle',660,t,.09,.25); osc(g,'triangle',990,t+.09,.12,.25); } else osc(g,'sawtooth',160,t,.25,.15,{lp:900}); }
+function startGame(){
+  stopAll();
+  const qs = POOL.slice().sort(()=>Math.random()-0.5).slice(0, ROUND);
+  G = {qs, i:0, lives:3, score:0, streak:0, best:0, right:0, missed:[]};
+  nextQ();
+}
+function nextQ(){
+  if (G.i >= G.qs.length || G.lives <= 0) return endGame();
+  const q = G.qs[G.i], mult = Math.min(3, 1 + Math.floor(G.streak/2));
+  $('#arena').innerHTML = `<div class="arena-top">
+      <div class="hearts" aria-label="${G.lives} lives">${[0,1,2].map(k=>heartSvg(k<G.lives)).join('')}</div>
+      <div class="stat"><span>Q</span><b>${G.i+1}/${G.qs.length}</b></div>
+      <div class="stat"><span>Score</span><b>${G.score}</b></div>
+      <div class="mult" aria-label="multiplier">×${mult}</div>
+      <div class="timer"><i id="tbar"></i></div>
+    </div>
+    <div class="q" style="border:0;padding:0"><div class="eyebrow">${esc(q.t)}</div><div class="stem">${esc(q.q)}</div>
+    <div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join('')}</div><div id="gfb"></div></div>`;
+  let left = TIME * 10;
+  clearInterval(timerId);
+  timerId = setInterval(() => { left--; const b=$('#tbar'); if (b) b.style.width = (left/(TIME*10)*100)+'%'; if (left<=0){ clearInterval(timerId); answer(-1); } }, 100);
+  $$('#arena .opt').forEach(b => b.onclick = () => answer(+b.dataset.j));
+}
+function answer(j){
+  clearInterval(timerId);
+  const q = G.qs[G.i], ok = j === q.a, mult = Math.min(3, 1 + Math.floor(G.streak/2));
+  $$('#arena .opt').forEach((b,k) => { b.disabled = true; if (k===q.a) b.classList.add('right'); if (k===j && !ok) b.classList.add('wrong'); });
+  blip(ok);
+  if (ok){ const pts = 10*mult; G.score += pts; G.streak++; G.right++; G.best = Math.max(G.best, G.streak); $('#gfb').innerHTML = `<div class="fb ok">+${pts}. ${esc(q.why)}</div>`; }
+  else { G.lives--; G.streak = 0; G.missed.push(q); $('#gfb').innerHTML = `<div class="fb no">${j<0?'Time\'s up. ':''}${esc(q.why)}</div>`; }
+  G.i++;
+  const nb = document.createElement('button'); nb.className='chip primary'; nb.style.marginTop='10px';
+  nb.textContent = (G.i>=G.qs.length || G.lives<=0) ? 'See results' : 'Next question';
+  nb.onclick = nextQ; $('#gfb').appendChild(nb); nb.focus();
+}
+function endGame(){
+  clearInterval(timerId);
+  const newBest = G.score > S.best;
+  if (newBest) S.best = G.score;
+  const earned = Math.round(G.score/2);
+  addXp(earned, '+'+earned+' XP from Drop the Beat');
+  const rank = G.right>=11?'Headliner':G.right>=8?'Producer':G.right>=5?'Session Player':'Warming Up';
+  $('#arena').innerHTML = `<div class="summary">
+    <div class="eyebrow">${G.lives<=0?'Out of lives':'Round complete'}</div>
+    <h3 style="font-size:1.5rem">${rank}</h3>
+    <div class="nums">
+      <div><b>${G.score}</b><span>Score${newBest?' · new best':''}</span></div>
+      <div><b>${G.right}/${G.i}</b><span>Correct</span></div>
+      <div><b>${G.best}</b><span>Best streak</span></div>
+      <div><b>+${earned}</b><span>XP earned</span></div>
+    </div>
+    ${G.missed.length?`<h3>Review what you missed</h3><div class="missed">${G.missed.map(q=>`<div><b>${esc(q.q)}</b><br>Answer: ${esc(q.o[q.a])}. ${esc(q.why)}</div>`).join('')}</div>`:'<p>No misses. You\'re ready for the quiz.</p>'}
+    <div class="chips"><button class="chip primary" id="gAgain">Play again</button></div></div>`;
+  $('#gAgain').onclick = startGame;
+}
+
+$('#resetAll').onclick = () => {
+  if ($('#resetAll').dataset.arm){ S = {xp:0, done:{}, solved:{}, best:0}; save(); location.reload(); }
+  else { $('#resetAll').dataset.arm = '1'; $('#resetAll').textContent = 'Click again to confirm reset'; }
+};
+
+renderHud(); mountChecks(); gameIntro();
+})();
+
+</script>
+</body>
+</html>
