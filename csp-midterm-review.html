@@ -110,6 +110,13 @@ pre.code{margin:0;background:var(--code-bg);border:1px solid var(--line);border-
 .dot.no{background:var(--bad);border-color:var(--bad);color:var(--surface)}
 .dot.cur{outline:2px solid var(--accent);outline-offset:1px}
 .note{font-size:13px;color:var(--muted);margin:0}
+.turnin{border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:8px}
+.turnin h3{font-family:var(--f-display);font-stretch:75%;font-weight:700;font-size:18px;margin:0}
+.turnin label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.turnin input{min-width:0;width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:7px 10px}
+.turnin .row2{display:grid;grid-template-columns:1fr 84px;gap:8px}
+.turnin .msg{font-size:13px;margin:0;min-height:1em}
+.turnin .msg.ok{color:var(--good)} .turnin .msg.no{color:var(--bad)}
 .linkbtn{border:0;background:none;padding:0;color:var(--accent);font-size:13px;text-decoration:underline;text-underline-offset:2px}
 
 /* flashcards */
@@ -182,6 +189,15 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padd
         <div id="urows" style="display:flex;flex-direction:column;gap:8px"></div>
         <div class="dots" id="dots" aria-label="Jump to question"></div>
         <p class="note">Progress saves in this browser only. <button class="linkbtn" id="reset">Reset all answers</button></p>
+        <form class="turnin" id="turnin" hidden>
+          <h3>Turn in your score</h3>
+          <div class="row2">
+            <label>First and last name<input id="tiName" autocomplete="name" required maxlength="60"></label>
+            <label>Period<input id="tiPeriod" required maxlength="10"></label>
+          </div>
+          <button class="btn primary" type="submit" id="tiBtn">Send score to Ms. Meyer</button>
+          <p class="msg" id="tiMsg" aria-live="polite"></p>
+        </form>
       </aside>
     </div>
   </section>
@@ -419,6 +435,38 @@ document.getElementById("reset").addEventListener("click",e=>{
   if(!resetArm){resetArm=true;e.target.textContent="Tap again to confirm reset";setTimeout(()=>{resetArm=false;e.target.textContent="Reset all answers"},3000);return;}
   saved={};persist();resetArm=false;e.target.textContent="Reset all answers";pos=0;picked=[];renderQ();
 });
+
+/* ---------- turn in score (Google Sheet via Apps Script web app) ---------- */
+const SCORE_URL="";
+(function(){
+  if(!SCORE_URL)return;
+  const f=document.getElementById("turnin"),nm=document.getElementById("tiName"),pd=document.getElementById("tiPeriod"),
+        btn=document.getElementById("tiBtn"),msg=document.getElementById("tiMsg");
+  f.hidden=false;
+  try{const w=JSON.parse(localStorage.getItem("csp-student")||"{}");nm.value=w.name||"";pd.value=w.period||""}catch(e){}
+  f.addEventListener("submit",async e=>{
+    e.preventDefault();
+    const name=nm.value.trim(),period=pd.value.trim();
+    if(!name||!period){msg.className="msg no";msg.textContent="Enter your name and period.";return;}
+    try{localStorage.setItem("csp-student",JSON.stringify({name,period}))}catch(e){}
+    const all=Q.map((q,i)=>i),done=all.filter(i=>saved[i]),ok=done.filter(i=>saved[i].ok);
+    if(done.length<Q.length&&!f.dataset.confirm){
+      f.dataset.confirm="1";msg.className="msg no";
+      msg.textContent=`You have answered ${done.length} of ${Q.length} questions. Press Send again to turn it in anyway.`;return;
+    }
+    delete f.dataset.confirm;
+    const unit=u=>all.filter(i=>Q[i].u===u&&saved[i]&&saved[i].ok).length;
+    const body={name,period,correct:ok.length,total:Q.length,answered:done.length,
+      u1:unit(1),u2:unit(2),u3:unit(3),u4:unit(4),
+      missed:done.filter(i=>!saved[i].ok).map(i=>"Q"+(i+1)).join(", ")};
+    btn.disabled=true;msg.className="msg";msg.textContent="Sending…";
+    try{
+      await fetch(SCORE_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(body)});
+      msg.className="msg ok";msg.textContent=`Sent: ${ok.length} / ${Q.length} correct. You can send again if you keep practicing.`;
+    }catch(err){msg.className="msg no";msg.textContent="Could not send. Check your connection and try again.";}
+    btn.disabled=false;
+  });
+})();
 
 /* ---------- flashcards ---------- */
 function renderCards(){
