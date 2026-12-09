@@ -2,8 +2,8 @@
  * Today's calendar entry
  * ----------------------
  * Turns a calendar card into a small "Today" box that shows only today's
- * entry from the class's published Google Sheet. Double-click (or double-tap
- * on a phone) the box, or press its button, to open the full calendar.
+ * entry from the class's published Google Sheet. The button below it opens
+ * the full calendar.
  *
  * It reads the same sheet the full calendar shows (every tab, one month per
  * tab), so editing the sheet is all it takes to change what appears here. It switches to the next day's
@@ -265,19 +265,11 @@
     iframe.parentNode.insertBefore(full, iframe);
     full.appendChild(iframe);
 
-    var touch = window.matchMedia && window.matchMedia("(hover: none)").matches;
-
     var today = document.createElement("div");
     today.className = "today-entry";
-    today.setAttribute("role", "button");
-    today.setAttribute("tabindex", "0");
-    today.setAttribute("aria-expanded", "false");
-    today.title = (touch ? "Double-tap" : "Double-click") + " to see the full calendar";
     today.innerHTML =
       '<p class="today-date"></p>' +
-      '<ul class="today-items"></ul>' +
-      '<p class="today-hint">' + (touch ? "Double-tap" : "Double-click") +
-      " for the full calendar</p>";
+      '<ul class="today-items"></ul>';
     section.insertBefore(today, full);
 
     var toggle = document.createElement("button");
@@ -364,22 +356,11 @@
       full.hidden = !open;
       today.hidden = open;
       section.classList.toggle("is-open", open);
-      today.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-expanded", String(open));
       toggle.textContent = open ? "Show today only" : "Show full calendar";
       if (heading) heading.textContent = open ? "Calendar" : "Today";
     }
 
-    today.addEventListener("dblclick", function (e) { e.preventDefault(); setOpen(true); });
-    today.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen(true); }
-    });
-    // Phones don't always send a double-click, so watch for two quick taps.
-    var lastTap = 0;
-    today.addEventListener("touchend", function (e) {
-      var now = Date.now();
-      if (now - lastTap < 400) { e.preventDefault(); lastTap = 0; setOpen(true); }
-      else lastTap = now;
-    });
     toggle.addEventListener("click", function () { setOpen(full.hidden); });
 
     setOpen(false);
