@@ -238,23 +238,13 @@ footer {
   border-left: 6px solid var(--accent);
   border-radius: 8px;
   padding: 14px 16px;
-  cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: manipulation;
-  transition: box-shadow 0.15s;
 }
-
-.today-entry:hover,
-.today-entry:focus-visible { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08); outline: none; }
 
 .today-date { margin: 0 0 6px; font-weight: 700; color: var(--accent); }
 
 .today-items { margin: 0; padding-left: 20px; }
 .today-items li { margin-bottom: 4px; }
 .today-items li.placeholder { list-style: none; margin-left: -20px; }
-
-.today-hint { margin: 10px 0 0; font-size: 0.85rem; color: var(--muted); }
 
 .calendar-toggle {
   margin-top: 12px;
