@@ -20,7 +20,7 @@ body.theme-foundations { --accent: #2e7d32; }  /* green  */
 body.theme-csp         { --accent: #c62828; }  /* red    */
 body.theme-languages   { --accent: #6a3d9a; }  /* purple */
 body.theme-csa         { --accent: #1a1a1a; }  /* black  */
-body.theme-houk        { --accent: #8a6a1f; }  /* gold   */
+body.theme-houk        { --accent: #1565c0; }  /* blue   */
 
 * { box-sizing: border-box; }
 
