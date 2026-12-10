@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Capstone Panel Scoring | Ms. Meyer</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="style.css?v=5">
+  <style>
+    /* Capstone panel score sheet: the printed Rubric 2 grid, where each cell is the button a judge taps. */
+    .wrap { max-width: 1240px; margin: 0 auto; }
+    .meta { display: grid; grid-template-columns: 2fr 1fr 1.2fr 2fr; gap: 14px; margin-bottom: 22px; }
+    .meta label, .notes label { display: block; font-size: .9rem; font-weight: 600; margin-bottom: 4px; }
+    .meta input, .notes textarea { width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: #fff; border: 1px solid #c9c5bb; border-radius: 8px; padding: 10px 12px; min-height: 44px; }
+    .notes textarea { min-height: 76px; resize: vertical; }
+    input:focus, textarea:focus, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+    .rubric { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--card); }
+    .rrow { display: grid; grid-template-columns: minmax(0,1.15fr) repeat(4, minmax(0,1fr)) 76px; border-top: 1px solid var(--line); }
+    .rrow.head { background: var(--accent); color: #fff; font-weight: 600; font-size: .9rem; border-top: 0; }
+    .rrow.head div { padding: 9px 10px; }
+    .crit { padding: 12px; background: #f6f4f9; }
+    .crit b { display: block; line-height: 1.25; }
+    .crit i { display: block; color: var(--muted); font-size: .85rem; margin-top: 3px; }
+    .lvl { font: inherit; font-size: .88rem; line-height: 1.35; text-align: left; color: var(--ink); background: #fff; border: 0; border-left: 1px solid var(--line); padding: 10px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+    .lvl .n { display: none; font-weight: 700; font-size: .82rem; }
+    .lvl:hover { background: #f3eef9; }
+    .lvl[aria-checked="true"] { background: #ece2f7; box-shadow: inset 0 0 0 2px var(--accent); }
+    .lvl[aria-checked="true"] .n { color: var(--accent); }
+    .pts { border-left: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 800; white-space: nowrap; }
+    .pts small { font-size: .85rem; font-weight: 400; color: var(--muted); margin-left: 2px; }
+    .rrow.miss .crit { box-shadow: inset 5px 0 0 #c62828; }
+    .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 22px 0; }
+    .bar { position: sticky; bottom: 0; background: var(--ink); color: #fff; border-radius: var(--radius) var(--radius) 0 0; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 12px 18px; z-index: 5; }
+    .tot { font-size: 2.2rem; font-weight: 800; line-height: 1; white-space: nowrap; }
+    .tot small { font-size: 1rem; font-weight: 400; opacity: .75; }
+    .prog { flex: 1; opacity: .85; font-size: .92rem; }
+    .bar button { font: inherit; font-weight: 600; min-height: 44px; padding: 10px 20px; border-radius: 8px; cursor: pointer; border: 2px solid #fff; background: transparent; color: #fff; }
+    .bar button.go { background: var(--accent); border-color: var(--accent); }
+    .bar button:disabled { opacity: .55; cursor: default; }
+    .msg { padding: 12px 14px; border-left: 5px solid #c62828; background: #fff; border-radius: 6px; margin: 0 0 18px; }
+    .msg.ok { border-color: #2e7d32; }
+    .hide { display: none !important; }
+    @media (max-width: 860px) {
+      .meta { grid-template-columns: 1fr 1fr; }
+      .rrow { grid-template-columns: repeat(4, minmax(0,1fr)) 64px; }
+      .rrow.head { display: none; }
+      .crit { grid-column: 1 / -1; }
+      .lvl { border-top: 1px solid var(--line); }
+      .lvl:first-of-type { border-left: 0; }
+      .lvl .n { display: block; }
+      .pts { border-top: 1px solid var(--line); }
+    }
+    @media (max-width: 600px) {
+      .notes { grid-template-columns: 1fr; }
+      .rrow { grid-template-columns: 1fr 1fr; }
+      .lvl:nth-of-type(3) { border-left: 0; }
+      .pts { grid-column: 1 / -1; justify-content: flex-start; padding: 8px 12px; font-size: 1.2rem; }
+      .tot { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body class="theme-languages">
+  <header>
+    <div class="header-inner">
+      <h1 class="site-title"><a href="index.html">Ms. Meyer</a></h1>
+      <p class="tagline">Computer Science &amp; Math</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <h2>Capstone panel presentation score sheet</h2>
+      <p class="page-intro">Rubric 2, team score. Each panelist submits one sheet per team; scores are averaged across the panel.</p>
+
+      <div id="done" class="msg ok hide" role="status"></div>
+      <div id="err" class="msg hide" role="alert"></div>
+
+      <form id="f" novalidate>
+        <div class="meta">
+          <div><label for="team">Team name</label><input id="team" autocomplete="off" maxlength="80"></div>
+          <div><label for="period">Period</label><input id="period" autocomplete="off" maxlength="20"></div>
+          <div><label for="date">Date</label><input id="date" type="date"></div>
+          <div><label for="judge">Evaluator (your name)</label><input id="judge" autocomplete="name" maxlength="60"></div>
+        </div>
+
+        <div class="rubric" role="group" aria-label="Rubric">
+          <div class="rrow head"><div>Criteria</div><div>4 – Exceeds</div><div>3 – Meets</div><div>2 – Approaching</div><div>1 – Beginning</div><div>Score</div></div>
+          <div id="rows"></div>
+        </div>
+
+        <div class="notes">
+          <div><label for="strength">One strength</label><textarea id="strength" maxlength="1000"></textarea></div>
+          <div><label for="suggestion">One suggestion</label><textarea id="suggestion" maxlength="1000"></textarea></div>
+        </div>
+      </form>
+
+      <div class="bar">
+        <div class="tot"><span id="tot">0</span><small> / 32</small></div>
+        <div class="prog" id="prog">0 of 8 criteria scored</div>
+        <button type="button" id="reset">Clear</button>
+        <button type="button" class="go" id="submit">Submit scores</button>
+      </div>
+    </div>
+  </main>
+
+  <footer>Ms. Meyer &middot; Computer Science &amp; Math</footer>
+
+<script>
+(function () {
+  // Apps Script web app URL (ends in /exec). Scores are added to the
+  // "Capstone Panel Presentation Scores" Google Sheet.
+  var SCORES_URL = '';
+
+  var C = [
+    ["Problem & Impact", "Explains why the lost & found problem matters at our school.", ["Compelling, specific case for the problem (data, survey, or real examples); clearly explains who benefits and how.", "Clearly explains the problem and who the program helps.", "Problem is mentioned but not explained or connected to users.", "Problem is not explained."]],
+    ["Live Demo", "Shows the program working.", ["Smooth, well-planned demo of every core feature using realistic data; handles a mistake or bad input on purpose to show validation.", "Demo shows all core features working.", "Demo is incomplete, confusing, or relies on explaining what “would” happen.", "No working demo."]],
+    ["Technical Explanation", "Explains how the code works.", ["Clearly explains data structures, key functions, and design decisions with code shown; mentions trade-offs or what they would change.", "Explains main data structures and functions accurately.", "Explanation is vague or partly inaccurate.", "No technical explanation, or it is inaccurate."]],
+    ["Organization & Visuals", "Slides/visuals and flow.", ["Logical flow with clear transitions; visuals are clean, readable, and support the talk; stays within time limit.", "Organized with readable visuals; close to time limit.", "Somewhat disorganized; visuals are cluttered or hard to read; noticeably over/under time.", "Disorganized; no visuals or unreadable visuals."]],
+    ["Team Participation", "All six members contribute.", ["All members speak with clear, balanced roles and smooth hand-offs; team clearly knows each other’s parts.", "All members speak and contribute meaningfully.", "One or two members do most of the talking.", "Most members do not participate."]],
+    ["Team Roles & Responsibilities", "Explains how roles were chosen and what each role involved.", ["Clearly explains how and why each role was assigned (strengths, interests, team discussion); describes what each role entailed and how roles worked together; reflects on what they would change.", "Explains how roles were assigned and what each member was responsible for.", "Names each member’s role but gives little detail on how roles were chosen or what they involved.", "Roles are not explained or are unclear."]],
+    ["Panel Q&A", "Responds to panel questions.", ["Answers confidently and accurately; multiple members respond; admits limits honestly and suggests next steps.", "Answers most questions accurately.", "Answers are incomplete or only one person can answer.", "Unable to answer questions."]],
+    ["Delivery", "Voice, eye contact, professionalism.", ["Speaks clearly with confidence and eye contact; minimal reading from notes; professional throughout.", "Generally clear and audible; some reading from notes.", "Hard to hear or mostly reading from slides/notes.", "Delivery prevents the audience from following."]]
+  ];
+  var LV = ["4 – Exceeds", "3 – Meets", "2 – Approaching", "1 – Beginning"];
+  var JUDGE_KEY = 'cap-judge', DRAFT_KEY = 'cap-draft', QUEUE_KEY = 'cap-queue';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var get = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+  var set = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
+  var sc = [0, 0, 0, 0, 0, 0, 0, 0];
+
+  $('rows').innerHTML = C.map(function (c, i) {
+    return '<div class="rrow" id="r' + i + '"><div class="crit"><b>' + esc(c[0]) + '</b><i>' + esc(c[1]) + '</i></div>' +
+      c[2].map(function (d, j) {
+        return '<button type="button" class="lvl" role="radio" aria-checked="false" data-i="' + i + '" data-v="' + (4 - j) + '" aria-label="' + esc(c[0] + ': ' + LV[j]) + '"><span class="n">' + LV[j] + '</span><span>' + esc(d) + '</span></button>';
+      }).join('') +
+      '<div class="pts"><span id="p' + i + '">–</span><small>/4</small></div></div>';
+  }).join('');
+
+  function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function total() { return sc.reduce(function (a, b) { return a + b; }, 0); }
+  function saveDraft() { set(DRAFT_KEY, JSON.stringify({ sc: sc, team: $('team').value, period: $('period').value, date: $('date').value, strength: $('strength').value, suggestion: $('suggestion').value })); }
+  function paint() {
+    document.querySelectorAll('.lvl').forEach(function (b) { b.setAttribute('aria-checked', sc[b.dataset.i] == b.dataset.v ? 'true' : 'false'); });
+    sc.forEach(function (v, i) { $('p' + i).textContent = v || '–'; });
+    $('tot').textContent = total();
+    $('prog').textContent = sc.filter(Boolean).length + ' of 8 criteria scored';
+    saveDraft();
+  }
+  $('rows').addEventListener('click', function (e) {
+    var b = e.target.closest('.lvl'); if (!b) return;
+    var i = +b.dataset.i, v = +b.dataset.v;
+    sc[i] = sc[i] === v ? 0 : v;
+    $('r' + i).classList.remove('miss');
+    paint();
+  });
+  ['team', 'period', 'date', 'strength', 'suggestion'].forEach(function (id) { $(id).addEventListener('input', saveDraft); });
+  $('judge').addEventListener('input', function () { set(JUDGE_KEY, $('judge').value.trim()); });
+
+  function clearForm() {
+    sc = [0, 0, 0, 0, 0, 0, 0, 0];
+    ['team', 'strength', 'suggestion'].forEach(function (id) { $(id).value = ''; });
+    document.querySelectorAll('.rrow.miss').forEach(function (r) { r.classList.remove('miss'); });
+    paint();
+  }
+  $('reset').addEventListener('click', function () { clearForm(); $('done').classList.add('hide'); $('err').classList.add('hide'); });
+
+  $('judge').value = get(JUDGE_KEY);
+  try { var d = JSON.parse(get(DRAFT_KEY) || 'null'); if (d) { if (Array.isArray(d.sc) && d.sc.length === 8) sc = d.sc; ['team', 'period', 'date', 'strength', 'suggestion'].forEach(function (k) { $(k).value = d[k] || ''; }); } } catch (e) {}
+  if (!$('date').value) $('date').value = today();
+  paint();
+
+  function showErr(t) { var e = $('err'); e.textContent = t; e.classList.remove('hide'); e.scrollIntoView({ block: 'center' }); }
+  function showOk(t) { var e = $('done'); e.textContent = t; e.classList.remove('hide'); }
+
+  /* Sending: rows wait in a local queue until the sheet's web app accepts them,
+     so a dropped connection never loses a judge's scores. */
+  function queue() { try { return JSON.parse(get(QUEUE_KEY) || '[]'); } catch (e) { return []; } }
+  function post(row) {
+    return fetch(SCORES_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(row) });
+  }
+  var flushing = false;
+  function flush() {
+    if (flushing || SCORES_URL.indexOf('https://') !== 0) return Promise.resolve();
+    var q = queue(); if (!q.length) return Promise.resolve();
+    flushing = true;
+    return post(q[0]).then(function () {
+      set(QUEUE_KEY, JSON.stringify(queue().filter(function (r) { return r.id !== q[0].id; })));
+      flushing = false;
+      return flush();
+    }, function () {
+      flushing = false;
+      throw new Error('send');
+    });
+  }
+
+  $('submit').addEventListener('click', function () {
+    $('err').classList.add('hide'); $('done').classList.add('hide');
+    var team = $('team').value.trim(), judge = $('judge').value.trim();
+    var miss = []; sc.forEach(function (v, i) { if (!v) { miss.push(i); $('r' + i).classList.add('miss'); } });
+    if (!team || !judge) { showErr('Please enter the team name and your name before submitting.'); return; }
+    if (miss.length) { showErr('Please score every criterion. Missing: ' + miss.map(function (i) { return C[i][0]; }).join(', ') + '.'); return; }
+    if (SCORES_URL.indexOf('https://') !== 0) { showErr('This score sheet is not connected to the spreadsheet yet. Please tell Ms. Meyer.'); return; }
+    var now = new Date();
+    var row = { id: now.getTime().toString(36) + Math.random().toString(36).slice(2, 8), submitted: now.toLocaleString(), team: team, period: $('period').value.trim(), date: $('date').value, judge: judge, scores: sc.slice(), strength: $('strength').value.trim(), suggestion: $('suggestion').value.trim() };
+    var q = queue(); q.push(row); set(QUEUE_KEY, JSON.stringify(q));
+    var t = total();
+    var btn = $('submit'); btn.disabled = true; btn.textContent = 'Sending…';
+    clearForm();
+    flush().then(function () {
+      showOk('Sent: ' + judge + '’s score for ' + team + ' is ' + t + ' / 32. The form is cleared for the next team.');
+    }, function () {
+      showErr('Saved on this device but not sent yet (no connection). It will be sent automatically when you submit the next team or reopen this page.');
+    }).then(function () { btn.disabled = false; btn.textContent = 'Submit scores'; window.scrollTo({ top: 0 }); });
+  });
+
+  flush().catch(function () {});
+})();
+</script>
+</body>
+</html>
