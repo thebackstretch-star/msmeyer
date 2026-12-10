@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Class Scattergories | Ms. Meyer</title>
+<link rel="canonical" href="https://msmeyercs.com/games/scattergories.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fff7ea; --card:#ffffff; --ink:#1d2433; --muted:#6b7385; --line:#ece3d3;
+    --coral:#ff5a4e; --teal:#139f93; --sun:#ffc93c; --plum:#6d4bd8; --sky:#2f8fe8;
+    --ok:#e3f7ec; --okb:#1e9d5a; --dup:#fff3cf; --dupb:#c99300; --bad:#ffe4e1; --badb:#d8392d;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Fredoka,system-ui,sans-serif}
+  button{font-family:inherit;cursor:pointer;border:none}
+  input,select{font-family:inherit}
+  header{display:flex;align-items:center;gap:16px;padding:14px 24px;border-bottom:3px solid var(--line);background:#fffdf8;flex-wrap:wrap}
+  .logo{font-weight:700;font-size:26px;letter-spacing:.5px}
+  .logo span{color:var(--coral)}
+  .round-tag{background:var(--ink);color:#fff;border-radius:999px;padding:4px 14px;font-weight:600;font-size:15px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;flex:1}
+  .chip{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);border-radius:999px;padding:4px 12px 4px 6px;font-weight:600;font-size:15px}
+  .dot{width:20px;height:20px;border-radius:50%}
+  .hbtn{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:600;font-size:15px;color:var(--ink);text-decoration:none}
+  .hbtn:hover{border-color:var(--ink)}
+  main{max-width:1280px;margin:0 auto;padding:24px}
+  .view{display:none}
+  .view.on{display:block}
+  .card{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:24px}
+  .btn{border-radius:14px;padding:12px 20px;font-weight:600;font-size:18px;color:#fff;background:var(--ink);transition:transform .08s}
+  .btn:active{transform:scale(.97)}
+  .btn.coral{background:var(--coral)} .btn.teal{background:var(--teal)} .btn.plum{background:var(--plum)}
+  .btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+  .btn:disabled{opacity:.4;cursor:default}
+  h2{margin:0 0 16px;font-size:28px}
+  label.f{display:block;font-weight:600;margin:16px 0 6px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+
+  /* setup */
+  .setup-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:24px}
+  .team-in{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .team-in input{flex:1;font-size:18px;padding:10px 12px;border:2px solid var(--line);border-radius:12px}
+  .stepper{display:flex;align-items:center;gap:10px}
+  .stepper button{width:40px;height:40px;border-radius:12px;font-size:22px;font-weight:700;background:var(--ink);color:#fff}
+  .stepper b{font-size:22px;min-width:28px;text-align:center}
+  select{font-size:18px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff}
+  .check{display:flex;gap:10px;align-items:center;font-size:17px;margin-top:16px}
+  .check input{width:22px;height:22px}
+  .hint{color:var(--muted);font-size:15px}
+
+  /* play */
+  .play{display:grid;grid-template-columns:330px 1fr;gap:24px;align-items:start}
+  .side{display:flex;flex-direction:column;gap:18px}
+  .letter-box{background:var(--coral);color:#fff;border-radius:26px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:190px;font-weight:700;line-height:1;box-shadow:0 8px 0 #c9372d;user-select:none}
+  .letter-box.empty{background:#fff;color:#d9cfbd;border:4px dashed #e5dac6;box-shadow:none;font-size:110px}
+  .letter-box.spin{animation:wob .12s infinite alternate}
+  @keyframes wob{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+  .timer{background:var(--ink);color:#fff;border-radius:22px;padding:14px;text-align:center}
+  .timer .t{font-size:78px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.05}
+  .timer.low .t{color:var(--sun)}
+  .timer.done{background:var(--coral);animation:pulse .5s 6 alternate}
+  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.04)}}
+  .bar{height:10px;border-radius:999px;background:#3a4254;overflow:hidden;margin-top:8px}
+  .bar i{display:block;height:100%;background:var(--sun);width:100%;transition:width 1s linear}
+  .timer .row{justify-content:center;margin-top:12px}
+  .timer .btn{font-size:16px;padding:10px 14px;background:#fff;color:var(--ink)}
+  .cats{list-style:none;margin:0;padding:0;columns:2;column-gap:20px}
+  .cats li{break-inside:avoid;display:flex;gap:14px;align-items:center;padding:13px 16px;margin-bottom:12px;background:#fffdf8;border:2px solid var(--line);border-radius:16px;font-size:24px;font-weight:500}
+  .cats li b{flex:none;width:38px;height:38px;border-radius:12px;background:var(--sun);display:flex;align-items:center;justify-content:center;font-size:20px}
+  .cats.hidden li span{filter:blur(9px)}
+  .play-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+
+  /* scoring */
+  .tablewrap{overflow-x:auto}
+  table.sg{border-collapse:separate;border-spacing:0;width:100%;min-width:600px}
+  .sg th{font-size:17px;text-align:left;padding:10px;position:sticky;top:0;background:#fff}
+  .sg td{padding:6px;border-top:2px solid var(--line);vertical-align:middle}
+  .sg td.cat{font-weight:600;font-size:17px;min-width:170px}
+  .cell{display:flex;align-items:center;gap:6px;border-radius:12px;padding:3px;border:2px solid transparent}
+  .cell input{flex:1;min-width:90px;font-size:17px;padding:8px 10px;border:none;background:transparent;outline:none}
+  .cell.ok{background:var(--ok);border-color:var(--okb)}
+  .cell.dup{background:var(--dup);border-color:var(--dupb)}
+  .cell.bad{background:var(--bad);border-color:var(--badb)}
+  .cell.blank{background:#f6f2ea}
+  .ov{width:30px;height:30px;border-radius:9px;font-weight:700;font-size:15px;background:#fff;border:2px solid var(--line);color:var(--muted);flex:none}
+  .ov.yes{background:var(--okb);color:#fff;border-color:var(--okb)}
+  .ov.no{background:var(--badb);color:#fff;border-color:var(--badb)}
+  .tag{font-size:12px;font-weight:600;padding:2px 7px;border-radius:999px;white-space:nowrap}
+  .tag.ok{color:var(--okb)} .tag.dup{color:var(--dupb)} .tag.bad{color:var(--badb)}
+  .totals td{font-weight:700;font-size:22px;border-top:3px solid var(--ink)}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;color:var(--muted);margin:10px 0 16px}
+  .legend span{display:inline-flex;gap:6px;align-items:center}
+  .sw{width:16px;height:16px;border-radius:5px;border:2px solid}
+  .manual-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+  .manual-grid div{display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px}
+  .manual-grid input{width:90px;font-size:22px;padding:8px;border:2px solid var(--line);border-radius:12px;text-align:center}
+
+  /* board */
+  .podium{display:flex;flex-direction:column;gap:12px}
+  .pl{display:flex;align-items:center;gap:16px;padding:14px 20px;border-radius:18px;background:#fffdf8;border:3px solid var(--line);font-size:26px;font-weight:600}
+  .pl .rank{width:44px;font-size:28px;text-align:center}
+  .pl .nm{flex:1}
+  .pl .sc{font-size:36px;font-weight:700}
+  .pl.first{border-color:var(--sun);background:#fff6d8}
+  .pl .gain{font-size:16px;color:var(--teal);font-weight:600;margin-left:8px}
+  table.hist{border-collapse:collapse;width:100%;margin-top:8px;font-size:16px}
+  .hist th,.hist td{padding:8px;text-align:center;border-bottom:2px solid var(--line)}
+  .hist th:first-child,.hist td:first-child{text-align:left}
+
+  .modal{position:fixed;inset:0;background:rgba(29,36,51,.5);display:none;align-items:center;justify-content:center;z-index:10}
+  .modal.on{display:flex}
+  .modal .card{max-width:440px;text-align:center}
+
+  @media (max-width:900px){
+    .setup-grid,.play{grid-template-columns:1fr}
+    .cats{columns:1}
+    .letter-box{max-width:260px;margin:0 auto;width:100%;font-size:150px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="hbtn" href="../houk.html">← Houk</a>
+  <div class="logo">Scatter<span>gories</span></div>
+  <div class="round-tag" id="roundTag" hidden></div>
+  <div class="chips" id="chips"></div>
+  <button class="hbtn" id="hdrBoard" hidden>🏆 Scoreboard</button>
+  <button class="hbtn" id="hdrSetup">⚙️ Setup</button>
+</header>
+
+<main>
+  <!-- SETUP -->
+  <section class="view" id="v-setup">
+    <div class="setup-grid">
+      <div class="card">
+        <h2>Teams</h2>
+        <div class="stepper">
+          <button id="tMinus">−</button><b id="tCount">4</b><button id="tPlus">+</button>
+          <span class="hint">teams (2–8)</span>
+        </div>
+        <div id="teamInputs" style="margin-top:16px"></div>
+      </div>
+      <div class="card">
+        <h2>Rules</h2>
+        <label class="f">Categories per round</label>
+        <select id="optCats"><option>6</option><option>8</option><option>10</option><option selected>12</option></select>
+        <label class="f">Timer</label>
+        <select id="optTime">
+          <option value="60">1:00</option><option value="90">1:30</option><option value="120" selected>2:00</option>
+          <option value="150">2:30</option><option value="180">3:00</option><option value="240">4:00</option>
+        </select>
+        <label class="check"><input type="checkbox" id="optEasy" checked> Skip hard letters (Q, U, V, X, Y, Z)</label>
+        <p class="hint" style="margin-top:18px">Each answer that starts with the letter and that no other team wrote is worth 1 point. Answers that match another team's score 0.</p>
+        <div class="row" style="margin-top:20px">
+          <button class="btn coral" id="startGame">Start new game</button>
+          <button class="btn ghost" id="resumeGame" hidden>Back to game</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAY -->
+  <section class="view" id="v-play">
+    <div class="play">
+      <div class="side">
+        <div class="letter-box empty" id="letter">?</div>
+        <button class="btn coral" id="rollBtn" style="font-size:22px;padding:16px">🎲 Roll the letter</button>
+        <div class="timer" id="timer">
+          <div class="t" id="tDisp">2:00</div>
+          <div class="bar"><i id="tBar"></i></div>
+          <div class="row">
+            <button class="btn" id="tStart">▶ Start</button>
+            <button class="btn" id="tAdd">+30s</button>
+            <button class="btn" id="tReset">↺</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="row" style="justify-content:space-between;margin-bottom:14px">
+          <h2 style="margin:0">Categories</h2>
+          <div class="play-actions" style="margin:0">
+            <button class="btn ghost" id="hideBtn">🙈 Hide list</button>
+            <button class="btn ghost" id="newListBtn">🔀 New list</button>
+            <button class="btn teal" id="toScore">Score this round →</button>
+          </div>
+        </div>
+        <ol class="cats" id="cats"></ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCORE -->
+  <section class="view" id="v-score">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Scoring: Round <span id="sRound"></span>, letter <span id="sLetter" style="color:var(--coral)"></span></h2>
+        <div class="row">
+          <button class="btn ghost" id="modeBtn">Just enter points instead</button>
+          <button class="btn ghost" id="backPlay">← Back to list</button>
+        </div>
+      </div>
+      <div id="gridMode">
+        <div class="legend">
+          <span><i class="sw" style="background:var(--ok);border-color:var(--okb)"></i>1 point</span>
+          <span><i class="sw" style="background:var(--dup);border-color:var(--dupb)"></i>Same as another team (0)</span>
+          <span><i class="sw" style="background:var(--bad);border-color:var(--badb)"></i>Wrong letter (0)</span>
+          <span>The small button overrides a cell: <b>•</b> auto → <b>✓</b> accept → <b>✗</b> reject</span>
+        </div>
+        <div class="tablewrap"><table class="sg" id="sgrid"></table></div>
+      </div>
+      <div id="manualMode" hidden>
+        <p class="hint">Teams count their own points and you enter them here.</p>
+        <div class="manual-grid" id="manualGrid"></div>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:20px">
+        <button class="btn coral" id="commit">Add to scoreboard ✓</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOARD -->
+  <section class="view" id="v-board">
+    <div class="setup-grid">
+      <div class="card">
+        <h2>🏆 Standings</h2>
+        <div class="podium" id="podium"></div>
+        <div class="row" style="margin-top:22px">
+          <button class="btn coral" id="nextRound" style="font-size:22px">Next round →</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Round history</h2>
+        <div id="history"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="modal"><div class="card"><h2 id="mTitle"></h2><p id="mText" class="hint" style="font-size:17px"></p>
+  <div class="row" style="justify-content:center;margin-top:16px"><button class="btn ghost" id="mNo">Cancel</button><button class="btn coral" id="mYes">Yes</button></div></div></div>
+
+<script>
+const POOL = ["Animals","Things at a zoo","Fruits","Vegetables","Pizza toppings","Breakfast foods","Desserts","Snacks","Things in a refrigerator","Restaurant chains","Cereals","Candy","Drinks","Sandwiches","Ice cream flavors","Things that are cold","Things that are hot","Things that are sticky","Things that are round","Things that are soft","Things that are loud","Things that are green","Things that are red","Things with wheels","Things with wings","Things that fly","Things that bounce","Things that smell good","Things that smell bad","Things you plug in","Things in a backpack","Things in a classroom","School subjects","Things in a teacher's desk","Things in a locker","School supplies","Things in a kitchen","Things in a bathroom","Things in a garage","Furniture","Things in a park","Things at the beach","Things at a birthday party","Things at a carnival","Things at a sleepover","Things in space","Weather words","Sports","Sports equipment","Olympic events","Board games","Video games","Toys","Hobbies","Musical instruments","Dances","Song titles","Movie titles","TV shows","Cartoon characters","Superheroes","Villains","Book titles","Fictional characters","Famous athletes","Famous people","Musicians or bands","Apps or websites","Brands","Car brands","Clothing","Shoes","Things you wear on your head","Accessories","Halloween costumes","Holidays","Things you do in winter","Things you do in summer","Things you do on a weekend","Excuses for being late","Excuses for no homework","Reasons to call 911","Things you shout","Things you say to a pet","Things grandparents say","Nicknames","Boys' names","Girls' names","Pet names","Words ending in -ing","Three-letter words","Compound words","Words with double letters","Adjectives","Verbs","Things that are scary","Things that make you happy","Things you're afraid of","Things you can't touch","Things you can break","Things you throw away","Things with buttons","Things with a screen","Things that have stripes","Things with spots","Things that grow","Flowers","Trees","Insects","Ocean animals","Birds","Reptiles","Dog breeds","Farm animals","Jungle animals","Body parts","Things in a hospital","Jobs","Things a doctor uses","Tools","Countries","Cities","U.S. states","Rivers, lakes or oceans","Places you go on vacation","Places in a mall","Stores","Things in a city","Ways to get around","Things on a playground","Things in a museum","Things in a haunted house","Things in a castle","Fairy tale things","Magic words or spells","Mythical creatures","Things that are yellow","Things that are fast","Things that are slow","Things that are tiny","Things that are huge","Things you collect","Things you can fold","Things you can wrap","Things that have keys","Things that make noise","Things in a toolbox","Gifts","Things you do at recess","Things you do before bed","Things you see on a road trip","Things at the grocery store","Things you put on a sandwich","Things made of metal","Things made of wood","Things made of paper","Things with a lid","Things that need batteries","Emojis","Words that rhyme with 'cat'","Silly words","Famous landmarks","Things in a pirate movie","Things in a jungle","Things in a desert","Things on a farm","Camping gear","Things you find in a junk drawer","Things you do on a phone","Thing a robot might say"];
+const HARD = new Set(["Q","U","V","X","Y","Z"]);
+const COLORS = ["#ff5a4e","#139f93","#6d4bd8","#2f8fe8","#f29b16","#d6408f","#3d9a2c","#7a5a3a"];
+const DEFAULT_NAMES = ["Red Rockets","Teal Tigers","Purple Pandas","Blue Bolts","Orange Owls","Pink Penguins","Green Geckos","Brown Bears"];
+
+let S = load() || fresh();
+function fresh(){ return {teams:DEFAULT_NAMES.slice(0,4).map(n=>({name:n,score:0})), numCats:12, seconds:120, easy:true,
+  round:0, letter:null, cats:[], used:[], answers:[], ov:[], manual:[], useManual:false, history:[], phase:"setup", started:false}; }
+function load(){ try{ const s = JSON.parse(localStorage.getItem("class-scat")); return s && s.teams ? s : null; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem("class-scat", JSON.stringify(S)); }catch(e){} }
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- views ---------- */
+function show(phase){
+  S.phase = phase; save();
+  ["setup","play","score","board"].forEach(p => $("v-"+p).classList.toggle("on", p===phase));
+  renderHeader();
+  if(phase==="setup") renderSetup();
+  if(phase==="play") renderPlay();
+  if(phase==="score") renderScore();
+  if(phase==="board") renderBoard();
+}
+function renderHeader(){
+  const live = S.started;
+  $("roundTag").hidden = !live; $("roundTag").textContent = "Round " + S.round;
+  $("hdrBoard").hidden = !live;
+  $("chips").innerHTML = live ? S.teams.map((t,i)=>`<div class="chip"><i class="dot" style="background:${COLORS[i]}"></i>${esc(t.name)} · ${t.score}</div>`).join("") : "";
+}
+
+/* ---------- setup ---------- */
+let draftNames = null;
+function renderSetup(){
+  if(!draftNames) draftNames = S.teams.map(t=>t.name);
+  $("tCount").textContent = draftNames.length;
+  $("teamInputs").innerHTML = draftNames.map((n,i)=>`<div class="team-in"><i class="dot" style="background:${COLORS[i]};width:26px;height:26px"></i><input data-i="${i}" value="${esc(n)}" maxlength="24"></div>`).join("");
+  $("teamInputs").querySelectorAll("input").forEach(inp => inp.oninput = e => draftNames[+e.target.dataset.i] = e.target.value);
+  $("optCats").value = S.numCats; $("optTime").value = S.seconds; $("optEasy").checked = S.easy;
+  $("resumeGame").hidden = !S.started;
+}
+$("tMinus").onclick = () => { if(draftNames.length>2){ draftNames.pop(); renderSetup(); } };
+$("tPlus").onclick = () => { if(draftNames.length<8){ draftNames.push(DEFAULT_NAMES[draftNames.length]); renderSetup(); } };
+function readOptions(){ S.numCats = +$("optCats").value; S.seconds = +$("optTime").value; S.easy = $("optEasy").checked; }
+$("startGame").onclick = () => {
+  const go = () => {
+    readOptions();
+    S.teams = draftNames.map((n,i)=>({name:(n||"").trim() || DEFAULT_NAMES[i], score:0}));
+    S.round = 0; S.history = []; S.used = []; S.started = true; draftNames = null;
+    newRound();
+  };
+  if(S.started) confirmBox("Start a new game?", "This clears all scores.", go); else go();
+};
+$("resumeGame").onclick = () => {
+  readOptions();
+  // keep scores; allow renaming existing teams only
+  draftNames.forEach((n,i)=>{ if(S.teams[i]) S.teams[i].name = (n||"").trim() || S.teams[i].name; });
+  draftNames = null; resetTimer(); show(S.cats.length ? "play" : "board");
+};
+$("hdrSetup").onclick = () => { draftNames = null; show("setup"); };
+$("hdrBoard").onclick = () => show("board");
+
+/* ---------- rounds ---------- */
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function pickCats(){
+  let avail = POOL.filter(c => !S.used.includes(c));
+  if(avail.length < S.numCats){ S.used = []; avail = POOL.slice(); }
+  const pick = shuffle(avail).slice(0, S.numCats);
+  S.used.push(...pick); return pick;
+}
+function blankAnswers(){
+  S.answers = S.teams.map(()=>S.cats.map(()=> ""));
+  S.ov = S.teams.map(()=>S.cats.map(()=> 0));
+  S.manual = S.teams.map(()=> "");
+}
+function newRound(){
+  S.round++; S.letter = null; S.cats = pickCats(); S.useManual = false; blankAnswers();
+  hidden = true; resetTimer(); show("play");
+}
+
+/* ---------- play ---------- */
+let hidden = false;
+function renderPlay(){
+  const L = $("letter");
+  L.textContent = S.letter || "?"; L.classList.toggle("empty", !S.letter);
+  $("rollBtn").textContent = S.letter ? "🎲 Re-roll letter" : "🎲 Roll the letter";
+  $("cats").className = "cats" + (hidden ? " hidden" : "");
+  $("cats").innerHTML = S.cats.map((c,i)=>`<li><b>${i+1}</b><span>${esc(c)}</span></li>`).join("");
+  $("hideBtn").textContent = hidden ? "👀 Show list" : "🙈 Hide list";
+  drawTimer();
+}
+$("rollBtn").onclick = () => {
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").filter(l => !(S.easy && HARD.has(l)) && l !== S.letter);
+  const L = $("letter"); L.classList.remove("empty"); L.classList.add("spin");
+  ensureAudio();
+  let n = 0;
+  const iv = setInterval(()=>{
+    L.textContent = letters[Math.floor(Math.random()*letters.length)];
+    tick(500 + Math.random()*400, .03);
+    if(++n > 14){
+      clearInterval(iv); L.classList.remove("spin");
+      S.letter = letters[Math.floor(Math.random()*letters.length)];
+      L.textContent = S.letter; tick(880,.12,.25); save(); renderPlay();
+    }
+  }, 70);
+};
+$("newListBtn").onclick = () => {
+  const go = () => { S.cats = pickCats(); blankAnswers(); save(); renderPlay(); };
+  if(running) confirmBox("New list?", "The timer is running. Swap the categories anyway?", go); else go();
+};
+$("hideBtn").onclick = () => { hidden = !hidden; renderPlay(); };
+$("toScore").onclick = () => {
+  if(!S.letter){ confirmBox("No letter yet", "Roll a letter before scoring.", null); return; }
+  pauseTimer(); show("score");
+};
+
+/* ---------- timer ---------- */
+let tLeft = 120, tTotal = 120, running = false, tIv = null, actx = null;
+function resetTimer(){ pauseTimer(); tTotal = tLeft = S.seconds; $("timer").classList.remove("done","low"); drawTimer(); }
+function drawTimer(){
+  const m = Math.floor(tLeft/60), s = tLeft%60;
+  $("tDisp").textContent = m + ":" + String(s).padStart(2,"0");
+  $("tBar").style.width = (tLeft/tTotal*100) + "%";
+  $("tStart").textContent = running ? "❚❚ Pause" : (tLeft===0 ? "▶ Start" : (tLeft<tTotal ? "▶ Resume" : "▶ Start"));
+  $("timer").classList.toggle("low", tLeft<=10 && tLeft>0);
+}
+function pauseTimer(){ running = false; clearInterval(tIv); if($("tStart")) drawTimer(); }
+$("tStart").onclick = () => {
+  ensureAudio();
+  if(running){ pauseTimer(); return; }
+  if(tLeft===0){ tTotal = tLeft = S.seconds; $("timer").classList.remove("done"); }
+  running = true; drawTimer();
+  tIv = setInterval(()=>{
+    tLeft--; drawTimer();
+    if(tLeft<=5 && tLeft>0) tick(660,.08,.12);
+    if(tLeft<=0){ tLeft = 0; pauseTimer(); $("timer").classList.add("done"); buzzer(); }
+  }, 1000);
+};
+$("tAdd").onclick = () => { tLeft += 30; tTotal = Math.max(tTotal, tLeft); $("timer").classList.remove("done"); drawTimer(); };
+$("tReset").onclick = resetTimer;
+
+function ensureAudio(){ try{ if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); }catch(e){} }
+function tick(freq, vol=.08, dur=.06){
+  if(!actx) return;
+  try{ const o=actx.createOscillator(), g=actx.createGain(); o.type="triangle"; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol, actx.currentTime); g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime+dur);
+    o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime+dur); }catch(e){}
+}
+function buzzer(){ [0,.25,.5].forEach(d => setTimeout(()=>tick(330,.25,.22), d*1000)); }
+
+/* ---------- scoring ---------- */
+function norm(s){
+  return (s||"").toLowerCase().trim().replace(/^(the|a|an)\s+/,"").replace(/[^a-z0-9]/g,"");
+}
+function status(t,c){
+  const o = S.ov[t][c];
+  if(o===1) return "ok";
+  if(o===2) return "bad";
+  const n = norm(S.answers[t][c]);
+  if(!n) return "blank";
+  if(n[0] !== S.letter.toLowerCase()) return "bad";
+  for(let u=0;u<S.teams.length;u++) if(u!==t && norm(S.answers[u][c])===n) return "dup";
+  return "ok";
+}
+function tagText(st,t,c){
+  const o = S.ov[t][c];
+  if(o===1) return "accepted"; if(o===2) return "rejected";
+  return {ok:"+1",dup:"match",bad:"wrong letter",blank:""}[st];
+}
+function roundPoints(){
+  if(S.useManual) return S.teams.map((_,t)=> parseInt(S.manual[t]) || 0);
+  return S.teams.map((_,t)=> S.cats.reduce((sum,_c,c)=> sum + (status(t,c)==="ok"?1:0), 0));
+}
+function renderScore(){
+  $("sRound").textContent = S.round; $("sLetter").textContent = S.letter;
+  $("gridMode").hidden = S.useManual; $("manualMode").hidden = !S.useManual;
+  $("modeBtn").textContent = S.useManual ? "Type answers instead" : "Just enter points instead";
+  let h = `<thead><tr><th>Category</th>${S.teams.map((t,i)=>`<th><span class="row" style="gap:8px"><i class="dot" style="background:${COLORS[i]}"></i>${esc(t.name)}</span></th>`).join("")}</tr></thead><tbody>`;
+  S.cats.forEach((cat,c)=>{
+    h += `<tr><td class="cat">${c+1}. ${esc(cat)}</td>`;
+    S.teams.forEach((_,t)=>{
+      h += `<td><div class="cell" id="cell-${t}-${c}"><input data-t="${t}" data-c="${c}" value="${esc(S.answers[t][c])}" placeholder="${S.letter}…" autocomplete="off"><span class="tag" id="tag-${t}-${c}"></span><button class="ov" data-t="${t}" data-c="${c}" title="Override">•</button></div></td>`;
+    });
+    h += `</tr>`;
+  });
+  h += `<tr class="totals"><td>Round total</td>${S.teams.map((_,t)=>`<td id="tot-${t}">0</td>`).join("")}</tr></tbody>`;
+  $("sgrid").innerHTML = h;
+  $("sgrid").querySelectorAll("input").forEach(inp => {
+    inp.oninput = e => { const t=+e.target.dataset.t, c=+e.target.dataset.c; S.answers[t][c]=e.target.value; S.ov[t][c]=0; refreshRow(c); save(); };
+    inp.onkeydown = e => { // Enter moves down the column
+      if(e.key==="Enter"){ e.preventDefault(); const t=+e.target.dataset.t, c=+e.target.dataset.c;
+        const nx = document.querySelector(`input[data-t="${t}"][data-c="${c+1}"]`) || document.querySelector(`input[data-t="${t+1}"][data-c="0"]`);
+        if(nx) nx.focus(); }
+    };
+  });
+  $("sgrid").querySelectorAll(".ov").forEach(b => b.onclick = e => {
+    const t=+b.dataset.t, c=+b.dataset.c; S.ov[t][c] = (S.ov[t][c]+1)%3; refreshRow(c); save();
+  });
+  S.cats.forEach((_,c)=>refreshRow(c));
+  $("manualGrid").innerHTML = S.teams.map((t,i)=>`<div><i class="dot" style="background:${COLORS[i]}"></i>${esc(t.name)}<input type="number" min="0" data-t="${i}" value="${esc(S.manual[i])}"></div>`).join("");
+  $("manualGrid").querySelectorAll("input").forEach(inp => inp.oninput = e => { S.manual[+e.target.dataset.t] = e.target.value; save(); });
+}
+function refreshRow(c){
+  S.teams.forEach((_,t)=>{
+    const st = status(t,c), cell = $(`cell-${t}-${c}`); if(!cell) return;
+    cell.className = "cell " + st;
+    const tag = $(`tag-${t}-${c}`); tag.className = "tag " + st; tag.textContent = tagText(st,t,c);
+    const b = cell.querySelector(".ov"), o = S.ov[t][c];
+    b.className = "ov" + (o===1?" yes":o===2?" no":""); b.textContent = o===1?"✓":o===2?"✗":"•";
+  });
+  const pts = roundPoints(); pts.forEach((p,t)=>{ const el=$("tot-"+t); if(el) el.textContent = p; });
+}
+$("modeBtn").onclick = () => { S.useManual = !S.useManual; save(); renderScore(); };
+$("backPlay").onclick = () => show("play");
+$("commit").onclick = () => {
+  const pts = roundPoints();
+  pts.forEach((p,t)=> S.teams[t].score += p);
+  S.history.push({round:S.round, letter:S.letter, pts});
+  S.lastGain = pts; S.letter = null; S.cats = [];
+  show("board");
+};
+
+/* ---------- board ---------- */
+function renderBoard(){
+  const order = S.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.score-a.score);
+  const top = order.length ? order[0].score : 0;
+  const medals = ["🥇","🥈","🥉"];
+  let rank = 0, prev = null;
+  $("podium").innerHTML = order.map((t,k)=>{
+    if(t.score!==prev){ rank = k; prev = t.score; }
+    const gain = S.lastGain && S.history.length ? S.lastGain[t.i] : null;
+    return `<div class="pl ${t.score===top && top>0 ? "first":""}"><span class="rank">${medals[rank] || (rank+1)}</span><i class="dot" style="background:${COLORS[t.i]};width:26px;height:26px"></i><span class="nm">${esc(t.name)}${gain!==null?`<span class="gain">+${gain}</span>`:""}</span><span class="sc">${t.score}</span></div>`;
+  }).join("");
+  if(!S.history.length){ $("history").innerHTML = `<p class="hint">No rounds scored yet.</p>`; }
+  else $("history").innerHTML = `<table class="hist"><tr><th>Round</th>${S.teams.map((t,i)=>`<th><i class="dot" style="background:${COLORS[i]};display:inline-block;width:14px;height:14px"></i> ${esc(t.name)}</th>`).join("")}</tr>` +
+    S.history.map(h=>`<tr><td>${h.round} · <b>${h.letter}</b></td>${S.teams.map((_,t)=>`<td>${h.pts[t]??0}</td>`).join("")}</tr>`).join("") + `</table>`;
+  $("nextRound").textContent = S.cats.length ? "Back to round →" : "Next round →";
+}
+$("nextRound").onclick = () => { if(S.cats.length) show("play"); else newRound(); };
+
+/* ---------- modal ---------- */
+let mCb = null;
+function confirmBox(title, text, cb){
+  $("mTitle").textContent = title; $("mText").textContent = text; mCb = cb;
+  $("mNo").hidden = !cb; $("mYes").textContent = cb ? "Yes" : "OK";
+  $("modal").classList.add("on");
+}
+$("mNo").onclick = () => $("modal").classList.remove("on");
+$("mYes").onclick = () => { $("modal").classList.remove("on"); if(mCb) mCb(); };
+
+/* ---------- boot ---------- */
+tTotal = tLeft = S.seconds;
+if(S.phase==="play" && !S.cats.length) S.phase = "board";
+if(S.phase==="score" && !S.letter) S.phase = S.cats.length ? "play" : "board";
+show(S.started ? S.phase : "setup");
+</script>
+</body>
+</html>
