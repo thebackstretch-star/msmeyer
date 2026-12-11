@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lost &amp; Found Code Review | Ms. Meyer</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="style.css?v=5">
+  <style>
+    .wrap { max-width: 1040px; margin: 0 auto; }
+    .meta { display: grid; grid-template-columns: 2fr 2fr 1fr; gap: 14px; }
+    label.f { display: block; font-size: .9rem; font-weight: 600; margin-bottom: 4px; }
+    input.t, textarea.t, select.t { width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: #fff; border: 1px solid #c9c5bb; border-radius: 8px; padding: 10px 12px; min-height: 44px; }
+    textarea.t { min-height: 96px; resize: vertical; line-height: 1.5; }
+    input:focus, textarea:focus, select:focus, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+    .notice { font-size: .92rem; color: var(--muted); margin: 14px 0 0; }
+    .q { scroll-margin-top: 12px; }
+    .q h3 { margin: 0 0 4px; font-size: 1.25rem; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+    .q h3 .pts { margin-left: auto; font-size: .9rem; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 2px 12px; }
+    .q .intro { margin: 6px 0 14px; }
+    .q .intro code, .part label code { background: #f1efe9; border-radius: 4px; padding: 1px 5px; font-size: .92em; }
+    .src { margin: 0 0 14px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    .src .cap { font-size: .82rem; font-weight: 600; color: var(--muted); background: #f6f4ef; padding: 6px 12px; border-bottom: 1px solid var(--line); }
+    pre.code { margin: 0; padding: 10px 0; background: #fbfbfd; overflow: auto; max-height: 460px; font-size: 13.5px; line-height: 1.5; }
+    pre.code .l { display: block; padding: 0 14px 0 0; white-space: pre; }
+    pre.code .n { display: inline-block; width: 44px; padding-right: 12px; text-align: right; color: #9aa0ab; user-select: none; }
+    pre.code .c { color: #6b7a59; }
+    .part { margin: 16px 0 0; }
+    .part > label { display: block; font-weight: 600; margin-bottom: 6px; }
+    .ide { border: 1px solid #c9c5bb; border-radius: 10px; overflow: hidden; background: #fff; }
+    .ide textarea { display: block; width: 100%; min-height: 300px; border: 0; resize: vertical; padding: 12px 14px; font: 14px/1.5 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; color: #1f2430; background: #fdfdfb; tab-size: 4; white-space: pre; overflow: auto; }
+    .ide .bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 8px 10px; background: #f6f4ef; border-top: 1px solid var(--line); }
+    .ide .bar .st { font-size: .85rem; color: var(--muted); margin-left: auto; }
+    .btn { font: inherit; font-weight: 600; min-height: 40px; padding: 8px 16px; border-radius: 8px; cursor: pointer; border: 2px solid var(--accent); background: #fff; color: var(--accent); }
+    .btn.go { background: var(--accent); color: #fff; }
+    .btn:disabled { opacity: .55; cursor: default; }
+    .out { margin: 0; padding: 10px 14px; background: #1f2430; color: #e9ecf2; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; max-height: 320px; overflow: auto; }
+    .out:empty { display: none; }
+    .out .err { color: #ffb4a8; }
+    .out .ok { color: #9be39b; }
+    .out .bad { color: #ffb4a8; }
+    .out .dim { color: #aab1bf; }
+    .sticky { position: sticky; bottom: 0; background: var(--ink); color: #fff; border-radius: var(--radius) var(--radius) 0 0; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 12px 18px; z-index: 5; }
+    .sticky .prog { flex: 1; opacity: .85; font-size: .92rem; }
+    .sticky .btn { border-color: #fff; color: #fff; background: transparent; }
+    .sticky .btn.go { background: var(--accent); border-color: var(--accent); }
+    .msg { padding: 12px 14px; border-left: 5px solid #c62828; background: #fff; border-radius: 6px; margin: 0 0 18px; }
+    .msg.ok { border-color: #2e7d32; }
+    .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+    .toc a { display: inline-block; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; color: var(--ink); font-size: .88rem; background: #fff; }
+    .toc a.done { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .hide { display: none !important; }
+    /* Grading view */
+    .g-top { display: grid; grid-template-columns: 2fr 1fr auto; gap: 12px; align-items: end; }
+    .g-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 20px; margin: 0; }
+    .g-sum div { font-size: .95rem; }
+    .g-sum b { display: block; font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+    .ans { margin: 0; padding: 12px 14px; background: #fbfbfd; border: 1px solid var(--line); border-radius: 8px; white-space: pre-wrap; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; max-height: 420px; overflow: auto; }
+    .ans.empty { color: var(--muted); font-style: italic; font-family: inherit; }
+    .look { margin: 12px 0 0; padding: 10px 14px; background: #fff8e6; border-left: 4px solid #b8860b; border-radius: 6px; font-size: .93rem; }
+    .score-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+    .score-row input { width: 90px; }
+    .g-total { font-size: 2rem; font-weight: 800; }
+    @media (max-width: 700px) { .meta, .g-top { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body class="theme-languages">
+  <header>
+    <div class="header-inner">
+      <h1 class="site-title"><a href="index.html">Ms. Meyer</a></h1>
+      <p class="tagline">Computer Science &amp; Math</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+
+      <!-- ===================== STUDENT VIEW ===================== -->
+      <div id="student">
+        <h2>Lost &amp; Found capstone: code review</h2>
+        <p class="page-intro">Answer every question on your own, in your own words. Some questions have a Python editor: press <b>Run</b> to try your code and <b>Check my work</b> to run the tests. Your answers save on this device as you type.</p>
+
+        <div id="done" class="msg ok hide" role="status"></div>
+        <div id="err" class="msg hide" role="alert"></div>
+
+        <section class="card">
+          <div class="meta">
+            <div><label class="f" for="student-name">Your name</label><input class="t" id="student-name" autocomplete="name" maxlength="80"></div>
+            <div><label class="f" for="team">Team name</label><input class="t" id="team" autocomplete="off" maxlength="80"></div>
+            <div><label class="f" for="period">Period</label><input class="t" id="period" autocomplete="off" maxlength="20"></div>
+          </div>
+          <p class="notice">Ms. Meyer can see when text is pasted into an answer, and how much. Type your answers yourself.</p>
+          <ul class="toc" id="toc"></ul>
+        </section>
+
+        <div id="questions"></div>
+
+        <section class="card">
+          <h3 style="margin-top:0">Scratch pad</h3>
+          <p class="intro" style="margin-top:0">Use this to test ideas for any question, such as tracing the two <code>search_item</code> versions. It is not graded or submitted.</p>
+          <div id="scratch"></div>
+        </section>
+
+        <div class="sticky">
+          <div class="prog" id="prog">0 of 12 questions answered</div>
+          <button type="button" class="btn go" id="submit">Submit my code review</button>
+        </div>
+        <p style="text-align:right;margin:10px 0 0"><a href="?grade" style="color:var(--muted);font-size:.85rem">Teacher grading</a></p>
+      </div>
+
+      <!-- ===================== GRADING VIEW ===================== -->
+      <div id="grader" class="hide">
+        <h2>Grade the code review</h2>
+        <p class="page-intro">Scores save to the <b>Code Review</b> tab of the Capstone Panel Presentation Scores spreadsheet.</p>
+        <div id="g-msg" class="msg hide" role="status"></div>
+        <section class="card">
+          <div class="g-top">
+            <div><label class="f" for="g-key">Teacher passcode</label><input class="t" id="g-key" type="password" autocomplete="current-password"></div>
+            <div></div>
+            <button type="button" class="btn go" id="g-load">Load submissions</button>
+          </div>
+          <div class="part" id="g-pick-wrap" style="display:none">
+            <label class="f" for="g-pick">Submission</label>
+            <select class="t" id="g-pick"></select>
+          </div>
+        </section>
+        <div id="g-body"></div>
+        <div class="sticky hide" id="g-bar">
+          <div class="g-total"><span id="g-tot">0</span><small style="font-size:1rem;font-weight:400;opacity:.75"> / 65</small></div>
+          <div class="prog" id="g-prog"></div>
+          <button type="button" class="btn go" id="g-save">Save scores to sheet</button>
+        </div>
+        <p style="text-align:right;margin:10px 0 0"><a href="?" style="color:var(--muted);font-size:.85rem">Back to the student view</a></p>
+      </div>
+
+    </div>
+  </main>
+
+  <footer>Ms. Meyer &middot; Computer Science &amp; Math</footer>
+
+<!-- Python runs in a Web Worker so a stuck loop can be stopped without freezing the page. -->
+<script type="text/plain" id="worker-src">
+importScripts("https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js");
+var HARNESS = __HARNESS__;
+var pyReady = loadPyodide();
+pyReady.then(function () { postMessage({ type: "ready" }); }, function (e) { postMessage({ type: "loadError", error: String(e) }); });
+onmessage = async function (ev) {
+  var d = ev.data, py;
+  try { py = await pyReady; } catch (e) { postMessage({ type: "result", id: d.id, out: "", error: "Python could not load: " + e, results: [] }); return; }
+  var out = "";
+  var push = function (s) { if (out.length < 20000) out += s + "\n"; };
+  py.setStdout({ batched: push });
+  py.setStderr({ batched: push });
+  py.globals.set("STUDENT", d.code);
+  py.globals.set("TESTS", d.tests || "");
+  var r;
+  try { r = JSON.parse(py.runPython(HARNESS)); } catch (e) { r = { error: String(e), results: [] }; }
+  postMessage({ type: "result", id: d.id, out: out, error: r.error, results: r.results });
+};
+</script>
+
+<script type="text/plain" id="harness">
+import sys, json, traceback
+
+def _tb():
+    et, ev, tb = sys.exc_info()
+    if isinstance(ev, SyntaxError):
+        return "".join(traceback.format_exception_only(et, ev))
+    frames = [f for f in traceback.extract_tb(tb) if f.filename == "your_code.py"]
+    head = ("Traceback (most recent call last):\n" + "".join(traceback.format_list(frames))) if frames else ""
+    return head + "".join(traceback.format_exception_only(et, ev))
+
+def _no_input(prompt=""):
+    raise RuntimeError("input() is turned off in this editor. Pass values into your function as parameters instead.")
+
+_results = []
+
+def check(name, fn):
+    try:
+        ok, detail = fn()
+    except Exception as ex:
+        ok, detail = False, type(ex).__name__ + ": " + str(ex)
+    _results.append({"name": name, "ok": bool(ok), "detail": "" if ok else str(detail)})
+
+_ns = {"__name__": "__main__", "input": _no_input, "check": check}
+_err = None
+try:
+    exec(compile(STUDENT, "your_code.py", "exec"), _ns)
+except BaseException:
+    _err = _tb()
+if TESTS and _err is None:
+    try:
+        exec(compile(TESTS, "tests.py", "exec"), _ns)
+    except BaseException:
+        _err = _tb()
+json.dumps({"error": _err, "results": _results})
+</script>
+
+<script>
+(function () {
+  // Apps Script web app for the "Capstone Panel Presentation Scores" sheet (same one the panel score sheet uses).
+  var SCORES_URL = 'https://script.google.com/macros/s/AKfycby2_3q9DhEwTDcyuIzFYhlJPU3N1mH7-772VFrK6z9yp4RZG_tHzApzLvv7ptL_lzhnow/exec';
+
+  var SNIP = {"draft_add": {"code": "def add_item(category, color):\n    #get categories from input\n    if len(items_list)>0:\n        next_id=items_list[-1][0]\n        items_list.append([next_id+1, category, color, 14])\n    else:\n        items_list.append([len(items_list)+1, category, color, 14])\n\n    print(items_list)\n\n    if input(\"Do you want to add another item? (yes/no) \" ).strip().lower() == \"yes\":\n        add_item(input(\"input the category of the item you want to add: \").strip().lower(), input(\"input the color of the item you want to add: \").strip().lower())\n\n    return items_list", "start": 25, "caption": "First version of main.py, lines 25–38", "lang": "py"}, "draft_top": {"code": "# Tuples used for the dropdown menus\nfrom unicodedata import category\n\n\ncategories_tuple = (\"Select Type\", \"Waterbottles\", \"Tops\", \"Bottoms\", \"Shoes\", \"Electronics\", \"Bags\", \"Lunchboxes\", \"Other\")\ncolors_tuple = (\"Select Color\", \"Red\", \"Orange\", \"Yellow\", \"Green\", \"Blue\", \"Purple\", \"Black\", \"White\", \"Gray\")\n\n# Master list of all items (stores dictionaries so HTML can read type, color, and image)\nitems_list = []\ndonate_list = []\npick_up_list = []\n\n#Variables\nuser = \"\"", "start": 1, "caption": "First version of main.py, lines 1–14", "lang": "py"}, "final_top": {"code": "categories_tuple = (\"Select Type\", \"Waterbottles\", \"Shirts\", \"Sweatshirts\", \"Jackets\", \"Pants\", \"Shorts\", \"Shoes\", \"Electronics\", \"Bags\", \"Lunchboxes\", \"Other\")\ncolors_tuple = (\"Select Color\", \"Red\", \"Orange\", \"Yellow\", \"Green\", \"Blue\", \"Purple\", \"Black\", \"White\", \"Gray\", \"Brown\", \"Lavender\", \"Turquoise\", \"Tan\", \"Pink\", \"Rainbow\")\nitems_list = []\nactive_search_category = \"\"\nactive_search_color = \"\"\nLIVE_UPDATE_INTERVAL_SECONDS = 10", "start": 4, "caption": "Finished main.py, lines 4–9", "lang": "py"}, "final_imports": {"code": "if \"pyscript\" in sys.modules:\n    import asyncio\n    import importlib\n    js = importlib.import_module(\"js\")\n    pyscript = importlib.import_module(\"pyscript\")\n    document = pyscript.document\n    when = pyscript.when", "start": 20, "caption": "Finished main.py, lines 20–26", "lang": "py"}, "draft_search": {"code": "def search_item(items_list):\n\n    sorted_list = []\n    while True:\n        category=input(\"input the category of the item you want to search for: \").strip().lower()\n        color=input(\"input the color of the item you want to search for: \").strip().lower()\n        sorted_list = []\n        for i in range(len(items_list)):    # loops threw to obtain all items in the category meet the selected propertys.\n            if color in items_list[i] and category in items_list[i]:   # in this line we can add more refinements with and.\n                sorted_list.append(items_list[i])\n        print(sorted_list)  # this will be replaced with the html code to display the items in the list.\n        id = input(\"If you want to pick up an item, input the id of the item. If not, input 'no'. \").strip().lower()\n        if id == \"no\":\n            search_item(items_list)\n        if id.isdecimal():\n            for i in range(len(items_list)):\n                if id == str(items_list[i][0]):\n                    items_list.remove(items_list[i])\n            print(\"The item with the id of \" + id + \" has been removed from the list, and is ready for pick up! \")\n        return(id)", "start": 40, "caption": "First version of main.py: search_item, lines 40–59", "lang": "py"}, "final_search": {"code": "def search_item(items, category=None, color=None):\n    return [\n        item for item in items\n        if (not category or item[1] == category)\n        and (not color or item[2] == color)\n    ]", "start": 12, "caption": "Finished main.py: search_item, lines 12–17", "lang": "py"}, "final_render": {"code": "    def render_current_items():\n        filtered_items = search_item(items_list, active_search_category, active_search_color)\n        empty_message = \"No items match these filters.\" if active_search_category or active_search_color else \"No items have been added yet.\"\n        render_items(filtered_items, empty_message)", "start": 129, "caption": "Finished main.py: where search_item is called, lines 129–132", "lang": "py"}, "atomic": {"code": "async function atomicWriteFile(file, contents) {\n  const temp = `${file}.${process.pid}.${crypto.randomBytes(6).toString(\"hex\")}.tmp`;\n  try {\n    await fsp.writeFile(temp, contents, { mode: 0o600 });\n    await fsp.rename(temp, file);\n  } catch (err) {\n    await fsp.unlink(temp).catch(() => {});\n    throw err;\n  }\n}\n\nasync function persistJson(file, backupFile, value, previousValue) {\n  const serializedPrevious = JSON.stringify(previousValue);\n  if (serializedPrevious !== undefined) await atomicWriteFile(backupFile, serializedPrevious);\n  await atomicWriteFile(file, JSON.stringify(value));\n}", "start": 84, "caption": "server.js, lines 84–99", "lang": "js"}, "draft_login": {"code": "def login():\n    if input(\"Are you a teacher or student? \").strip().lower() == \"teacher\":\n        if input(\"Enter your password: \").strip() == \"password\":\n            user = \"teacher\"\n            if input(\"Do you want to add an item? (yes/no) \").strip().lower() == \"yes\":\n                add_item(input(\"input the category of the item you want to add: \").strip().lower(), input(\"input the color of the item you want to add: \").strip().lower())\n    else:\n        user = \"student\"", "start": 63, "caption": "First version of main.py: login, lines 63–71", "lang": "py"}, "draft_user": {"code": "#Variables\nuser = \"\"", "start": 13, "caption": "First version of main.py, lines 13–14", "lang": "py"}, "draft_import": {"code": "# Tuples used for the dropdown menus\nfrom unicodedata import category", "start": 1, "caption": "First version of main.py, lines 1–2", "lang": "py"}, "scheduler": {"code": "from apscheduler.schedulers.blocking import BlockingScheduler\n\nfrom main import items_list\n\n\ndef daily_update():\n\n    for i in range(len(items_list) - 1, -1, -1):\n        items_list[i][3] -= 1  # count down from 14\n\n        if items_list[i][3] <= 0:\n            print(f\"Item has expired: {items_list[i]}\")\n            items_list[i][3] = 0\n            items_list.pop(i)\n\n    print(f\"Updated list after new day {items_list}\")\n\n\nif __name__ == \"__main__\":\n    scheduler = BlockingScheduler()\n    scheduler.add_job(daily_update, \"cron\", hour=0, minute=0)\n    print(\"i am currently waiting for 12 o clock in the morning dawg\")\n    try:\n        scheduler.start()\n    except (KeyboardInterrupt, SystemExit):", "start": 1, "caption": "Scheduler script", "lang": "py"}, "migration": {"code": "  for (const oldItem of loaded.value) {\n    const item = [...oldItem];\n    let expiresAt = Number(item[6]);\n    if (!Number.isFinite(expiresAt)) {\n      const daysLeft = Number(item[3]);\n      expiresAt = now + Math.max(0, Number.isFinite(daysLeft) ? daysLeft : 14) * 86400000;\n      item[6] = expiresAt;\n      changed = true;\n    }\n    if (expiresAt <= now) {\n      changed = true;\n      if (!donationStore.some((donation) => Number(donation[0]) === Number(item[0]))) {\n        donationStore.push(item);\n        donationsChanged = true;\n      }\n      continue;\n    }\n    if (typeof item[4] === \"string\" && item[4].startsWith(\"data:image/\")) {\n      try {\n        item[4] = await storeImage(item[4]);\n        changed = true;\n      } catch (err) {\n        await logLine(`IMAGE-MIGRATION id=${item[0]} failed: ${err.message}`);\n      }\n    } else if (typeof item[4] === \"string\" && item[4].startsWith(\"/api/images/\")) {\n      const imageMatch = /^\\/api\\/images\\/([a-f0-9]{24}\\.(?:png|jpg|gif|webp))$/.exec(item[4]);\n      try {\n        if (!imageMatch) throw new Error(\"Invalid photo path\");\n        await fsp.access(path.join(IMAGE_DIR, imageMatch[1]));\n      } catch {\n        item[4] = null;\n        changed = true;\n        await logLine(`IMAGE-MISSING id=${item[0]}`);\n      }\n    }\n    const daysLeft = Math.ceil((expiresAt - now) / 86400000);\n    if (item[3] !== daysLeft) { item[3] = daysLeft; changed = true; }\n    migrated.push(item);\n  }", "start": 228, "caption": "server.js, inside initializeData, lines 228–266", "lang": "js"}, "rate": {"code": "// Student claims: one per 3 min per visitor IP; >50 in 3h => 7 day ban.\nconst POST_COOLDOWN_MS = 3 * 60 * 1000;\nconst WINDOW_MS = 3 * 60 * 60 * 1000;\nconst BAN_THRESHOLD = 50;\nconst BAN_MS = 7 * 24 * 60 * 60 * 1000;", "start": 37, "caption": "server.js, lines 37–41", "lang": "js"}, "teacher_key": {"code": "const DEFAULT_TEACHER_KEY = \"password\";", "start": 26, "caption": "server.js, line 26", "lang": "js"}};
+
+  var CATS = '("Select Type", "Waterbottles", "Shirts", "Sweatshirts", "Jackets", "Pants", "Shorts", "Shoes", "Electronics", "Bags", "Lunchboxes", "Other")';
+  var COLS = '("Select Color", "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Black", "White", "Gray", "Brown", "Lavender", "Turquoise", "Tan", "Pink", "Rainbow")';
+
+  var ADD_STARTER = [
+    'categories_tuple = ' + CATS,
+    'colors_tuple = ' + COLS,
+    'items_list = []',
+    '',
+    '',
+    'def add_item(items_list, category, color, description=""):',
+    '    # Write your code here.',
+    '    pass',
+    '',
+    '',
+    '# Try it out (change these lines as much as you like):',
+    'print(add_item(items_list, "Shoes", "Black"))',
+    'print(add_item(items_list, "Hats", "Black"))',
+    'print(items_list)',
+    ''
+  ].join('\n');
+
+  var ADD_TESTS = [
+    'def _t1():',
+    '    items = []',
+    '    r = add_item(items, "Shoes", "Black")',
+    '    return r == [1, "Shoes", "Black", 14, ""], "returned " + repr(r)',
+    'check("Empty list: the first item is [1, \'Shoes\', \'Black\', 14, \'\']", _t1)',
+    'def _t2():',
+    '    items = []',
+    '    add_item(items, "Bags", "Blue")',
+    '    return items == [[1, "Bags", "Blue", 14, ""]], "the list is now " + repr(items)',
+    'check("The new item is added to the list that was passed in", _t2)',
+    'def _t3():',
+    '    items = [[1, "Shoes", "Black", 14, ""], [5, "Bags", "Red", 9, ""], [3, "Other", "Tan", 2, ""]]',
+    '    r = add_item(items, "Jackets", "Green")',
+    '    return isinstance(r, list) and r[:1] == [6], "the new item was " + repr(r)',
+    'check("The new id is one more than the HIGHEST id (ids here are 1, 5, 3)", _t3)',
+    'def _t4():',
+    '    items = [[1, "Shoes", "Black", 14, ""]]',
+    '    r = add_item(items, "Hats", "Black")',
+    '    return r is None and len(items) == 1, "returned " + repr(r) + " and the list has " + str(len(items)) + " item(s)"',
+    'check("A category that is not in categories_tuple is rejected (returns None, list unchanged)", _t4)',
+    'def _t5():',
+    '    items = []',
+    '    r = add_item(items, "Shoes", "Neon")',
+    '    return r is None and items == [], "returned " + repr(r)',
+    'check("A color that is not in colors_tuple is rejected", _t5)',
+    'def _t6():',
+    '    items = []',
+    '    r1 = add_item(items, "Select Type", "Black")',
+    '    r2 = add_item(items, "Shoes", "Select Color")',
+    '    return r1 is None and r2 is None and items == [], "returned " + repr(r1) + " and " + repr(r2)',
+    'check("The placeholders \'Select Type\' and \'Select Color\' are rejected", _t6)',
+    'def _t7():',
+    '    items = []',
+    '    r = add_item(items, "Electronics", "Gray", "Black phone case")',
+    '    return isinstance(r, list) and len(r) == 5 and r[4] == "Black phone case", "the new item was " + repr(r)',
+    'check("The description is stored as the fifth value", _t7)'
+  ].join('\n');
+
+  var DONATE_STARTER = [
+    '# Each item: [id, category, color, days_left]',
+    'items_list = [',
+    '    [1, "Shoes", "Black", 0],',
+    '    [2, "Bags", "Red", -1],',
+    '    [3, "Shirts", "Blue", 5],',
+    '    [4, "Other", "Tan", 0],',
+    ']',
+    'donate_list = []',
+    '',
+    '',
+    '# Your team\'s original function, copied from the first version of main.py:',
+    'def donate_item():',
+    '    for i in range(len(items_list)):',
+    '        if  items_list[i][3] < 0:',
+    '            donate_list.append(items_list[i])',
+    '            items_list.remove(items_list[i])',
+    '            i = i - 1',
+    '',
+    '',
+    'donate_item()',
+    'print("Still in lost and found:", items_list)',
+    'print("Ready to donate:", donate_list)',
+    ''
+  ].join('\n');
+
+  var DONATE_TESTS = [
+    'def _ids(lst):',
+    '    return [x[0] for x in lst]',
+    'def _d1():',
+    '    items = [[1, "Shoes", "Black", 0], [2, "Bags", "Red", -1], [3, "Shirts", "Blue", 5], [4, "Other", "Tan", 0]]',
+    '    don = []',
+    '    donate_item(items, don)',
+    '    return _ids(items) == [3] and _ids(don) == [1, 2, 4], "left: ids " + str(_ids(items)) + ", donated: ids " + str(_ids(don))',
+    'check("Moves every item with 0 or fewer days left, even two in a row", _d1)',
+    'def _d2():',
+    '    items = [[1, "Shoes", "Black", 3], [2, "Bags", "Red", 7]]',
+    '    don = []',
+    '    donate_item(items, don)',
+    '    return _ids(items) == [1, 2] and don == [], "left: ids " + str(_ids(items)) + ", donated: ids " + str(_ids(don))',
+    'check("Nothing has expired: nothing moves", _d2)',
+    'def _d3():',
+    '    items = [[1, "Shoes", "Black", 0], [2, "Bags", "Red", -2], [3, "Pants", "Tan", 0]]',
+    '    don = []',
+    '    donate_item(items, don)',
+    '    return items == [] and _ids(don) == [1, 2, 3], "left: ids " + str(_ids(items)) + ", donated: ids " + str(_ids(don))',
+    'check("Everything has expired: the lost and found ends up empty", _d3)',
+    'def _d4():',
+    '    items = [[1, "A", "Red", 2], [2, "B", "Red", 0], [3, "C", "Red", 4], [4, "D", "Red", -3], [5, "E", "Red", 1]]',
+    '    don = []',
+    '    donate_item(items, don)',
+    '    return _ids(items) == [1, 3, 5] and _ids(don) == [2, 4], "left: ids " + str(_ids(items)) + ", donated: ids " + str(_ids(don))',
+    'check("Items stay in their original order in both lists", _d4)',
+    'def _d5():',
+    '    items = [[2, "Bags", "Red", 0]]',
+    '    don = [[9, "Shoes", "Black", 0]]',
+    '    donate_item(items, don)',
+    '    return _ids(don) == [9, 2], "donated: ids " + str(_ids(don))',
+    'check("Adds to the donate list without erasing what is already there", _d5)'
+  ].join('\n');
+
+  // Each question: parts are text boxes or a Python editor. Snippet ids refer to SNIP.
+  var Q = [
+    { n: 1, pts: 10, title: 'Write add_item', snips: ['draft_add'],
+      intro: 'Your team\'s first <code>add_item</code> (below) used <code>input()</code> and called itself to add more items. Write a new version in the editor. It must:<ul><li>take <code>items_list</code>, <code>category</code>, <code>color</code> and an optional <code>description</code> (default <code>""</code>)</li><li>return <code>None</code> and change nothing if the category is not in <code>categories_tuple</code> or the color is not in <code>colors_tuple</code>, or if either is the "Select ..." placeholder</li><li>give the new item an id one higher than the highest id already in the list (1 for an empty list)</li><li>build the item as <code>[id, category, color, 14, description]</code>, add it to the list, and return it</li></ul>',
+      parts: [{ k: 'code', type: 'code', starter: ADD_STARTER, tests: ADD_TESTS }] },
+    { n: 2, pts: 5, title: 'Lists and tuples', snips: ['draft_top', 'final_top'],
+      intro: 'Compare the top of your first <code>main.py</code> with the top of your finished one.',
+      parts: [
+        { k: 'a', label: 'a) Explain your team\'s thinking: why are the categories and colors stored in tuples, while <code>items_list</code> and each item inside it are lists?' },
+        { k: 'b', label: 'b) The first version\'s comment says the list "stores dictionaries", but each item is a list like <code>[1, "Shoes", "Black", 14]</code>. If you redesigned items today, would you use a list or a dictionary for each one? Why?' },
+        { k: 'c', label: 'c) The categories changed between versions ("Tops" and "Bottoms" became Shirts, Sweatshirts, Jackets, Pants and Shorts) and six colors were added. Who decided this, and why?' }
+      ] },
+    { n: 3, pts: 5, title: 'asyncio and importlib', snips: ['final_imports'],
+      intro: 'These lines are in your finished <code>main.py</code>.',
+      parts: [
+        { k: 'a', label: 'a) In your own words, define <code>asyncio</code>, <code>importlib</code>, or both.' },
+        { k: 'b', label: 'b) What do they bring to this project? What would stop working without them?' },
+        { k: 'c', label: 'c) Why is this code inside <code>if "pyscript" in sys.modules:</code>, and why <code>importlib.import_module("js")</code> instead of <code>import js</code>?' }
+      ] },
+    { n: 4, pts: 8, title: 'Two versions of search_item', snips: ['draft_search', 'final_search', 'final_render'],
+      intro: 'Your first version of <code>search_item</code> and your finished version. You can use the scratch pad at the bottom of the page to test the finished version.',
+      parts: [
+        { k: 'a', label: 'a) How are the two versions different? Think about the parameters, where the category and color come from, what each one returns, and anything else each one changes.' },
+        { k: 'b', label: 'b) Suppose <code>items_list = [[1, "Shoes", "Black", 14], [2, "Bags", "Black", 14]]</code>. In the first version, the user types <code>Shoes</code> and <code>Black</code>. What is in <code>sorted_list</code>? What does the finished version return for <code>search_item(items_list, "Shoes", "Black")</code>? Do they produce the same result? Explain why or why not.' },
+        { k: 'c', label: 'c) Explain how the function evolved. Why did it change, who changed it, and what problem did the change solve?' }
+      ] },
+    { n: 5, pts: 5, title: 'Atomic file writes', snips: ['atomic'],
+      intro: 'This is from your <code>server.js</code>.',
+      parts: [
+        { k: 'a', label: 'a) What is the purpose of <code>atomicWriteFile</code>? Walk through what it does, step by step.' },
+        { k: 'b', label: 'b) What could go wrong if the server wrote straight to <code>items.json</code> and the computer crashed halfway through saving?' },
+        { k: 'c', label: 'c) What is the backup file in <code>persistJson</code> for, and when does your server use it?' }
+      ] },
+    { n: 6, pts: 10, title: 'Fix donate_item', snips: [],
+      intro: 'Your first <code>main.py</code> had a <code>donate_item</code> function with the comment <code>#If time fix this function</code>. Now is the time. Run it first and see what happens.',
+      parts: [
+        { k: 'a', label: 'a) What happens when you run the original? Explain why. Why doesn\'t <code>i = i - 1</code> fix the problem?' },
+        { k: 'code', type: 'code', label: 'b) Fix it. Change it to <code>def donate_item(items_list, donate_list):</code> so it moves every item with 0 or fewer days left from <code>items_list</code> to the end of <code>donate_list</code>, keeping the items in order. Then press Check my work.', starter: DONATE_STARTER, tests: DONATE_TESTS }
+      ] },
+    { n: 7, pts: 3, title: 'Variable scope', snips: ['draft_login', 'draft_user'],
+      intro: 'From your first <code>main.py</code>.',
+      parts: [
+        { k: 'a', label: 'A teacher runs the program and logs in with the right password. Afterward, what is the value of the global variable <code>user</code>? Explain why, and how you would fix it.' }
+      ] },
+    { n: 8, pts: 2, title: 'A mystery import', snips: ['draft_import'],
+      intro: 'Line 2 of your first <code>main.py</code>.',
+      parts: [
+        { k: 'a', label: 'What does this line do? Why is it in the file? Does the program use it?' }
+      ] },
+    { n: 9, pts: 3, title: 'The midnight scheduler', snips: ['scheduler'],
+      intro: 'Your project includes this script.',
+      parts: [
+        { k: 'a', label: 'Your website keeps its items in <code>data/items.json</code>, managed by <code>server.js</code>. If this script runs at midnight, does it change any item the website shows? Explain what <code>from main import items_list</code> actually gives this script.' }
+      ] },
+    { n: 10, pts: 5, title: 'Converting old data', snips: ['migration'],
+      intro: 'This loop runs every time your server starts.',
+      parts: [
+        { k: 'a', label: 'a) In your own words, what does this loop do to each saved item?' },
+        { k: 'b', label: 'b) What older data format is it converting from? When did your team change formats, and why?' },
+        { k: 'c', label: 'c) Why would a program need code like this at all?' }
+      ] },
+    { n: 11, pts: 4, title: 'Designing for our school', snips: ['rate', 'teacher_key'],
+      intro: 'Settings from your <code>server.js</code>.',
+      parts: [
+        { k: 'a', label: 'a) At school, most students reach the internet through one shared address (IP). Walk through what happens after one student claims an item, and after 50 claims in one afternoon. How would you fix it?' },
+        { k: 'b', label: 'b) The teacher passcode defaults to <code>"password"</code>, the same one your first <code>login()</code> used. What is the risk, and how would you fix it?' }
+      ] },
+    { n: 12, pts: 5, title: 'Your process and AI use', snips: [],
+      intro: 'Honest, specific answers earn full credit on this question.',
+      parts: [
+        { k: 'a', label: 'a) Describe how your team got from the first Python version to the finished website. Who worked on which parts?' },
+        { k: 'b', label: 'b) Which parts, if any, were written with help from an AI tool? Which tool, and what did you ask it to do?' },
+        { k: 'c', label: 'c) Pick one part that AI wrote or helped with, or the hardest part you wrote yourself. What did you learn from it?' }
+      ] }
+  ];
+  var TOTAL = Q.reduce(function (t, q) { return t + q.pts; }, 0);
+
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var get = function (k, store) { try { return (store || localStorage).getItem(k) || ''; } catch (e) { return ''; } };
+  var set = function (k, v, store) { try { (store || localStorage).setItem(k, v); } catch (e) {} };
+  var del = function (k) { try { localStorage.removeItem(k); } catch (e) {} };
+
+  function codeBlock(id) {
+    var s = SNIP[id]; if (!s) return '';
+    var lines = s.code.split('\n');
+    var html = lines.map(function (ln, i) {
+      var body = esc(ln);
+      var hashAt = ln.indexOf('#'), slashAt = ln.indexOf('//');
+      var cAt = s.lang === 'js' ? slashAt : hashAt;
+      if (cAt >= 0 && !/["'`]/.test(ln.slice(0, cAt))) body = esc(ln.slice(0, cAt)) + '<span class="c">' + esc(ln.slice(cAt)) + '</span>';
+      return '<span class="l"><span class="n">' + (s.start + i) + '</span>' + body + '</span>';
+    }).join('');
+    return '<div class="src"><div class="cap">' + esc(s.caption) + '</div><pre class="code">' + html + '</pre></div>';
+  }
+
+  /* ---------------- Python runner ---------------- */
+  var worker = null, readyP = null, busy = false, seq = 0, waiting = {};
+  function startWorker() {
+    var src = $('worker-src').textContent.replace('__HARNESS__', JSON.stringify($('harness').textContent));
+    worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+    readyP = new Promise(function (resolve, reject) {
+      worker.onmessage = function (e) {
+        var m = e.data;
+        if (m.type === 'ready') { resolve(); setStatus('Python is ready.'); }
+        else if (m.type === 'loadError') { reject(new Error(m.error)); }
+        else if (m.type === 'result' && waiting[m.id]) { waiting[m.id](m); delete waiting[m.id]; }
+      };
+      worker.onerror = function (e) { reject(new Error(e.message || 'worker error')); };
+    });
+    readyP.catch(function () { setStatus('Python could not load. Check your internet connection and reload the page.'); });
+  }
+  function setStatus(t) { document.querySelectorAll('.ide .st').forEach(function (el) { el.textContent = t; }); }
+  function runPython(code, tests) {
+    if (!worker) startWorker();
+    if (busy) return Promise.resolve({ error: 'Another program is still running. Wait a moment and try again.', out: '', results: [] });
+    busy = true;
+    setStatus('Loading Python (the first run can take up to 20 seconds)…');
+    return readyP.then(function () {
+      setStatus('Running…');
+      return new Promise(function (resolve) {
+        var id = ++seq;
+        var timer = setTimeout(function () {
+          delete waiting[id];
+          worker.terminate(); worker = null; startWorker();
+          resolve({ out: '', error: 'Stopped: your code ran for more than 8 seconds. Look for a loop that never ends, or a function that keeps calling itself.', results: [] });
+        }, 8000);
+        waiting[id] = function (m) { clearTimeout(timer); resolve(m); };
+        worker.postMessage({ id: id, code: code, tests: tests || '' });
+      });
+    }, function (e) {
+      return { out: '', error: 'Python could not load (' + e.message + '). Check your internet connection and reload the page.', results: [] };
+    }).then(function (r) { busy = false; setStatus('Python is ready.'); return r; });
+  }
+  function renderResult(outEl, r, withTests) {
+    var h = '';
+    if (r.out) h += esc(r.out);
+    if (r.error) h += '<span class="err">' + esc(r.error) + '</span>\n';
+    if (withTests) {
+      if (r.error) h += '<span class="dim">Fix the error above, then check again.</span>';
+      else {
+        var pass = r.results.filter(function (x) { return x.ok; }).length;
+        h += (h ? '\n' : '') + '<b>' + pass + ' of ' + r.results.length + ' checks passed</b>\n';
+        r.results.forEach(function (x) {
+          h += (x.ok ? '<span class="ok">✓ ' : '<span class="bad">✗ ') + esc(x.name) + '</span>' + (x.ok ? '' : '\n    <span class="dim">' + esc(x.detail) + '</span>') + '\n';
+        });
+      }
+    }
+    if (!h) h = '<span class="dim">(Your code ran and printed nothing.)</span>';
+    outEl.innerHTML = h;
+  }
+  function checkSummary(r) {
+    if (r.error) return 'error: ' + r.error.split('\n').filter(Boolean).pop();
+    return r.results.filter(function (x) { return x.ok; }).length + '/' + r.results.length + ' checks passed';
+  }
+
+  // A small code editor: a textarea that understands Tab, Shift+Tab and Python indentation.
+  function makeIde(host, opts) {
+    host.innerHTML = '<div class="ide"><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="' + esc(opts.label || 'Python editor') + '"></textarea>' +
+      '<div class="bar"><button type="button" class="btn go" data-act="run">Run</button>' +
+      (opts.tests ? '<button type="button" class="btn" data-act="check">Check my work</button>' : '') +
+      (opts.starter ? '<button type="button" class="btn" data-act="reset">Start over</button>' : '') +
+      '<span class="st">Python loads the first time you press Run.</span></div><pre class="out"></pre></div>';
+    var ta = host.querySelector('textarea'), out = host.querySelector('.out');
+    ta.value = opts.value != null ? opts.value : (opts.starter || '');
+    ta.addEventListener('keydown', function (e) {
+      var s = ta.selectionStart, en = ta.selectionEnd, v = ta.value;
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        var ls = v.lastIndexOf('\n', s - 1) + 1;
+        if (e.shiftKey) {
+          var lineEnd = v.indexOf('\n', en); if (lineEnd < 0) lineEnd = v.length;
+          var block = v.slice(ls, lineEnd).replace(/^ {1,4}/gm, '');
+          ta.setRangeText(block, ls, lineEnd, 'select');
+        } else if (s !== en && v.slice(s, en).indexOf('\n') >= 0) {
+          var le = v.indexOf('\n', en - 1); if (le < 0) le = v.length;
+          ta.setRangeText(v.slice(ls, le).replace(/^/gm, '    '), ls, le, 'select');
+        } else {
+          ta.setRangeText('    ', s, en, 'end');
+        }
+        ta.dispatchEvent(new Event('input'));
+      } else if (e.key === 'Backspace' && s === en && s > 0) {
+        var bs = v.slice(v.lastIndexOf('\n', s - 1) + 1, s);
+        if (/^ +$/.test(bs)) { e.preventDefault(); var cut = bs.length % 4 || 4; ta.setRangeText('', s - cut, s, 'end'); ta.dispatchEvent(new Event('input')); }
+      } else if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) {
+        e.preventDefault();
+        var lineStart = v.lastIndexOf('\n', s - 1) + 1;
+        var line = v.slice(lineStart, s);
+        var ind = (line.match(/^\s*/) || [''])[0];
+        if (/:\s*(#.*)?$/.test(line)) ind += '    ';
+        ta.setRangeText('\n' + ind, s, en, 'end');
+        ta.dispatchEvent(new Event('input'));
+      }
+    });
+    host.querySelector('.bar').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var act = b.dataset.act;
+      if (act === 'reset') { if (confirm('Replace your code with the starting code?')) { ta.value = opts.starter; ta.dispatchEvent(new Event('input')); out.innerHTML = ''; } return; }
+      var btns = host.querySelectorAll('.bar button'); btns.forEach(function (x) { x.disabled = true; });
+      runPython(ta.value, act === 'check' ? opts.tests : '').then(function (r) {
+        renderResult(out, r, act === 'check');
+        if (act === 'check' && opts.onCheck) opts.onCheck(r, ta.value);
+        btns.forEach(function (x) { x.disabled = false; });
+      });
+    });
+    return ta;
+  }
+
+  var GRADE = /[?&]grade\b/.test(location.search);
+  if (GRADE) { $('student').classList.add('hide'); $('grader').classList.remove('hide'); initGrader(); }
+  else initStudent();
+
+  /* ================= STUDENT ================= */
+  function initStudent() {
+    var DRAFT = 'cr-lf-draft-v1', QUEUE = 'cr-lf-queue-v1';
+    var state = { answers: {}, paste: {}, checks: {} };
+    try { var d = JSON.parse(get(DRAFT) || 'null'); if (d && d.answers) state = { answers: d.answers || {}, paste: d.paste || {}, checks: d.checks || {} }; } catch (e) {}
+    ['student-name', 'team', 'period'].forEach(function (id) { if (state.answers[id]) $(id).value = state.answers[id]; });
+
+    var save = function () {
+      ['student-name', 'team', 'period'].forEach(function (id) { state.answers[id] = $(id).value; });
+      set(DRAFT, JSON.stringify(state)); progress();
+    };
+
+    $('toc').innerHTML = Q.map(function (q) { return '<li><a href="#q' + q.n + '" id="toc' + q.n + '">' + q.n + '. ' + esc(q.title) + '</a></li>'; }).join('');
+    $('questions').innerHTML = Q.map(function (q) {
+      return '<section class="card q" id="q' + q.n + '"><h3>Question ' + q.n + ': ' + esc(q.title) + '<span class="pts">' + q.pts + ' points</span></h3>' +
+        '<div class="intro">' + q.intro + '</div>' + q.snips.map(codeBlock).join('') +
+        q.parts.map(function (p) {
+          var key = 'q' + q.n + p.k;
+          return '<div class="part">' + (p.label ? '<label for="' + key + '">' + p.label + '</label>' : '') +
+            (p.type === 'code' ? '<div class="idehost" data-key="' + key + '" data-q="' + q.n + '"></div>' : '<textarea class="t" id="' + key + '" data-q="' + q.n + '" maxlength="6000"></textarea>') + '</div>';
+        }).join('') + '</section>';
+    }).join('');
+
+    Q.forEach(function (q) {
+      q.parts.forEach(function (p) {
+        var key = 'q' + q.n + p.k;
+        if (p.type === 'code') {
+          var host = document.querySelector('.idehost[data-key="' + key + '"]');
+          var ta = makeIde(host, { starter: p.starter, tests: p.tests, value: state.answers[key], label: 'Question ' + q.n + ' Python editor',
+            onCheck: function (r, code) { state.checks['q' + q.n] = { code: code, summary: checkSummary(r) }; save(); } });
+          ta.id = key; ta.dataset.q = q.n;
+          ta.addEventListener('input', function () { state.answers[key] = ta.value; save(); });
+        } else {
+          var el = $(key); el.value = state.answers[key] || '';
+          el.addEventListener('input', function () { state.answers[key] = el.value; save(); });
+        }
+      });
+    });
+    makeIde($('scratch'), { value: '# Try anything here. Example:\nitems_list = [[1, "Shoes", "Black", 14], [2, "Bags", "Black", 14]]\n\ndef search_item(items, category=None, color=None):\n    return [\n        item for item in items\n        if (not category or item[1] == category)\n        and (not color or item[2] == color)\n    ]\n\nprint(search_item(items_list, "Shoes", "Black"))\n', label: 'Scratch pad Python editor' });
+
+    // Record pastes into answers (not into the scratch pad).
+    document.getElementById('questions').addEventListener('paste', function (e) {
+      var t = e.target.closest('[data-q]'); if (!t) return;
+      var txt = (e.clipboardData || window.clipboardData).getData('text') || '';
+      var p = state.paste[t.dataset.q] || { times: 0, chars: 0 };
+      p.times += 1; p.chars += txt.length; state.paste[t.dataset.q] = p;
+      setTimeout(save, 0);
+    });
+    ['student-name', 'team', 'period'].forEach(function (id) { $(id).addEventListener('input', save); });
+
+    function answerFor(q) {
+      var any = q.parts.some(function (p) { var v = (state.answers['q' + q.n + p.k] || '').trim(); return v && (p.type !== 'code' || v !== p.starter.trim()); });
+      if (!any) return '';
+      return q.parts.map(function (p) {
+        var v = (state.answers['q' + q.n + p.k] || '');
+        if (p.type === 'code') { var starter = p.starter.trim(); return '=== CODE ===\n' + (v.trim() === starter ? '(starting code, unchanged)' : v.replace(/\s+$/, '')); }
+        return (q.parts.length > 1 ? '=== ' + p.k + ') ===\n' : '') + (v.trim() || '(no answer)');
+      }).join('\n\n');
+    }
+    function answered(q) {
+      return q.parts.every(function (p) {
+        var v = (state.answers['q' + q.n + p.k] || '').trim();
+        return p.type === 'code' ? (v && v !== p.starter.trim()) : !!v;
+      });
+    }
+    function progress() {
+      var n = 0;
+      Q.forEach(function (q) { var a = answered(q); if (a) n++; $('toc' + q.n).classList.toggle('done', a); });
+      $('prog').textContent = n + ' of ' + Q.length + ' questions answered';
+      return n;
+    }
+    progress();
+
+    function showErr(t) { var e = $('err'); e.textContent = t; e.classList.remove('hide'); e.scrollIntoView({ block: 'center' }); }
+    function showOk(t) { var e = $('done'); e.textContent = t; e.classList.remove('hide'); e.scrollIntoView({ block: 'center' }); }
+
+    function queue() { try { return JSON.parse(get(QUEUE) || '[]'); } catch (e) { return []; } }
+    function post(row) { return fetch(SCORES_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(row) }); }
+    var flushing = false;
+    function flush() {
+      if (flushing) return Promise.resolve();
+      var q = queue(); if (!q.length) return Promise.resolve();
+      flushing = true;
+      return post(q[0]).then(function () {
+        set(QUEUE, JSON.stringify(queue().filter(function (r) { return r.id !== q[0].id; })));
+        flushing = false; return flush();
+      }, function () { flushing = false; throw new Error('send'); });
+    }
+
+    // Only send once the sheet's Apps Script has the code review handler; otherwise rows could land in the panel Scores tab.
+    var connected = null;
+    function isConnected() {
+      if (connected) return connected;
+      connected = fetch(SCORES_URL + '?action=codeReviewPing').then(function (r) { return r.json(); })
+        .then(function (d) { return !!(d && d.codeReview === true); }, function () { return false; });
+      connected.then(function (ok) { if (!ok) connected = null; });
+      return connected;
+    }
+
+    var confirmBlank = false;
+    function checkCode(n) {
+      var q = Q[n - 1], p = q.parts.filter(function (x) { return x.type === 'code'; })[0];
+      var code = state.answers['q' + n + p.k] || '';
+      var c = state.checks['q' + n];
+      if (!code.trim() || code.trim() === p.starter.trim()) return Promise.resolve('Q' + n + ': not attempted');
+      if (c && c.code === code) return Promise.resolve('Q' + n + ': ' + c.summary);
+      return runPython(code, p.tests).then(function (r) { return 'Q' + n + ': ' + checkSummary(r); });
+    }
+
+    $('submit').addEventListener('click', function () {
+      $('err').classList.add('hide'); $('done').classList.add('hide');
+      save();
+      var name = $('student-name').value.trim(), team = $('team').value.trim();
+      if (!name || !team) { showErr('Enter your name and your team name at the top before submitting.'); $('student-name').focus(); return; }
+      var blank = Q.filter(function (q) { return !answered(q); }).map(function (q) { return q.n; });
+      if (blank.length && !confirmBlank) {
+        confirmBlank = true;
+        showErr('Not finished yet: question' + (blank.length > 1 ? 's ' : ' ') + blank.join(', ') + (blank.length > 1 ? ' are' : ' is') + ' incomplete. Press Submit again to turn it in anyway.');
+        return;
+      }
+      confirmBlank = false;
+      var btn = $('submit'); btn.disabled = true; btn.textContent = 'Connecting…';
+      isConnected().then(function (ok) {
+        if (!ok) { showErr('This page is not connected to Ms. Meyer\'s gradebook yet, so nothing was sent. Your answers are still saved on this device. Please tell Ms. Meyer.'); throw 'stop'; }
+        btn.textContent = 'Running your code checks…';
+        return checkCode(1);
+      }).then(function (a) { return checkCode(6).then(function (b) { return a + '; ' + b; }); }).then(function (checks) {
+        var pasteLog = Object.keys(state.paste).sort(function (a, b) { return a - b; }).map(function (k) { var p = state.paste[k]; return 'Q' + k + ': ' + p.times + ' paste' + (p.times > 1 ? 's' : '') + ', ' + p.chars + ' chars'; }).join('; ') || 'none';
+        var now = new Date();
+        var row = { type: 'codeReviewSubmit', id: now.getTime().toString(36) + Math.random().toString(36).slice(2, 8), submitted: now.toLocaleString(),
+          student: name, team: team, period: $('period').value.trim(), answers: Q.map(answerFor), autoChecks: checks, pasteLog: pasteLog };
+        var q = queue(); q.push(row); set(QUEUE, JSON.stringify(q));
+        btn.textContent = 'Sending…';
+        return flush().then(function () {
+          del(DRAFT);
+          showOk('Submitted. Thank you, ' + name + '. Your code review was sent to Ms. Meyer.');
+          state = { answers: {}, paste: {}, checks: {} };
+          setTimeout(function () { location.reload(); }, 4000);
+        }, function () {
+          showErr('Saved on this device but not sent yet (no connection). Reopen this page when you are back online and it will send automatically.');
+        });
+      }).catch(function () {}).then(function () { btn.disabled = false; btn.textContent = 'Submit my code review'; });
+    });
+    if (queue().length) isConnected().then(function (ok) { if (ok) flush().catch(function () {}); });
+  }
+
+  /* ================= GRADER ================= */
+  function initGrader() {
+    var KEY = 'cr-teacher-key', rows = [], notes = [], cur = null;
+    $('g-key').value = get(KEY, sessionStorage);
+    function msg(t, ok) { var m = $('g-msg'); m.textContent = t; m.className = 'msg' + (ok ? ' ok' : ''); }
+
+    function load(keepId) {
+      var key = $('g-key').value.trim();
+      if (!key) { msg('Enter the teacher passcode.'); return Promise.resolve(); }
+      set(KEY, key, sessionStorage);
+      $('g-load').disabled = true; $('g-load').textContent = 'Loading…';
+      return fetch(SCORES_URL + '?action=codeReviewList&key=' + encodeURIComponent(key)).then(function (r) { return r.json(); }).then(function (d) {
+        if (!d.ok) { msg(d.error || 'Could not load submissions.'); return; }
+        rows = d.rows || []; notes = d.notes || [];
+        $('g-msg').className = 'msg hide';
+        if (!rows.length) { msg('No submissions yet.', true); $('g-pick-wrap').style.display = 'none'; $('g-body').innerHTML = ''; $('g-bar').classList.add('hide'); return; }
+        $('g-pick').innerHTML = rows.map(function (r, i) {
+          return '<option value="' + i + '">' + esc(r[2] + ' (' + r[3] + (r[4] ? ', ' + r[4] : '') + ') – ' + r[1] + (r[33] ? '  ✓ graded ' + r[31] + '/' + TOTAL : '  • not graded')) + '</option>';
+        }).join('');
+        $('g-pick-wrap').style.display = '';
+        var idx = 0;
+        if (keepId) rows.forEach(function (r, i) { if (r[0] === keepId) idx = i; });
+        else { var firstUngraded = rows.findIndex(function (r) { return !r[33]; }); if (firstUngraded >= 0) idx = firstUngraded; }
+        $('g-pick').value = String(idx); show(idx);
+      }).catch(function () {
+        msg('Could not reach the spreadsheet. Check that the Apps Script was updated and redeployed (see setup notes), then try again.');
+      }).then(function () { $('g-load').disabled = false; $('g-load').textContent = 'Load submissions'; });
+    }
+
+    function show(i) {
+      var r = rows[i]; cur = r;
+      var h = '<section class="card"><dl class="g-sum">' +
+        '<div><b>Student</b>' + esc(r[2]) + '</div><div><b>Team</b>' + esc(r[3]) + '</div><div><b>Period</b>' + esc(r[4] || '–') + '</div><div><b>Submitted</b>' + esc(r[1]) + '</div>' +
+        '<div><b>Auto-checks</b>' + esc(r[17] || '–') + '</div><div><b>Paste log</b>' + esc(r[18] || '–') + '</div>' +
+        (r[33] ? '<div><b>Last graded</b>' + esc(r[33]) + '</div>' : '') + '</dl></section>';
+      Q.forEach(function (q, k) {
+        var a = r[5 + k] || '';
+        var codePart = q.parts.some(function (p) { return p.type === 'code'; });
+        h += '<section class="card q"><h3>Question ' + q.n + ': ' + esc(q.title) + '<span class="pts">' + q.pts + ' points</span></h3>' +
+          '<details style="margin-bottom:10px"><summary style="cursor:pointer;color:var(--muted)">Show the question</summary><div class="intro">' + q.intro + '</div>' + q.snips.map(codeBlock).join('') +
+          q.parts.map(function (p) { return p.label ? '<p>' + p.label + '</p>' : ''; }).join('') + '</details>' +
+          '<pre class="ans' + (a.trim() ? '' : ' empty') + '">' + esc(a.trim() || 'No answer') + '</pre>' +
+          (codePart && a.indexOf('=== CODE ===\n') >= 0 ? '<div class="part"><button type="button" class="btn" data-run="' + k + '">Run the tests on this code</button><pre class="out" id="g-out' + k + '" style="margin-top:8px;border-radius:8px"></pre></div>' : '') +
+          (notes[k] ? '<div class="look"><b>Look for:</b> ' + esc(notes[k]) + '</div>' : '') +
+          '<div class="score-row"><label class="f" for="g-s' + k + '" style="margin:0">Score</label><input class="t g-s" id="g-s' + k + '" type="number" min="0" max="' + q.pts + '" step="0.5" inputmode="decimal" value="' + esc(r[19 + k]) + '"><span>/ ' + q.pts + '</span></div></section>';
+      });
+      h += '<section class="card"><label class="f" for="g-com">Comments for the student</label><textarea class="t" id="g-com" maxlength="5000">' + esc(r[32] || '') + '</textarea></section>';
+      $('g-body').innerHTML = h;
+      $('g-bar').classList.remove('hide');
+      total();
+    }
+    function total() {
+      var t = 0, n = 0;
+      document.querySelectorAll('.g-s').forEach(function (el) { if (el.value !== '') { t += Number(el.value) || 0; n++; } });
+      $('g-tot').textContent = Math.round(t * 10) / 10;
+      $('g-prog').textContent = n + ' of ' + Q.length + ' questions scored';
+    }
+    $('g-body').addEventListener('input', function (e) { if (e.target.classList.contains('g-s')) total(); });
+    $('g-body').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-run]'); if (!b) return;
+      var k = +b.dataset.run, q = Q[k], p = q.parts.filter(function (x) { return x.type === 'code'; })[0];
+      var code = cur[5 + k].split('=== CODE ===\n')[1] || '';
+      b.disabled = true;
+      runPython(code, p.tests).then(function (r) { renderResult($('g-out' + k), r, true); b.disabled = false; });
+    });
+    $('g-load').addEventListener('click', function () { load(); });
+    $('g-key').addEventListener('keydown', function (e) { if (e.key === 'Enter') load(); });
+    $('g-pick').addEventListener('change', function () { show(+$('g-pick').value); window.scrollTo({ top: 0 }); });
+
+    $('g-save').addEventListener('click', function () {
+      if (!cur) return;
+      var bad = [];
+      var scores = Q.map(function (q, k) {
+        var v = $('g-s' + k).value;
+        if (v === '') return '';
+        var x = Number(v);
+        if (!(x >= 0 && x <= q.pts)) bad.push(q.n);
+        return x;
+      });
+      if (bad.length) { msg('Check the score for question ' + bad.join(', ') + ': it must be between 0 and the points available.'); $('g-msg').scrollIntoView({ block: 'center' }); return; }
+      var btn = $('g-save'); btn.disabled = true; btn.textContent = 'Saving…';
+      var id = cur[0], before = cur[33];
+      fetch(SCORES_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ type: 'codeReviewGrade', key: $('g-key').value.trim(), id: id, scores: scores, comments: $('g-com').value.trim() }) })
+        .then(function () { return new Promise(function (r) { setTimeout(r, 1500); }); })
+        .then(function () { return load(id); })
+        .then(function () {
+          if (cur && cur[0] === id && cur[33] && cur[33] !== before) msg('Saved: ' + cur[2] + ' scored ' + cur[31] + ' / ' + TOTAL + '.', true);
+          else msg('The save could not be confirmed. Reload the submissions to check, and make sure the passcode is right.');
+          window.scrollTo({ top: 0 });
+        }, function () { msg('Could not reach the spreadsheet. Your scores were not saved.'); })
+        .then(function () { btn.disabled = false; btn.textContent = 'Save scores to sheet'; });
+    });
+    if ($('g-key').value) load();
+  }
+})();
+</script>
+</body>
+</html>
