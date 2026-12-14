@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Algorithm Escape Room</title>
+<link rel="canonical" href="https://msmeyercs.com/projects/algorithm-escape-room.html">
 <script>
 /* Page opens at 7:20 AM Eastern on Tue Dec 15, 2026. Uses the server's clock (Date header) when it can, so changing the device clock does not open it early. */
 (()=>{const OPEN=Date.UTC(2026,11,15,12,20),H=document.documentElement;
@@ -15,7 +16,6 @@ fetch(location.href,{method:'HEAD',cache:'no-store'}).then(r=>{const d=Date.pars
 html.not-open body>*{display:none!important}
 html.not-open body::after{content:"This project opens Tuesday, December 15 at 7:20 AM. Check back then!";display:block;max-width:32em;margin:20vh auto;padding:28px;text-align:center;font:700 22px/1.4 system-ui,sans-serif;color:#1A1B2E;background:#fff;border:2px solid #D9DAE8;border-radius:16px}
 </style>
-<link rel="canonical" href="https://msmeyercs.com/projects/algorithm-escape-room.html">
 <meta name="claude:search" content="An interactive classroom escape room about algorithms. Students guide a lab robot through five locked doors: put steps in order, shorten a program with a repeat loop, write one if/else rule that solves three hallways, debug a broken program line by line, and crack a vault with binary search. Each lock ends with a key question, a timer tracks escape time, and a three-part reflection has a copy button.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
@@ -141,6 +141,7 @@ details .tn-lock form{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 details .tn-lock input{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;width:12em}
 details .tn-lock .tn-msg{margin-top:8px!important;color:var(--mut);font-size:.92em;margin:0}
 details .tn-lock .tn-msg.bad{color:var(--bad)}
+.opts4 button.sel{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}.opts4 button:disabled{cursor:default}
 </style>
 </head>
 <body>
@@ -298,6 +299,8 @@ const blank=()=>({step:0,t:0,esc:0,L:[0,1,2,3,4].map(()=>({runs:0,hints:0,solved
   v:{lo:1,hi:100,g:[],games:1,won:0,tries:0},vq:{},a:{}});
 let S;try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){S=blank()}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+for(const o of [S.kq,S.vq])for(const k in o)if(o[k]&&o[k].pick==null)o[k]={pick:o[k].last};
+const kqScore=()=>KQ.filter((q,i)=>S.kq[i]&&S.kq[i].sub&&S.kq[i].pick===q.a).length,vqScore=()=>S.vqSub?VQ.filter((q,i)=>S.vq[i]&&S.vq[i].pick===q.a).length:0;
 /* ---------- clock ---------- */
 const fmt=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
 const tick=()=>{$('clock').textContent=fmt(S.t)};tick();
@@ -305,7 +308,7 @@ setInterval(()=>{if(!S.esc&&document.visibilityState==='visible'){S.t++;tick();i
 /* ---------- nav ---------- */
 const LOCK=open=>`<svg viewBox="0 0 24 28" aria-hidden="true"><path class="sh" d="M7 13V8.5a5 5 0 0 1 10 0V13" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="3" y="12" width="18" height="14" rx="3" fill="currentColor"/><circle cx="12" cy="18.5" r="2" fill="#0f3b3f"/></svg>`;
 const TABS=['Order','Repeat','Decide','Debug','Vault','Report'];
-const done=i=>i<4?!!(S.L[i].solved&&S.kq[i]&&S.kq[i].got):!!S.esc;
+const done=i=>i<4?!!(S.L[i].solved&&S.kq[i]&&S.kq[i].sub):!!S.esc;
 const allowed=i=>{for(let j=0;j<i;j++)if(!done(j))return false;return true};
 function navDraw(){$('nav').innerHTML=TABS.map((t,i)=>`<button data-i="${i}" class="${i<5&&done(i)?'open':''}" aria-current="${S.step===i}" ${allowed(i)?'':'disabled'} aria-label="${i<5?`Lock ${i+1}: ${t}${done(i)?', open':', locked'}`:t}">${i<5?LOCK():''}${t}</button>`).join('')}
 const DRAW=[];
@@ -330,10 +333,11 @@ const KQ=[
   {q:'Your loop climbs 5 stairs. A new tower has 40 stairs, all the same size. What is the smallest change?',o:['Copy the 4 commands 35 more times','Add a second repeat block under the first','Change repeat 5 times to repeat 40 times','Rewrite the program from scratch'],a:2,w:'The loop body stays the same; only the count changes. That is why loops scale so well.'},
   {q:'Why could one rule escape three hallways it had never seen?',o:['It memorized each hallway','It checks what is around the robot at every step and decides then','It moves faster than a list of commands','Hallways are all the same shape'],a:1,w:'Conditionals let a program react to what it finds instead of following a fixed list.'},
   {q:'Line 1 said repeat 4 times when it needed repeat 3 times. What is this kind of bug called?',o:['An off-by-one error','A missing command','An infinite loop','A typo in a variable name'],a:0,w:'Off-by-one errors, where a loop runs one time too many or too few, are among the most common bugs in programming.'}];
-function kqDraw(i){const el=$('k'+i);if(!S.L[i].solved){el.innerHTML='';return}const q=KQ[i],g=S.kq[i];
-  el.innerHTML=`<div class="kq"><h3><span>Key question.</span> ${esc(q.q)}</h3><div class="opts4">${q.o.map((o,j)=>`<button data-kq="${i}" data-o="${j}" class="${g&&g.last===j?(j===q.a?'y':'n'):''}">${esc(o)}</button>`).join('')}</div>${g?`<p class="fbk ${g.last===q.a?'ok':'bad'}">${g.last===q.a?'✓ Correct. ':'✗ Not quite. Think about what you just did and try again.'}<span style="color:var(--ink);font-weight:400">${g.last===q.a?esc(q.w):''}</span></p>`:''}</div>
+function kqDraw(i){const el=$('k'+i);if(!S.L[i].solved){el.innerHTML='';return}const q=KQ[i],g=S.kq[i],p=g?g.pick:null,sub=!!(g&&g.sub);
+  el.innerHTML=`<div class="kq"><h3><span>Key question.</span> ${esc(q.q)}</h3><div class="opts4">${q.o.map((o,j)=>`<button data-kq="${i}" data-o="${j}" aria-pressed="${j===p}" class="${sub?(j===q.a?'y':j===p?'n':''):(j===p?'sel':'')}" ${sub?'disabled':''}>${esc(o)}</button>`).join('')}</div>${sub?`<p class="fbk ${p===q.a?'ok':'bad'}">${p===q.a?'✓ Correct. ':'✗ Not quite. '}<span style="color:var(--ink);font-weight:400">${esc(q.w)}</span></p>`:`<div class="row"><button class="btn" data-kqsub="${i}" ${p==null?'disabled':''}>Submit answer</button><span class="hint" style="margin:0">${p==null?'Pick an answer, then submit it.':'You can change your answer until you submit.'}</span></div>`}</div>
     ${done(i)?`<div class="unlocked"><strong class="ok">✓ Lock ${i+1} is open.</strong><div class="row" style="margin-top:8px"><button class="btn" data-next="${i+1}">On to Lock ${i+2}</button></div></div>`:''}`;navDraw()}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-kq]');if(b){const i=+b.dataset.kq,j=+b.dataset.o,g=S.kq[i]||(S.kq[i]={first:j});g.last=j;if(j===KQ[i].a)g.got=1;save();kqDraw(i);return}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kq]');if(b){const i=+b.dataset.kq,j=+b.dataset.o;if(S.kq[i]&&S.kq[i].sub)return;S.kq[i]={pick:j};save();kqDraw(i);return}
+  const sb=e.target.closest('[data-kqsub]');if(sb){const i=+sb.dataset.kqsub;if(S.kq[i]&&S.kq[i].pick!=null){S.kq[i].sub=1;save();kqDraw(i)}return}
   const n=e.target.closest('[data-next]');if(n)go(+n.dataset.next)});
 function solve(i){if(!S.L[i].solved){S.L[i].solved=1;S.L[i].runsToSolve=S.L[i].runs;save()}kqDraw(i);const k=$('k'+i).querySelector('.kq');if(k)k.scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'})}
 /* ---------- program editor ---------- */
@@ -443,25 +447,28 @@ function guess(){const v=S.v,n=Math.round(+$('vg').value);if(v.won||v.g.length>=
   v.g.push({n,r,left:v.hi-v.lo+1});S.L[4].runs=v.games;save();$('vg').value='';vDraw();if(!v.won&&v.g.length<7)$('vg').focus()}
 $('vgo').addEventListener('click',guess);$('vg').addEventListener('keydown',e=>{if(e.key==='Enter')guess()});
 $('vagain').addEventListener('click',()=>{vReset();vDraw();$('vg').focus()});
-function vAfter(){const el=$('vafter');if(!S.v.won){el.innerHTML='';return}const allQ=VQ.every((q,i)=>S.vq[i]&&S.vq[i].got);
+function vAfter(){const el=$('vafter');if(!S.v.won){el.innerHTML='';return}const allQ=!!S.vqSub,sub=allQ,nP=VQ.filter((q,i)=>S.vq[i]&&S.vq[i].pick!=null).length;
   if(allQ&&!S.esc){S.esc=1;save();navDraw()}
   el.innerHTML=`<div class="panel" style="margin-top:18px"><h3>How much faster was your algorithm?</h3><p class="hint" style="margin-top:4px">Most guesses ever needed for codes 1 to 100</p>
     <div class="cmp"><div>Guess in order<span style="width:100%">100</span></div><div>Guess the middle<span style="width:7%;min-width:3.2em">7</span></div><div>You, this time<span style="width:${S.v.g.length}%;min-width:3.2em">${S.v.g.length}</span></div></div></div>`+
-    VQ.map((q,i)=>{const g=S.vq[i];return`<div class="kq"><h3><span>Vault question ${i+1}.</span> ${esc(q.q)}</h3><div class="opts4">${q.o.map((o,j)=>`<button data-vq="${i}" data-o="${j}" class="${g&&g.last===j?(j===q.a?'y':'n'):''}">${esc(o)}</button>`).join('')}</div>${g?`<p class="fbk ${g.last===q.a?'ok':'bad'}">${g.last===q.a?'✓ Correct. ':'✗ Not quite. Try again.'}<span style="color:var(--ink);font-weight:400">${g.last===q.a?esc(q.w):''}</span></p>`:''}</div>`}).join('')+
+    VQ.map((q,i)=>{const p=S.vq[i]?S.vq[i].pick:null;return`<div class="kq"><h3><span>Vault question ${i+1}.</span> ${esc(q.q)}</h3><div class="opts4">${q.o.map((o,j)=>`<button data-vq="${i}" data-o="${j}" aria-pressed="${j===p}" class="${sub?(j===q.a?'y':j===p?'n':''):(j===p?'sel':'')}" ${sub?'disabled':''}>${esc(o)}</button>`).join('')}</div>${sub?`<p class="fbk ${p===q.a?'ok':'bad'}">${p===q.a?'✓ Correct. ':'✗ Not quite. '}<span style="color:var(--ink);font-weight:400">${esc(q.w)}</span></p>`:''}</div>`}).join('')+
     (S.esc?`<div class="escaped" id="escaped"><h3>You escaped in ${fmt(S.t)}!</h3><p style="margin:6px 0 0">Five locks, five algorithms: a sequence, a loop, a decision, a debug and a search. Write your escape report to finish.</p><div class="row" style="margin-top:10px"><button class="btn" data-next="5" style="background:#0f3b3f;color:#effaf8">Write my escape report</button></div></div>`:
-      `<p class="hint">Answer all three vault questions to step outside.</p>`)}
-$('vafter').addEventListener('click',e=>{const b=e.target.closest('[data-vq]');if(!b)return;const i=+b.dataset.vq,j=+b.dataset.o,g=S.vq[i]||(S.vq[i]={first:j});g.last=j;if(j===VQ[i].a)g.got=1;save();const was=S.esc;vAfter();
+      `<div class="row"><button class="btn" id="vqSubmit" ${nP<3?'disabled':''}>Submit vault answers</button><span class="hint" style="margin:0">${nP<3?`Answer all three vault questions, then submit to step outside (${nP} of 3 answered).`:'You can change answers until you submit.'}</span></div>`)}
+$('vafter').addEventListener('click',e=>{const was=S.esc;
+  if(e.target.closest('#vqSubmit')){if(VQ.every((q,i)=>S.vq[i]&&S.vq[i].pick!=null)){S.vqSub=1;save()}}
+  else{const b=e.target.closest('[data-vq]');if(!b||S.vqSub)return;S.vq[+b.dataset.vq]={pick:+b.dataset.o};save()}
+  const y=scrollY;vAfter();scrollTo(0,y);
   if(!was&&S.esc){tick();$('escaped').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'})}});
 DRAW[4]=()=>{vDraw();hintsDraw(4)};
 /* ---------- report ---------- */
 const sentences=t=>(t.match(/[A-Za-z][^.!?]{8,}[.!?]/g)||[]).length;
-function summary(){const L=S.L,kq=i=>S.kq[i]&&S.kq[i].first===KQ[i].a?'right on first try':'needed another try',vfirst=VQ.filter((q,i)=>S.vq[i]&&S.vq[i].first===q.a).length,p=S.p2;
+function summary(){const L=S.L,kq=i=>!(S.kq[i]&&S.kq[i].sub)?'not answered':S.kq[i].pick===KQ[i].a?'correct':'incorrect',vfirst=vqScore(),p=S.p2;
   return[`Algorithm Escape Room: ${S.a.nm||'(name)'}`,`Escape time: ${fmt(S.t)}${S.esc?'':' (not escaped yet)'}`,'',
     `Lock 1 Order: ${L[0].solved?`solved in ${L[0].runsToSolve} run${L[0].runsToSolve>1?'s':''}`:'not solved'}, hints ${L[0].hints}, key question ${kq(0)}`,
     `Lock 2 Repeat: ${L[1].solved?`solved in ${L[1].runsToSolve} run${L[1].runsToSolve>1?'s':''}`:'not solved'}, hints ${L[1].hints}, ${blocks(S.p1)} blocks, key question ${kq(1)}`,
     `Lock 3 Decide: ${L[2].solved?`solved in ${L[2].runsToSolve} run${L[2].runsToSolve>1?'s':''}`:'not solved'}, hints ${L[2].hints}, key question ${kq(2)}`,
     `Lock 4 Debug: ${L[3].solved?`solved in ${L[3].runsToSolve} run${L[3].runsToSolve>1?'s':''}`:'not solved'}, hints ${L[3].hints}, ${changed()} line${changed()===1?'':'s'} changed, key question ${kq(3)}`,
-    `Lock 5 Vault: ${S.v.won?`opened in ${S.v.g.length} guesses on attempt ${S.v.games}`:'not opened'} (guesses: ${S.v.g.map(g=>g.n).join(', ')||'none'}), hints ${L[4].hints}, vault questions ${vfirst}/3 right on first try`,'',
+    `Lock 5 Vault: ${S.v.won?`opened in ${S.v.g.length} guesses on attempt ${S.v.games}`:'not opened'} (guesses: ${S.v.g.map(g=>g.n).join(', ')||'none'}), hints ${L[4].hints}, vault questions ${S.vqSub?vfirst+'/3 correct':'not submitted'}`,'',
     `1. Order and repetition: ${S.a.a1||''}`,`2. Decisions and bugs: ${S.a.a2||''}`,`3. Efficiency: ${S.a.a3||''}`,'',
     'Lock 2 program:',progText(S.p1),'',
     'Lock 3 rule:',`while (notAtDoor()) {\n  if (pathClear(${p.c1})) ${CMD[p.a1]}\n  else if (pathClear(${p.c2})) ${CMD[p.a2]}\n  else ${CMD[p.a3]}\n}`,'',
@@ -476,8 +483,50 @@ let armed=false;
 $('reset').addEventListener('click',()=>{if(!armed){armed=true;$('reset').textContent='Press again to erase everything';setTimeout(()=>{armed=false;$('reset').textContent='Start over'},4000);return}
   S=blank();armed=false;$('reset').textContent='Start over';save();tick();go(0)});
 
+window.csfProject={name:'Algorithm Escape Room',data:()=>{const L=S.L;return{score:kqScore()+vqScore(),outOf:7,
+  details:`Key questions ${kqScore()}/4, vault questions ${vqScore()}/3. Locks solved ${L.filter((l,i)=>i<4?l.solved:S.v.won).length}/5. Hints used ${L.reduce((n,l)=>n+l.hints,0)}. Escape time ${fmt(S.t)}${S.esc?'':' (not escaped)'}.`,
+  r1:S.a.a1||'',r2:S.a.a2||'',r3:S.a.a3||'',report:summary()}}};
 go(allowed(S.step)?S.step:0,1);
 }
+</script>
+<script>
+/* Submit to Ms. Meyer: sends the student's name, period, score and reflection
+   to the CSF Midterm Project Scores sheet (through the class Apps Script web app).
+   Nothing is recorded until the student presses Submit. */
+(()=>{
+const URL='https://script.google.com/macros/s/AKfycbzfwTX3cT5UFITD2x2swOzyPxubzYTfVMj6XOEoszQD0X9T9lrG3p1rvGPRB7hNrZ2IMA/exec';
+const P=window.csfProject,$=id=>document.getElementById(id),nm=$('nm'),copyRow=$('copy')&&$('copy').closest('.row');
+if(!P||!nm||!copyRow)return;
+const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const QK='csf-project-queue',PK='csf-student-period',DK='csf-sent-'+P.name;
+const css=document.createElement('style');
+css.textContent='.csf-sub{margin-top:24px;border:2px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card)}.csf-sub h3{margin:0}.csf-sub p{margin:6px 0 0}.csf-sub .row{margin-top:10px}.csf-msg.ok{color:var(--ok);font-weight:800}.csf-msg.bad{color:var(--bad);font-weight:800}';
+document.head.appendChild(css);
+const per=document.createElement('div');per.className='q';
+per.innerHTML='<label for="csfPeriod">Class period</label><input type="text" id="csfPeriod" maxlength="20" autocomplete="off">';
+nm.closest('.q').after(per);
+const pin=$('csfPeriod');pin.value=get(PK);pin.addEventListener('input',()=>put(PK,pin.value.trim()));
+const box=document.createElement('div');box.className='csf-sub';
+box.innerHTML='<h3>Submit to Ms. Meyer</h3><p>When your answers are finished, press Submit. Your score and your answers are sent to Ms. Meyer. Nothing is recorded until you submit.</p><div class="row"><button class="btn" id="csfSubmit" type="button">Submit</button><span class="hint csf-msg" id="csfMsg" role="status" style="margin:0"></span></div>';
+copyRow.before(box);
+const btn=$('csfSubmit'),msg=$('csfMsg');
+const say=(t,c)=>{msg.textContent=t;msg.className='hint csf-msg'+(c?' '+c:'')};
+const at=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const last=get(DK);if(last){say('✓ Submitted at '+at(+last)+'. You can submit again if you change your answers.','ok');btn.textContent='Submit again'}
+const queue=()=>{try{return JSON.parse(get(QK)||'[]')}catch(e){return[]}};
+let busy=false;
+function flush(){if(busy)return;const q=queue();if(!q.length)return;busy=true;
+  fetch(URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q[0])})
+  .then(()=>{put(QK,JSON.stringify(queue().slice(1)));busy=false;if(q[0].project===P.name){const t=Date.now();put(DK,String(t));say('✓ Submitted to Ms. Meyer at '+at(t)+'.','ok');btn.textContent='Submit again'}flush()})
+  .catch(()=>{busy=false;say('Could not reach Ms. Meyer\'s sheet. Your work is saved and will be sent the next time you open this page online.','bad')})}
+btn.addEventListener('click',()=>{
+  const name=nm.value.trim(),period=pin.value.trim(),d=P.data(),miss=[];
+  if(!name)miss.push('your name');if(!period)miss.push('your class period');
+  [d.r1,d.r2,d.r3].forEach((r,i)=>{if(!String(r||'').trim())miss.push('answer '+(i+1))});
+  if(miss.length){say('Before you submit, fill in '+miss.join(', ')+'.','bad');return}
+  const q=queue();q.push(Object.assign({project:P.name,name,period},d));put(QK,JSON.stringify(q));say('Sending...');flush()});
+flush();
+})();
 </script>
 <script>
 /* Teacher notes are encrypted with the teacher passcode (AES-GCM, key from PBKDF2), so the answers are not in the page source. */

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Train the Classifier</title>
+<link rel="canonical" href="https://msmeyercs.com/projects/train-the-classifier.html">
 <script>
 /* Page opens at 7:20 AM Eastern on Tue Dec 15, 2026. Uses the server's clock (Date header) when it can, so changing the device clock does not open it early. */
 (()=>{const OPEN=Date.UTC(2026,11,15,12,20),H=document.documentElement;
@@ -15,7 +16,6 @@ fetch(location.href,{method:'HEAD',cache:'no-store'}).then(r=>{const d=Date.pars
 html.not-open body>*{display:none!important}
 html.not-open body::after{content:"This project opens Tuesday, December 15 at 7:20 AM. Check back then!";display:block;max-width:32em;margin:20vh auto;padding:28px;text-align:center;font:700 22px/1.4 system-ui,sans-serif;color:#1A1B2E;background:#fff;border:2px solid #D9DAE8;border-radius:16px}
 </style>
-<link rel="canonical" href="https://msmeyercs.com/projects/train-the-classifier.html">
 <meta name="claude:search" content="An interactive classroom activity where students sort 20 emoji fruits and vegetables into crates to train a simple nearest-neighbor classifier, then test it on 10 new items. The model only sees color, shape and size, so a skewed training set makes it fail, and students add more varied data and retrain. It ends with a three-part written reflection on training-data bias, with a copy button. Styled like a produce market with a chalkboard header.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
@@ -124,6 +124,7 @@ details .tn-lock form{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 details .tn-lock input{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;width:12em}
 details .tn-lock .tn-msg{margin-top:8px!important;color:var(--mut);font-size:.92em;margin:0}
 details .tn-lock .tn-msg.bad{color:var(--bad)}
+.opts4 button.sel{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}.opts4 button:disabled{cursor:default}
 </style>
 </head>
 <body>
@@ -294,7 +295,7 @@ function drawTest(){
    <h3 style="margin-top:12px">It looked most like</h3>
    ${o.nn.map(n=>{const t=ALL[n.id];return`<div class="nb">${em(t).replace('class="em"','')}<div><strong>${t.n}</strong>, which you labeled <span class="tag${n.l}">${LN[n.l]}</span><br><span class="ft">${why(x,t)}</span></div></div>`}).join('')}
    <div class="row"><button class="btn" id="next">${S.ti+1<TEST.length?'Next item':'Finish testing'}</button></div>`;
-  $('next').onclick=()=>{S.res[S.round][S.ti]={p:o.p,nn:o.nn};S.ti++;revealed=false;save();go('test')};
+  $('next').onclick=()=>{S.res[S.round][S.ti]={p:o.p,nn:o.nn,g:revealed};S.ti++;revealed=false;save();go('test')};
 }
 $('pred').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){revealed=b.dataset.g;drawTest()}});
 
@@ -338,8 +339,51 @@ let armed=false;
 $('reset').addEventListener('click',()=>{if(!armed){armed=true;$('reset').textContent='Press again to erase everything';setTimeout(()=>{armed=false;$('reset').textContent='Start over'},4000);return}
   S=blank();sel=null;revealed=false;armed=false;$('reset').textContent='Start over';save();go('train')});
 
+const preds=()=>{let n=0,t=0;for(const k of [1,2])S.res[k].forEach(o=>{if(o&&o.g){t++;if(o.g===o.p)n++}});return{n,t}};
+window.csfProject={name:'Train the Classifier',data:()=>{const pr=preds(),r2=S.res[2].length===TEST.length;return{score:pr.n,outOf:pr.t,
+  details:`Predicted the model correctly ${pr.n} of ${pr.t} times. Model score round 1: ${S.res[1].length===TEST.length?acc(1)+'/10':'not finished'}${r2?`, round 2: ${acc(2)}/10`:', round 2 not done'}.`,
+  r1:S.a.a1||'',r2:S.a.a2||'',r3:S.a.a3||'',report:summary()}}};
 go(allowed(S.step)?S.step:'train');
 }
+</script>
+<script>
+/* Submit to Ms. Meyer: sends the student's name, period, score and reflection
+   to the CSF Midterm Project Scores sheet (through the class Apps Script web app).
+   Nothing is recorded until the student presses Submit. */
+(()=>{
+const URL='https://script.google.com/macros/s/AKfycbzfwTX3cT5UFITD2x2swOzyPxubzYTfVMj6XOEoszQD0X9T9lrG3p1rvGPRB7hNrZ2IMA/exec';
+const P=window.csfProject,$=id=>document.getElementById(id),nm=$('nm'),copyRow=$('copy')&&$('copy').closest('.row');
+if(!P||!nm||!copyRow)return;
+const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const QK='csf-project-queue',PK='csf-student-period',DK='csf-sent-'+P.name;
+const css=document.createElement('style');
+css.textContent='.csf-sub{margin-top:24px;border:2px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card)}.csf-sub h3{margin:0}.csf-sub p{margin:6px 0 0}.csf-sub .row{margin-top:10px}.csf-msg.ok{color:var(--ok);font-weight:800}.csf-msg.bad{color:var(--bad);font-weight:800}';
+document.head.appendChild(css);
+const per=document.createElement('div');per.className='q';
+per.innerHTML='<label for="csfPeriod">Class period</label><input type="text" id="csfPeriod" maxlength="20" autocomplete="off">';
+nm.closest('.q').after(per);
+const pin=$('csfPeriod');pin.value=get(PK);pin.addEventListener('input',()=>put(PK,pin.value.trim()));
+const box=document.createElement('div');box.className='csf-sub';
+box.innerHTML='<h3>Submit to Ms. Meyer</h3><p>When your answers are finished, press Submit. Your score and your answers are sent to Ms. Meyer. Nothing is recorded until you submit.</p><div class="row"><button class="btn" id="csfSubmit" type="button">Submit</button><span class="hint csf-msg" id="csfMsg" role="status" style="margin:0"></span></div>';
+copyRow.before(box);
+const btn=$('csfSubmit'),msg=$('csfMsg');
+const say=(t,c)=>{msg.textContent=t;msg.className='hint csf-msg'+(c?' '+c:'')};
+const at=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const last=get(DK);if(last){say('✓ Submitted at '+at(+last)+'. You can submit again if you change your answers.','ok');btn.textContent='Submit again'}
+const queue=()=>{try{return JSON.parse(get(QK)||'[]')}catch(e){return[]}};
+let busy=false;
+function flush(){if(busy)return;const q=queue();if(!q.length)return;busy=true;
+  fetch(URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q[0])})
+  .then(()=>{put(QK,JSON.stringify(queue().slice(1)));busy=false;if(q[0].project===P.name){const t=Date.now();put(DK,String(t));say('✓ Submitted to Ms. Meyer at '+at(t)+'.','ok');btn.textContent='Submit again'}flush()})
+  .catch(()=>{busy=false;say('Could not reach Ms. Meyer\'s sheet. Your work is saved and will be sent the next time you open this page online.','bad')})}
+btn.addEventListener('click',()=>{
+  const name=nm.value.trim(),period=pin.value.trim(),d=P.data(),miss=[];
+  if(!name)miss.push('your name');if(!period)miss.push('your class period');
+  [d.r1,d.r2,d.r3].forEach((r,i)=>{if(!String(r||'').trim())miss.push('answer '+(i+1))});
+  if(miss.length){say('Before you submit, fill in '+miss.join(', ')+'.','bad');return}
+  const q=queue();q.push(Object.assign({project:P.name,name,period},d));put(QK,JSON.stringify(q));say('Sending...');flush()});
+flush();
+})();
 </script>
 <script>
 /* Teacher notes are encrypted with the teacher passcode (AES-GCM, key from PBKDF2), so the answers are not in the page source. */
