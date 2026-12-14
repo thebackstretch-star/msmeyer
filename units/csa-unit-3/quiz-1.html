@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz 1 | Ms. Meyer</title>
+<meta name="description" content="Unit 3 Quiz 1.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#eef1f6;--surface:#fff;--ink:#17203a;--muted:#56607b;--line:#d3d9e6;--accent:#2f4fd0;--accent-soft:#e3e8fb;--hl:#fff0a0;--true:#1d7f54;--true-soft:#dcf2e6;--false:#b93a34;--false-soft:#fbe2df;--warn:#b26a00;--warn-soft:#fff1d6;--code-bg:#f7f8fc;--code-kw:#7a2fc4;--code-str:#a3530e;--code-num:#1d6fb0;--code-com:#7b849c;
+--f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--f-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;--f-code:"JetBrains Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.55}
+a{color:var(--accent)}
+code{font-family:var(--f-code);font-size:.9em;background:var(--code-bg);border:1px solid var(--line);border-radius:5px;padding:0 4px}
+.topbar{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 18px}
+.topbar a{color:#b9c8ff;text-decoration:none;font-weight:700}
+.topbar .t{flex:1;font-weight:700;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .meter{width:160px;height:8px;border-radius:6px;background:#33405e;overflow:hidden}.topbar .meter i{display:block;height:100%;width:0;background:#7fd6a5;transition:width .3s}
+.topbar .ml{font-size:14px;color:#c9d2ea;font-variant-numeric:tabular-nums}
+main{max-width:980px;margin:0 auto;padding:28px 20px 80px}
+.hero{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:28px 30px;margin-bottom:22px}
+.eyebrow{font-family:var(--f-display);font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+h1{font-family:var(--f-display);font-size:40px;line-height:1.1;margin:0 0 10px}
+h2{font-family:var(--f-display);font-size:27px;line-height:1.2;margin:0 0 8px}
+h3{font-family:var(--f-display);font-size:19px;margin:18px 0 8px}
+.lede{font-size:18.5px;color:#33405e;margin:0}
+section.part{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px 26px;margin:0 0 20px}
+.phead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px}
+.pscore{font-family:var(--f-display);font-weight:800;font-size:15px;color:var(--muted);background:var(--bg);border-radius:999px;padding:4px 12px;white-space:nowrap}
+.pscore.full{background:var(--true-soft);color:var(--true)}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0;background:#fbfcff}
+.card.good{border-color:#9ad3b5;background:#f6fcf8}
+.qn{font-family:var(--f-display);font-weight:800;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.q{margin:0 0 10px}
+pre.code{font-family:var(--f-code);font-size:14.5px;line-height:1.55;background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:10px 0;margin:8px 0 12px;overflow-x:auto;counter-reset:ln}
+pre.code .ln{display:block;padding:0 14px 0 0;white-space:pre}
+pre.code .ln::before{content:attr(data-n);display:inline-block;width:2.6em;padding-right:12px;text-align:right;color:#a2abc2;user-select:none}
+.k{color:var(--code-kw);font-weight:600}.s{color:var(--code-str)}.nu{color:var(--code-num)}.cm{color:var(--code-com);font-style:italic}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;font:inherit;background:var(--surface);border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;cursor:pointer;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt .l{flex:none;width:26px;height:26px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.opt pre.code{margin:0;flex:1;background:transparent;border:0;padding:0}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.right{border-color:var(--true);background:var(--true-soft)}.opt.wrong{border-color:var(--false);background:var(--false-soft)}
+.opt:disabled{cursor:default}
+.fb{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:15.5px}
+.fb.ok{background:var(--true-soft)}.fb.no{background:var(--false-soft)}.fb.hint{background:var(--warn-soft)}
+.btn{font:inherit;font-weight:700;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:9px 18px;cursor:pointer}
+.btn.ghost{background:var(--surface);color:var(--accent);border:1.5px solid var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.fields{display:grid;gap:10px}
+.fields label{display:grid;gap:4px;font-weight:700;font-size:15px}
+.fields input,.fields textarea{font-family:var(--f-code);font-size:15px;padding:8px 10px;border:1.5px solid var(--line);border-radius:9px;background:#fff;width:100%}
+.fields input.right,.fields textarea.right{border-color:var(--true);background:var(--true-soft)}.fields input.wrong,.fields textarea.wrong{border-color:var(--false);background:var(--false-soft)}
+.tfrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:9px 12px;border-radius:10px;background:var(--bg);margin:6px 0}
+.tfrow .bs{display:flex;gap:6px}.tfrow button{font:inherit;font-size:14.5px;font-weight:700;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:5px 12px;cursor:pointer}
+.tfrow button.right{border-color:var(--true);background:var(--true-soft);color:var(--true)}.tfrow button.wrong{border-color:var(--false);background:var(--false-soft);color:var(--false)}
+.tfrow .why{grid-column:1/-1;font-size:14.5px;color:var(--muted)}
+.editor{display:grid;grid-template-columns:auto 1fr;border:1.5px solid #2a3557;border-radius:12px;overflow:hidden;background:#141b30;height:360px}
+.editor .gutter{font-family:var(--f-code);font-size:14px;line-height:1.55;color:#5d6a92;padding:10px 8px 10px 10px;text-align:right;white-space:pre;overflow:hidden;user-select:none;background:#10162a}
+.editor .gutter .bad{color:#ff8b80;font-weight:700}
+.editor textarea{font-family:var(--f-code);font-size:14px;line-height:1.55;color:#e6eaf5;background:transparent;border:0;outline:0;resize:none;padding:10px 12px;white-space:pre;overflow:auto;tab-size:4;caret-color:#ffd966}
+.checks{display:grid;gap:6px;margin-top:12px}
+.chk{display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:start;padding:8px 10px;border-radius:9px;background:var(--bg);font-size:15px}
+.chk .i{font-weight:800}.chk.p{background:var(--true-soft)}.chk.p .i{color:var(--true)}.chk.f{background:var(--false-soft)}.chk.f .i{color:var(--false)}
+.chk small{display:block;color:var(--muted);font-family:var(--f-code);font-size:13px;white-space:pre-wrap}
+.err{color:var(--false);font-weight:700}
+.out{font-family:var(--f-code);font-size:14px;white-space:pre-wrap;background:#141b30;color:#e6eaf5;border-radius:10px;padding:10px 12px;margin-top:10px}
+.out .lbl{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#8e9ac0;margin-bottom:4px}
+details.review{border:1.5px dashed #b9c3dc;border-radius:12px;padding:8px 14px;margin:12px 0;background:#fbfcff}
+details.review summary{cursor:pointer;font-weight:700;display:flex;gap:10px;align-items:center}
+.rtag{font-size:12px;letter-spacing:.08em;text-transform:uppercase;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 10px}
+.rtag.need{background:var(--warn-soft);color:var(--warn)}
+.spec{background:var(--bg);border-radius:12px;padding:12px 16px;margin:10px 0}.spec ul{margin:6px 0;padding-left:20px}
+.uml{display:inline-block;border:2px solid var(--ink);border-radius:6px;background:#fff;font-family:var(--f-code);font-size:14px;min-width:220px;margin:6px 0}
+.uml>div{padding:5px 12px;border-top:2px solid var(--ink);white-space:pre;line-height:1.5}.uml>div:first-child{border-top:0;text-align:center;font-weight:700;background:var(--accent-soft)}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}.tbl th{background:var(--accent-soft);text-align:left;padding:7px 10px}.tbl td{border-top:1px solid var(--line);padding:7px 10px;vertical-align:top;font-family:var(--f-code);font-size:14px}
+.results{background:var(--ink);color:#fff;border-radius:18px;padding:24px 26px}
+.results h2{color:#fff}.results .big{font-family:var(--f-display);font-size:54px;font-weight:800;line-height:1}
+.results textarea{width:100%;font-family:var(--f-code);font-size:13px;border-radius:10px;padding:10px;border:0;margin-top:10px}
+.linkbtn{font:inherit;background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;padding:0}
+@media (max-width:640px){h1{font-size:31px}main{padding:18px 12px 60px}section.part,.hero{padding:18px 16px}.topbar .meter{width:80px}.editor{height:300px}}
+.sendcard{background:var(--surface);color:var(--ink);border-radius:14px;padding:16px 18px;margin-top:16px}.sendcard h3{margin-top:0}.sendcard textarea{width:100%;font-family:var(--f-code);font-size:13px;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px}.small{font-size:14px;color:var(--muted)}
+.sendcard a.btn{text-decoration:none;display:inline-block}
+.opt{min-width:0}.opt>span{min-width:0;overflow-wrap:anywhere}.opt pre.code{min-width:0;overflow-x:auto}.card,.spec,section.part{min-width:0}.q code,.spec code{overflow-wrap:anywhere}
+
+.topbar .meter,.topbar .ml{display:none}
+.rulesbox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.rulesbox>div{background:var(--bg);border-radius:12px;padding:10px 14px;font-size:15px}.rulesbox b{display:block;font-family:var(--f-display)}
+.frqpart{margin-top:14px}
+.lineinput{width:100%;font-family:var(--f-code);font-size:15px;padding:9px 12px;border:1.5px solid var(--line);border-radius:9px}
+.q ol,.q ul{margin:8px 0;padding-left:22px}
+@media (max-width:640px){.rulesbox{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<div class="topbar"><a href="index.html">&larr; Unit 3</a><span class="t">Quiz 1</span><span class="meter" aria-hidden="true"><i id="meterFill"></i></span><span class="ml" id="meterLabel"></span></div>
+<main id="main"></main>
+<script>
+var MiniJava=(function(){
+  function JErr(kind,msg,line){this.kind=kind;this.msg=msg;this.line=line;}
+  function cerr(msg,line){throw new JErr("compile",msg,line);}
+  function rerr(msg,line){throw new JErr("runtime",msg,line);}
+
+  /* ---------- tokenizer ---------- */
+  var OPS=["<<=",">>=","==","!=","<=",">=","&&","||","++","--","+=","-=","*=","/=","%=","+","-","*","/","%","<",">","=","!","(",")","{","}","[","]",";",",",".","?",":","&","|"];
+  function tokenize(src){
+    var t=[],i=0,line=1,n=src.length;
+    while(i<n){
+      var c=src[i];
+      if(c==="\n"){line++;i++;continue;}
+      if(/\s/.test(c)){i++;continue;}
+      if(c==="/"&&src[i+1]==="/"){while(i<n&&src[i]!=="\n")i++;continue;}
+      if(c==="/"&&src[i+1]==="*"){i+=2;while(i<n&&!(src[i]==="*"&&src[i+1]==="/")){if(src[i]==="\n")line++;i++;}i+=2;continue;}
+      if(/[A-Za-z_$]/.test(c)){var s=i;while(i<n&&/[A-Za-z0-9_$]/.test(src[i]))i++;t.push({k:"id",v:src.slice(s,i),line:line});continue;}
+      if(/[0-9]/.test(c)||(c==="."&&/[0-9]/.test(src[i+1]))){var s2=i,dbl=false;while(i<n&&/[0-9]/.test(src[i]))i++;
+        if(src[i]==="."&&/[0-9]/.test(src[i+1]||"")){dbl=true;i++;while(i<n&&/[0-9]/.test(src[i]))i++;}
+        else if(src[i]==="."&&!/[A-Za-z]/.test(src[i+1]||"")){dbl=true;i++;}
+        if(/[eE]/.test(src[i]||"")){dbl=true;i++;if(/[+-]/.test(src[i]))i++;while(i<n&&/[0-9]/.test(src[i]))i++;}
+        var txt=src.slice(s2,i); if(/[dD]/.test(src[i]||"")){dbl=true;i++;} else if(/[fF]/.test(src[i]||"")){dbl=true;i++;} else if(/[lL]/.test(src[i]||"")){i++;}
+        t.push({k:"num",v:Number(txt),dbl:dbl,line:line});continue;}
+      if(c==='"'){var s3="";i++;while(i<n&&src[i]!=='"'){if(src[i]==="\n")cerr("unclosed string literal",line);
+          if(src[i]==="\\"){var e=src[i+1];s3+=e==="n"?"\n":e==="t"?"\t":e==='"'?'"':e==="\\"?"\\":e==="'"?"'":e;i+=2;}else{s3+=src[i];i++;}}
+        if(i>=n)cerr("unclosed string literal",line);i++;t.push({k:"str",v:s3,line:line});continue;}
+      if(c==="'"){var ch=src[i+1];if(ch==="\\"){ch=src[i+2]==="n"?"\n":src[i+2];i+=4;}else i+=3;t.push({k:"char",v:ch,line:line});continue;}
+      if(c==="“"||c==="”")cerr("illegal character: curly quote. Use a straight \" quote.",line);
+      var op=null;for(var k=0;k<OPS.length;k++){if(src.substr(i,OPS[k].length)===OPS[k]){op=OPS[k];break;}}
+      if(!op)cerr("illegal character: '"+c+"'",line);
+      t.push({k:"op",v:op,line:line});i+=op.length;
+    }
+    t.push({k:"eof",v:"<end of file>",line:line});
+    return t;
+  }
+
+  /* ---------- parser ---------- */
+  var TYPES={int:1,double:1,boolean:1,String:1,Scanner:1,char:1,long:1,float:1};
+  function Parser(toks){this.t=toks;this.p=0;}
+  Parser.prototype={
+    peek:function(o){return this.t[this.p+(o||0)];},
+    next:function(){return this.t[this.p++];},
+    is:function(v,o){var x=this.peek(o);return x&&(x.k==="op"||x.k==="id")&&x.v===v;},
+    eat:function(v){if(this.is(v))return this.next();var x=this.peek();var ln=x.line;
+      if(v===";"){var pr=this.t[this.p-1];ln=pr?pr.line:ln;}
+      cerr("'"+v+"' expected"+(x.k!=="eof"?" before "+(x.k==="str"?'"'+x.v+'"':"'"+x.v+"'"):""),ln);},
+    ident:function(){var x=this.next();if(x.k!=="id")cerr("<identifier> expected",x.line);return x;},
+    program:function(){
+      var hasClass=this.t.some(function(x){return x.k==="id"&&x.v==="class";});
+      while(this.is("import")){while(!this.is(";")&&this.peek().k!=="eof")this.next();this.eat(";");}
+      if(!hasClass){var body=[];while(this.peek().k!=="eof")body.push(this.stmt());return {k:"block",body:body,line:1};}
+      while(this.is("public")||this.is("final"))this.next();
+      this.eat("class");var cname=this.ident().v;this.ctypes={};this.ctypes[cname]=1;this.eat("{");
+      var main=null,fields=[],ctors=[],methods=[];
+      while(!this.is("}")){
+        if(this.peek().k==="eof")cerr("reached end of file while parsing (missing a closing } ?)",this.peek().line);
+        var mods=[];
+        while(this.is("public")||this.is("static")||this.is("private")||this.is("final")||this.is("protected"))mods.push(this.next().v);
+        var isStatic=mods.indexOf("static")>=0;
+        if(this.is(cname)&&this.is("(",1)){var cn=this.next();if(isStatic)cerr("modifier static not allowed here",cn.line);var cps=this.params();ctors.push({params:cps,body:this.block(),line:cn.line});continue;}
+        if(this.peek().k==="id"&&this.is("(",1)){var bad=this.next();cerr("invalid method declaration; return type required"+(bad.v.toLowerCase()===cname.toLowerCase()?" (a constructor's name must match the class name "+cname+" exactly)":""),bad.line);}
+        var ty=this.next();if(ty.k!=="id")cerr("<identifier> expected",ty.line);
+        var nm=this.ident();
+        if(nm.v==="main"&&this.is("(")){
+          this.eat("(");while(!this.is(")")){if(this.peek().k==="eof")cerr("')' expected",nm.line);this.next();}this.eat(")");
+          if(!isStatic)cerr("main must be declared as public static void main(String[] args)",nm.line);
+          main=this.block();continue;}
+        if(this.is("(")){if(ty.v!=="void"&&!TYPES[ty.v]&&!this.ctypes[ty.v])cerr("cannot find symbol: class "+ty.v,ty.line);
+          var ps=this.params();methods.push({name:nm.v,type:ty.v,params:ps,body:this.block(),line:nm.line,isStatic:isStatic});continue;}
+        if(ty.v==="void")cerr("'(' expected",nm.line);
+        if(!TYPES[ty.v]&&!this.ctypes[ty.v])cerr("cannot find symbol: class "+ty.v,ty.line);
+        var fn=nm;for(;;){var init=null;if(this.is("=")){this.next();init=this.expr();}fields.push({type:ty.v,name:fn.v,init:init,line:fn.line,isStatic:isStatic,isFinal:mods.indexOf("final")>=0,isPrivate:mods.indexOf("private")>=0});if(this.is(",")){this.next();fn=this.ident();}else break;}
+        this.eat(";");
+      }
+      this.eat("}");
+      if(this.peek().k!=="eof")cerr("class, interface, enum, or record expected (extra } ?)",this.peek().line);
+      if(!fields.length&&!ctors.length&&!methods.length){if(!main)cerr("no main method found. Add public static void main(String[] args) { ... }",1);return main;}
+      return {k:"class",name:cname,fields:fields,ctors:ctors,methods:methods,main:main,line:1};
+    },
+    params:function(){this.eat("(");var ps=[];if(!this.is(")")){do{var t=this.next();if(t.k!=="id"||(!TYPES[t.v]&&!this.ctypes[t.v]))cerr(t.k==="id"?"cannot find symbol: class "+t.v:"<identifier> expected",t.line);
+        if(this.is("["))cerr("Arrays aren't used here.",t.line);var n=this.ident();if(ps.some(function(p){return p.name===n.v;}))cerr("variable "+n.v+" is already defined",n.line);ps.push({type:t.v,name:n.v,line:n.line});}while(this.is(",")&&this.next());}this.eat(")");return ps;},
+    block:function(){var l=this.eat("{").line,body=[];while(!this.is("}")){if(this.peek().k==="eof")cerr("reached end of file while parsing (missing a closing } ?)",this.peek().line);body.push(this.stmt());}var en=this.eat("}");return {k:"block",body:body,line:l,endLine:en.line};},
+    isDecl:function(){var x=this.peek();if(x.k!=="id")return false;if(x.v==="final"){return true;}
+      var known=TYPES[x.v]||(this.ctypes&&this.ctypes[x.v]);
+      if(known&&this.peek(1).k==="id")return true; if(known&&this.is("[",1))return true; return false;},
+    decl:function(noSemi){if(this.is("final"))this.next();var ty=this.next();if(this.is("[")){cerr("Arrays come in Unit 4. Use separate variables instead.",ty.line);}
+      if(ty.v==="long"||ty.v==="float")cerr("Use int or double for numbers in AP CSA.",ty.line);
+      var vars=[];do{var nm=this.ident();var init=null;if(this.is("=")){this.next();init=this.expr();}vars.push({name:nm.v,init:init,line:nm.line});}while(this.is(",")&&this.next());
+      if(!noSemi)this.eat(";");return {k:"decl",type:ty.v,vars:vars,line:ty.line};},
+    stmt:function(){
+      var x=this.peek();
+      if(this.is("{"))return this.block();
+      if(this.is(";")){this.next();return {k:"empty"};}
+      if(this.is("if")){this.next();this.eat("(");var c=this.expr();this.eat(")");
+        if(this.is(";"))return (this.next(),{k:"if",cond:c,then:{k:"empty",warn:"if"},els:null,line:x.line,emptyIf:true});
+        var th=this.stmt();var el=null;if(this.is("else")){this.next();el=this.stmt();}return {k:"if",cond:c,then:th,els:el,line:x.line};}
+      if(this.is("else"))cerr("'else' without 'if' (check your braces and semicolons above this line)",x.line);
+      if(this.is("do")){this.next();var db=this.stmt();if(!this.is("while"))cerr("'while' expected after the do { } block",this.peek().line);this.next();this.eat("(");var dc=this.expr();this.eat(")");this.eat(";");return {k:"dowhile",cond:dc,body:db,line:x.line};}
+      if(this.is("while")){this.next();this.eat("(");var c2=this.expr();this.eat(")");return {k:"while",cond:c2,body:this.stmt(),line:x.line};}
+      if(this.is("for")){this.next();this.eat("(");var init=null;if(!this.is(";")){init=this.isDecl()?this.decl(true):{k:"expr",e:this.expr()};}this.eat(";");
+        var cond=this.is(";")?null:this.expr();this.eat(";");var upd=this.is(")")?null:this.expr();this.eat(")");return {k:"for",init:init,cond:cond,upd:upd,body:this.stmt(),line:x.line};}
+      if(this.is("break")){this.next();this.eat(";");return {k:"break",line:x.line};}
+      if(this.is("continue")){this.next();this.eat(";");return {k:"continue",line:x.line};}
+      if(this.is("return")){this.next();var re=null;if(!this.is(";"))re=this.expr();this.eat(";");return {k:"return",e:re,line:x.line};}
+      if(this.isDecl())return this.decl();
+      if(x.k==="id"&&/^[A-Z]/.test(x.v)&&this.peek(1).k==="id"&&!TYPES[x.v])cerr("cannot find symbol: class "+x.v,x.line);
+      var e=this.expr();this.eat(";");
+      if(!(e.k==="assign"||e.k==="incdec"||e.k==="call"||e.k==="lcall"||e.k==="new"||e.k==="thiscall"))cerr("not a statement",x.line);
+      return {k:"expr",e:e,line:x.line};
+    },
+    expr:function(){return this.assign();},
+    assign:function(){var l=this.ternary();var x=this.peek();
+      if(x.k==="op"&&["=","+=","-=","*=","/=","%="].indexOf(x.v)>=0){this.next();if(l.k!=="var")cerr("unexpected type: required variable, found value",x.line);var r=this.assign();return {k:"assign",op:x.v,name:l.name,thisField:l.thisField,rhs:r,line:x.line};}
+      return l;},
+    ternary:function(){var c=this.or();if(this.is("?")){var l=this.next().line;var a=this.expr();this.eat(":");var b=this.ternary();return {k:"tern",c:c,a:a,b:b,line:l};}return c;},
+    or:function(){var l=this.and();while(this.is("||")){var o=this.next();l={k:"bin",op:"||",l:l,r:this.and(),line:o.line};}return l;},
+    and:function(){var l=this.eq();while(this.is("&&")){var o=this.next();l={k:"bin",op:"&&",l:l,r:this.eq(),line:o.line};}return l;},
+    eq:function(){var l=this.rel();while(this.is("==")||this.is("!=")){var o=this.next();l={k:"bin",op:o.v,l:l,r:this.rel(),line:o.line};}return l;},
+    rel:function(){var l=this.add();while(this.is("<")||this.is(">")||this.is("<=")||this.is(">=")){var o=this.next();var r=this.add();
+        if(this.is("<")||this.is(">")||this.is("<=")||this.is(">="))cerr("bad operand types for binary operator '"+this.peek().v+"' (Java can't chain comparisons like 0 <= x <= 255; use && instead)",o.line);
+        l={k:"bin",op:o.v,l:l,r:r,line:o.line};}return l;},
+    add:function(){var l=this.mul();while(this.is("+")||this.is("-")){var o=this.next();l={k:"bin",op:o.v,l:l,r:this.mul(),line:o.line};}return l;},
+    mul:function(){var l=this.unary();while(this.is("*")||this.is("/")||this.is("%")){var o=this.next();l={k:"bin",op:o.v,l:l,r:this.unary(),line:o.line};}return l;},
+    unary:function(){var x=this.peek();
+      if(this.is("!")){this.next();return {k:"not",e:this.unary(),line:x.line};}
+      if(this.is("-")){this.next();return {k:"neg",e:this.unary(),line:x.line};}
+      if(this.is("+")){this.next();return this.unary();}
+      if(this.is("++")||this.is("--")){this.next();var v=this.unary();if(v.k!=="var")cerr("unexpected type",x.line);return {k:"incdec",op:x.v,name:v.name,thisField:v.thisField,pre:true,line:x.line};}
+      if(this.is("(")&&this.peek(1).k==="id"&&(this.peek(1).v==="int"||this.peek(1).v==="double")&&this.is(")",2)){this.next();var ty=this.next().v;this.next();return {k:"cast",type:ty,e:this.unary(),line:x.line};}
+      return this.postfix();},
+    postfix:function(){var e=this.primary();
+      for(;;){
+        if(this.is(".")){var dl=this.next().line;var m=this.ident();
+          if(this.is("(")){var args=this.args();e={k:"call",obj:e,name:m.v,args:args,line:m.line};}
+          else e={k:"field",obj:e,name:m.v,line:m.line};
+          continue;}
+        if(this.is("++")||this.is("--")){var o=this.next();if(e.k!=="var")cerr("unexpected type",o.line);e={k:"incdec",op:o.v,name:e.name,thisField:e.thisField,pre:false,line:o.line};continue;}
+        break;}
+      return e;},
+    args:function(){this.eat("(");var a=[];if(!this.is(")")){do{a.push(this.expr());}while(this.is(",")&&this.next());}this.eat(")");return a;},
+    primary:function(){var x=this.next();
+      if(x.k==="num")return {k:"lit",t:x.dbl?"double":"int",v:x.v,line:x.line};
+      if(x.k==="str")return {k:"lit",t:"String",v:x.v,line:x.line};
+      if(x.k==="char")return {k:"lit",t:"char",v:x.v,line:x.line};
+      if(x.k==="op"&&x.v==="("){var e=this.expr();this.eat(")");return e;}
+      if(x.k==="id"){
+        if(x.v==="true"||x.v==="false")return {k:"lit",t:"boolean",v:x.v==="true",line:x.line};
+        if(x.v==="new"){var cn=this.ident();var a=this.args();return {k:"new",cls:cn.v,args:a,line:x.line};}
+        if(x.v==="null")return {k:"lit",t:"null",v:null,line:x.line};
+        if(x.v==="this"){if(this.is(".")&&this.peek(1).k==="id"&&!this.is("(",2)){this.next();var fx=this.ident();return {k:"var",name:fx.v,thisField:true,line:x.line};}if(this.is("(")){return {k:"thiscall",args:this.args(),line:x.line};}if(this.is(".")&&this.is("(",2)){this.next();var mx=this.ident();return {k:"lcall",name:mx.v,args:this.args(),line:x.line};}cerr("Use this.fieldName to refer to an instance variable.",x.line);}
+        if(this.is("("))return {k:"lcall",name:x.v,args:this.args(),line:x.line};
+        return {k:"var",name:x.v,line:x.line};}
+      if(x.k==="eof")cerr("reached end of file while parsing",x.line);
+      cerr("illegal start of expression: '"+x.v+"'",x.line);}
+  };
+
+  /* ---------- types & values ---------- */
+  function isNum(t){return t==="int"||t==="double"||t==="char";}
+  function jstr(t,v){if(t==="double"){if(!isFinite(v))return v>0?"Infinity":(v<0?"-Infinity":"NaN");var s=String(v);if(Number.isInteger(v)&&Math.abs(v)<1e7)return v.toFixed(1);if(/e/.test(s)){var m=s.split("e");var mant=m[0].indexOf(".")<0?m[0]+".0":m[0];return mant+"E"+(+m[1]);}return s;}
+    if(t==="boolean")return v?"true":"false"; if(t==="null")return "null"; if(t==="Scanner")return "java.util.Scanner@1b6d3586"; return String(v);}
+  function assignable(to,from){if(to===from)return true;if(to==="double"&&(from==="int"||from==="char"))return true;if(to==="int"&&from==="char")return true;if(to==="String"&&from==="null")return true;if(from==="null"&&!(to in {int:1,double:1,boolean:1,char:1}))return true;return false;}
+  function convErr(to,from,line){if(to==="int"&&from==="double")cerr("incompatible types: possible lossy conversion from double to int",line);cerr("incompatible types: "+from+" cannot be converted to "+to,line);}
+
+  /* ---------- static check + run ---------- */
+  function Env(parent){this.vars={};this.parent=parent;this.obj=parent?parent.obj:null;this.meth=parent?parent.meth:null;}
+  Env.prototype.lookup=function(n){var e=this;while(e){if(n in e.vars)return e.vars[n];e=e.parent;}return null;};
+  Env.prototype.has=function(n){var e=this;while(e){if(n in e.vars)return true;if(e.boundary)return false;e=e.parent;}return false;};
+  function findM(C,name,n){if(!C)return null;for(var i=0;i<C.methods.length;i++){var m=C.methods[i];if(m.name===name&&m.params.length===n)return m;}return null;}
+  function findCtor(C,ats){for(var i=0;i<C.ctors.length;i++){var c=C.ctors[i];if(c.params.length===ats.length&&c.params.every(function(p,j){return assignable(p.type,ats[j]);}))return c;}return null;}
+  function completes(s){if(!s)return true;switch(s.k){case "return":return false;case "block":for(var i=0;i<s.body.length;i++)if(!completes(s.body[i]))return false;return true;
+      case "if":return !s.els||completes(s.then)||completes(s.els);
+      case "while":return !(s.cond.k==="lit"&&s.cond.v===true);default:return true;}}
+
+  function check(prog){
+    var warns=[], C=prog.k==="class"?prog:null;
+    function slotT(e,env){if(e.thisField){if(!env.obj)cerr("non-static variable this cannot be referenced from a static context",e.line);var f=env.obj.vars[e.name];if(!f)cerr("cannot find symbol: variable "+e.name,e.line);return f;}
+      var v=env.lookup(e.name);
+      if(!v&&C&&!env.obj&&C.fields.some(function(f){return f.name===e.name&&!f.isStatic;}))cerr("non-static variable "+e.name+" cannot be referenced from a static context",e.line);
+      return v;}
+    function tArgs(args,env){return args.map(function(a){return tExpr(a,env);});}
+    function tExpr(e,env){
+      switch(e.k){
+        case "lit":return e.t;
+        case "lcall":{var ats=tArgs(e.args,env),m=findM(C,e.name,ats.length);if(!m)cerr("cannot find symbol: method "+e.name+"("+ats.join(", ")+")",e.line);
+          m.params.forEach(function(p,j){if(!assignable(p.type,ats[j]))cerr("incompatible types: "+ats[j]+" cannot be converted to "+p.type+" (argument "+(j+1)+" of "+e.name+")",e.line);});
+          if(!m.isStatic&&!env.obj)cerr("non-static method "+e.name+"() cannot be referenced from a static context",e.line);e.m=m;return m.type;}
+        case "var":{var v=slotT(e,env);if(!v){if(e.name==="System"||e.name==="Math"||e.name==="Integer")return "class:"+e.name;if(C&&e.name===C.name)return "class:"+C.name;if(/^[A-Z]/.test(e.name))cerr("cannot find symbol: "+e.name+" (Java is case-sensitive)",e.line);cerr("cannot find symbol: variable "+e.name,e.line);}return v.type;}
+        case "field":{var ot=tExpr(e.obj,env);if(ot==="class:System"&&(e.name==="out"||e.name==="in"))return "sys:"+e.name;if(ot==="class:Integer"&&(e.name==="MAX_VALUE"||e.name==="MIN_VALUE"))return "int";if(ot==="class:Math"&&e.name==="PI"){e.pi=true;return "double";}if(C&&ot==="class:"+C.name){var sf=C.fields.filter(function(f){return f.name===e.name&&f.isStatic;})[0];if(!sf)cerr("cannot find symbol: static variable "+e.name+" in class "+C.name,e.line);e.sfield=true;return sf.type;}if(C&&ot===C.name){var of=C.fields.filter(function(f){return f.name===e.name;})[0];if(!of)cerr("cannot find symbol: variable "+e.name+" in class "+C.name,e.line);if(of.isStatic){e.sfield=true;}else e.ofield=true;return of.type;}cerr("cannot find symbol: "+e.name,e.line);}
+        case "assign":{var vt=slotT(e,env);if(!vt)cerr("cannot find symbol: variable "+e.name,e.line);if(vt.final)cerr("cannot assign a value to final variable "+e.name,e.line);var rt=tExpr(e.rhs,env);
+          if(e.op==="="){if(!assignable(vt.type,rt))convErr(vt.type,rt,e.line);}
+          else{if(vt.type==="String"&&e.op==="+=")return "String";if(!isNum(vt.type)||!isNum(rt))cerr("bad operand types for binary operator '"+e.op[0]+"'",e.line);}
+          vt.assigned=true;return vt.type;}
+        case "incdec":{var vi=slotT(e,env);if(!vi)cerr("cannot find symbol: variable "+e.name,e.line);if(!isNum(vi.type))cerr("bad operand type "+vi.type+" for unary operator '"+e.op+"'",e.line);return vi.type;}
+        case "not":{var nt=tExpr(e.e,env);if(nt!=="boolean")cerr("bad operand type "+nt+" for unary operator '!'",e.line);return "boolean";}
+        case "neg":{var gt=tExpr(e.e,env);if(!isNum(gt))cerr("bad operand type "+gt+" for unary operator '-'",e.line);return gt==="char"?"int":gt;}
+        case "cast":{var ct=tExpr(e.e,env);if(!isNum(ct))cerr("incompatible types: "+ct+" cannot be converted to "+e.type,e.line);return e.type;}
+        case "tern":{if(tExpr(e.c,env)!=="boolean")cerr("incompatible types: condition must be boolean",e.line);var a=tExpr(e.a,env),b=tExpr(e.b,env);if(a===b)return a;if(isNum(a)&&isNum(b))return (a==="double"||b==="double")?"double":"int";return "String";}
+        case "bin":{var l=tExpr(e.l,env),r=tExpr(e.r,env),op=e.op;
+          if(op==="&&"||op==="||"){if(l!=="boolean"||r!=="boolean")cerr("bad operand types for binary operator '"+op+"' ("+l+" and "+r+")",e.line);return "boolean";}
+          if(op==="+"&&(l==="String"||r==="String"))return "String";
+          if(op==="=="||op==="!="){if(isNum(l)&&isNum(r))return "boolean";if(l===r)return "boolean";if((l==="String"&&r==="null")||(r==="String"&&l==="null"))return "boolean";cerr("incomparable types: "+l+" and "+r,e.line);}
+          if(!isNum(l)||!isNum(r))cerr("bad operand types for binary operator '"+op+"' ("+l+" and "+r+")",e.line);
+          if(op==="<"||op===">"||op==="<="||op===">=")return "boolean";
+          return (l==="double"||r==="double")?"double":"int";}
+        case "thiscall":{if(!env.meth||!env.meth.ctor)cerr("call to this must be first statement in constructor",e.line);var tats=tArgs(e.args,env),tc=findCtor(C,tats);if(!tc)cerr("constructor "+C.name+"("+tats.join(", ")+") not found",e.line);e.ctor=tc;return "void";}
+        case "new":{if(e.cls==="Scanner"){return "Scanner";}
+          if(C&&e.cls===C.name){var nats=tArgs(e.args,env);if(!(C.ctors.length===0&&!nats.length)){var ct=findCtor(C,nats);if(!ct)cerr("constructor "+C.name+" in class "+C.name+" cannot be applied to given types ("+(nats.join(", ")||"no arguments")+")",e.line);e.ctor=ct;}return C.name;}if(e.cls==="Random")cerr("Use Math.random() instead of the Random class in AP CSA.",e.line);cerr("cannot find symbol: class "+e.cls,e.line);}
+        case "call":{
+          var obj=e.obj, nm=e.name;
+          if(obj.k==="field"&&obj.obj.k==="var"&&obj.obj.name==="System"&&obj.name==="out"&&!env.lookup("System")){
+            if(nm!=="println"&&nm!=="print")cerr("cannot find symbol: method "+nm,e.line);
+            if(nm==="print"&&e.args.length!==1)cerr("no suitable method found for print("+e.args.length+" arguments)",e.line);
+            if(e.args.length>1)cerr("no suitable method found for println("+e.args.length+" arguments). Join values with +",e.line);
+            e.args.forEach(function(a){tExpr(a,env);});e.sys=nm;return "void";}
+          if(obj.k==="var"&&obj.name==="Math"&&!env.lookup("Math")){
+            var MATH={random:[0,"double"],abs:[1,null],pow:[2,"double"],sqrt:[1,"double"],max:[2,null],min:[2,null],round:[1,"long"],floor:[1,"double"],ceil:[1,"double"]};
+            if(!MATH[nm])cerr("cannot find symbol: method Math."+nm,e.line);
+            if(e.args.length!==MATH[nm][0])cerr("method Math."+nm+" needs "+MATH[nm][0]+" argument(s)",e.line);
+            var ats=e.args.map(function(a){var t=tExpr(a,env);if(!isNum(t))cerr("incompatible types: "+t+" cannot be converted to double",e.line);return t;});
+            e.math=nm; if(nm==="round")cerr("Math.round returns a long. Cast instead: (int) Math.round(x)",e.line);
+            if(MATH[nm][1])return MATH[nm][1]; return ats.some(function(t){return t==="double";})?"double":"int";}
+          if(obj.k==="var"&&obj.name==="Integer"&&!env.lookup("Integer")){if(nm==="parseInt"){e.parseInt=true;return "int";}cerr("cannot find symbol: Integer."+nm,e.line);}
+          var ot2=tExpr(obj,env);
+          if(C&&ot2==="class:"+C.name){var sats=tArgs(e.args,env),sm=findM(C,nm,sats.length);if(!sm)cerr("cannot find symbol: method "+nm+"("+sats.join(", ")+") in class "+C.name,e.line);if(!sm.isStatic)cerr("non-static method "+nm+"() cannot be referenced from a static context",e.line);e.sm=sm;return sm.type;}
+          if(C&&ot2===C.name){var oats=tArgs(e.args,env),om=findM(C,nm,oats.length);if(!om)cerr("cannot find symbol: method "+nm+"("+oats.join(", ")+") in class "+C.name,e.line);e.om=om;return om.type;}
+          if(ot2==="Scanner"){var SC={nextInt:"int",nextDouble:"double",next:"String",nextLine:"String",nextBoolean:"boolean"};if(!SC[nm])cerr("cannot find symbol: method "+nm+"() in Scanner",e.line);if(e.args.length)cerr("method "+nm+" takes no arguments",e.line);e.scan=nm;return SC[nm];}
+          if(ot2==="String"){var ST={length:[[0],"int"],substring:[[1,2],"String"],indexOf:[[1],"int"],equals:[[1],"boolean"],compareTo:[[1],"int"],toUpperCase:[[0],"String"],toLowerCase:[[0],"String"],equalsIgnoreCase:[[1],"boolean"],charAt:[[1],"char"],contains:[[1],"boolean"],trim:[[0],"String"]};
+            if(!ST[nm])cerr("cannot find symbol: method "+nm+" in String",e.line);if(ST[nm][0].indexOf(e.args.length)<0)cerr("wrong number of arguments for "+nm,e.line);e.args.forEach(function(a){tExpr(a,env);});e.str=nm;return ST[nm][1];}
+          cerr(ot2+" has no method "+nm,e.line);}
+      }
+      cerr("unsupported expression",e.line);
+    }
+    function cond(e,env,what){var t=tExpr(e,env);if(t!=="boolean"){if(e.k==="assign")cerr("incompatible types: "+t+" cannot be converted to boolean (did you mean == instead of = ?)",e.line);cerr("incompatible types: "+t+" cannot be converted to boolean",e.line);}}
+    function tStmt(s,env){
+      switch(s.k){
+        case "block":{var inner=new Env(env);s.body.forEach(function(x){tStmt(x,inner);});return;}
+        case "return":{var mt=env.meth?env.meth.type:"void";
+          if(mt==="void"){if(s.e)cerr("incompatible types: unexpected return value"+(env.meth&&env.meth.ctor?" (constructors don't return a value)":" (this method is void)"),s.line);return;}
+          if(!s.e)cerr("incompatible types: missing return value",s.line);var rt2=tExpr(s.e,env);if(!assignable(mt,rt2))convErr(mt,rt2,s.line);return;}
+        case "decl":s.vars.forEach(function(v){if(env.has(v.name))cerr("variable "+v.name+" is already defined in "+(env.meth&&env.meth.name?(env.meth.ctor?"constructor ":"method ")+env.meth.name:"method main"),v.line);
+            if(v.init){var it=tExpr(v.init,env);if(!assignable(s.type,it))convErr(s.type,it,v.line);}
+            env.vars[v.name]={type:s.type,assigned:!!v.init};});return;
+        case "if":cond(s.cond,env,"if");if(s.emptyIf)warns.push({line:s.line,msg:"Warning: there's a semicolon right after if(...). That ends the if, so the next line always runs."});tStmt(s.then,new Env(env));if(s.els)tStmt(s.els,new Env(env));return;
+        case "while":cond(s.cond,env);tStmt(s.body,new Env(env));return;
+        case "dowhile":tStmt(s.body,new Env(env));cond(s.cond,env);return;
+        case "for":{var fe=new Env(env);if(s.init){if(s.init.k==="decl")tStmt(s.init,fe);else tExpr(s.init.e,fe);}if(s.cond)cond(s.cond,fe);if(s.upd)tExpr(s.upd,fe);tStmt(s.body,new Env(fe));return;}
+        case "expr":tExpr(s.e,env);return;
+        default:return;
+      }
+    }
+    if(!C){tStmt(prog,new Env(null));return warns;}
+    var senv=new Env(null),oenv=new Env(senv);oenv.obj=oenv;
+    C.fields.forEach(function(f){var tgt=f.isStatic?senv:oenv;if(f.name in senv.vars||f.name in oenv.vars)cerr("variable "+f.name+" is already defined in class "+C.name,f.line);
+      if(f.init){var it=tExpr(f.init,f.isStatic?senv:oenv);if(!assignable(f.type,it))convErr(f.type,it,f.line);}tgt.vars[f.name]={type:f.type,assigned:true,final:f.isFinal&&!!f.init};});
+    var sigs={};C.methods.forEach(function(m){var k=m.name+"/"+m.params.map(function(p){return p.type;}).join(",");if(sigs[k])cerr("method "+m.name+" is already defined in class "+C.name,m.line);sigs[k]=1;});
+    var csig={};C.ctors.forEach(function(c){var k=c.params.map(function(p){return p.type;}).join(",");if(csig[k]!=null)cerr("constructor "+C.name+"("+k+") is already defined",c.line);csig[k]=1;});
+    function body(params,blk,isStatic,ret,name,isCtor){var pe=new Env(isStatic?senv:oenv);pe.obj=isStatic?null:oenv;pe.boundary=true;pe.meth={type:ret,name:name,ctor:isCtor,isStatic:isStatic};
+      params.forEach(function(p){pe.vars[p.name]={type:p.type,assigned:true};});tStmt(blk,pe);
+      if(ret!=="void"&&completes(blk))cerr("missing return statement in "+name+"()",blk.endLine||blk.line);}
+    C.ctors.forEach(function(c){body(c.params,c.body,false,"void",C.name,true);});
+    C.methods.forEach(function(m){body(m.params,m.body,m.isStatic,m.type,m.name,false);});
+    if(C.main)body([],C.main,true,"void","main",false);
+    return warns;
+  }
+
+  function BreakSig(){} function ContSig(){} function RetSig(v){this.v=v;}
+  function run(prog,opts){
+    var iters={};opts._iters=iters;opts._reads=0;function it(l){iters[l]=(iters[l]||0)+1;}
+    var out="", inputs=(opts.input||[]).slice(), steps=0, MAX=opts.maxSteps||200000, rnd=opts.random||Math.random, depth=0;
+    var C=prog.k==="class"?prog:null, senv=new Env(null);
+    function DEF(t){return t==="int"||t==="double"||t==="char"?(t==="char"?"\u0000":0):t==="boolean"?false:null;}
+    function slot(e,env){return e.thisField?env.obj.vars[e.name]:env.lookup(e.name);}
+    function invoke(m,objEnv,argv,line){if(++depth>400)throw new JErr("runtime","StackOverflowError (a method keeps calling itself)",line);
+      var pe=new Env(objEnv||senv);pe.obj=objEnv||null;pe.meth={type:m.type||"void"};
+      m.params.forEach(function(p,j){pe.vars[p.name]={type:p.type,v:conv(p.type,argv[j])};});
+      try{ex(m.body,pe);}catch(x){if(x instanceof RetSig){depth--;return x.v||{t:"void"};}depth--;throw x;}
+      depth--;return {t:"void"};}
+    function construct(ctor,argv,line){var o=new Env(senv);o.obj=o;
+      C.fields.forEach(function(f){if(!f.isStatic)o.vars[f.name]={type:f.type,v:DEF(f.type)};});
+      C.fields.forEach(function(f){if(!f.isStatic&&f.init)o.vars[f.name].v=conv(f.type,ev(f.init,o));});
+      if(ctor)invoke(ctor,o,argv,line);
+      return {t:C.name,v:o};}
+    function tick(line){if(++steps>MAX)throw new JErr("timeout","Your program ran for too long. Is there an infinite loop?",line);}
+    function ev(e,env){
+      switch(e.k){
+        case "lit":return {t:e.t,v:e.v};
+        case "lcall":{var av=e.args.map(function(a){return ev(a,env);});return invoke(e.m,e.m.isStatic?null:env.obj,av,e.line);}
+        case "var":{var v=slot(e,env);if(v.v===undefined)cerr("variable "+e.name+" might not have been initialized",e.line);return {t:v.type,v:v.v};}
+        case "field":{if(e.pi)return {t:"double",v:Math.PI};if(e.sfield){var sv=senv.vars[e.name];return {t:sv.type,v:sv.v};}if(e.ofield){var oo=ev(e.obj,env);if(oo.v===null)rerr("NullPointerException",e.line);var ov=oo.v.vars[e.name];return {t:ov.type,v:ov.v};}if(e.name==="MAX_VALUE")return {t:"int",v:2147483647};if(e.name==="MIN_VALUE")return {t:"int",v:-2147483648};return {t:"sys",v:e.name};}
+        case "assign":{var sl=slot(e,env),r=ev(e.rhs,env),val;
+          if(e.op==="=")val=conv(sl.type,r);
+          else{if(sl.v===undefined)cerr("variable "+e.name+" might not have been initialized",e.line);
+            if(sl.type==="String")val=sl.v+str(r);
+            else{var res=arith(e.op[0],{t:sl.type,v:sl.v},r,e.line);val=sl.type==="int"?toInt(res.v):res.v;}}
+          sl.v=val;return {t:sl.type,v:val};}
+        case "incdec":{var s2=slot(e,env);if(s2.v===undefined)cerr("variable "+e.name+" might not have been initialized",e.line);var old=s2.v;s2.v=s2.type==="int"?toInt(old+(e.op==="++"?1:-1)):old+(e.op==="++"?1:-1);return {t:s2.type,v:e.pre?s2.v:old};}
+        case "not":return {t:"boolean",v:!ev(e.e,env).v};
+        case "neg":{var n=ev(e.e,env);return {t:n.t==="char"?"int":n.t,v:n.t==="char"?-n.v.charCodeAt(0):-n.v};}
+        case "cast":{var c=ev(e.e,env);var cv=c.t==="char"?c.v.charCodeAt(0):c.v;return e.type==="int"?{t:"int",v:toInt(cv)}:{t:"double",v:cv};}
+        case "tern":return ev(e.c,env).v?ev(e.a,env):ev(e.b,env);
+        case "bin":{
+          if(e.op==="&&"){var a=ev(e.l,env);if(!a.v)return {t:"boolean",v:false};return {t:"boolean",v:!!ev(e.r,env).v};}
+          if(e.op==="||"){var b=ev(e.l,env);if(b.v)return {t:"boolean",v:true};return {t:"boolean",v:!!ev(e.r,env).v};}
+          var L=ev(e.l,env),R=ev(e.r,env);
+          if(e.op==="+"&&(L.t==="String"||R.t==="String"))return {t:"String",v:str(L)+str(R)};
+          var lv=L.t==="char"?L.v.charCodeAt(0):L.v, rv=R.t==="char"?R.v.charCodeAt(0):R.v;
+          switch(e.op){case "==":return {t:"boolean",v:lv===rv};case "!=":return {t:"boolean",v:lv!==rv};
+            case "<":return {t:"boolean",v:lv<rv};case ">":return {t:"boolean",v:lv>rv};case "<=":return {t:"boolean",v:lv<=rv};case ">=":return {t:"boolean",v:lv>=rv};}
+          return arith(e.op,{t:L.t==="char"?"int":L.t,v:lv},{t:R.t==="char"?"int":R.t,v:rv},e.line);}
+        case "thiscall":{var tav=e.args.map(function(a){return ev(a,env);});invoke(e.ctor,env.obj,tav,e.line);return {t:"void"};}
+        case "new":{if(e.cls==="Scanner")return {t:"Scanner",v:{}};var nav=e.args.map(function(a){return ev(a,env);});return construct(e.ctor,nav,e.line);}
+        case "call":{
+          if(e.sys){var s="";if(e.args.length){var x=ev(e.args[0],env);s=str(x);}out+=s+(e.sys==="println"?"\n":"");if(out.length>20000)throw new JErr("timeout","Your program printed too much. Is there an infinite loop?",e.line);return {t:"void"};}
+          if(e.math){var A=e.args.map(function(a){var q=ev(a,env);return q.t==="char"?q.v.charCodeAt(0):q.v;}),ty=e.args.map(function(a){return ev(a,env).t;});
+            var dbl=ty.some(function(t){return t==="double";});
+            switch(e.math){case "random":return {t:"double",v:rnd()};case "abs":return {t:dbl?"double":"int",v:Math.abs(A[0])};case "pow":return {t:"double",v:Math.pow(A[0],A[1])};
+              case "sqrt":return {t:"double",v:Math.sqrt(A[0])};case "max":return {t:dbl?"double":"int",v:Math.max(A[0],A[1])};case "min":return {t:dbl?"double":"int",v:Math.min(A[0],A[1])};
+              case "floor":return {t:"double",v:Math.floor(A[0])};case "ceil":return {t:"double",v:Math.ceil(A[0])};}}
+          if(e.sm){var sav=e.args.map(function(a){return ev(a,env);});return invoke(e.sm,null,sav,e.line);}
+          if(e.om){var ob=ev(e.obj,env);if(ob.v===null)rerr("NullPointerException",e.line);var oav=e.args.map(function(a){return ev(a,env);});return invoke(e.om,ob.v,oav,e.line);}
+          if(e.parseInt){var ps=ev(e.args[0],env).v;if(!/^\s*-?\d+\s*$/.test(ps))rerr("NumberFormatException: For input string: \""+ps+"\"",e.line);return {t:"int",v:parseInt(ps,10)};}
+          if(e.scan){
+            if(e.scan==="nextLine"){if(!inputs.length)rerr("NoSuchElementException: No line found (the program asked for more input than you gave it)",e.line);opts._reads++;var ln=String(inputs.shift()); if(opts.echo) out+=ln+"\n"; return {t:"String",v:ln};}
+            if(!inputs.length)rerr("NoSuchElementException (the program asked for more input than you gave it)",e.line);opts._reads++;
+            var tok=String(inputs.shift()).trim(); if(opts.echo) out+=tok+"\n";
+            if(e.scan==="nextInt"){if(!/^[+-]?\d+$/.test(tok))rerr("InputMismatchException: \""+tok+"\" is not an int",e.line);return {t:"int",v:parseInt(tok,10)};}
+            if(e.scan==="nextDouble"){if(isNaN(Number(tok))||tok==="")rerr("InputMismatchException: \""+tok+"\" is not a double",e.line);return {t:"double",v:Number(tok)};}
+            if(e.scan==="nextBoolean"){if(!/^(true|false)$/i.test(tok))rerr("InputMismatchException",e.line);return {t:"boolean",v:/^true$/i.test(tok)};}
+            return {t:"String",v:tok};}
+          if(e.str){var so=ev(e.obj,env).v;if(so===null)rerr("NullPointerException",e.line);var sa=e.args.map(function(a){return ev(a,env).v;});
+            switch(e.str){case "length":return {t:"int",v:so.length};
+              case "substring":{var b1=sa[0],b2=sa.length>1?sa[1]:so.length;if(b1<0||b2>so.length||b1>b2)rerr("StringIndexOutOfBoundsException: begin "+b1+", end "+b2+", length "+so.length,e.line);return {t:"String",v:so.substring(b1,b2)};}
+              case "indexOf":return {t:"int",v:so.indexOf(sa[0])};case "equals":return {t:"boolean",v:so===sa[0]};case "equalsIgnoreCase":return {t:"boolean",v:String(sa[0]).toLowerCase()===so.toLowerCase()};
+              case "compareTo":{var cmp=0,mn=Math.min(so.length,sa[0].length);for(var q2=0;q2<mn;q2++){if(so[q2]!==sa[0][q2]){cmp=so.charCodeAt(q2)-sa[0].charCodeAt(q2);break;}}if(!cmp&&q2===mn)cmp=so.length-sa[0].length;return {t:"int",v:cmp};}
+              case "toUpperCase":return {t:"String",v:so.toUpperCase()};case "toLowerCase":return {t:"String",v:so.toLowerCase()};
+              case "charAt":if(sa[0]<0||sa[0]>=so.length)rerr("StringIndexOutOfBoundsException: index "+sa[0]+", length "+so.length,e.line);return {t:"char",v:so[sa[0]]};
+              case "contains":return {t:"boolean",v:so.indexOf(sa[0])>=0};case "trim":return {t:"String",v:so.trim()};}}
+          return {t:"void"};}
+      }
+    }
+    var HASH=["1b6d3586","4554617c","74a14482","1540e19d","677327b6","14ae5a5","7f31245a","568db2f2"],hashes=[];
+    function str(x){if(C&&x.t===C.name){if(x.v===null)return "null";var tm=findM(C,"toString",0);if(tm&&!tm.isStatic)return invoke(tm,x.v,[],0).v;var hi=hashes.indexOf(x.v);if(hi<0){hashes.push(x.v);hi=hashes.length-1;}return C.name+"@"+HASH[hi%HASH.length];}return jstr(x.t,x.v);}
+    function toInt(x){x=Math.trunc(x);if(x>2147483647||x<-2147483648){x=((x+2147483648)%4294967296+4294967296)%4294967296-2147483648;}return x;}
+    function arith(op,L,R,line){var dbl=L.t==="double"||R.t==="double",a=L.v,b=R.v,v;
+      switch(op){case "+":v=a+b;break;case "-":v=a-b;break;case "*":v=a*b;break;
+        case "/":if(!dbl&&b===0)rerr("ArithmeticException: / by zero",line);v=dbl?a/b:Math.trunc(a/b);break;
+        case "%":if(!dbl&&b===0)rerr("ArithmeticException: / by zero",line);v=a%b;break;}
+      return {t:dbl?"double":"int",v:dbl?v:toInt(v)};}
+    function conv(to,r){if(to==="double"&&r.t==="char")return r.v.charCodeAt(0);if(to==="int"&&r.t==="char")return r.v.charCodeAt(0);return r.v;}
+    function ex(s,env){
+      tick(s.line);
+      switch(s.k){
+        case "block":{var inner=new Env(env);for(var i=0;i<s.body.length;i++)ex(s.body[i],inner);return;}
+        case "decl":s.vars.forEach(function(v){env.vars[v.name]={type:s.type,v:v.init?conv(s.type,ev(v.init,env)):undefined};});return;
+        case "if":if(ev(s.cond,env).v)ex(s.then,new Env(env));else if(s.els)ex(s.els,new Env(env));return;
+        case "dowhile":do{tick(s.line);it(s.line);try{ex(s.body,new Env(env));}catch(x){if(x instanceof BreakSig)break;if(x instanceof ContSig)continue;throw x;}}while(ev(s.cond,env).v);return;
+        case "while":while(ev(s.cond,env).v){tick(s.line);it(s.line);try{ex(s.body,new Env(env));}catch(x){if(x instanceof BreakSig)break;if(x instanceof ContSig)continue;throw x;}}return;
+        case "for":{var fe=new Env(env);if(s.init){if(s.init.k==="decl")ex(s.init,fe);else ev(s.init.e,fe);}
+          for(;!s.cond||ev(s.cond,fe).v;){tick(s.line);it(s.line);try{ex(s.body,new Env(fe));}catch(x2){if(x2 instanceof BreakSig)break;if(!(x2 instanceof ContSig))throw x2;}if(s.upd)ev(s.upd,fe);}return;}
+        case "expr":ev(s.e,env);return;
+        case "break":throw new BreakSig();case "continue":throw new ContSig();
+        case "return":{var rv=null;if(s.e){var rr=ev(s.e,env),mt=env.meth?env.meth.type:rr.t;rv={t:mt,v:mt==="int"&&rr.t==="char"?rr.v.charCodeAt(0):conv(mt,rr)};if(mt==="int")rv.v=toInt(rv.v);}throw new RetSig(rv);}
+        default:return;
+      }
+    }
+    if(C){C.fields.forEach(function(f){if(f.isStatic)senv.vars[f.name]={type:f.type,v:f.init?conv(f.type,ev(f.init,senv)):DEF(f.type)};});}
+    if(opts.driver){return opts.driver({
+      construct:function(argv){var ats=argv.map(function(a){return a.t;});if(!C.ctors.length&&!argv.length)return construct(null,[],0);var c=findCtor(C,ats);if(!c)throw new JErr("compile","No constructor "+C.name+"("+(ats.join(", "))+") found. Check the constructor's parameters and their order.",0);return construct(c,argv,c.line);},
+      call:function(obj,name,argv){var m=findM(C,name,argv.length);if(!m)throw new JErr("compile","No method "+name+"() with "+argv.length+" parameter(s) found in "+C.name+".",0);return invoke(m,m.isStatic?null:obj.v,argv,m.line);},
+      hasMethod:function(name,n){return findM(C,name,n);},str:function(x){return str(x);},statics:function(){var r={};for(var k in senv.vars)r[k]={t:senv.vars[k].type,v:senv.vars[k].v};return r;},
+      fields:function(obj){var r={};for(var k in obj.v.vars)r[k]={t:obj.v.vars[k].type,v:obj.v.vars[k].v};return r;},
+      out:function(){return out;},resetOut:function(){out="";}});}
+    if(C&&!C.main)throw new JErr("compile","no main method found",1);
+    try{ex(C?C.main:prog,C?(function(){var me=new Env(senv);me.meth={type:"void"};return me;})():new Env(null));}catch(x){if(x instanceof RetSig){}else if(x instanceof JErr){x.out=out;throw x;}else throw x;}
+    return out;
+  }
+
+  function compile(src){var toks=tokenize(src);var prog=new Parser(toks).program();var warns=check(prog);return {prog:prog,warnings:warns};}
+  function loadClass(src,opts){opts=opts||{};
+    try{var c=compile(src);}catch(e){if(e instanceof JErr){if(/^no main method/.test(e.msg))return {ok:false,kind:"compile",error:"Your class is empty. Add the instance variables, constructors and methods.",line:0};return {ok:false,kind:"compile",error:e.msg,line:e.line};}return {ok:false,kind:"compile",error:"Could not read this code ("+e.message+")",line:0};}
+    if(c.prog.k!=="class")return {ok:false,kind:"compile",error:"Write a class with instance variables, constructors and methods.",line:1};
+    return {ok:true,name:c.prog.name,prog:c.prog,warnings:c.warnings,
+      session:function(fn,o2){o2=o2||{};try{var res=run(c.prog,{maxSteps:o2.maxSteps||100000,driver:fn,random:o2.random,input:o2.input});return {ok:true,value:res};}
+        catch(e){if(e instanceof JErr)return {ok:false,kind:e.kind,error:e.msg,line:e.line};if(e instanceof RetSig||e instanceof BreakSig)return {ok:false,kind:"runtime",error:"unexpected control flow",line:0};return {ok:false,kind:"runtime",error:"Error: "+e.message,line:0};}}};}
+  function execute(src,opts){
+    opts=opts||{};
+    try{var c=compile(src);}catch(e){if(e instanceof JErr)return {ok:false,kind:"compile",error:e.msg,line:e.line,out:""};return {ok:false,kind:"compile",error:"Could not read this code ("+e.message+")",line:0,out:""};}
+    try{var out=run(c.prog,opts);return {ok:true,out:out,warnings:c.warnings,iters:opts._iters,reads:opts._reads};}
+    catch(e){if(e instanceof JErr)return {ok:false,kind:e.kind,error:e.msg,line:e.line,out:e.out||"",warnings:c.warnings,iters:opts._iters||{},reads:opts._reads||0,needInput:/NoSuchElementException/.test(e.msg)};return {ok:false,kind:"runtime",error:"Error: "+e.message,line:0,out:""};}
+  }
+  return {execute:execute,compile:compile,loadClass:loadClass};
+})();
+if(typeof module!=="undefined")module.exports=MiniJava;
+
+/* ===== Unit 3 interactive kit ===== */
+var K=(function(){
+var SK="", st={}, PARTS=[], onChange=[];
+function init(key){SK=key;try{st=JSON.parse(localStorage.getItem(SK)||"{}")||{};}catch(e){st={};}return st;}
+function save(){try{localStorage.setItem(SK,JSON.stringify(st));}catch(e){}refresh();}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+var KW=/\b(public|private|static|void|int|double|boolean|String|char|return|if|else|new|this|final|class|for|while|true|false|null)\b/;
+function hlLine(l){var re=/("(?:[^"\\]|\\.)*")|(\/\/.*$)|\b(public|private|static|void|int|double|boolean|String|char|return|if|else|new|this|final|class|for|while|true|false|null)\b|\b(\d+(?:\.\d+)?)\b/g,o="",last=0,m;
+  while((m=re.exec(l))){o+=esc(l.slice(last,m.index));var c=m[1]?"s":m[2]?"cm":m[3]?"k":"nu";o+='<span class="'+c+'">'+esc(m[0])+'</span>';last=re.lastIndex;}return o+esc(l.slice(last));}
+function code(src){var L=Array.isArray(src)?src:String(src).replace(/\n$/,"").split("\n");return '<pre class="code">'+L.map(function(l,i){return '<span class="ln" data-n="'+(i+1)+'">'+(hlLine(l)||" ")+'</span>';}).join("")+'</pre>';}
+function norm(s){return String(s).replace(/\s+/g," ").trim();}
+function nospace(s){return String(s).replace(/\s+/g,"");}
+/* parts */
+function part(host,cfg){var s=el("section","part");s.id=cfg.id;var h=el("div","phead");h.innerHTML='<div><p class="eyebrow">'+(cfg.eyebrow||"")+'</p><h2>'+cfg.title+'</h2></div>';var sc=el("span","pscore");h.appendChild(sc);s.appendChild(h);if(cfg.lede)s.appendChild(el("p","lede",cfg.lede));host.appendChild(s);
+  var P={id:cfg.id,title:cfg.title,items:[],el:s,badge:sc,max:function(){return P.items.reduce(function(a,b){return a+b.max;},0);},score:function(){return P.items.reduce(function(a,b){return a+b.score();},0);}};PARTS.push(P);return P;}
+function add(P,item){P.items.push(item);}
+function refresh(){var got=0,tot=0;PARTS.forEach(function(P){var g=P.score(),m=P.max();got+=g;tot+=m;P.badge.textContent=g+" / "+m;P.badge.classList.toggle("full",m>0&&g===m);if(P.rv){var miss=P.items.some(function(it){return it.answered&&it.answered()&&it.score()<it.max;});var tg=P.rv.querySelector(".rtag");tg.className="rtag"+(miss?" need":"");tg.textContent=miss?"Review suggested":"Review";if(miss&&!P.rvOpened){P.rv.open=true;P.rvOpened=true;}}});
+  var f=document.getElementById("meterFill");if(f)f.style.width=(tot?100*got/tot:0)+"%";var l=document.getElementById("meterLabel");if(l)l.textContent=got+" / "+tot;onChange.forEach(function(fn){fn(got,tot);});}
+/* multiple choice: first try counts */
+function mc(P,host,cfg){var id=cfg.id;st.mc=st.mc||{};var a=st.mc[id]||(st.mc[id]={});var c=el("div","card");
+  c.innerHTML=(cfg.tag?'<div class="qn">'+cfg.tag+'</div>':'')+'<p class="q">'+cfg.q+'</p>'+(cfg.code?code(cfg.code):"");
+  var og=el("div","opts");var fb=el("div","fb");fb.hidden=true;
+  cfg.options.forEach(function(o,i){var b=el("button","opt",'<span class="l">'+"ABCDE"[i]+'</span>'+(Array.isArray(o)?code(o):'<span>'+o+'</span>'));b.type="button";
+    b.addEventListener("click",function(){if(a.done)return;if(a.first==null)a.first=i;a.tries=(a.tries||[]);if(a.tries.indexOf(i)<0)a.tries.push(i);if(i===cfg.answer)a.done=true;save();paint();});og.appendChild(b);});
+  function paint(){[].forEach.call(og.children,function(b,i){var cls="opt";if(a.tries&&a.tries.indexOf(i)>=0)cls+=i===cfg.answer?" right":" wrong";b.className=cls;b.disabled=!!a.done||(a.tries&&a.tries.indexOf(i)>=0);});
+    c.classList.toggle("good",!!a.done);var last=a.tries&&a.tries[a.tries.length-1];
+    if(a.done){fb.hidden=false;fb.className="fb ok";fb.innerHTML="<b>"+(a.first===cfg.answer?"Correct.":"That's it.")+"</b> "+cfg.explain;}
+    else if(last!=null){fb.hidden=false;fb.className="fb no";fb.innerHTML="<b>Not quite.</b> "+((cfg.why&&cfg.why[last])||"Try again.");}else fb.hidden=true;
+    if(cfg.onAnswer)cfg.onAnswer(a);}
+  c.appendChild(og);c.appendChild(fb);host.appendChild(c);paint();
+  var it={max:cfg.points||1,score:function(){return a.first===cfg.answer?(cfg.points||1):0;},first:function(){return a.first;},answered:function(){return a.first!=null;},id:id,q:cfg.q,answer:cfg.answer};add(P,it);return it;}
+/* sorting / true-false rows: each row one point on first try */
+function sort(P,host,cfg){var id=cfg.id;st.tf=st.tf||{};var a=st.tf[id]||(st.tf[id]={});var c=el("div","card");c.innerHTML=(cfg.tag?'<div class="qn">'+cfg.tag+'</div>':'')+'<p class="q">'+cfg.q+'</p>';var labels=cfg.labels||["true","false"];
+  cfg.items.forEach(function(it,k){var r=el("div","tfrow");r.appendChild(el("div",null,it.code?'<code>'+esc(it.t)+'</code>':it.t));var bs=el("div","bs");var why=el("div","why");why.hidden=true;
+    labels.forEach(function(lb,vi){var b=el("button",null,lb);b.type="button";b.addEventListener("click",function(){if(a["d"+k])return;if(a["f"+k]==null)a["f"+k]=vi;if(vi===it.a)a["d"+k]=1;else a["w"+k]=vi;save();paint();});bs.appendChild(b);});
+    r.appendChild(bs);r.appendChild(why);c.appendChild(r);
+    function paint(){[].forEach.call(bs.children,function(b,vi){b.className=a["d"+k]&&vi===it.a?"right":(a["w"+k]===vi&&!a["d"+k]?"wrong":"");b.disabled=!!a["d"+k];});if(a["d"+k]){why.hidden=false;why.innerHTML=it.w;}else if(a["w"+k]!=null){why.hidden=false;why.innerHTML="Not quite. Try the other one.";}}
+    paint();});
+  host.appendChild(c);var it={max:cfg.items.length,score:function(){return cfg.items.filter(function(x,k){return a["f"+k]===x.a;}).length;},answered:function(){return cfg.items.every(function(x,k){return a["f"+k]!=null;});}};add(P,it);return it;}
+/* fill-in: fields checked by a function; first check counts */
+function fill(P,host,cfg){var id=cfg.id;st.fill=st.fill||{};var a=st.fill[id]||(st.fill[id]={v:{}});var c=el("div","card");c.innerHTML=(cfg.tag?'<div class="qn">'+cfg.tag+'</div>':'')+'<p class="q">'+cfg.q+'</p>'+(cfg.code?code(cfg.code):"");
+  var f=el("div","fields");var ins=cfg.fields.map(function(fd,k){var lab=el("label",null,fd.label);var inp=el(fd.rows?"textarea":"input");if(fd.rows)inp.rows=fd.rows;inp.spellcheck=false;inp.setAttribute("autocomplete","off");inp.setAttribute("autocapitalize","off");inp.value=a.v[k]||"";inp.placeholder=fd.ph||"";
+    inp.addEventListener("input",function(){a.v[k]=inp.value;try{localStorage.setItem(SK,JSON.stringify(st));}catch(e){}});lab.appendChild(inp);f.appendChild(lab);return inp;});
+  c.appendChild(f);var row=el("div","row");var b=el("button","btn","Check");b.type="button";row.appendChild(b);c.appendChild(row);var fb=el("div","fb");fb.hidden=true;c.appendChild(fb);
+  function grade(){return cfg.fields.map(function(fd,k){var v=ins[k].value;return fd.check(v,norm(v),nospace(v));});}
+  function paint(show){var g=grade();ins.forEach(function(inp,k){inp.className=show?(g[k]?"right":"wrong"):"";});var all=g.every(Boolean);c.classList.toggle("good",!!a.done);
+    if(show){fb.hidden=false;if(all){fb.className="fb ok";fb.innerHTML="<b>Correct.</b> "+(cfg.explain||"");}else{fb.className="fb "+((a.tries||0)>=2?"hint":"no");fb.innerHTML=((a.tries||0)>=2&&cfg.hint)?"<b>Hint:</b> "+cfg.hint:"<b>Not yet.</b> Answers with a red border don't match. Check your syntax and try again.";}}}
+  b.addEventListener("click",function(){var g=grade();a.tries=(a.tries||0)+1;if(a.firstPts==null)a.firstPts=g.filter(Boolean).length;if(g.every(Boolean))a.done=true;save();paint(true);});
+  host.appendChild(c);if(a.tries)paint(true);
+  var it={max:cfg.fields.length,score:function(){return a.firstPts||0;},answered:function(){return a.firstPts!=null;},values:function(){return ins.map(function(i){return i.value;});}};add(P,it);return it;}
+/* code editor */
+function editor(val,h,label){var ed=el("div","editor");if(h)ed.style.height=h+"px";var gut=el("div","gutter");var ta=el("textarea");ta.spellcheck=false;ta.setAttribute("autocapitalize","off");ta.setAttribute("autocomplete","off");ta.setAttribute("aria-label",label||"Java code editor");ta.value=val;ed.appendChild(gut);ed.appendChild(ta);
+  var bad=0;function rg(){var n=ta.value.split("\n").length,s="";for(var i=1;i<=n;i++)s+=(i===bad?'<span class="bad">'+i+'</span>':i)+"\n";gut.innerHTML=s;gut.scrollTop=ta.scrollTop;}
+  ta.addEventListener("scroll",function(){gut.scrollTop=ta.scrollTop;});ta.addEventListener("input",function(){bad=0;rg();});
+  ta.addEventListener("keydown",function(e){if(e.key==="Tab"){e.preventDefault();ta.setRangeText("    ",ta.selectionStart,ta.selectionEnd,"end");ta.dispatchEvent(new Event("input"));}
+    else if(e.key==="Enter"&&!(e.ctrlKey||e.metaKey)){var p=ta.selectionStart,bf=ta.value.slice(0,p),ls=bf.lastIndexOf("\n")+1,cur=bf.slice(ls),ind=cur.match(/^\s*/)[0];if(/\{\s*$/.test(cur))ind+="    ";e.preventDefault();ta.setRangeText("\n"+ind,p,ta.selectionEnd,"end");ta.dispatchEvent(new Event("input"));}
+    else if(e.key==="}"){var p2=ta.selectionStart,b2=ta.value.slice(0,p2),l2=b2.lastIndexOf("\n")+1,c2=b2.slice(l2);if(/^\s+$/.test(c2)&&c2.length>=4){e.preventDefault();ta.setRangeText(c2.slice(4)+"}",l2,p2,"end");ta.dispatchEvent(new Event("input"));}}});
+  rg();return {el:ed,ta:ta,mark:function(n){bad=n||0;rg();}};}
+function errText(r){return (r.kind==="compile"?"Compile error":r.kind==="timeout"?"Stopped":"Exception")+(r.line?" (line "+r.line+")":"")+": "+r.error;}
+/* class/program writing task. cfg.run(src) -> {error?, line?, checks:[{name,pass,detail}]} */
+function codeTask(P,host,cfg){var id=cfg.id;st.code=st.code||{};var a=st.code[id]||(st.code[id]={});var c=el("div","card");c.innerHTML=(cfg.tag?'<div class="qn">'+cfg.tag+'</div>':'')+(cfg.q?'<div class="q">'+cfg.q+'</div>':'');
+  var E=editor(a.src!=null?a.src:cfg.starter,cfg.height,cfg.label);c.appendChild(E.el);var tmr;E.ta.addEventListener("input",function(){clearTimeout(tmr);tmr=setTimeout(function(){a.src=E.ta.value;try{localStorage.setItem(SK,JSON.stringify(st));}catch(e){}},300);});
+  var row=el("div","row");var b=el("button","btn",cfg.button||"Run the tests");b.type="button";var rs=el("button","linkbtn","Reset to starter");rs.type="button";row.appendChild(b);row.appendChild(rs);c.appendChild(row);
+  var res=el("div","checks");c.appendChild(res);var extra=el("div");c.appendChild(extra);
+  function show(r){res.innerHTML="";if(r.error){E.mark(r.line);res.appendChild(el("div","chk f",'<span class="i">✗</span><span class="err">'+esc(r.error)+'</span>'));return;}
+    r.checks.forEach(function(k){res.appendChild(el("div","chk "+(k.pass?"p":"f"),'<span class="i">'+(k.pass?"✓":"✗")+'</span><span>'+k.name+(k.detail?'<small>'+esc(k.detail)+'</small>':'')+'</span>'));});}
+  b.addEventListener("click",function(){a.src=E.ta.value;var r;try{r=cfg.run(a.src);}catch(e){r={error:"Tester error: "+e.message};}a.res=r.error?[]:r.checks.map(function(k){return !!k.pass;});a.runs=(a.runs||0)+1;save();show(r);if(cfg.after)cfg.after(r,extra,a);});
+  var armed=false;rs.addEventListener("click",function(){if(!armed){armed=true;rs.textContent="Click again to erase your code";setTimeout(function(){armed=false;rs.textContent="Reset to starter";},4000);return;}E.ta.value=cfg.starter;E.ta.dispatchEvent(new Event("input"));a.src=cfg.starter;a.res=[];save();res.innerHTML="";extra.innerHTML="";});
+  if(cfg.key){var kd=el("details","review");kd.innerHTML='<summary><span class="rtag">Key</span><span>Show a sample solution</span></summary>'+code(cfg.key);c.appendChild(kd);}
+  host.appendChild(c);if(a.src&&a.res&&a.res.length){try{var r0=cfg.run(a.src);show(r0);if(cfg.after)cfg.after(r0,extra,a);}catch(e){}}
+  var it={max:cfg.points,score:function(){var n=(a.res||[]).filter(Boolean).length,t=cfg.nChecks||(a.res||[]).length||1;return Math.round(cfg.points*Math.min(n,t)/t);},src:function(){return a.src||"";},passed:function(){return (a.res||[]).filter(Boolean).length;},answered:function(){return !!a.runs;}};add(P,it);return it;}
+function review(host,title,html,P){var d=el("details","review");if(P)P.rv=d;d.innerHTML='<summary><span class="rtag">Review</span><span>'+title+'</span></summary>'+html;host.appendChild(d);return d;}
+/* helpers for MiniJava class testing */
+function V(t,v){return {t:t,v:v};}function D(v){return V("double",v);}function I(v){return V("int",v);}function S(v){return V("String",v);}
+function near(a,b,tol){return typeof a==="number"&&Math.abs(a-b)<=(tol==null?1e-6:tol);}
+function classTests(src,tests,opts){var L=MiniJava.loadClass(src);if(!L.ok)return {error:errText({kind:L.kind,error:L.error,line:L.line}),line:L.line};
+  if(opts&&opts.name&&L.name!==opts.name)return {error:"The class should be named "+opts.name+" (yours is "+L.name+").",line:1};
+  var checks=tests.map(function(t){var r=L.session(function(rt){rt.resetOut();return t.fn(rt);},{maxSteps:200000});if(!r.ok)return {name:t.name,pass:false,detail:errText(r)};var v=r.value;return {name:t.name,pass:!!(v&&v.pass),detail:v&&!v.pass?v.detail:""};});
+  return {checks:checks,L:L};}
+var TEACHER="meyerjo@delawarecityschools.net";
+function sendCard(host,getSubject,getBody,note){var c=el("div","sendcard");c.innerHTML='<h3>Send it to Ms. Meyer</h3><p>'+(note||'Press a button below, then press <b>Send</b> in the email that opens. It goes to <b>'+TEACHER+'</b>.')+'</p>';
+  var row=el("div","row");var gm=el("a","btn","Email with Gmail");gm.target="_blank";gm.rel="noopener";var mt=el("a","btn ghost","Email with another app");var cp=el("button","btn ghost","Copy my results");cp.type="button";row.appendChild(gm);row.appendChild(mt);row.appendChild(cp);c.appendChild(row);
+  var ta=el("textarea");ta.rows=6;ta.readOnly=true;c.appendChild(ta);var msg=el("p","small");c.appendChild(msg);
+  function upd(){var sub=getSubject(),body=getBody();ta.value=body;gm.href="https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(TEACHER)+"&su="+encodeURIComponent(sub)+"&body="+encodeURIComponent(body.slice(0,6000));mt.href="mailto:"+TEACHER+"?subject="+encodeURIComponent(sub)+"&body="+encodeURIComponent(body.slice(0,1800));}
+  gm.addEventListener("click",upd);mt.addEventListener("click",upd);
+  cp.addEventListener("click",function(){upd();try{navigator.clipboard.writeText(ta.value).then(function(){msg.textContent="Copied. If the email buttons don't work, paste this into an email to "+TEACHER+".";},function(){ta.select();msg.textContent="Press Ctrl+C (or Cmd+C) to copy.";});}catch(e){ta.select();msg.textContent="Press Ctrl+C (or Cmd+C) to copy.";}});
+  host.appendChild(c);upd();return {update:upd};}
+return {TEACHER:TEACHER,sendCard:sendCard,init:init,save:save,st:function(){return st;},esc:esc,el:el,code:code,hlLine:hlLine,norm:norm,nospace:nospace,part:part,add:add,refresh:refresh,onChange:onChange,parts:PARTS,mc:mc,sort:sort,fill:fill,editor:editor,codeTask:codeTask,review:review,errText:errText,V:V,D:D,I:I,S:S,near:near,classTests:classTests};
+})();
+
+(function(){"use strict";
+/* ===== Unit 3 quiz engine: per-student versions, access code, email results ===== */
+var el=K.el,esc=K.esc,code=K.code;
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
+function strHash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+var R={rnd:Math.random,int:function(a,b){return a+Math.floor(R.rnd()*(b-a+1));},pick:function(a){return a[Math.floor(R.rnd()*a.length)];},
+ shuffle:function(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(R.rnd()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;},
+ /* build options: correct first in list given; returns {options, answer} shuffled */
+ opts:function(correct,wrongs,keepOrder){var all=[correct].concat(wrongs);if(keepOrder)return {options:all,answer:0};var idx=R.shuffle(all.map(function(_,i){return i;}));return {options:idx.map(function(i){return all[i];}),answer:idx.indexOf(0)};}};
+function run(src,o){return MiniJava.execute(src,Object.assign({maxSteps:300000},o||{}));}
+async function sha(s){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0");}).join("");}
+function normCode(c){return String(c).toUpperCase().replace(/[^A-Z0-9]/g,"");}
+
+function startQuiz(Q){
+ var st=K.init(Q.key);var main=document.getElementById("main");
+ function hero(extra){var h=el("div","hero");h.innerHTML='<p class="eyebrow">AP CSA · Unit 3 · '+Q.covers+'</p><h1>'+Q.title+'</h1><p class="lede">'+Q.lede+'</p>'+(extra||"");return h;}
+ function render(){main.innerHTML="";if(!st.started)gate();else if(!st.submitted)quiz();else done();}
+ function gate(){var h=hero('<div class="rulesbox"><div><b>'+Q.nMC+' multiple choice</b>1 point each</div><div><b>1 free response</b>'+Q.frqPts+' points, written in Java</div><div><b>Your own version</b>Your questions are similar to your classmates\' but not the same.</div><div><b>One attempt</b>When you submit, your answers lock and you email your results to Ms. Meyer.</div></div>');
+   var c=el("div","card");c.innerHTML='<div class="fields"><label>Your full name<input id="qname" autocomplete="off" placeholder="First and last name"></label><label>Access code (your teacher gives this out on quiz day)<input id="qcode" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.1em"></label></div>';
+   var row=el("div","row");var go=el("button","btn","Start the quiz");go.type="button";row.appendChild(go);c.appendChild(row);var w=el("p","err");c.appendChild(w);h.appendChild(c);main.appendChild(h);
+   var ni=c.querySelector("#qname"),ci=c.querySelector("#qcode");ni.value=st.name||"";
+   go.addEventListener("click",async function(){var n=ni.value.trim();if(n.split(/\s+/).length<2){w.textContent="Type your first and last name.";return;}
+     var hh;try{hh=await sha(Q.salt+normCode(ci.value));}catch(e){w.textContent="This browser can't check the code. Open the quiz in Chrome.";return;}
+     if(hh!==Q.hash){w.textContent="That access code isn't right. Check with your teacher.";ci.select();return;}
+     st.name=n;st.started=Date.now();st.seed=(strHash(n.toLowerCase())^Math.floor(Math.random()*1e9))>>>0;st.ans={};st.frq={};K.save();render();});
+   ci.addEventListener("keydown",function(e){if(e.key==="Enter")go.click();});}
+ function build(){R.rnd=mulberry(st.seed);return Q.make(R);}
+ function quiz(){var items=build();main.appendChild(hero('<p class="small" style="margin-top:10px">'+esc(st.name)+' · version '+st.seed.toString(36).toUpperCase()+'</p>'));
+   var sec=el("section","part");main.appendChild(sec);var n=0;
+   items.forEach(function(q){n++;var c=el("div","card");c.id="q_"+q.id;
+     if(q.kind==="mc"){c.innerHTML='<div class="qn">Question '+n+'</div><div class="q">'+q.prompt+'</div>'+(q.code?code(q.code):"")+(q.after?'<div class="q">'+q.after+'</div>':"");
+       var og=el("div","opts");q.options.forEach(function(o,i){var b=el("button","opt",'<span class="l">'+"ABCD"[i]+'</span>'+(Array.isArray(o)?code(o):'<span>'+o+'</span>'));b.type="button";b.addEventListener("click",function(){st.ans[q.id]=i;K.save();paint();});og.appendChild(b);});
+       function paint(){[].forEach.call(og.children,function(b,i){b.className="opt"+(st.ans[q.id]===i?" sel":"");});}c.appendChild(og);paint();}
+     else{c.innerHTML='<div class="qn">Question '+n+' · Free response · '+Q.frqPts+' points</div><div class="q">'+q.prompt+'</div>';
+       st.frq[q.id]=st.frq[q.id]||{};var A=st.frq[q.id];
+       q.parts.forEach(function(p,k){var d=el("div","frqpart");d.innerHTML='<p class="q"><b>'+p.label+'</b> '+(p.text||"")+'</p>';
+         if(p.type==="line"){var inp=el("input","lineinput");inp.spellcheck=false;inp.autocomplete="off";inp.value=A[p.id]||"";inp.placeholder=p.ph||"";inp.addEventListener("input",function(){A[p.id]=inp.value;try{localStorage.setItem(Q.key,JSON.stringify(st));}catch(e){}});d.appendChild(inp);}
+         else{var E=K.editor(A[p.id]!=null?A[p.id]:p.starter,p.height||420,"Free response editor");d.appendChild(E.el);var t;E.ta.addEventListener("input",function(){clearTimeout(t);t=setTimeout(function(){A[p.id]=E.ta.value;try{localStorage.setItem(Q.key,JSON.stringify(st));}catch(e){}},300);});
+           var row=el("div","row");var cb=el("button","btn ghost","Check that it compiles");cb.type="button";row.appendChild(cb);var cm=el("span","small");row.appendChild(cm);d.appendChild(row);
+           cb.addEventListener("click",function(){A[p.id]=E.ta.value;K.save();var L=MiniJava.loadClass(E.ta.value);if(!L.ok){E.mark(L.line);cm.innerHTML='<span class="err">'+esc(K.errText({kind:L.kind,error:L.error,line:L.line}))+'</span>';}else{E.mark(0);cm.textContent="It compiles. (That doesn't mean it's correct. Re-read the directions.)";}});}
+         c.appendChild(d);});}
+     sec.appendChild(c);});
+   var sb=el("div","card");sb.innerHTML='<p class="q"><b>Ready to submit?</b> You can\'t change your answers after this.</p>';var un=el("p","err");sb.appendChild(un);var row=el("div","row");var go=el("button","btn","Submit my quiz");go.type="button";row.appendChild(go);sb.appendChild(row);sec.appendChild(sb);
+   var armed=false;go.addEventListener("click",function(){var miss=items.filter(function(q){return q.kind==="mc"&&st.ans[q.id]==null;}).length;
+     if(!armed){armed=true;go.textContent="Click again to submit";un.textContent=miss?("You have "+miss+" unanswered multiple-choice question"+(miss>1?"s":"")+"."):"";setTimeout(function(){armed=false;go.textContent="Submit my quiz";},5000);return;}
+     grade(items);st.submitted=Date.now();K.save();render();window.scrollTo(0,0);});}
+ function grade(items){var g={mc:[],frq:[]};items.forEach(function(q){if(q.kind==="mc")g.mc.push({id:q.id,ok:st.ans[q.id]===q.answer});else{var A=st.frq[q.id]||{};g.frq=q.grade(A);}});st.grade=g;}
+ function totals(){var g=st.grade;var mc=g.mc.filter(function(x){return x.ok;}).length;var fr=g.frq.reduce(function(a,b){return a+b.pts;},0);return {mc:mc,fr:fr,tot:mc+fr,max:Q.nMC+Q.frqPts};}
+ function summaryText(){var items=build();var t=totals();var L=["AP CSA Unit 3 "+Q.title,"Name: "+st.name,"Version: "+st.seed.toString(36).toUpperCase(),"Submitted: "+new Date(st.submitted).toLocaleString(),"Score (auto-graded): "+t.tot+" / "+t.max+"  (multiple choice "+t.mc+"/"+Q.nMC+", free response "+t.fr+"/"+Q.frqPts+")",""];
+   var n=0;items.forEach(function(q){n++;if(q.kind==="mc"){var a=st.ans[q.id];L.push(n+". "+(a===q.answer?"correct":"WRONG")+"  chose "+(a==null?"(blank)":"ABCD"[a])+", key "+"ABCD"[q.answer]+"  ["+q.lo+"] "+q.short);}});
+   L.push("","Free response ("+Q.frqLO+"):");st.grade.frq.forEach(function(r){L.push("  "+r.pts+"/"+r.max+"  "+r.name+(r.note?"  ("+r.note+")":""));});
+   var fq=items.filter(function(q){return q.kind!=="mc";})[0];var A=st.frq[fq.id]||{};L.push("","Question prompt: "+fq.plain);fq.parts.forEach(function(p){L.push("","----- "+p.label+" -----",(A[p.id]||"(blank)"));});return L.join("\n");}
+ function done(){var t=totals();var h=hero();main.appendChild(h);var R0=el("section","results");R0.innerHTML='<p class="eyebrow" style="color:#9fb4ff">Submitted</p><h2>'+esc(st.name)+'</h2><div class="big">'+t.tot+' / '+t.max+'</div><p>Multiple choice: '+t.mc+' / '+Q.nMC+' · Free response (auto-checked): '+t.fr+' / '+Q.frqPts+'</p><p class="small" style="color:#c9d2ea">Ms. Meyer reviews your free-response code, so your final score may change. <b>You\'re not done until you send your results.</b></p>';main.appendChild(R0);
+   K.sendCard(R0,function(){return "Unit 3 "+Q.title+" - "+st.name;},summaryText,'Press <b>Email with Gmail</b> (use your school account), then press <b>Send</b>. If that doesn\'t work, try the other button, or copy your results and email them to <b>'+K.TEACHER+'</b>.');}
+ render();
+}
+
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function umlBox(name,attrs,meths){return '<div class="uml"><div>'+name+'</div><div>'+(attrs.join("\n")||" ")+'</div><div>'+meths.join("\n")+'</div></div>';}
+function combos(){return ["I only","II only","III only","I and II only","I and III only","II and III only","I, II, and III"];}
+function comboName(set){var r=["I","II","III"].filter(function(_,i){return set[i];});if(!r.length)return null;if(r.length===1)return r[0]+" only";if(r.length===2)return r[0]+" and "+r[1]+" only";return "I, II, and III";}
+function comboOpts(R,correct){var pool=combos().filter(function(c){return c!==correct;});return R.opts(correct,R.shuffle(pool).slice(0,3));}
+function combos4(){var r=[];for(var m=1;m<16;m++){var s=[0,1,2,3].filter(function(i){return m&(1<<i);}).map(function(i){return ["I","II","III","IV"][i];});r.push(s.length===1?s[0]+" only":s.length===4?"I, II, III, and IV":s.slice(0,-1).join(", ")+(s.length>2?",":"")+" and "+s[s.length-1]+" only");}return r;}
+
+var QUIZ1={key:"csa-u3-quiz1-v1",title:"Quiz 1",covers:"Lessons 1–4",salt:"csa-u3-q1-",hash:"beab0bfee4969e9e048112af6eb8c00a3b21611bd5519e30623fe0450a32518e",nMC:8,frqPts:7,frqLO:"3.4.A, 3.5.A",
+ lede:"Impacts of program design, UML, constructors, accessors and mutators, and writing methods. Read every question carefully. Unless a question says otherwise, all code compiles and runs as written.",
+ make:function(R){var Q=[];
+  /* 1: UML */
+  (function(){var E=R.pick([{c:"Student",a:["name","String"],b:["gpa","double"],what:"a student's name and GPA",chg:"the GPA"},{c:"Car",a:["model","String"],b:["mileage","int"],what:"a car's model and mileage",chg:"the mileage"},{c:"Pet",a:["name","String"],b:["weight","double"],what:"a pet's name and weight",chg:"the weight"},{c:"Account",a:["owner","String"],b:["balance","double"],what:"an account's owner and balance",chg:"the balance"},{c:"Song",a:["title","String"],b:["plays","int"],what:"a song's title and number of plays",chg:"the number of plays"}]);
+   var A=E.a,B=E.b,ga="get"+cap(A[0]),gb="get"+cap(B[0]),sb="set"+cap(B[0]),v=B[0].charAt(0);
+   var good=umlBox(E.c,["- "+A[0]+": "+A[1],"- "+B[0]+": "+B[1]],["+ "+ga+"(): "+A[1],"+ "+gb+"(): "+B[1],"+ "+sb+"("+v+": "+B[1]+"): void"]);
+   var w1=umlBox(E.c,["+ "+A[0]+": "+A[1],"+ "+B[0]+": "+B[1]],["+ "+ga+"(): "+A[1],"+ "+gb+"(): "+B[1]]);
+   var w2=umlBox(E.c,["- "+A[0]+": "+A[1],"- "+B[0]+": "+B[1]],["+ "+ga+"(): "+A[1],"+ "+gb+"("+v+": "+B[1]+"): void","+ "+sb+"(): "+B[1]]);
+   var w3=umlBox(E.c,[],["+ "+ga+"(): "+A[1],"+ "+gb+"(): "+B[1],"+ "+sb+"("+v+": "+B[1]+"): void"]);
+   var o=R.opts(good,[w1,w2,w3]);Q.push({id:"q1",kind:"mc",lo:"3.1.A",short:"UML for "+E.c,prompt:"Which UML diagram best represents a class that stores "+E.what+", keeps that data private, and allows "+E.chg+" to be changed after the object is created?",options:o.options,answer:o.answer});})();
+  /* 2: constructor header error */
+  (function(){var E=R.pick([{c:"Baby",f:[["name","String"],["age","int"],["weight","double"]],v:['"Little One"',"0","5.5"]},{c:"Plant",f:[["species","String"],["height","int"],["water","double"]],v:['"Fern"',"12","0.5"]},{c:"Player",f:[["name","String"],["jersey","int"],["average","double"]],v:['"Rookie"',"0","0.0"]},{c:"Phone",f:[["model","String"],["storage","int"],["price","double"]],v:['"Basic"',"64","199.99"]}]);
+   var P=["n","a","w"];var cls=["public class "+E.c,"{"].concat(E.f.map(function(f){return "    private "+f[1]+" "+f[0]+";";})).concat(["","    public "+E.c+"()","    {"]).concat(E.f.map(function(f,i){return "        "+f[0]+" = "+E.v[i]+";";})).concat(["    }","","    public "+E.c+"("+E.f.map(function(f,i){return f[1]+" "+P[i];}).join(", ")+")","    {"]).concat(E.f.map(function(f,i){return "        "+f[0]+" = "+P[i]+";";})).concat(["    }","}"]);
+   var t=E.f.map(function(f){return f[1];});
+   var good="<code>public "+E.c+"("+t[0]+" x, "+t[1]+" y, "+t[2]+" z)</code>";
+   var o=R.opts(good,["<code>public "+E.c+"("+t[1]+" x, "+t[0]+" y, "+t[2]+" z)</code>","<code>public "+E.c+"("+t[1]+" x, "+t[2]+" y)</code>","<code>public "+E.c+"("+t[0]+" x, "+t[1]+" y)</code>"]);
+   Q.push({id:"q2",kind:"mc",lo:"3.4.A",short:"duplicate constructor signature",prompt:"Consider the following class.",code:cls,after:"Which of the following constructor headers, if added to the "+E.c+" class, would cause a compile-time error?",options:o.options,answer:o.answer});})();
+  /* 3 & 4: accessors / mutators */
+  (function(){var E=R.pick([{c:"Movie",f:[["title","String"],["year","int"],["rating","double"]]},{c:"Recipe",f:[["dish","String"],["servings","int"],["cost","double"]]},{c:"Hiker",f:[["trail","String"],["miles","int"],["pace","double"]]}]);
+   var cls=["public class "+E.c,"{"].concat(E.f.map(function(f){return "    private "+f[1]+" "+f[0]+";";})).concat(["","    /* constructors not shown */","}"]);
+   function acc(kind){return E.f.reduce(function(a,f){var g="get"+cap(f[0]);var l;
+     if(kind==="good")l=["public "+f[1]+" "+g+"()","{","    return "+f[0]+";","}"];
+     if(kind==="void")l=["public void "+g+"()","{","    return "+f[0]+";","}"];
+     if(kind==="param")l=["public "+f[1]+" "+g+"("+f[1]+" "+f[0]+")","{","    return "+f[0]+";","}"];
+     if(kind==="private")l=["private "+f[1]+" "+g+"()","{","    return "+f[0]+";","}"];return a.concat(l);},[]);}
+   var o=R.opts(acc("good"),[acc("void"),acc("param"),acc("private")]);
+   Q.push({id:"q3",kind:"mc",lo:"3.5.A",short:"accessor methods",prompt:"Consider the following class.",code:cls,after:"Which of the following is the best set of accessor methods for other classes to use?",options:o.options,answer:o.answer});
+   function mut(kind){return E.f.reduce(function(a,f){var s="set"+cap(f[0]),p=f[0].charAt(0);var l;
+     if(kind==="good")l=["public void "+s+"("+f[1]+" "+p+")","{","    "+f[0]+" = "+p+";","}"];
+     if(kind==="ret")l=["public "+f[1]+" "+s+"("+f[1]+" "+p+")","{","    return "+p+";","}"];
+     if(kind==="noparam")l=["public void "+s+"()","{","    "+f[0]+" = "+f[0]+";","}"];
+     if(kind==="back")l=["public void "+s+"("+f[1]+" "+p+")","{","    "+p+" = "+f[0]+";","}"];return a.concat(l);},[]);}
+   var o2=R.opts(mut("good"),[mut("ret"),mut("noparam"),mut("back")]);
+   Q.push({id:"q4",kind:"mc",lo:"3.5.A",short:"mutator methods",prompt:"Using the same "+E.c+" class, which of the following is the best set of mutator methods, so that other classes can change each instance variable?",options:o2.options,answer:o2.answer});})();
+  /* 5: private access I-IV */
+  (function(){var E=R.pick([{c:"BookInfo",a:"title",b:"author",va:'"Way of Kings"',vb:'"Sanderson"'},{c:"Album",a:"title",b:"artist",va:'"Midnights"',vb:'"Swift"'},{c:"Game",a:"name",b:"studio",va:'"Tetris"',vb:'"Nintendo"'}]);
+   var setPriv=R.rnd()<0.6,bPub=R.rnd()<0.6;var G="get"+cap(E.a),S="set"+cap(E.a);
+   var cls=["public class "+E.c,"{","    private String "+E.a+";","    "+(bPub?"public":"private")+" String "+E.b+";","","    public "+E.c+"()","    {",'        '+E.a+' = "unknown";','        '+E.b+' = "unknown";',"    }","","    public String "+G+"()","    {","        return "+E.a+";","    }","","    "+(setPriv?"private":"public")+" void "+S+"(String t)","    {","        "+E.a+" = t;","    }","}"];
+   var pool=[{s:"x."+E.a+" = "+E.va+";",err:true},{s:"x."+S+"() = "+E.vb+";",err:true},{s:"System.out.println(x."+G+"());",err:false},{s:"x."+S+"("+E.va+");",err:setPriv},{s:"System.out.println(x."+E.b+");",err:!bPub}];
+   var pick=R.shuffle(pool).slice(0,4);if(!pick.some(function(p){return p.err;}))pick[0]=pool[0];
+   var names=combos4();var set=pick.map(function(p){return p.err;});var correct=names.filter(function(n){var parts=n.replace(" only","").replace(/,? and /g,",").split(",").map(function(s){return s.trim();});return ["I","II","III","IV"].every(function(r,i){return (parts.indexOf(r)>=0)===set[i];});})[0];
+   var wr=R.shuffle(names.filter(function(n){return n!==correct;})).slice(0,3);var o=R.opts(correct,wr);
+   Q.push({id:"q5",kind:"mc",lo:"3.3.A",short:"private vs. public access",prompt:"Consider the following class.",code:cls,after:"A class other than "+E.c+" contains <code>"+E.c+" x = new "+E.c+"();</code> Which of the following statements, if added after that line, would cause a compile-time error?<br>"+pick.map(function(p,i){return ["I","II","III","IV"][i]+". <code>"+K.esc(p.s)+"</code>";}).join("<br>"),options:o.options,answer:o.answer});})();
+  /* 6: unintended harmful effect */
+  (function(){var S=R.pick([
+    {s:"A new mobile app makes city bus routes easier to use. Its goal is to get more people riding the bus.",h:"Crowds waiting at the most popular stops now block sidewalks and slow down traffic.",o:["Riders can plan trips and avoid long waits.","The number of people riding the bus increased by 30%.","Users can track buses in real time."]},
+    {s:"A school launches an app that sends families instant grade updates, so they can stay involved.",h:"Some students report feeling anxious, checking the app dozens of times a day after every assignment.",o:["Parents can see missing assignments right away.","Teachers spend less time answering grade emails.","Families can view grades on their phones."]},
+    {s:"A music service recommends new songs based on what each user already listens to, to help people discover music.",h:"Small local artists rarely get recommended, so they lose listeners to already-popular artists.",o:["Users find songs similar to their favorites.","Listeners spend more time using the service.","Users can make playlists from recommendations."]},
+    {s:"A fitness app awards badges for daily step goals to encourage people to be more active.",h:"Some users push through injuries to keep their streaks going.",o:["Users walk more often.","Friends can cheer each other on in the app.","The app shows a weekly step chart."]}]);
+   var o=R.opts(S.h,S.o);Q.push({id:"q6",kind:"mc",lo:"3.2.A",short:"unintended harmful effect",prompt:S.s+" Which of the following is an example of an <b>unintended harmful</b> effect?",options:o.options,answer:o.answer});})();
+  /* 7: why won't it compile */
+  (function(){var V=R.pick([
+    {code:["public class Pet","{","    private String type;","    private int age;","","    public Pet(String t, int a)","    {","        type = t;","        age = a;","    }","","    public boolean isPuppy()","    {","        if(age < 2)","            return true;","    }","}"],k:0},
+    {code:["public class Pet","{","    private String type;","    private int age;","","    public Pet(String t, int a)","    {","        type = t;","        age = a;","    }","","    public int getAge()","    {","        return a;","    }","}"],k:1},
+    {code:["public class Pet","{","    private String type;","    private int age;","","    public Pet(String t, int a)","    {","        type = t;","        age = a;","    }","","    public void setAge(int newAge)","    {","        age = newAge;","        return age;","    }","}"],k:2}]);
+   var E=["The method is missing a return statement when the condition is false.","The method uses a variable that only exists inside the constructor.","A void method cannot return a value.","The constructor is missing a return type.","The instance variables are private, so the constructor can't assign them.","The method should be declared static."];
+   var o=R.opts(E[V.k],R.shuffle(E.filter(function(_,i){return i!==V.k;})).slice(0,3));
+   Q.push({id:"q7",kind:"mc",lo:"3.5.A",short:"compile error in a method",prompt:"Consider the following class.",code:V.code,after:"Which of the following best explains why this class does <b>not</b> compile?",options:o.options,answer:o.answer});})();
+  /* 8: segments I-III, checked by running them */
+  (function(){var C=R.pick([{c:"ParkingLot",cur:"parkedCars",max:"maxSpots",m:"addCars",n:"newCars"},{c:"Elevator",cur:"riders",max:"capacity",m:"board",n:"people"},{c:"Backpack",cur:"items",max:"limit",m:"pack",n:"count"}]);
+   function seg(t){return t.replace(/CUR/g,C.cur).replace(/MAX/g,C.max).replace(/N\b/g,C.n);}
+   var POOL=[["if(CUR + N > MAX)","{","    return false;","}","else","{","    CUR += N;","    return true;","}"],["if(CUR + N <= MAX)","{","    CUR += N;","    return true;","}","return false;"],["if(CUR + N <= MAX)","{","    CUR += N;","}","return true;"],["if(CUR + N < MAX)","{","    CUR += N;","    return true;","}","return false;"],["CUR += N;","if(CUR > MAX)","{","    return false;","}","return true;"]];
+   var chosen=R.shuffle(POOL).slice(0,3);if(!chosen.some(function(s){return s===POOL[0]||s===POOL[1];}))chosen[R.int(0,2)]=POOL[R.int(0,1)];
+   function works(lines){var src="public class "+C.c+"\n{\n    private int "+C.cur+";\n    private int "+C.max+";\n    public "+C.c+"(int c, int m)\n    {\n        "+C.cur+" = c;\n        "+C.max+" = m;\n    }\n    public int getCur() { return "+C.cur+"; }\n    public boolean "+C.m+"(int "+C.n+")\n    {\n"+lines.map(function(l){return "        "+seg(l);}).join("\n")+"\n    }\n}";
+     var L=MiniJava.loadClass(src);if(!L.ok)return false;var cases=[[5,10,5,true,10],[5,10,6,false,5],[0,10,3,true,3],[9,10,2,false,9]];
+     return cases.every(function(cs){var r=L.session(function(rt){var o=rt.construct([K.I(cs[0]),K.I(cs[1])]);var v=rt.call(o,C.m,[K.I(cs[2])]).v;return v===cs[3]&&rt.call(o,"getCur",[]).v===cs[4];});return r.ok&&r.value;});}
+   var set=chosen.map(works);var correct=comboName(set);var o;if(!correct){o=R.opts("None of them",[ "I only","II only","I and II only"]);}else o=comboOpts(R,correct);
+   var cls=["public class "+C.c,"{","    private int "+C.cur+";","    private int "+C.max+";","","    /* constructor not shown */","","    public boolean "+C.m+"(int "+C.n+")","    {","        /* missing code */","    }","}"];
+   Q.push({id:"q8",kind:"mc",lo:"3.3.A",short:C.m+" segments I-III",prompt:"The "+C.m+" method should add <code>"+C.n+"</code> to <code>"+C.cur+"</code> and return <code>true</code>, but only if the total would not exceed <code>"+C.max+"</code>. If it would exceed it, the method should make no change and return <code>false</code>.",code:cls,
+     after:"Which of the following can replace <code>/* missing code */</code> so the method works as intended?"+chosen.map(function(s,i){return "<br><b>"+["I","II","III"][i]+".</b>"+K.code(s.map(seg));}).join(""),options:o.options,answer:o.answer});})();
+  /* 9: FRQ */
+  (function(){var O=R.pick([{c:"Package",v:"pack"},{c:"Crate",v:"crate"},{c:"Parcel",v:"box"}]);var V1=R.pick([800,1000,1200]),W1=R.pick([10,12,15]),V2=R.pick([400,500,600]),W2=R.pick([5,6,8]),P1=R.pick([25,30]),P2=R.pick([15,18]),P3=R.pick([10,8]);
+   var wt=R.pick([2.5,4.0,7.5]),wd=R.int(4,9),ln=R.int(6,12),dp=R.int(3,8);
+   function money(x){return x.toFixed(2);}
+   var STARTER="public class "+O.c+"\n{\n    private double weight;\n    private int width;\n    private int length;\n    private int depth;\n\n    public "+O.c+"()\n    {\n        weight = 1.0;\n        width = 1;\n        length = 1;\n        depth = 1;\n    }\n\n    public "+O.c+"(double wt, int w, int l, int d)\n    {\n        weight = wt;\n        width = w;\n        length = l;\n        depth = d;\n    }\n\n    public double getWeight() { return weight; }\n    public int getWidth() { return width; }\n    public int getLength() { return length; }\n    public int getDepth() { return depth; }\n\n    // (b) write getVolume() here\n\n\n    // (c) write calculateShippingPrice() here\n\n}\n";
+   var uml=umlBox(O.c,["- weight: double","- width: int","- length: int","- depth: int"],["+ "+O.c+"()","+ "+O.c+"(wt: double, w: int, l: int, d: int)","+ getWeight(): double","+ getWidth(): int","+ getLength(): int","+ getDepth(): int"]);
+   var prompt="The UML diagram below describes a <code>"+O.c+"</code> class. "+uml+"<ol type='a'><li>Write a statement, in a class other than "+O.c+", that creates a "+O.c+" object named <code>"+O.v+"</code> with a weight of "+wt.toFixed(1)+", a width of "+wd+", a length of "+ln+" and a depth of "+dp+".</li><li>Write the instance method <code>getVolume</code>, which returns the volume (length × width × depth) as a <code>double</code>.</li><li>Write the instance method <code>calculateShippingPrice</code>, which takes no parameters and returns the shipping price as a <code>double</code>. It <b>must call</b> <code>getVolume</code>. Pricing rules:<ul><li>If the volume is greater than "+V1+" <b>or</b> the weight is over "+W1+", the price is "+money(P1)+".</li><li>Otherwise, if the volume is greater than "+V2+" <b>or</b> the weight is over "+W2+", the price is "+money(P2)+".</li><li>Otherwise, the price is "+money(P3)+".</li></ul></li></ol><p class='small'>Write (b) and (c) inside the class in the editor. The rest of the class is already written.</p>";
+   function price(v,w){return (v>V1||w>W1)?P1:(v>V2||w>W2)?P2:P3;}
+   function bodyOf(src,name){var i=src.search(new RegExp("\\b"+name+"\\s*\\(\\s*\\)\\s*\\{"));if(i<0)return "";var j=src.indexOf("{",i),d=0,k=j;for(;k<src.length;k++){if(src[k]==="{")d++;else if(src[k]==="}"){d--;if(!d)break;}}return src.slice(j,k);}
+   Q.push({id:"q9",kind:"frq",prompt:prompt,plain:O.c+" class: (a) create "+O.v+" with "+wt+", "+wd+", "+ln+", "+dp+"; (b) getVolume; (c) calculateShippingPrice with thresholds V>"+V1+"||W>"+W1+" -> "+P1+", V>"+V2+"||W>"+W2+" -> "+P2+", else "+P3,
+    parts:[{id:"a",type:"line",label:"(a)",ph:O.c+" "+O.v+" = ..."},{id:"bc",type:"code",label:"(b) and (c)",starter:STARTER,height:560}],
+    grade:function(A){var out=[];var a=(A.a||"").trim();var re=new RegExp("^"+O.c+"\\s+"+O.v+"\\s*=\\s*new\\s+"+O.c+"\\s*\\(\\s*"+(Number.isInteger(wt)?"(?:"+wt+"(?:\\.0+)?)":String(wt).replace(".","\\.")+"0*")+"\\s*,\\s*"+wd+"\\s*,\\s*"+ln+"\\s*,\\s*"+dp+"\\s*\\)\\s*;?$");
+      out.push({name:"(a) creates the object with the given values",pts:re.test(a)?1:0,max:1});
+      var src=A.bc||STARTER;var L=MiniJava.loadClass(src);
+      if(!L.ok){out.push({name:"(b) and (c): code does not compile",pts:0,max:6,note:L.error+(L.line?" line "+L.line:"")});return out;}
+      function mth(n){return L.prog.methods.filter(function(m){return m.name===n&&m.params.length===0&&!m.isStatic;})[0];}
+      var gv=mth("getVolume"),cp=mth("calculateShippingPrice");
+      out.push({name:"(b) correct getVolume header",pts:gv&&gv.type==="double"?1:0,max:1});
+      var vok=false;if(gv){var r=L.session(function(rt){return [[2.0,3,4,5],[1.0,10,10,10]].every(function(c){var o=rt.construct([K.D(c[0]),K.I(c[1]),K.I(c[2]),K.I(c[3])]);return K.near(rt.call(o,"getVolume",[]).v,c[1]*c[2]*c[3]);});});vok=r.ok&&r.value;}
+      out.push({name:"(b) returns the volume",pts:vok?1:0,max:1});
+      out.push({name:"(c) correct calculateShippingPrice header",pts:cp&&cp.type==="double"?1:0,max:1});
+      out.push({name:"(c) calls getVolume",pts:cp&&/\bgetVolume\s*\(\s*\)/.test(bodyOf(src,"calculateShippingPrice"))?1:0,max:1});
+      var cases=[[1.0,V1/10+1,10,1],[W1+1,1,1,1],[1.0,V2/10+1,10,1],[W2+0.5,1,1,1],[1.0,1,1,1],[1.0,V1/10,10,1],[W1,1,1,1],[W2,1,1,1]];var pass=0;
+      if(cp){var r2=L.session(function(rt){return cases.map(function(c){var o=rt.construct([K.D(c[0]),K.I(c[1]),K.I(c[2]),K.I(c[3])]);return K.near(rt.call(o,"calculateShippingPrice",[]).v,price(c[1]*c[2]*c[3],c[0]));});});if(r2.ok)pass=r2.value.filter(Boolean).length;}
+      out.push({name:"(c) returns the right price ("+pass+" of "+cases.length+" test packages)",pts:pass===cases.length?2:pass>=cases.length/2?1:0,max:2});return out;}});})();
+  return Q;}};
+startQuiz(QUIZ1);
+
+})();
+</script>
+</body>
+</html>

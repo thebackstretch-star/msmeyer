@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unit 3: Class Creation | Ms. Meyer</title>
+  <link rel="canonical" href="https://msmeyercs.com/units/csa-unit-3/">
+  <link rel="stylesheet" href="../../style.css?v=5">
+  <style>
+    .unit-part { margin-bottom: 24px; }
+    .unit-part > h2 { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+    .unit-part > h2 small { font-size: 0.95rem; font-weight: 600; color: var(--muted); }
+    .items { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .item {
+      display: flex; flex-direction: column; gap: 4px;
+      padding: 16px 18px; border: 1px solid var(--line); border-left: 6px solid var(--accent);
+      border-radius: var(--radius); background: var(--card); color: var(--ink); text-decoration: none;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .item:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+    .item .kind { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .item strong { font-size: 1.05rem; }
+    .item span.d { color: var(--muted); font-size: 0.93rem; }
+    .item.quiz { border-left-color: #c62828; }
+    .item.practice { border-left-color: #2e7d32; }
+    .item.project { border-left-color: #d9631e; }
+    .item.slides { border-left-color: #6a3d9a; }
+    .item.room { border-left-color: #1565c0; }
+    .extra { font-size: 0.9rem; margin-top: 2px; }
+    .extra a { color: var(--accent); font-weight: 600; }
+    .crumb a { color: var(--accent); font-weight: 600; }
+  </style>
+</head>
+<body class="theme-csa">
+  <header>
+    <div class="header-inner">
+      <h1 class="site-title"><a href="../../index.html">Ms. Meyer</a></h1>
+      <p class="tagline">Computer Science &amp; Math</p>
+      <nav class="tabs">
+        <a href="../../index.html">Home</a>
+        <a href="../../cs-foundations.html">CS Foundations</a>
+        <a href="../../ap-csp.html">AP CSP</a>
+        <a href="../../cs-languages.html">CS Languages</a>
+        <a href="../../ap-csa.html" class="active">AP CSA</a>
+        <a href="../../houk.html">Houk</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <p class="crumb"><a href="../../ap-csa.html">&larr; AP CSA</a></p>
+    <h2>Unit 3: Class Creation</h2>
+    <p class="page-intro">AP Computer Science A &middot; program design, UML, constructors, accessors and mutators, static members, references and this</p>
+
+    <section class="card unit-part">
+      <h2>Start here <small>Pre-assessment and previews</small></h2>
+      <div class="items">
+        <a class="item room" href="escape-room-1-smart-lock-lab.html">
+          <span class="kind">Escape room &middot; Room 1</span>
+          <strong>The Smart-Lock Lab</strong>
+          <span class="d">Five locks that check the Unit 1 and 2 skills Unit 3 builds on.</span>
+        </a>
+        <a class="item room" href="escape-room-2-blueprint-hallway.html">
+          <span class="kind">Escape room &middot; Room 2</span>
+          <strong>The Blueprint Hallway</strong>
+          <span class="d">Read UML diagrams and class code to open each door.</span>
+        </a>
+        <a class="item room" href="escape-room-3-robot-workshop.html">
+          <span class="kind">Escape room &middot; Room 3</span>
+          <strong>The Robot Workshop</strong>
+          <span class="d">Track objects as they're shared, passed and counted.</span>
+        </a>
+        <a class="item slides" href="slides/lesson-previews.html">
+          <span class="kind">Slides</span>
+          <strong>Unit 3 Lesson Previews</strong>
+          <span class="d">One slide of big ideas for each of the 6 lessons.</span>
+        </a>
+        <a class="item slides" href="slides/key-ideas.html">
+          <span class="kind">Slides</span>
+          <strong>Unit 3 Key Ideas</strong>
+          <span class="d">The key ideas of every lesson, in one deck.</span>
+        </a>
+      </div>
+    </section>
+    <section class="card unit-part">
+      <h2>Part 1: Designing classes <small>Lessons 1&ndash;4</small></h2>
+      <div class="items">
+        <a class="item " href="lessons/lesson-1-impacts-of-program-design.html">
+          <span class="kind">Lesson 1</span>
+          <strong>Impacts of Program Design</strong>
+          <span class="d">Reliability, social and ethical impacts, copyright and using AI.</span>
+        </a>
+        <a class="item " href="lessons/lesson-2-program-design.html">
+          <span class="kind">Lesson 2</span>
+          <strong>Program Design</strong>
+          <span class="d">Anatomy of a class, UML diagrams and encapsulation.</span>
+        </a>
+        <a class="item " href="lessons/lesson-3-classes-and-constructors.html">
+          <span class="kind">Lesson 3</span>
+          <strong>Classes and Constructors</strong>
+          <span class="d">Write the SwimEvent class from a spec and trace a meet.</span>
+        </a>
+        <a class="item " href="lessons/lesson-4-accessor-and-mutator-methods.html">
+          <span class="kind">Lesson 4</span>
+          <strong>Accessor and Mutator Methods</strong>
+          <span class="d">Getters, setters and toString().</span>
+        </a>
+        <div class="item practice">
+          <span class="kind">Programming assignment</span>
+          <a href="pa-1-shape-factory.html" style="color:inherit;text-decoration:none"><strong>PA 1: The Shape Factory</strong>
+          <span class="d" style="display:block">Write Triangle, Rectangle and Circle to power three machines.</span></a>
+          <span class="extra"><a href="handouts/PA-1-Creating-Objects.pdf" target="_blank" rel="noopener">Assignment handout (PDF)</a></span>
+        </div>
+        <a class="item practice" href="checkpoint-practice-1.html">
+          <span class="kind">Practice</span>
+          <strong>Checkpoint Practice 1</strong>
+          <span class="d">UML, objects, multiple choice and the Car class, with review boxes.</span>
+        </a>
+        <a class="item quiz" href="quiz-1.html">
+          <span class="kind">Quiz &middot; access code required</span>
+          <strong>Quiz 1: Lessons 1&ndash;4</strong>
+          <span class="d">8 multiple choice + free response.</span>
+        </a>
+      </div>
+    </section>
+    <section class="card unit-part">
+      <h2>Part 2: Static members and references <small>Lessons 5&ndash;6</small></h2>
+      <div class="items">
+        <a class="item " href="lessons/lesson-5-class-variables-and-methods.html">
+          <span class="kind">Lesson 5</span>
+          <strong>Class Variables and Methods</strong>
+          <span class="d">static methods and variables, local variables and returning early.</span>
+        </a>
+        <a class="item " href="lessons/lesson-6-references-scope-and-this.html">
+          <span class="kind">Lesson 6</span>
+          <strong>References, Scope, and this</strong>
+          <span class="d">== vs. equals(), passing objects, this and final.</span>
+        </a>
+        <div class="item practice">
+          <span class="kind">Programming assignment</span>
+          <a href="pa-2-number-magician.html" style="color:inherit;text-decoration:none"><strong>PA 2: The Number Magician</strong>
+          <span class="d" style="display:block">Five static-method tricks and a showtime test program.</span></a>
+          <span class="extra"><a href="handouts/PA-2-Static-Methods.pdf" target="_blank" rel="noopener">Assignment handout (PDF)</a></span>
+        </div>
+        <a class="item practice" href="checkpoint-practice-2.html">
+          <span class="kind">Practice</span>
+          <strong>Checkpoint Practice 2</strong>
+          <span class="d">The Book class, static vs. instance methods, and aliases.</span>
+        </a>
+        <a class="item quiz" href="quiz-2.html">
+          <span class="kind">Quiz &middot; access code required</span>
+          <strong>Quiz 2: Lessons 5&ndash;6</strong>
+          <span class="d">8 multiple choice + free response.</span>
+        </a>
+      </div>
+    </section>
+    <section class="card unit-part">
+      <h2>Unit project</h2>
+      <div class="items">
+        <a class="item project" href="vault-cracker.html">
+          <span class="kind">Coding project &middot; 100 points</span>
+          <strong>Vault Cracker</strong>
+          <span class="d">Instructions, sample runs, hints and the rubric.</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>Ms. Meyer &middot; Computer Science &amp; Math</footer>
+</body>
+</html>

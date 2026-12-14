@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 3 Coding Project: Vault Cracker</title>
+<link rel="canonical" href="https://msmeyercs.com/units/csa-unit-3/vault-cracker.html">
+<link rel="stylesheet" href="../../style.css?v=5">
+<style>
+.doc{max-width:960px}
+.doc h2{margin-top:36px;padding-top:8px;border-top:1px solid var(--line)}
+.doc h3{margin:22px 0 6px}
+.doc table{border-collapse:collapse;width:100%;margin:10px 0 18px;font-size:.95rem;background:var(--card)}
+.doc th,.doc td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.doc th{background:#f3f1ea}
+.doc pre{background:#11161c;color:#d8f3e3;border-radius:10px;padding:14px 16px;overflow:auto;font-size:.88rem;line-height:1.45}
+.doc code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}
+.doc p code,.doc li code,.doc td code{background:#f1efe8;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.jump{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 20px}
+.jump a{font-weight:700;color:var(--accent)}
+.rubric{overflow-x:auto}
+.rubric table{min-width:900px;font-size:.88rem}
+@media (max-width:640px){.doc pre{white-space:pre-wrap;word-break:break-all}.doc td,.doc th{overflow-wrap:anywhere}}
+@media print{header,footer,.jump{display:none}.doc pre{white-space:pre-wrap}}
+</style>
+</head>
+<body class="theme-csa">
+  <header>
+    <div class="header-inner">
+      <h1 class="site-title"><a href="../../index.html">Ms. Meyer</a></h1>
+      <p class="tagline">Computer Science &amp; Math</p>
+      <nav class="tabs">
+        <a href="../../index.html">Home</a>
+        <a href="../../cs-foundations.html">CS Foundations</a>
+        <a href="../../ap-csp.html">AP CSP</a>
+        <a href="../../cs-languages.html">CS Languages</a>
+        <a href="../../ap-csa.html" class="active">AP CSA</a>
+        <a href="../../houk.html">Houk</a>
+      </nav>
+    </div>
+  </header>
+  <main class="doc">
+    <p><a href="index.html">&larr; Unit 3: Class Creation</a></p>
+    <h2 style="border:0;margin-top:0">Unit 3 Coding Project: Vault Cracker</h2>
+    <div class="jump"><a href="#instructions">Instructions</a><a href="#rubric">Rubric (100 points)</a></div>
+    <section class="card" id="instructions"><p>You've been hired to test the security of a bank's new vaults. Each vault is locked with a secret 4-digit code, and you get 8 attempts to crack it. After every attempt the vault's keypad gives you a clue. Use the clues, crack the code, and move on to the next vault.</p>
+<p>This project reinforces Unit 3: designing a class, constructors, accessors, a <code>toString()</code> method, static variables and methods, and <code>final</code> constants.</p>
+<h2>1. Program design (before you code)</h2>
+<p>Answer these in the project Google Doc <strong>before</strong> you start coding. You can come back and change your answers as your program develops.</p>
+<ol>
+<li>What object-creating class will you write? What instance variables will it have, and why does each one need to be an instance variable?</li>
+<li>What will your default constructor do? What will your parameter constructor do, and why is it useful for testing?</li>
+<li>Which accessor methods does your class need? Does it need any mutators? Explain.</li>
+<li>List the "special" methods your object needs and describe how your game will use each one.</li>
+<li>Which variables and methods will be <strong>static</strong>? Explain why each one belongs to the class instead of to one object.</li>
+<li>Draw a UML class diagram for your class. Use <code>-</code> and <code>+</code>, and list every attribute and method with its type.</li>
+</ol>
+<h2>2. The game</h2>
+<h3>Codes</h3>
+<ul>
+<li>Every vault has a secret code of <strong>4 digits with no repeats</strong>, like <code>5038</code> or <code>9271</code>. <code>0</code> can be any digit, including the first one.</li>
+<li>The code is chosen at random when the vault is created.</li>
+</ul>
+<h3>Guessing</h3>
+<ul>
+<li>The player types a 4-digit guess.</li>
+<li>A guess is <strong>valid</strong> only if it has exactly 4 characters, every character is a digit, and no digit repeats. An invalid guess gets a message and <strong>does not use an attempt</strong>.</li>
+<li>If the player types a code they already tried on this vault, tell them so. It <strong>does not use an attempt</strong> either.</li>
+<li>A valid new guess uses one attempt (start with <strong>8</strong>).</li>
+</ul>
+<h3>Clues</h3>
+<p>After each valid guess, give two numbers:</p>
+<ul>
+<li><strong>right spot</strong>: digits that are in the code, in the same position</li>
+<li><strong>wrong spot</strong>: digits that are in the code, but in a different position</li>
+</ul>
+<p>For example, if the code is <code>5038</code> and the guess is <code>5083</code>, the clue is <strong>2 in the right spot, 2 in the wrong spot</strong> (5 and 0 are in place; 8 and 3 are in the code but swapped).</p>
+<p>After every guess, show the attempts left and the full list of guesses so far, each with its clue.</p>
+<h3>Winning, losing and playing again</h3>
+<ul>
+<li>If a guess has all 4 digits in the right spot, the vault is cracked. Print a win message with the number of attempts used.</li>
+<li>If the player runs out of attempts, the vault locks down. Print a loss message and reveal the code.</li>
+<li>After each vault, ask whether to try another. Each new vault is a <strong>new object</strong> with a new random code.</li>
+<li>When the player quits, print how many vaults they cracked out of how many they tried.</li>
+</ul>
+<h2>3. Requirements</h2>
+<p>Write two classes: <strong><code>Vault</code></strong> (the object-creating class) and <strong><code>VaultCracker</code></strong> (with <code>main</code>). Your <code>Vault</code> class must have:</p>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A <code>final</code> constant</td>
+<td><code>MAX_ATTEMPTS</code>, the number of attempts per vault (8)</td>
+</tr>
+<tr>
+<td>A <code>static</code> variable</td>
+<td>counts how many vaults have been cracked, across <strong>all</strong> Vault objects</td>
+</tr>
+<tr>
+<td>Private instance variables</td>
+<td>at least the secret code, the attempts left, and the history of guesses</td>
+</tr>
+<tr>
+<td>Two constructors</td>
+<td>a default constructor that uses a random code, and a parameter constructor <code>Vault(String code)</code> so you can test with a code you choose. The default constructor should call the parameter constructor with <code>this(...)</code>.</td>
+</tr>
+<tr>
+<td>Accessors</td>
+<td>including <code>getAttemptsLeft()</code>, <code>getSecretCode()</code>, and a static <code>getVaultsCracked()</code></td>
+</tr>
+<tr>
+<td><code>checkGuess(String guess)</code></td>
+<td>checks a valid guess, uses one attempt, records it in the history, updates the static count when the vault is cracked, and returns the clue as a String</td>
+</tr>
+<tr>
+<td><code>toString()</code></td>
+<td>returns the attempts left and every guess so far with its clue</td>
+</tr>
+<tr>
+<td>Static helpers</td>
+<td><code>generateCode()</code> returns a random code with no repeated digits; <code>isValidGuess(String guess)</code> returns whether a guess follows the rules</td>
+</tr>
+<tr>
+<td>More special methods</td>
+<td>whatever else your design needs, such as <code>isCracked()</code>, <code>isLockedDown()</code> or <code>alreadyTried(String guess)</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>VaultCracker</code> runs the game with a <code>Scanner</code>, creates a new <code>Vault</code> for each round, and calls your methods. Your <code>main</code> method should be short: the logic belongs in the <code>Vault</code> class and in static methods.</p>
+<h2>Unit 3 skills you'll use</h2>
+<ul>
+<li><strong>Class design</strong> (Lessons 2–3): private instance variables, two constructors, a UML diagram that matches your code</li>
+<li><strong>Accessors and <code>toString()</code></strong> (Lesson 4): other classes see the vault's data only through methods</li>
+<li><strong>Static variables and methods</strong> (Lesson 5): one shared count of cracked vaults; helpers called with <code>Vault.isValidGuess(...)</code></li>
+<li><strong><code>this</code> and <code>final</code></strong> (Lesson 6): <code>this(...)</code> to chain constructors and a <code>final</code> constant</li>
+<li><strong>From Unit 2</strong>: loops over the characters of a String, <code>substring</code> and <code>indexOf</code>, compound conditions</li>
+</ul>
+<h2>Sample runs</h2>
+<p>Your messages can look different, but your game must behave the same way.</p>
+<h3>Sample Run #1: invalid guesses, a repeat, and two cracked vaults</h3>
+<pre><code>Welcome to Vault Cracker!
+Each vault has a secret 4-digit code. No digit appears twice.
+You have 8 attempts to crack each vault.
+
+=== Vault #1 ===
+Enter a 4-digit code: 1234
+1 in the right spot, 0 in the wrong spot
+Attempts left: 7
+  Guess 1: 1234  |  1 in the right spot, 0 in the wrong spot
+Enter a 4-digit code: 5678
+2 in the right spot, 0 in the wrong spot
+Attempts left: 6
+  Guess 1: 1234  |  1 in the right spot, 0 in the wrong spot
+  Guess 2: 5678  |  2 in the right spot, 0 in the wrong spot
+Enter a 4-digit code: 12a4
+Invalid code. Use 4 different digits, like 4071.
+Enter a 4-digit code: 5566
+Invalid code. Use 4 different digits, like 4071.
+Enter a 4-digit code: 5083
+2 in the right spot, 2 in the wrong spot
+Attempts left: 5
+  Guess 1: 1234  |  1 in the right spot, 0 in the wrong spot
+  Guess 2: 5678  |  2 in the right spot, 0 in the wrong spot
+  Guess 3: 5083  |  2 in the right spot, 2 in the wrong spot
+Enter a 4-digit code: 5038
+4 in the right spot, 0 in the wrong spot
+Attempts left: 4
+  Guess 1: 1234  |  1 in the right spot, 0 in the wrong spot
+  Guess 2: 5678  |  2 in the right spot, 0 in the wrong spot
+  Guess 3: 5083  |  2 in the right spot, 2 in the wrong spot
+  Guess 4: 5038  |  4 in the right spot, 0 in the wrong spot
+VAULT CRACKED in 4 attempt(s)!
+Try another vault? (y/n): y
+
+=== Vault #2 ===
+Enter a 4-digit code: 1234
+1 in the right spot, 1 in the wrong spot
+Attempts left: 7
+  Guess 1: 1234  |  1 in the right spot, 1 in the wrong spot
+Enter a 4-digit code: 9876
+2 in the right spot, 0 in the wrong spot
+Attempts left: 6
+  Guess 1: 1234  |  1 in the right spot, 1 in the wrong spot
+  Guess 2: 9876  |  2 in the right spot, 0 in the wrong spot
+Enter a 4-digit code: 9217
+2 in the right spot, 2 in the wrong spot
+Attempts left: 5
+  Guess 1: 1234  |  1 in the right spot, 1 in the wrong spot
+  Guess 2: 9876  |  2 in the right spot, 0 in the wrong spot
+  Guess 3: 9217  |  2 in the right spot, 2 in the wrong spot
+Enter a 4-digit code: 1234
+You already tried 1234. Pick a new code.
+Enter a 4-digit code: 9271
+4 in the right spot, 0 in the wrong spot
+Attempts left: 4
+  Guess 1: 1234  |  1 in the right spot, 1 in the wrong spot
+  Guess 2: 9876  |  2 in the right spot, 0 in the wrong spot
+  Guess 3: 9217  |  2 in the right spot, 2 in the wrong spot
+  Guess 4: 9271  |  4 in the right spot, 0 in the wrong spot
+VAULT CRACKED in 4 attempt(s)!
+Try another vault? (y/n): n
+
+You cracked 2 of 2 vault(s). Thanks for playing!
+</code></pre>
+<h3>Sample Run #2: a vault that locks down</h3>
+<pre><code>Welcome to Vault Cracker!
+Each vault has a secret 4-digit code. No digit appears twice.
+You have 8 attempts to crack each vault.
+
+=== Vault #1 ===
+Enter a 4-digit code: 0123
+0 in the right spot, 2 in the wrong spot
+Attempts left: 7
+  Guess 1: 0123  |  0 in the right spot, 2 in the wrong spot
+Enter a 4-digit code: 4567
+0 in the right spot, 2 in the wrong spot
+Attempts left: 6
+  Guess 1: 0123  |  0 in the right spot, 2 in the wrong spot
+  Guess 2: 4567  |  0 in the right spot, 2 in the wrong spot
+Enter a 4-digit code: 777
+Invalid code. Use 4 different digits, like 4071.
+Enter a 4-digit code: 0198
+0 in the right spot, 1 in the wrong spot
+Attempts left: 5
+  Guess 1: 0123  |  0 in the right spot, 2 in the wrong spot
+  Guess 2: 4567  |  0 in the right spot, 2 in the wrong spot
+  Guess 3: 0198  |  0 in the right spot, 1 in the wrong spot
+Enter a 4-digit code: 4021
+0 in the right spot, 3 in the wrong spot
+Attempts left: 4
+  Guess 1: 0123  |  0 in the right spot, 2 in the wrong spot
+  Guess 2: 4567  |  0 in the right spot, 2 in the wrong spot
+  Guess 3: 0198  |  0 in the right spot, 1 in the wrong spot
+  Guess 4: 4021  |  0 in the right spot, 3 in the wrong spot
+Enter a 4-digit code: 4567
+You already tried 4567. Pick a new code.
+Enter a 4-digit code: 7402
+3 in the right spot, 0 in the wrong spot
+Attempts left: 3
+  Guess 1: 0123  |  0 in the right spot, 2 in the wrong spot
+  Guess 2: 4567  |  0 in the right spot, 2 in the wrong spot
+  Guess 3: 0198  |  0 in the right spot, 1 in the wrong spot
+  Guess 4: 4021  |  0 in the right spot, 3 in the wrong spot
+  Guess 5: 7402  |  3 in the right spot, 0 in the wrong spot
+Enter a 4-digit code: 7413
+3 in the right spot, 0 in the wrong spot
+Attempts left: 2
+  Guess 1: 0123  |  0 in the right spot, 2 in the wrong spot
+  Guess 2: 4567  |  0 in the right spot, 2 in the wrong spot
+  Guess 3: 0198  |  0 in the right spot, 1 in the wrong spot
+  Guess 4: 4021  |  0 in the right spot, 3 in the wrong spot
+  Guess 5: 7402  |  3 in the right spot, 0 in the wrong spot
+  Guess 6: 7413  |  3 in the right spot, 0 in the wrong spot
+Enter a 4-digit code: 7410
+3 in the right spot, 0 in the wrong spot
+Attempts left: 1
+  Guess 1: 0123  |  0 in the right spot, 2 in the wrong spot
+  Guess 2: 4567  |  0 in the right spot, 2 in the wrong spot
+  Guess 3: 0198  |  0 in the right spot, 1 in the wrong spot
+  Guess 4: 4021  |  0 in the right spot, 3 in the wrong spot
+  Guess 5: 7402  |  3 in the right spot, 0 in the wrong spot
+  Guess 6: 7413  |  3 in the right spot, 0 in the wrong spot
+  Guess 7: 7410  |  3 in the right spot, 0 in the wrong spot
+Enter a 4-digit code: 7213
+2 in the right spot, 1 in the wrong spot
+Attempts left: 0
+  Guess 1: 0123  |  0 in the right spot, 2 in the wrong spot
+  Guess 2: 4567  |  0 in the right spot, 2 in the wrong spot
+  Guess 3: 0198  |  0 in the right spot, 1 in the wrong spot
+  Guess 4: 4021  |  0 in the right spot, 3 in the wrong spot
+  Guess 5: 7402  |  3 in the right spot, 0 in the wrong spot
+  Guess 6: 7413  |  3 in the right spot, 0 in the wrong spot
+  Guess 7: 7410  |  3 in the right spot, 0 in the wrong spot
+  Guess 8: 7213  |  2 in the right spot, 1 in the wrong spot
+LOCKDOWN! The code was 7412.
+Try another vault? (y/n): n
+
+You cracked 0 of 1 vault(s). Thanks for playing!
+</code></pre>
+<h2>Steps to get started</h2>
+<ol>
+<li>Answer the Program Design questions and draw your UML diagram.</li>
+<li>Write the <code>Vault</code> class: the constant, the variables and both constructors. Test with <code>new Vault("5038")</code> so you know the code.</li>
+<li>Write <code>isValidGuess</code> and test it with <code>"5038"</code>, <code>"503"</code>, <code>"50a8"</code> and <code>"5538"</code>.</li>
+<li>Write <code>checkGuess</code>. Test it with the examples in the Clues section before you build the game.</li>
+<li>Write <code>toString()</code>, then the game loop in <code>VaultCracker</code>.</li>
+<li>Add <code>generateCode()</code> last, so random codes don't get in the way while you're testing.</li>
+</ol>
+<h2>Hints</h2>
+<ul>
+<li>Compare one digit at a time: <code>guess.substring(i, i + 1)</code> and <code>code.substring(i, i + 1)</code>. If they match, that's a right-spot digit. Otherwise, if <code>code.indexOf(digit) &gt;= 0</code>, it's a wrong-spot digit.</li>
+<li>To build a code with no repeats, keep picking a random digit with <code>(int) (Math.random() * 10)</code> and add it only if the code doesn't already contain it.</li>
+<li>A digit repeats in a guess if <code>guess.indexOf(ch)</code> isn't the same as the position where you found <code>ch</code>.</li>
+<li>Read guesses with <code>input.next()</code> as a String, not <code>nextInt()</code>. Otherwise a code like <code>0398</code> loses its leading zero.</li>
+<li>Keep the history in a String instance variable and add a line with <code>"\n"</code> after each guess.</li>
+</ul>
+<h2>Reflection questions</h2>
+<p>Answer these in the project Google Doc after your program is complete.</p>
+<ol>
+<li>What was the most challenging part of designing or coding your Vault class? How did you solve it?</li>
+<li>Why is the count of cracked vaults static, while the attempts left is an instance variable? What would go wrong if you swapped them?</li>
+<li>How did your parameter constructor help you test? Give a specific example.</li>
+<li>Point to one place where encapsulation (private data plus public methods) protected your game from a bug.</li>
+<li>If you added one more feature, what would it be, and which class would it change?</li>
+</ol>
+<h2>Extra challenges (optional)</h2>
+<ul>
+<li><strong>Difficulty levels</strong>: let the player choose 3, 4 or 5 digits. Store the code length in an instance variable.</li>
+<li><strong>Best score</strong>: a static variable that remembers the fewest attempts anyone needed to crack a vault.</li>
+<li><strong>equals</strong>: write <code>equals(Vault other)</code> that returns true if two vaults have the same code, and use it to make sure two vaults in a row never share a code.</li>
+<li><strong>Hint button</strong>: typing <code>H</code> reveals one digit in its spot but costs 2 attempts.</li>
+</ul>
+<h2>What to turn in</h2>
+<ol>
+<li>Your Program Design answers, UML diagram and Reflection answers in the Google Doc.</li>
+<li>Your <code>Vault.java</code> and <code>VaultCracker.java</code> code (the link to your program in our IDE).</li>
+</ol></section>
+    <section class="card rubric" id="rubric"><h2 style="border:0;margin-top:0">Rubric (100 points)</h2><p>Name: <strong><em>_</em></strong><strong><em>_</em></strong><strong><em>_</em></strong><strong><em>_</em></strong><strong><em>_ Total: </em></strong>____ / 100</p>
+<p>12 criteria, 100 points. Ten-point rows score 10 / 8 / 6 / 4 / 0–2 from Excellent to Incomplete. Five-point rows score 5 / 4 / 3 / 2 / 0–1.</p>
+<table>
+<thead>
+<tr>
+<th>Criteria</th>
+<th>Excellent</th>
+<th>Proficient</th>
+<th>Satisfactory</th>
+<th>Needs Improvement</th>
+<th>Incomplete</th>
+<th>Points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Program Design &amp; UML</strong> (3.1)</td>
+<td>All six design questions are answered thoughtfully, and the UML diagram lists every attribute and method with correct <code>-</code>/<code>+</code> and types, matching the final code.</td>
+<td>Design answers are complete; the UML has one or two small mismatches with the code.</td>
+<td>Design answers are brief, or the UML is missing several members or types.</td>
+<td>Only some design questions are answered; the UML is missing or mostly wrong.</td>
+<td>No program design.</td>
+<td>____ / 10</td>
+</tr>
+<tr>
+<td><strong>Code Organization &amp; Comments</strong></td>
+<td>Code is neatly structured, with consistent indentation and meaningful names. Comments explain each class and method.</td>
+<td>Well structured, with minor formatting or naming issues. Most methods are commented.</td>
+<td>Works, but is somewhat messy or inconsistent. Few comments.</td>
+<td>Disorganized and hard to follow, with almost no comments.</td>
+<td>Little structure; nearly impossible to read.</td>
+<td>____ / 10</td>
+</tr>
+<tr>
+<td><strong>Vault Class: Data &amp; Encapsulation</strong> (3.3, 3.4)</td>
+<td>All instance variables are private, and other classes use the Vault only through its methods. The code, attempts and history are each stored in the object.</td>
+<td>Data is private, but one piece of state is stored outside the class or duplicated in <code>main</code>.</td>
+<td>Some instance variables are public, or <code>main</code> changes the vault's data directly.</td>
+<td>The class stores little of the game's state.</td>
+<td>No object-creating class.</td>
+<td>____ / 10</td>
+</tr>
+<tr>
+<td><strong>Constructors &amp; <code>this</code></strong> (3.4, 3.9)</td>
+<td>The default constructor calls <code>this(...)</code> with a random code, and the parameter constructor sets every instance variable.</td>
+<td>Both constructors work, but <code>this(...)</code> isn't used, or one variable isn't set explicitly.</td>
+<td>Only one constructor works correctly.</td>
+<td>Constructors are attempted but don't initialize the object correctly.</td>
+<td>No constructors.</td>
+<td>____ / 10</td>
+</tr>
+<tr>
+<td><strong>Accessors &amp; <code>toString()</code></strong> (3.5)</td>
+<td>Correct accessors (including a static <code>getVaultsCracked()</code>), and <code>toString()</code> returns the attempts left and every guess with its clue.</td>
+<td>Accessors work; <code>toString()</code> is missing one piece of information.</td>
+<td>Some accessors are missing, or <code>toString()</code> prints instead of returning.</td>
+<td>Accessors or <code>toString()</code> are mostly incorrect.</td>
+<td>Neither is present.</td>
+<td>____ / 5</td>
+</tr>
+<tr>
+<td><strong>Static Members &amp; <code>final</code></strong> (3.7, 3.8)</td>
+<td><code>generateCode()</code> and <code>isValidGuess()</code> are static and used correctly; a static variable counts cracked vaults across all objects; <code>MAX_ATTEMPTS</code> is a <code>final</code> constant.</td>
+<td>One static member or the constant is missing or misused.</td>
+<td>Static methods exist but aren't used, or the count isn't shared across objects.</td>
+<td>Static members are attempted but don't work.</td>
+<td>No static members.</td>
+<td>____ / 10</td>
+</tr>
+<tr>
+<td><strong>Clue Logic: <code>checkGuess</code></strong> (3.5, String algorithms)</td>
+<td>Right-spot and wrong-spot counts are correct for every guess, the attempt is used, and the guess and clue are added to the history.</td>
+<td>Clues are correct, but one side effect (attempt or history) is missing.</td>
+<td>One of the two counts is often wrong.</td>
+<td>Clues are rarely correct.</td>
+<td>No clue logic.</td>
+<td>____ / 10</td>
+</tr>
+<tr>
+<td><strong>Input Validation &amp; Repeats</strong> (3.7, Unit 2)</td>
+<td>Rejects guesses with the wrong length, non-digits or repeated digits, and catches codes already tried, without using an attempt. Random codes never repeat a digit.</td>
+<td>One kind of bad input or a repeated guess gets through, or uses an attempt.</td>
+<td>Only the length is checked.</td>
+<td>Validation is attempted but mostly incorrect.</td>
+<td>No validation.</td>
+<td>____ / 10</td>
+</tr>
+<tr>
+<td><strong>Game Loop, Win &amp; Loss</strong></td>
+<td>Each round ends correctly on a crack or a lockdown, with the right messages and the code revealed on a loss. Play-again creates a new Vault, and the final summary is correct.</td>
+<td>Works, with one minor issue (an off-by-one in attempts, or a summary that's slightly off).</td>
+<td>Rounds run, but play-again or the final summary doesn't work.</td>
+<td>The game often ends at the wrong time.</td>
+<td>No game loop.</td>
+<td>____ / 10</td>
+</tr>
+<tr>
+<td><strong>Game Flow &amp; Testing</strong></td>
+<td>The game runs start to finish with clear prompts and feedback and no errors. It behaves like the sample runs.</td>
+<td>Runs with one minor issue.</td>
+<td>Runs, but with several minor issues or one error that disrupts play.</td>
+<td>Runs only partway.</td>
+<td>Does not run.</td>
+<td>____ / 5</td>
+</tr>
+<tr>
+<td><strong>Creativity &amp; Problem-Solving</strong></td>
+<td>Adds at least one working feature beyond the requirements (an extra challenge or your own idea) or notably efficient code.</td>
+<td>Includes a small enhancement.</td>
+<td>Meets the requirements, but not with the most efficient solutions.</td>
+<td>Meets the minimum requirements with little problem-solving effort.</td>
+<td>Does not meet the minimum requirements.</td>
+<td>____ / 5</td>
+</tr>
+<tr>
+<td><strong>Reflection Questions</strong></td>
+<td>Answers all 5 questions in depth, with specific examples from the student's own code.</td>
+<td>Answers all 5 with mostly complete responses that lack some depth.</td>
+<td>Answers all 5, but responses are short or missing key details.</td>
+<td>Answers only some questions, or responses are unclear.</td>
+<td>Reflection is missing or incomplete.</td>
+<td>____ / 5</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><strong>____ / 100</strong></td>
+</tr>
+</tbody>
+</table></section>
+  </main>
+  <footer>Ms. Meyer &middot; Computer Science &amp; Math</footer>
+</body>
+</html>
