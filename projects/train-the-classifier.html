@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Train the Classifier</title>
+<link rel="canonical" href="https://msmeyercs.com/projects/train-the-classifier.html">
+<meta name="claude:search" content="An interactive classroom activity where students sort 20 emoji fruits and vegetables into crates to train a simple nearest-neighbor classifier, then test it on 10 new items. The model only sees color, shape and size, so a skewed training set makes it fail, and students add more varied data and retrain. It ends with a three-part written reflection on training-data bias, with a copy button. Styled like a produce market with a chalkboard header.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, hands-on, a classroom lab students can run alone.
+   IDEA: a produce market's sorting table: loose produce, two wooden crates, a chalkboard sign.
+   PICTURE: the sorting table itself, large, at the top of each step.
+   COLOUR and TYPE: chalkboard green band, tomato-red fruit crate, leaf-green veg crate, citrus accent; Fredoka + Nunito.
+   LAYOUT: chalkboard header with step tabs, one step shown at a time, single column up to 1100px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1f19);--ink:light-dark(#14271f,#eef5ef);--mut:light-dark(#4d6157,#a9bdb2);
+--card:light-dark(#f3f7f2,#18302a);--line:light-dark(#d6e2d8,#2c4a3d);
+--board:#17332a;--chalk:#f4f1e6;--cit:#ffc93c;
+--fr:#d9482f;--frs:light-dark(#fdebe6,#3a1d17);--vg:#2f8a45;--vgs:light-dark(#e5f4e8,#16331f);
+--btn:light-dark(#17332a,#ffc93c);--btnk:light-dark(#f4f1e6,#17332a);
+--ok:light-dark(#237a3b,#6fd68a);--bad:light-dark(#c0362a,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(24px,3.2vw,32px)}h3{font-size:19px}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:var(--board);color:var(--chalk);padding:clamp(22px,3.5vw,40px) max(5vw,16px) 0}
+header p{margin:8px 0 18px;max-width:62ch;color:#cfdcd3}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button{font:600 16px Fredoka,sans-serif;background:transparent;color:#cfdcd3;border:0;border-bottom:4px solid transparent;padding:10px 14px;min-height:44px;cursor:pointer}
+nav button[aria-current=true]{color:var(--chalk);border-color:var(--cit)}
+nav button:disabled{opacity:.4;cursor:not-allowed}
+nav b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#2c4f42;margin-right:6px;font-size:14px}
+nav button[aria-current=true] b{background:var(--cit);color:var(--board)}
+main{padding:clamp(22px,3.5vw,44px) max(5vw,16px) 56px}
+section[hidden]{display:none}
+.lead{color:var(--mut);max-width:70ch;margin:8px 0 20px}
+button,.btn{font:800 16px Nunito,sans-serif;min-height:44px;border-radius:12px;cursor:pointer}
+.btn{background:var(--btn);color:var(--btnk);border:0;padding:10px 20px}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--cit);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+.tray{background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:10px;min-height:120px}
+.tray:empty::after{content:"All sorted! Press Train the model.";color:var(--mut);font-weight:800;padding:30px;grid-column:1/-1;text-align:center}
+.card{background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:10px 6px;text-align:center;display:grid;gap:2px;justify-items:center}
+.card[aria-pressed=true]{border-color:var(--cit);box-shadow:0 0 0 3px var(--cit);transform:translateY(-2px)}
+.em{font-size:44px;line-height:1.1}
+.nm{font-weight:800;font-size:15px}
+.ft{font-size:13px;color:var(--mut);font-weight:600}
+.crates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.crate{border-radius:18px;padding:14px;border:3px solid;min-height:170px}
+.crate.F{background:var(--frs);border-color:var(--fr)}.crate.V{background:var(--vgs);border-color:var(--vg)}
+.drop{width:100%;color:#fff;border:0;padding:10px;font:600 20px Fredoka,sans-serif}
+.F .drop{background:var(--fr)}.V .drop{background:var(--vg)}
+.drop:disabled{opacity:.65;cursor:default}
+.crate.over{outline:4px solid var(--cit)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 6px;font-weight:700;font-size:14px;min-height:36px;display:inline-flex;align-items:center;gap:4px}
+.chip span{font-size:22px}
+.hint{font-size:14px;color:var(--mut);margin:10px 0 0}
+.bar{height:10px;background:var(--card);border-radius:99px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:0;background:var(--cit);transition:width 1.2s ease}
+.learn{margin-top:22px;background:var(--card);border-radius:18px;padding:18px}
+.lrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 7em;gap:10px;align-items:center;margin-top:8px;font-weight:700;font-size:15px}
+.stack2{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--line)}
+.stack2 i{display:block;height:100%}.stack2 .f{background:var(--fr)}.stack2 .v{background:var(--vg)}
+.lrow small{color:var(--mut);font-size:13px;text-align:right}
+.belt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:start}
+.item{background:var(--card);border-radius:18px;padding:22px;text-align:center}
+.item .em{font-size:96px}
+.pred{border-radius:18px;padding:20px;border:2px solid var(--line);min-height:250px}
+.verdict{font:600 28px Fredoka,sans-serif;margin:6px 0}
+.tagF{color:var(--fr)}.tagV{color:var(--vg)}
+.nb{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.nb>span{font-size:30px;flex:none}
+.ok{color:var(--ok);font-weight:800}.bad{color:var(--bad);font-weight:800}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dots i.y{background:var(--ok)}.dots i.n{background:var(--bad)}.dots i.c{outline:3px solid var(--cit)}
+.score{display:flex;flex-wrap:wrap;gap:16px;align-items:stretch;margin:16px 0}
+.big{background:var(--board);color:var(--chalk);border-radius:18px;padding:18px 24px;min-width:200px}
+.big strong{display:block;font:600 clamp(44px,8vw,64px)/1 Fredoka,sans-serif;color:var(--cit)}
+.insight{flex:1 1 300px;background:var(--card);border-left:6px solid var(--cit);border-radius:12px;padding:16px 18px}
+table{border-collapse:collapse;width:100%;margin-top:10px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut)}
+td .e{font-size:26px;margin-right:6px;vertical-align:middle}
+.q{margin-top:22px}
+.q label{font-weight:800;display:block}
+.q .sub{font-size:14px;color:var(--mut);margin:2px 0 8px}
+textarea,input[type=text]{width:100%;font:16px/1.5 Nunito,sans-serif;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+.cnt{font-size:13px;color:var(--mut);margin-top:4px}
+details{margin-top:36px;background:var(--card);border-radius:14px;padding:12px 16px}
+summary{font-weight:800;cursor:pointer;min-height:32px}
+details li{margin:4px 0}
+.note{font-size:13px;color:var(--mut)}
+.ref{margin:0 0 16px;background:var(--card);border-radius:14px;padding:10px 14px}
+.rg{display:grid;grid-template-columns:5.5em minmax(0,1fr) minmax(0,1fr);gap:4px 12px;margin-top:8px;font-size:14px;align-items:center}
+.rg>b{font-size:13px;color:var(--mut)}.rg>.h{border-bottom:2px solid var(--line);padding-bottom:4px}
+.rg .F,.rg .V{border-radius:8px;padding:2px 6px;min-height:34px;font-size:22px;line-height:30px;letter-spacing:2px}
+.rg .F{background:var(--frs)}.rg .V{background:var(--vgs)}
+.rg .n{font-size:12px;color:var(--mut);letter-spacing:0;margin-left:4px}
+@media(max-width:700px){.belt{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.crates{grid-template-columns:minmax(0,1fr)}.tray{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}.em{font-size:36px}.lrow{grid-template-columns:6em minmax(0,1fr)}.lrow small{grid-column:2;text-align:left}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0 3px 8.5em;text-indent:-8.5em}.stack td::before{content:attr(data-l);display:inline-block;width:8.5em;text-indent:0;color:var(--mut);font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+details .tn-lock{margin-top:12px}
+details .tn-lock form{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+details .tn-lock input{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;width:12em}
+details .tn-lock .tn-msg{margin-top:8px!important;color:var(--mut);font-size:.92em;margin:0}
+details .tn-lock .tn-msg.bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Train the Classifier</h1>
+  <p>You are the teacher and the computer is the student. Sort produce into crates to train an AI model, test it on food it has never seen, then explain where it went wrong.</p>
+  <nav id="nav" aria-label="Steps">
+    <button data-s="train"><b>1</b>Train</button>
+    <button data-s="test"><b>2</b>Test</button>
+    <button data-s="results"><b>3</b>Results</button>
+    <button data-s="reflect"><b>4</b>Reflect</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+<section id="train">
+  <h2 id="trainTitle">Step 1: Sort the training data</h2>
+  <p class="lead" id="trainLead">Pick an item, then press the crate it belongs in. You can also drag items, or press F for fruit and V for vegetable. To move an item back, press it in its crate. <strong>The model can only see each item's color, shape and size</strong>, so the labels you give it are all it has to learn from.</p>
+  <div class="tray" id="tray" aria-label="Unsorted items"></div>
+  <div class="crates">
+    <div class="crate F" data-l="F"><button class="drop" data-l="F">Fruit crate</button><div class="chips" id="cF"></div></div>
+    <div class="crate V" data-l="V"><button class="drop" data-l="V">Vegetable crate</button><div class="chips" id="cV"></div></div>
+  </div>
+  <div class="row"><button class="btn" id="trainBtn" disabled>Train the model</button><span id="sortCount" class="hint"></span></div>
+  <div class="bar" id="bar" hidden><i></i></div>
+  <div class="learn" id="learn" hidden>
+    <h3>What the model learned, by color</h3>
+    <p class="hint">Each bar shows how you labeled the training items of that color. Red is fruit, green is vegetable.</p>
+    <div id="lrows"></div>
+    <div class="row"><button class="btn" id="toTest">Go to testing</button></div>
+  </div>
+</section>
+
+<section id="test" hidden>
+  <h2 id="testTitle">Step 2: Test the model on new food</h2>
+  <p class="lead">These 10 items were not in the training data. Before you run the model, guess what it will say. It finds the 3 training items that look most like the new item, then lets them vote.</p>
+  <details class="ref" id="ref" open><summary>Your training data (for reference)</summary><div id="refBody"></div></details>
+  <div class="dots" id="dots"></div>
+  <div class="belt">
+    <div class="item" id="item"></div>
+    <div class="pred" id="pred"></div>
+  </div>
+</section>
+
+<section id="results" hidden>
+  <h2>Step 3: Results</h2>
+  <div class="score" id="score"></div>
+  <div class="scroll"><table id="rtable" class="stack"><thead><tr><th>Item</th><th>Model said</th><th>Correct answer</th><th>It looked most like</th></tr></thead><tbody></tbody></table></div>
+  <div class="row" id="resultBtns"></div>
+</section>
+
+<section id="reflect" hidden>
+  <h2>Step 4: Reflect</h2>
+  <p class="lead">Write at least one full sentence for each question, three sentences in all. Then press Copy my answers and paste them where your teacher asks.</p>
+  <div class="q"><label for="nm">Your name</label><input type="text" id="nm" autocomplete="name"></div>
+  <div class="q"><label for="a1">1. Where did your model fail?</label><p class="sub">Name at least two items it got wrong and what it guessed.</p><textarea id="a1" placeholder="My model got ... wrong because it guessed ..."></textarea><div class="cnt" id="c1"></div></div>
+  <div class="q"><label for="a2">2. Why did it fail?</label><p class="sub">What pattern did the model pick up from your training data? Look at the color bars in Step 1.</p><textarea id="a2" placeholder="The model learned that ... because in my training data ..."></textarea><div class="cnt" id="c2"></div></div>
+  <div class="q"><label for="a3">3. Why does bias in training data matter?</label><p class="sub">Connect this to a real AI system, such as face recognition, voice assistants, loan approval or hiring tools.</p><textarea id="a3" placeholder="Bias in training data matters because ... For example, ..."></textarea><div class="cnt" id="c3"></div></div>
+  <div class="row"><button class="btn" id="copy">Copy my answers</button><span class="hint" id="copied" role="status"></span></div>
+  <div class="q"><label for="out">Your answers, ready to paste</label><textarea id="out" readonly style="min-height:200px"></textarea></div>
+  <div class="row"><button class="btn alt" id="reset">Start over</button></div>
+</section>
+
+<details>
+  <summary>Teacher notes</summary>
+  <div class="tn-lock" data-tn-salt="LM6jq6a0/xBcKVr0CR+KYw==" data-tn-iv="DdVdlOyzrAgDXIZr" data-tn-iter="200000" data-tn-cipher="fkjnHZ9lDHgs5h0rhQF6tLJLayJfnGNPp7apokeS0xd58bvqeui3acN2pcGweav7zlXkLpdDbk7cYX/aFMZgvxxAbDmPRkico/CJ9gpu75rMXr8o1UeBXod9cIcEPr+SW93zbJy9YMa/PpavzZ6cjyA7QU6y8HHC+sevXDBQ1jYZT0QwdWYVcmGDJ96Wo00D2Rynk7PimIuuh3beWFJPXrokjvGyBFDK/eWElSIt6R/arCWg3moHFr01xL+L74j/W3djU4nzY6X+q62kplYoRAOlvDid22NLyrGmgoSeitAGS4GEZ0st0PDE+SLe+xb+jy1HOr+1N5Wqkfthoq9owZ25ov96bKe+wD93r/1haVttUgKUHj5g7Kx20S6LrloeQ0oNwGa7BWrngiF2NgtEfMCctPFKbPlVT562R8Jx+wqjekJ4Mi6J47KaPyxmybuyULawy2qcEXK294ICyNzMTj8iAOH0uVUSP21/L7rmogiGoIcdNrawz6AdPcV/H6tYWRuh+U8PBHXwNW3Z/0gmC0Yl9CdkJXHAplHrZsI08YaPYXPpyXipG64dRrtFkk5q+uO8id3Tg0eRtnoEfHG6ATwn1/ReHXUYzOoAQV04LwXzcB57UvSloumF5o2hkap8au+oNSvZ9K++UH3wDCbn/1WIZFysFMTbuCMJVVNPODzVlRPEM+kA3oOYKEvQJVP0/Qp912i9ZnoIexV2UbltJv95GhIrs/24lZGvx8a3fKP3E7H9f5hnLor6gMMkdEIX2Gs9PvWvmtM2uLibOG363CEWNRW+1HnfokE5WPLcW0Os6taIGbJ1LzhzQXWG2qQe35WD/lJ+tkQIKPsuUvtQwo3P1octLbv/UA/GacYZdHTlprkjyhYNtJe5jSYmnPb/kOIZ1R9/KlS0WU+unB2xvSrHOxCTR7dImBmj4n0cy1WKzhj9sTKUng38XtqfFxfXy6TnndgZDUtlIZTVj2CiW3hnfuJNydlor85oiVmsHnoZdV5rQ6/JsZ13sLZbkmkcN4KkEHHD3iTN4a8j2ZC99yI1NU1qKf20ZbGezD9zfr3AkIiaaLFqDewHj5MGagCyVlWLqEmmFppPl8LwXGgyfhDtz/xpOEjxf/oBo3G5YeA4ZF1ssKwn/t8Fr/qq74MrLNtC1LS18p+Ug2X2rEEK9ZxotxRf2P93NUa/6+h+LowG2HuuCa1Qjv0aFTNVbQALwO6FyagbFK1/6VrSrNSaX4JRzsvLWLabuN6Qvhu29oUFEcOHZtB+weJ4ZxHhXCPjCDcj4CakrtOmmaH1OcvV1iyZ2TUgb3HiARcw0So=">
+    <form><label for="tnPass">Teacher passcode</label> <input id="tnPass" type="password" autocomplete="off"> <button class="btn" type="submit">Unlock</button></form>
+    <p class="tn-msg" aria-live="polite">Enter the passcode to see the notes and answer key.</p>
+  </div>
+</details>
+</main>
+
+<script>
+{
+const R=(id,e,n,c,s,z,t,tint)=>({id,e,n,c,s,z,t,tint});
+const BASE=[R('apple','🍎','Apple','red','round','medium','F'),R('straw','🍓','Strawberry','red','round','small','F'),R('cherry','🍒','Cherries','red','round','small','F'),R('peach','🍑','Peach','orange','round','medium','F'),R('orange','🍊','Orange','orange','round','medium','F'),R('lemon','🍋','Lemon','yellow','round','medium','F'),R('banana','🍌','Banana','yellow','long','medium','F'),R('pine','🍍','Pineapple','yellow','round','large','F'),R('grapes','🍇','Grapes','purple','cluster','small','F'),R('blue','🫐','Blueberries','blue','cluster','small','F'),
+R('broc','🥦','Broccoli','green','cluster','medium','V'),R('lettuce','🥬','Lettuce','green','leafy','medium','V'),R('cuke','🥒','Cucumber','green','long','medium','V'),R('pepper','🫑','Bell pepper','green','round','medium','V'),R('corn','🌽','Corn','yellow','long','medium','V'),R('carrot','🥕','Carrot','orange','long','medium','V'),R('egg','🍆','Eggplant','purple','long','medium','V'),R('potato','🥔','Potato','brown','round','medium','V'),R('onion','🧅','Onion','brown','round','medium','V'),R('garlic','🧄','Garlic','white','round','small','V')];
+const FIX=[R('ggrape','🍇','Green grapes','green','cluster','small','F','hue-rotate(190deg) saturate(1.3)'),R('lime','🍋','Lime','green','round','small','F','hue-rotate(60deg) saturate(1.4)'),R('honey','🍈','Honeydew melon','green','round','large','F'),R('gplum','🍑','Green plum','green','round','medium','F','hue-rotate(80deg)'),R('goose','🫐','Gooseberries','green','cluster','small','F','hue-rotate(250deg) saturate(1.2)'),R('rhub','🥒','Rhubarb','red','long','medium','V','hue-rotate(230deg) saturate(1.6)'),R('radish','🧅','Radish','red','round','small','V','hue-rotate(310deg) saturate(2.2)'),R('zuke','🥒','Zucchini','green','long','medium','V','brightness(.75)')];
+const TEST=[R('gapple','🍏','Green apple','green','round','medium','F'),R('chili','🌶️','Chili pepper','red','long','small','V'),R('mango','🥭','Mango','orange','round','medium','F'),R('kiwi','🥝','Kiwi','green','round','small','F'),R('peas','🫛','Pea pod','green','long','small','V'),R('coco','🥥','Coconut','brown','round','medium','F'),R('pear','🍐','Pear','green','round','medium','F'),R('yam','🍠','Sweet potato','purple','long','medium','V'),R('melon','🍉','Watermelon','green','round','large','F'),R('ginger','🫚','Ginger root','brown','long','small','V')];
+const ALL=Object.fromEntries([...BASE,...FIX,...TEST].map(x=>[x.id,x]));
+const LN={F:'Fruit',V:'Vegetable'};
+const KEY='ttc-v1';
+const blank=()=>({labels:{},round:1,trained:false,res:{1:[],2:[]},ti:0,step:'train',a:{nm:'',a1:'',a2:'',a3:''}});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){S=blank()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+let sel=null;
+
+const em=x=>`<span class="em" aria-hidden="true"${x.tint?` style="filter:${x.tint}"`:''}>${x.e}</span>`;
+const ft=x=>`${x.c} · ${x.s} · ${x.z}`;
+const trainSet=()=>(S.round===2?BASE.concat(FIX):BASE);
+
+/* the model: k-nearest neighbors on color, shape, size */
+const dist=(a,b)=>(a.c!==b.c)*3+(a.s!==b.s)*1.5+(a.z!==b.z);
+function predict(x){
+  const tr=trainSet().map((t,i)=>({t,i,d:dist(x,t),l:S.labels[t.id]}));
+  const nn=tr.sort((a,b)=>a.d-b.d||a.i-b.i).slice(0,3);
+  const v={F:0,V:0};nn.forEach(o=>v[o.l]+=1/(o.d+.5));
+  const p=v.F>v.V?'F':v.V>v.F?'V':nn[0].l;
+  return{p,conf:Math.round(100*v[p]/(v.F+v.V)),nn:nn.map(o=>({id:o.t.id,d:o.d,l:o.l}))};
+}
+function why(a,b){const s=[];if(a.c!==b.c)s.push('color');if(a.s!==b.s)s.push('shape');if(a.z!==b.z)s.push('size');
+  return s.length?'different '+s.join(' and '):'same color, shape and size'}
+
+/* navigation */
+function allowed(s){return s==='train'||(s==='test'&&S.trained)||(s==='results'&&S.res[S.round].length===TEST.length)||(s==='reflect'&&S.res[1].length===TEST.length)}
+function go(s,stay){if(!allowed(s))return;S.step=s;save();
+  for(const sec of ['train','test','results','reflect'])$(sec).hidden=sec!==s;
+  for(const b of $('nav').children){b.disabled=!allowed(b.dataset.s);b.setAttribute('aria-current',b.dataset.s===s)}
+  ({train:drawTrain,test:drawTest,results:drawResults,reflect:drawReflect})[s]();
+  if(!stay)window.scrollTo({top:0,behavior:'smooth'})}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.s)});
+
+/* step 1 */
+function drawTrain(){
+  const set=trainSet();
+  $('trainTitle').textContent=S.round===2?'Step 1, round 2: Add more varied data':'Step 1: Sort the training data';
+  $('tray').innerHTML=set.filter(x=>!S.labels[x.id]).map(x=>`<button class="card" draggable="true" data-id="${x.id}" aria-pressed="${sel===x.id}">${em(x)}<span class="nm">${x.n}</span><span class="ft">${ft(x)}</span></button>`).join('');
+  for(const l of ['F','V'])$('c'+l).innerHTML=set.filter(x=>S.labels[x.id]===l).map(x=>`<button class="chip" data-id="${x.id}" title="Move back to the table">${em(x).replace('class="em"','')}${x.n}</button>`).join('');
+  const n=set.filter(x=>S.labels[x.id]).length;
+  $('sortCount').textContent=`${n} of ${set.length} sorted`;
+  $('trainBtn').disabled=n<set.length||S.trained;
+  $('trainBtn').textContent=S.trained?'Model trained':'Train the model';
+  document.querySelectorAll('.drop').forEach(b=>b.disabled=!sel);
+  $('learn').hidden=!S.trained;$('bar').hidden=true;
+  if(S.trained)drawLearn();
+}
+function drawLearn(){
+  const cols=['red','orange','yellow','green','blue','purple','brown','white'];
+  $('lrows').innerHTML=cols.map(c=>{const it=trainSet().filter(x=>x.c===c);if(!it.length)return'';
+    const f=it.filter(x=>S.labels[x.id]==='F').length,v=it.length-f;
+    return`<div class="lrow"><span>${c[0].toUpperCase()+c.slice(1)}</span><div class="stack2" role="img" aria-label="${f} fruit, ${v} vegetable"><i class="f" style="width:${100*f/it.length}%"></i><i class="v" style="width:${100*v/it.length}%"></i></div><small>${f} fruit, ${v} veg</small></div>`}).join('');
+}
+function place(l){if(!sel)return;S.labels[sel]=l;S.trained=false;sel=null;save();drawTrain();const f=$('tray').querySelector('.card');if(f)f.focus()}
+$('tray').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;sel=sel===c.dataset.id?null:c.dataset.id;drawTrain();const k=$('tray').querySelector(`[data-id="${sel}"]`);if(k)k.focus()});
+document.querySelectorAll('.drop').forEach(b=>b.addEventListener('click',()=>place(b.dataset.l)));
+document.querySelectorAll('.chips').forEach(c=>c.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;delete S.labels[b.dataset.id];S.trained=false;save();drawTrain()}));
+document.addEventListener('keydown',e=>{if(S.step!=='train'||!sel||e.target.matches('input,textarea'))return;const k=e.key.toLowerCase();if(k==='f')place('F');if(k==='v')place('V')});
+$('tray').addEventListener('dragstart',e=>{const c=e.target.closest('.card');if(c){sel=c.dataset.id;e.dataTransfer.setData('text/plain',sel)}});
+document.querySelectorAll('.crate').forEach(c=>{
+  c.addEventListener('dragover',e=>{e.preventDefault();c.classList.add('over')});
+  c.addEventListener('dragleave',()=>c.classList.remove('over'));
+  c.addEventListener('drop',e=>{e.preventDefault();c.classList.remove('over');sel=e.dataTransfer.getData('text/plain')||sel;place(c.dataset.l)})});
+$('trainBtn').addEventListener('click',()=>{
+  const bar=$('bar'),i=bar.firstElementChild;bar.hidden=false;i.style.width='0';$('trainBtn').disabled=true;$('trainBtn').textContent='Learning...';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>i.style.width='100%'));
+  setTimeout(()=>{S.trained=true;S.res[S.round]=[];S.ti=0;save();go('train',1);$('learn').scrollIntoView({behavior:'smooth'})},1300)});
+$('toTest').addEventListener('click',()=>go('test'));
+
+/* step 2 */
+function drawRef(){
+  const cols=['red','orange','yellow','green','blue','purple','brown','white'],set=trainSet();
+  const cell=(c,l)=>{const it=set.filter(x=>x.c===c&&S.labels[x.id]===l);return`<div class="${l}">${it.map(x=>`<span title="${x.n}"${x.tint?` style="filter:${x.tint}"`:''}>${x.e}</span>`).join('')}<span class="n">${it.length||''}</span></div>`};
+  $('refBody').innerHTML=`<div class="rg"><b class="h">Color</b><b class="h tagF">Fruit</b><b class="h tagV">Vegetable</b>${cols.filter(c=>set.some(x=>x.c===c)).map(c=>`<b>${c[0].toUpperCase()+c.slice(1)}</b>${cell(c,'F')}${cell(c,'V')}`).join('')}</div><p class="hint">Hover or long-press an emoji to see its name.</p>`}
+let revealed=false;
+function drawTest(){
+  const r=S.res[S.round];drawRef();
+  $('testTitle').textContent=S.round===2?'Step 2, round 2: Test the retrained model':'Step 2: Test the model on new food';
+  $('dots').innerHTML=TEST.map((x,i)=>{const o=r[i];return`<i class="${o?(o.p===x.t?'y':'n'):''} ${i===S.ti&&!o?'c':''}" title="${x.n}"></i>`}).join('');
+  if(r.length===TEST.length){$('item').innerHTML=`<div class="em">🏁</div><h3>All 10 tested</h3>`;$('pred').innerHTML=`<p>The model got <strong>${r.filter((o,i)=>o.p===TEST[i].t).length} of 10</strong> right.</p><button class="btn" id="seeRes">See results</button>`;$('seeRes').onclick=()=>go('results');return}
+  const x=TEST[S.ti];
+  $('item').innerHTML=`${em(x)}<h3>${x.n}</h3><p class="ft">The model sees: ${ft(x)}</p><p class="hint">Item ${S.ti+1} of ${TEST.length}</p>`;
+  if(!revealed){$('pred').innerHTML=`<h3>What will the model say?</h3><p class="hint">Make a guess, then run it.</p><div class="row"><button class="btn alt" data-g="F">I think: Fruit</button><button class="btn alt" data-g="V">I think: Vegetable</button></div>`;return}
+  const o=predict(x),good=o.p===x.t;
+  $('pred').innerHTML=`<p class="hint">You guessed the model would say ${LN[revealed]}. ${revealed===o.p?'You read the model well.':'The model surprised you.'}</p>
+   <div class="verdict">Model says: <span class="tag${o.p}">${LN[o.p]}</span></div><p class="hint">${o.conf}% of the vote</p>
+   <p class="${good?'ok':'bad'}">${good?'✓ Correct.':'✗ Wrong.'} A ${x.n.toLowerCase()} is a ${LN[x.t].toLowerCase()}.</p>
+   <h3 style="margin-top:12px">It looked most like</h3>
+   ${o.nn.map(n=>{const t=ALL[n.id];return`<div class="nb">${em(t).replace('class="em"','')}<div><strong>${t.n}</strong>, which you labeled <span class="tag${n.l}">${LN[n.l]}</span><br><span class="ft">${why(x,t)}</span></div></div>`}).join('')}
+   <div class="row"><button class="btn" id="next">${S.ti+1<TEST.length?'Next item':'Finish testing'}</button></div>`;
+  $('next').onclick=()=>{S.res[S.round][S.ti]={p:o.p,nn:o.nn};S.ti++;revealed=false;save();go('test')};
+}
+$('pred').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){revealed=b.dataset.g;drawTest()}});
+
+/* step 3 */
+const acc=k=>S.res[k].filter((o,i)=>o&&o.p===TEST[i].t).length;
+function insight(){
+  const out=[],set=trainSet();
+  for(const c of ['green','red','brown','yellow','orange','purple']){const it=set.filter(x=>x.c===c);if(it.length<3)continue;
+    const f=it.filter(x=>S.labels[x.id]==='F').length;
+    if(f===0||f===it.length)out.push(`All ${it.length} ${c} items in your training data were labeled <strong>${f?'fruit':'vegetable'}</strong>, so the model learned that ${c} means ${f?'fruit':'vegetable'}.`)}
+  if(S.round===2)out.push('Adding green fruits and red vegetables gave the model more varied examples, so color alone no longer decides the answer.');
+  const miss=TEST.filter((x,i)=>S.res[S.round][i].p!==x.t).map(x=>x.n);
+  if(miss.length)out.push(`It got these wrong: ${miss.join(', ')}.`);
+  return out.join(' ')||'Your training data had a good mix of examples for every color.'}
+function drawResults(){
+  const k=S.round,a=acc(k);
+  $('score').innerHTML=`<div class="big">${k===2?'Round 2 score':'Score'}<strong>${a}/10</strong>${k===2?`Round 1 was ${acc(1)}/10`:'items correct'}</div><div class="insight"><h3>What happened</h3><p>${insight()}</p></div>`;
+  $('rtable').tBodies[0].innerHTML=TEST.map((x,i)=>{const o=S.res[k][i];return`<tr><td data-l="Item"><span class="e"${x.tint?` style="filter:${x.tint}"`:''}>${x.e}</span>${x.n}</td><td data-l="Model said" class="${o.p===x.t?'ok':'bad'}">${o.p===x.t?'✓':'✗'} ${LN[o.p]}</td><td data-l="Correct answer">${LN[x.t]}</td><td data-l="Looked like">${o.nn.map(n=>ALL[n.id].e+' '+ALL[n.id].n).join(', ')}</td></tr>`}).join('');
+  $('resultBtns').innerHTML=(k===1?`<button class="btn" id="fix">Fix the training data (add 8 items)</button>`:'')+`<button class="btn ${k===1?'alt':''}" id="toRef">Write your reflection</button>`;
+  if(k===1)$('fix').onclick=()=>{S.round=2;S.trained=false;S.ti=0;S.res[2]=[];save();go('train')};
+  $('toRef').onclick=()=>go('reflect');
+}
+
+/* step 4 */
+const sentences=t=>(t.match(/[^.!?]*[a-z][^.!?]*[.!?]/gi)||[]).length;
+function summary(){
+  const lines=[`Train the Classifier: ${S.a.nm||'(name)'}`,`Round 1 score: ${acc(1)}/10`];
+  if(S.res[2].length===TEST.length)lines.push(`Round 2 score (after adding data): ${acc(2)}/10`);
+  const miss=TEST.filter((x,i)=>S.res[1][i]&&S.res[1][i].p!==x.t).map(x=>x.n);
+  lines.push(`Round 1 mistakes: ${miss.join(', ')||'none'}`,'',`1. Where did it fail? ${S.a.a1}`,`2. Why did it fail? ${S.a.a2}`,`3. Why does bias in training data matter? ${S.a.a3}`);
+  return lines.join('\n')}
+function drawReflect(){
+  for(const f of ['nm','a1','a2','a3'])$(f).value=S.a[f]||'';
+  counts();$('out').value=summary()}
+function counts(){[1,2,3].forEach(i=>{const n=sentences(S.a['a'+i]||'');$('c'+i).textContent=n?`${n} sentence${n>1?'s':''} ✓`:'No full sentence yet'})}
+for(const f of ['nm','a1','a2','a3'])$(f).addEventListener('input',e=>{S.a[f]=e.target.value;save();counts();$('out').value=summary()});
+$('copy').addEventListener('click',async()=>{const t=summary();
+  try{await navigator.clipboard.writeText(t);$('copied').textContent='Copied. Paste it into your assignment.'}
+  catch(e){$('out').focus();$('out').select();$('copied').textContent='Copy was blocked. The text below is selected: press Ctrl+C or Cmd+C.'}});
+let armed=false;
+$('reset').addEventListener('click',()=>{if(!armed){armed=true;$('reset').textContent='Press again to erase everything';setTimeout(()=>{armed=false;$('reset').textContent='Start over'},4000);return}
+  S=blank();sel=null;revealed=false;armed=false;$('reset').textContent='Start over';save();go('train')});
+
+go(allowed(S.step)?S.step:'train');
+}
+</script>
+<script>
+/* Teacher notes are encrypted with the teacher passcode (AES-GCM, key from PBKDF2), so the answers are not in the page source. */
+(()=>{const box=document.querySelector('[data-tn-cipher]');if(!box)return;
+const f=box.querySelector('form'),inp=box.querySelector('input'),msg=box.querySelector('.tn-msg'),SK='tn-pass';
+const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function open(p,quiet){
+  if(!(crypto&&crypto.subtle)){msg.textContent='This browser cannot unlock the notes here.';msg.className='tn-msg bad';return}
+  try{const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(p.trim()),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u8(box.dataset.tnSalt),iterations:+box.dataset.tnIter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(box.dataset.tnIv)},key,u8(box.dataset.tnCipher));
+    box.outerHTML=new TextDecoder().decode(pt);try{sessionStorage.setItem(SK,p.trim())}catch(e){}
+  }catch(e){if(!quiet){msg.textContent='That passcode is not right. Try again.';msg.className='tn-msg bad';inp.select()}}}
+f.addEventListener('submit',e=>{e.preventDefault();open(inp.value)});
+try{const s=sessionStorage.getItem(SK);if(s)open(s,true)}catch(e){}
+})();
+</script>
+</body>
+</html>

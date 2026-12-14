@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithm Escape Room</title>
+<link rel="canonical" href="https://msmeyercs.com/projects/algorithm-escape-room.html">
+<meta name="claude:search" content="An interactive classroom escape room about algorithms. Students guide a lab robot through five locked doors: put steps in order, shorten a program with a repeat loop, write one if/else rule that solves three hallways, debug a broken program line by line, and crack a vault with binary search. Each lock ends with a key question, a timer tracks escape time, and a three-part reflection has a copy button.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, hands-on classroom lab students can run alone (sibling of Train the Classifier, Chatbot Decision Tree, Beat Pattern Remix).
+   IDEA: a locked robotics lab at night: a grid floor, a yellow robot, a coral door, and the program written beside it.
+   LAYOUT: deep teal header with a row of five padlocks and an escape clock; one lock at a time, up to 1100px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1d20);--ink:light-dark(#11272b,#ecf7f6);--mut:light-dark(#4d6468,#a6c2c4);
+--card:light-dark(#eef6f5,#132c30);--line:light-dark(#cfe2e0,#28484d);
+--band:#0f3b3f;--chalk:#effaf8;--acc:#ff7a59;--bot:#ffd23f;
+--btn:light-dark(#0f3b3f,#ff7a59);--btnk:light-dark(#effaf8,#0b1d20);
+--floor:light-dark(#f7fbfa,#18363b);--floor2:light-dark(#e6f1ef,#1d3f45);--wall:light-dark(#2c5258,#3d6a71);
+--ok:light-dark(#1f7a45,#6fd68a);--bad:light-dark(#c0362a,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(24px,3.2vw,32px)}h3{font-size:19px}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:var(--band);color:var(--chalk);padding:clamp(22px,3.5vw,40px) max(5vw,16px) 0}
+header p{margin:8px 0 14px;max-width:66ch;color:#bfe0dc}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+.clock{font:600 30px Fredoka,sans-serif;color:var(--bot);font-variant-numeric:tabular-nums;line-height:1}
+.clock small{display:block;font:700 13px Nunito,sans-serif;color:#bfe0dc;margin-bottom:4px}
+nav{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+nav button{font:600 15px Fredoka,sans-serif;background:transparent;color:#bfe0dc;border:0;border-bottom:4px solid transparent;padding:8px 10px;min-height:44px;cursor:pointer;display:flex;align-items:center;gap:6px;border-radius:0}
+nav button[aria-current=true]{color:var(--chalk);border-color:var(--acc)}
+nav button:disabled{opacity:.4;cursor:not-allowed}
+nav svg{width:20px;height:24px;flex:none}
+nav .sh{transition:transform .3s}nav .open .sh{transform:translate(4px,-4px) rotate(14deg)}nav .open{color:var(--bot)}
+main{padding:clamp(22px,3.5vw,44px) max(5vw,16px) 56px}
+[hidden]{display:none!important}
+.lead{color:var(--mut);max-width:72ch;margin:8px 0 20px}
+.story{font-style:italic}
+button,.btn{font:800 16px Nunito,sans-serif;min-height:44px;border-radius:12px;cursor:pointer}
+.btn{background:var(--btn);color:var(--btnk);border:0;padding:10px 20px}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+.hint{font-size:14px;color:var(--mut);margin:10px 0 0}
+.ok{color:var(--ok);font-weight:800}.bad{color:var(--bad);font-weight:800}
+textarea,input[type=text],input[type=number]{width:100%;font:16px/1.5 Nunito,sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+select{font:700 15px ui-monospace,Menlo,Consolas,monospace;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:4px 6px;min-height:38px}
+.panel{background:var(--card);border-radius:16px;padding:14px 16px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:start}
+/* board */
+.board{position:relative;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));aspect-ratio:var(--cols)/var(--rows);border-radius:14px;overflow:hidden;background:var(--floor);box-shadow:0 0 0 3px var(--band);max-width:440px;width:100%}
+.cell{background:var(--floor);border:1px solid var(--floor2);display:grid;place-items:center}
+.cell.w{background:var(--wall);border-color:var(--wall);box-shadow:inset 0 3px 0 rgba(255,255,255,.18),inset 0 -4px 0 rgba(0,0,0,.25)}
+.cell.tr::after{content:"";width:22%;aspect-ratio:1;border-radius:50%;background:var(--bot);opacity:.7}
+.cell.boom{background:repeating-linear-gradient(45deg,var(--bad),var(--bad) 5px,transparent 5px,transparent 10px)}
+.cell svg{width:80%;height:80%}
+.bot{position:absolute;left:0;top:0;width:calc(100% / var(--cols));height:calc(100% / var(--rows));transform:translate(calc(var(--c) * 100%),calc(var(--r) * 100%));transition:transform .22s ease;display:grid;place-items:center;pointer-events:none}
+.bot svg{width:86%;height:86%;transform:rotate(calc(var(--d) * 90deg));transition:transform .22s ease}
+.bot.hit svg{animation:shake .3s}
+.bot.win svg{filter:drop-shadow(0 0 6px var(--bot))}
+@keyframes shake{25%{translate:-4px 0}75%{translate:4px 0}}
+.bstat{font-weight:800;margin:10px 0 0;min-height:1.5em}
+/* program */
+.prog{list-style:none;margin:0;padding:10px;background:var(--band);border-radius:14px;color:var(--chalk);font:15px/1.4 ui-monospace,Menlo,Consolas,monospace;counter-reset:ln;overflow-x:auto}
+.prog li{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:4px 6px;border-radius:8px;min-height:44px}
+.prog li.num::before{counter-increment:ln;content:counter(ln);width:1.6em;color:#7fa9ad;text-align:right;flex:none}
+.prog li.close::before{content:"";width:1.6em;flex:none}
+.prog li.hl{background:rgba(255,210,63,.22);box-shadow:inset 3px 0 0 var(--bot)}
+.prog li.ch{box-shadow:inset 3px 0 0 var(--acc)}
+.prog .k{color:#8fe3c7}.prog .cm{color:#86aeb2}
+.prog select{background:#173f44;color:var(--chalk);border-color:#2f6168;font-size:14px}
+.prog .in{padding-left:2.2em}
+.prog .card{flex:1;background:#173f44;border-radius:8px;padding:6px 10px;display:flex;align-items:center;gap:8px}
+.prog .card b{color:var(--bot);font-weight:400}
+.mini{width:40px;min-height:40px;padding:0;background:transparent;color:var(--chalk);border:2px solid #2f6168;border-radius:9px;font-size:16px}
+.mini:disabled{opacity:.3;cursor:not-allowed}
+.add{background:transparent;color:#bfe0dc;border:2px dashed #2f6168;border-radius:9px;min-height:38px;padding:2px 10px;font:700 13px ui-monospace,Menlo,Consolas,monospace}
+.stp{display:inline-flex;align-items:center;border:2px solid #2f6168;border-radius:9px;overflow:hidden}
+.stp button{width:36px;min-height:36px;border:0;background:transparent;color:var(--chalk);font-size:18px;border-radius:0;padding:0}
+.stp button:disabled{opacity:.3}
+.stp output{min-width:1.6em;text-align:center;font-weight:800;color:var(--bot)}
+.meter{font-weight:800}.meter.bad{color:var(--bad)}
+/* hallways */
+.halls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.halls figure{margin:0}.halls .board{max-width:300px}.halls figcaption{font-weight:800;margin-top:6px;font-size:15px}
+/* key question */
+.kq{margin-top:22px;border:2px solid var(--acc);border-radius:16px;padding:14px 16px}
+.kq h3{font-size:18px;font-family:Nunito,sans-serif;font-weight:800}
+.kq h3 span{color:var(--acc)}
+.opts4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.opts4 button{background:var(--bg);color:var(--ink);border:2px solid var(--line);text-align:left;padding:10px 14px;font-weight:600}
+.opts4 button.y{border-color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok)}.opts4 button.n{border-color:var(--bad)}
+.fbk{margin:8px 0 0}
+.hints{margin-top:14px}.hints p{background:var(--card);border-radius:12px;padding:8px 12px;margin:8px 0 0;font-size:15px}
+.unlocked{background:var(--card);border-left:6px solid var(--ok);border-radius:12px;padding:12px 16px;margin-top:18px}
+/* vault */
+.vault{background:var(--band);color:var(--chalk);border-radius:20px;padding:18px}
+.dial{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.dial input{width:8em;font:600 24px Fredoka,sans-serif;text-align:center;background:#173f44;color:var(--chalk);border-color:#2f6168}
+.pips{display:flex;gap:6px}.pips i{width:16px;height:16px;border-radius:50%;background:var(--bot)}.pips i.u{background:#2f6168}
+.range{position:relative;height:34px;background:#173f44;border-radius:10px;margin:16px 0 4px;overflow:hidden}
+.range .live{position:absolute;top:0;bottom:0;background:var(--bot);opacity:.85;transition:left .3s,width .3s}
+.range .gm{position:absolute;top:0;bottom:0;width:3px;background:var(--acc)}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:#bfe0dc}
+.glog{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:4px;font-size:15px}
+.glog li{background:#173f44;border-radius:8px;padding:6px 10px}
+.glog b{color:var(--bot)}
+.vmsg{font:600 20px Fredoka,sans-serif;margin:12px 0 0;min-height:1.2em}
+.cmp{display:grid;gap:8px;margin-top:12px}
+.cmp div{display:grid;grid-template-columns:9em minmax(0,1fr);gap:10px;align-items:center;font-size:14px;font-weight:800}
+.cmp span{display:block;height:22px;border-radius:6px;background:var(--acc);color:var(--band);font-size:13px;padding:2px 8px;white-space:nowrap}
+.escaped{background:var(--bot);color:#3a2b00;border-radius:20px;padding:18px 20px;margin-top:22px}
+.escaped h3{font-size:clamp(24px,3.2vw,32px)}
+.q{margin-top:18px}.q label{font-weight:800;display:block}.q .sub{font-size:14px;color:var(--mut);margin:2px 0 8px}
+.cnt{font-size:13px;color:var(--mut);margin-top:4px}
+details.tn{margin-top:36px;background:var(--card);border-radius:14px;padding:12px 16px}
+details.tn li{margin:4px 0}
+summary{font-weight:800;cursor:pointer;min-height:32px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.board{margin:0 auto}}
+@media(max-width:620px){.halls{grid-template-columns:minmax(0,1fr)}.halls .board{max-width:300px}.opts4{grid-template-columns:minmax(0,1fr)}nav button{padding:8px 6px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+details .tn-lock{margin-top:12px}
+details .tn-lock form{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+details .tn-lock input{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;width:12em}
+details .tn-lock .tn-msg{margin-top:8px!important;color:var(--mut);font-size:.92em;margin:0}
+details .tn-lock .tn-msg.bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <div><h1>Algorithm Escape Room</h1>
+    <p>The robotics lab locked itself for the night, and Rivet the lab robot is stuck inside with you. Five doors stand between you and the exit. Each one opens only for a working algorithm.</p></div>
+    <div class="clock" aria-live="off"><small>Escape time</small><span id="clock">0:00</span></div>
+  </div>
+  <nav id="nav" aria-label="Locks"></nav>
+</div></header>
+
+<main class="wrap">
+<section id="s0">
+  <h2>Lock 1: The scrambled keypad</h2>
+  <p class="lead"><span class="story">The first door's program got shuffled in the power cut.</span> Rivet already has the right seven commands, just in the wrong order. Use the arrows to put them in order, then press Run. Rivet starts at the bottom left, facing up, and must reach the door.</p>
+  <div class="two">
+    <div><div class="board" id="b0"></div><p class="bstat" id="st0" role="status"></p></div>
+    <div><ol class="prog" id="p0"></ol>
+      <div class="row"><button class="btn" id="run0">Run</button><button class="btn alt" id="rs0">Reset robot</button></div>
+      <div class="hints" id="h0"></div></div>
+  </div>
+  <div id="k0"></div>
+</section>
+
+<section id="s1" hidden>
+  <h2>Lock 2: The long staircase</h2>
+  <p class="lead"><span class="story">This door's lock has a tiny memory: it accepts a program of <strong>6 blocks or fewer</strong>.</span> Rivet has to climb five stairs. The program below climbs one. You could copy it five times, but that is 20 blocks. Use a repeat loop instead. Every command and every repeat counts as one block.</p>
+  <div class="two">
+    <div><div class="board" id="b1"></div><p class="bstat" id="st1" role="status"></p></div>
+    <div><p style="margin:0 0 8px">Blocks used: <span class="meter" id="m1"></span> of 6</p><ol class="prog" id="p1"></ol>
+      <div class="row" style="margin-top:10px" id="add1"></div>
+      <div class="row"><button class="btn" id="run1">Run</button><button class="btn alt" id="rs1">Reset robot</button></div>
+      <div class="hints" id="h1"></div></div>
+  </div>
+  <div id="k1"></div>
+</section>
+
+<section id="s2" hidden>
+  <h2>Lock 3: The shifting hallways</h2>
+  <p class="lead"><span class="story">Behind door three, the walls move. Every time you open it you get a different hallway.</span> A fixed list of moves cannot work, so Rivet needs one rule it can follow anywhere: look around, then decide. Choose the conditions and actions with the menus. Run tests your rule on all three hallways at once, and it has to escape every one.</p>
+  <div class="halls" id="halls"></div>
+  <p class="bstat" id="st2" role="status"></p>
+  <div class="two" style="margin-top:14px">
+    <div><ol class="prog" id="p2"></ol>
+      <div class="row"><button class="btn" id="run2">Run on all 3 hallways</button><button class="btn alt" id="rs2">Reset robots</button></div></div>
+    <div class="hints" id="h2" style="margin-top:0"></div>
+  </div>
+  <div id="k2"></div>
+</section>
+
+<section id="s3" hidden>
+  <h2>Lock 4: The glitched terminal</h2>
+  <p class="lead"><span class="story">Someone already wrote the program for door four, but it has bugs.</span> Run it and watch where Rivet goes wrong, or press Step to go one command at a time and see which line is running. You cannot add or delete lines here: fix the code by changing what is already there. Changed lines get a coral edge.</p>
+  <div class="two">
+    <div><div class="board" id="b3"></div><p class="bstat" id="st3" role="status"></p></div>
+    <div><ol class="prog" id="p3"></ol>
+      <div class="row"><button class="btn" id="run3">Run</button><button class="btn alt" id="step3">Step</button><button class="btn alt" id="rs3">Reset robot</button><button class="btn alt" id="undo3">Restore buggy code</button></div>
+      <p class="hint">Lines changed: <strong id="chg3">0</strong></p>
+      <div class="hints" id="h3"></div></div>
+  </div>
+  <div id="k3"></div>
+</section>
+
+<section id="s4" hidden>
+  <h2>Lock 5: The vault</h2>
+  <p class="lead"><span class="story">The exit vault has a code from 1 to 100 and gives you 7 tries.</span> After each guess the display says HIGHER or LOWER. Warning: this vault is clever. It never gets unlucky for you, so random guessing will run out of tries. You need an algorithm that always works. If you run out, the vault scrambles a new code and you try again.</p>
+  <div class="vault">
+    <div class="dial"><label for="vg" style="font-weight:800">Your guess</label><input type="number" id="vg" min="1" max="100" inputmode="numeric"><button class="btn" id="vgo" style="background:var(--acc);color:var(--band)">Try code</button>
+      <span style="margin-left:auto;font-weight:800">Tries left</span><div class="pips" id="pips"></div></div>
+    <div class="range" id="rng" aria-hidden="true"></div>
+    <div class="scale"><span>1</span><span>The yellow bar shows codes that are still possible</span><span>100</span></div>
+    <p class="vmsg" id="vmsg" role="status"></p>
+    <ol class="glog" id="glog"></ol>
+    <div class="row" id="vnew" hidden><button class="btn" id="vagain" style="background:var(--acc);color:var(--band)">Try a new code</button></div>
+  </div>
+  <div class="hints" id="h4"></div>
+  <div id="vafter"></div>
+</section>
+
+<section id="s5" hidden>
+  <h2>Escape report</h2>
+  <p class="lead">Write at least one full sentence for each question. Then press Copy my report and paste it where your teacher asks. Your escape time, your programs and your results are included.</p>
+  <div class="q"><label for="nm">Your name</label><input type="text" id="nm" autocomplete="name"></div>
+  <div class="q"><label for="a1">1. Order and repetition</label><p class="sub">Why did Lock 1 fail even though Rivet had the right commands? How did the loop in Lock 2 make your program shorter, and what would you change for a staircase of 40 steps?</p><textarea id="a1" placeholder="Lock 1 failed because ... The loop in Lock 2 ..."></textarea><div class="cnt" id="c1"></div></div>
+  <div class="q"><label for="a2">2. Decisions and bugs</label><p class="sub">Explain how your if/else rule solved hallways it had never seen. Then describe one bug from Lock 4: what clue showed you where it was, and how did you fix it?</p><textarea id="a2" placeholder="My rule works because each step it checks ... In Lock 4 I noticed ..."></textarea><div class="cnt" id="c2"></div></div>
+  <div class="q"><label for="a3">3. Efficiency</label><p class="sub">Describe the strategy that cracked the vault. Why does it beat guessing 1, 2, 3 and so on, and why does it only work when the vault says higher or lower?</p><textarea id="a3" placeholder="My strategy was ... It is faster because ..."></textarea><div class="cnt" id="c3"></div></div>
+  <div class="row"><button class="btn" id="copy">Copy my report</button><span class="hint" id="copied" role="status" style="margin:0"></span></div>
+  <div class="q"><label for="out">Your report, ready to paste</label><textarea id="out" readonly style="min-height:280px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px"></textarea></div>
+  <div class="row"><button class="btn alt" id="reset">Start over</button></div>
+</section>
+
+<details class="tn">
+  <summary>Teacher notes</summary>
+  <div class="tn-lock" data-tn-salt="478JKR7Ste3RaoqCbAHJ7Q==" data-tn-iv="dtiQ2342Kxqew319" data-tn-iter="200000" data-tn-cipher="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">
+    <form><label for="tnPass">Teacher passcode</label> <input id="tnPass" type="password" autocomplete="off"> <button class="btn" type="submit">Unlock</button></form>
+    <p class="tn-msg" aria-live="polite">Enter the passcode to see the notes and answer key.</p>
+  </div>
+</details>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---------- world ---------- */
+const D=['N','E','S','W'],DV=[[-1,0],[0,1],[1,0],[0,-1]];
+const CMD={F:'moveForward();',L:'turnLeft();',R:'turnRight();'},WORD={F:'move forward',L:'turn left',R:'turn right'};
+function parse(m){const g=m.g.map(r=>[...r]);let s,goal;g.forEach((row,r)=>row.forEach((ch,c)=>{if(ch==='S')s=[r,c];if(ch==='G')goal=[r,c]}));return{g,rows:g.length,cols:g[0].length,s,goal,d:D.indexOf(m.d)}}
+const MZ={
+  m0:parse({d:'N',g:['##.#.','#.G..','...#.','.##..','S#...']}),
+  m1:parse({d:'E',g:['#####G','####..','###..#','##..##','#..###','S.####']}),
+  h:[parse({d:'N',g:['#####G','#####.','....#.','.##.#.','.##...','S#####']}),
+     parse({d:'E',g:['S...##','###.##','#...##','#.####','#....#','####.G']}),
+     parse({d:'W',g:['####G#','.....#','.#####','....##','###.##','###..S']})],
+  m3:parse({d:'N',g:['..#...','#.##G.','.....#','.#.#..','.#...#','S#.#..']})};
+const open=(M,r,c)=>r>=0&&c>=0&&r<M.rows&&c<M.cols&&M.g[r][c]!=='#';
+const start=M=>({r:M.s[0],c:M.s[1],d:M.d});
+function move(M,st,a){if(a==='L')return{r:st.r,c:st.c,d:(st.d+3)%4};if(a==='R')return{r:st.r,c:st.c,d:(st.d+1)%4};
+  const r=st.r+DV[st.d][0],c=st.c+DV[st.d][1];return open(M,r,c)?{r,c,d:st.d}:{r:st.r,c:st.c,d:st.d,crash:[r,c]}}
+const atGoal=(M,st)=>st.r===M.goal[0]&&st.c===M.goal[1];
+/* program: [{c:'F'|'L'|'R'} | {c:'rep',n,body:[...]}] */
+function lineMap(prog){const L=new Map();let n=0;const num=list=>list.forEach(it=>{L.set(it,n++);if(it.c==='rep')num(it.body)});num(prog);return L}
+function expand(prog){const L=lineMap(prog),acts=[];
+  const run=(list,ctx)=>{for(const it of list){if(acts.length>200)return;
+    if(it.c==='rep')for(let k=0;k<it.n;k++)run(it.body,{line:L.get(it),k:k+1,n:it.n});else acts.push({a:it.c,line:L.get(it),ctx})}};
+  run(prog,null);return acts}
+function simulate(M,acts){let st=start(M);const fr=[{st}];
+  for(let i=0;i<acts.length;i++){const ns=move(M,st,acts[i].a);fr.push({st:ns,act:acts[i]});if(ns.crash)return{fr,res:'crash',act:acts[i]};st=ns;if(atGoal(M,st))return{fr,res:'goal'}}
+  return{fr,res:'short'}}
+const blocks=prog=>prog.reduce((n,it)=>n+1+(it.c==='rep'?blocks(it.body):0),0);
+const progText=(prog,ind='')=>prog.map(it=>it.c==='rep'?`${ind}repeat ${it.n} times {\n${progText(it.body,ind+'  ')}\n${ind}}`:ind+CMD[it.c]).join('\n');
+/* ---------- drawing ---------- */
+const BOT='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1 27 8H13Z" fill="#ff7a59"/><rect x="7" y="9" width="26" height="23" rx="7" fill="#ffd23f" stroke="#7a5b00" stroke-width="1.6"/><rect x="11" y="14" width="18" height="10" rx="3.5" fill="#12343a"/><circle cx="16" cy="19" r="2.2" fill="#7ff3e4"/><circle cx="24" cy="19" r="2.2" fill="#7ff3e4"/><path d="M15 28h10" stroke="#7a5b00" stroke-width="1.6" stroke-linecap="round"/><rect x="10" y="32" width="7" height="6" rx="2" fill="#7a5b00"/><rect x="23" y="32" width="7" height="6" rx="2" fill="#7a5b00"/></svg>';
+const DOOR='<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="8" y="4" width="24" height="33" rx="3" fill="#ff7a59"/><rect x="11.5" y="7.5" width="17" height="26" rx="2" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/><circle cx="25" cy="21" r="2.2" fill="#fff"/><rect x="6" y="36" width="28" height="2.5" rx="1" fill="#7a2c1a"/></svg>';
+function board(el,M,label){
+  el.style.setProperty('--cols',M.cols);el.style.setProperty('--rows',M.rows);el.setAttribute('role','img');
+  el.setAttribute('aria-label',label||`Maze ${M.cols} by ${M.rows}. The robot starts at row ${M.s[0]+1}, column ${M.s[1]+1}; the door is at row ${M.goal[0]+1}, column ${M.goal[1]+1}.`);
+  el.innerHTML=M.g.map((row,r)=>row.map((ch,c)=>`<div class="cell${ch==='#'?' w':''}" data-rc="${r}-${c}">${ch==='G'?DOOR:''}</div>`).join('')).join('')+`<div class="bot">${BOT}</div>`;
+  const bot=el.querySelector('.bot'),cell=(r,c)=>el.querySelector(`[data-rc="${r}-${c}"]`);let turns=0,lastD=null;
+  const v={set(st,trail){if(lastD!==null){const df=(st.d-lastD+4)%4;turns+=df===1?1:df===3?-1:0}else turns=st.d;lastD=st.d;
+      bot.style.setProperty('--r',st.r);bot.style.setProperty('--c',st.c);bot.style.setProperty('--d',turns);bot.classList.remove('hit');
+      if(trail){const x=cell(st.r,st.c);if(x&&!(st.r===M.s[0]&&st.c===M.s[1])&&!atGoal(M,st))x.classList.add('tr')}
+      bot.classList.toggle('win',atGoal(M,st))},
+    crash(cr){const x=cell(cr[0],cr[1]);if(x)x.classList.add('boom');bot.classList.remove('hit');void bot.offsetWidth;bot.classList.add('hit')},
+    reset(){el.querySelectorAll('.tr,.boom').forEach(x=>x.classList.remove('tr','boom'));lastD=null;const t=bot.style.transition;bot.style.transition='none';bot.firstChild.style.transition='none';v.set(start(M));void bot.offsetWidth;bot.style.transition=t;bot.firstChild.style.transition=''}};
+  v.reset();return v}
+/* ---------- state ---------- */
+const KEY='algorithmEscapeRoom.v1';
+const BUG=[{c:'rep',n:4,body:[{c:'F'}]},{c:'L'},{c:'rep',n:2,body:[{c:'F'},{c:'F'}]},{c:'L'},{c:'F'}];
+const CARDS=['F','F','R','F','F','L','F'];
+const blank=()=>({step:0,t:0,esc:0,L:[0,1,2,3,4].map(()=>({runs:0,hints:0,solved:0})),kq:{},
+  p0:[5,0,2,6,1,3,4],p1:[{c:'F'},{c:'L'},{c:'F'},{c:'R'}],p2:{c1:'ahead',a1:'F',c2:'right',a2:'L',a3:'L'},p3:clone(BUG),
+  v:{lo:1,hi:100,g:[],games:1,won:0,tries:0},vq:{},a:{}});
+let S;try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){S=blank()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* ---------- clock ---------- */
+const fmt=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;
+const tick=()=>{$('clock').textContent=fmt(S.t)};tick();
+setInterval(()=>{if(!S.esc&&document.visibilityState==='visible'){S.t++;tick();if(S.t%5===0)save()}},1000);
+/* ---------- nav ---------- */
+const LOCK=open=>`<svg viewBox="0 0 24 28" aria-hidden="true"><path class="sh" d="M7 13V8.5a5 5 0 0 1 10 0V13" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="3" y="12" width="18" height="14" rx="3" fill="currentColor"/><circle cx="12" cy="18.5" r="2" fill="#0f3b3f"/></svg>`;
+const TABS=['Order','Repeat','Decide','Debug','Vault','Report'];
+const done=i=>i<4?!!(S.L[i].solved&&S.kq[i]&&S.kq[i].got):!!S.esc;
+const allowed=i=>{for(let j=0;j<i;j++)if(!done(j))return false;return true};
+function navDraw(){$('nav').innerHTML=TABS.map((t,i)=>`<button data-i="${i}" class="${i<5&&done(i)?'open':''}" aria-current="${S.step===i}" ${allowed(i)?'':'disabled'} aria-label="${i<5?`Lock ${i+1}: ${t}${done(i)?', open':', locked'}`:t}">${i<5?LOCK():''}${t}</button>`).join('')}
+const DRAW=[];
+function go(i,stay){if(!allowed(i))return;stopAnim();S.step=i;save();for(let j=0;j<6;j++)$('s'+j).hidden=j!==i;navDraw();DRAW[i]();if(!stay)window.scrollTo({top:0,behavior:RM?'auto':'smooth'})}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+/* ---------- animation ---------- */
+let anim=0;const stopAnim=()=>{clearInterval(anim);anim=0};
+function animate(views,sims,onFrame,doneFn){stopAnim();views.forEach(v=>v.reset());let i=0;const n=Math.max(...sims.map(s=>s.fr.length));
+  anim=setInterval(()=>{i++;if(i>=n){stopAnim();doneFn();return}
+    sims.forEach((s,k)=>{const f=s.fr[i];if(!f)return;if(f.st.crash)views[k].crash(f.st.crash);else views[k].set(f.st,true)});onFrame&&onFrame(i)},RM?140:300)}
+/* ---------- hints and key questions ---------- */
+const HINTS=[
+  ['Rivet faces up at the start. Which way can it actually move first without hitting a wall?','The door is two rows up from where the hallway turns. Go up two, turn right, go right two, turn left, go up one.'],
+  ['Look at the four commands that climb one stair. That whole group is what repeats.','Add a repeat block, put move forward, turn left, move forward, turn right inside it, and delete the four commands outside. How many stairs are there?'],
+  ['Moving forward should only happen when the path ahead is clear. The action under each check should match what you checked.','If ahead is clear, move forward. Else if left is clear, turn left. Else, turn right.'],
+  ['Press Step and watch which line is lit when Rivet bumps a wall. Count how many times the first loop runs.','Rivet needs to go up 3 squares, not 4, and then face right toward the open hallway.'],
+  ['Each guess should cut the possible codes in half. Where is the middle of 1 to 100?','Always guess the middle of the yellow bar. If the bar runs from 51 to 100, guess 75.']];
+function hintsDraw(i){const n=S.L[i].hints;$('h'+i).innerHTML=HINTS[i].slice(0,n).map((h,k)=>`<p><strong>Hint ${k+1}:</strong> ${esc(h)}</p>`).join('')+(n<2?`<button class="btn alt" data-hint="${i}" style="margin-top:8px">Need a hint? (${2-n} left)</button>`:'')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hint]');if(!b)return;const i=+b.dataset.hint;S.L[i].hints=Math.min(2,S.L[i].hints+1);save();hintsDraw(i)});
+const KQ=[
+  {q:'Rivet had all seven correct commands from the start. Why did the first run fail?',o:['The robot needed more commands','The commands were in the wrong order, and order changes what the robot does','Turning commands do not work at the start','The maze changed after the first run'],a:1,w:'An algorithm is a sequence: the same steps in a different order give a different result.'},
+  {q:'Your loop climbs 5 stairs. A new tower has 40 stairs, all the same size. What is the smallest change?',o:['Copy the 4 commands 35 more times','Add a second repeat block under the first','Change repeat 5 times to repeat 40 times','Rewrite the program from scratch'],a:2,w:'The loop body stays the same; only the count changes. That is why loops scale so well.'},
+  {q:'Why could one rule escape three hallways it had never seen?',o:['It memorized each hallway','It checks what is around the robot at every step and decides then','It moves faster than a list of commands','Hallways are all the same shape'],a:1,w:'Conditionals let a program react to what it finds instead of following a fixed list.'},
+  {q:'Line 1 said repeat 4 times when it needed repeat 3 times. What is this kind of bug called?',o:['An off-by-one error','A missing command','An infinite loop','A typo in a variable name'],a:0,w:'Off-by-one errors, where a loop runs one time too many or too few, are among the most common bugs in programming.'}];
+function kqDraw(i){const el=$('k'+i);if(!S.L[i].solved){el.innerHTML='';return}const q=KQ[i],g=S.kq[i];
+  el.innerHTML=`<div class="kq"><h3><span>Key question.</span> ${esc(q.q)}</h3><div class="opts4">${q.o.map((o,j)=>`<button data-kq="${i}" data-o="${j}" class="${g&&g.last===j?(j===q.a?'y':'n'):''}">${esc(o)}</button>`).join('')}</div>${g?`<p class="fbk ${g.last===q.a?'ok':'bad'}">${g.last===q.a?'✓ Correct. ':'✗ Not quite. Think about what you just did and try again.'}<span style="color:var(--ink);font-weight:400">${g.last===q.a?esc(q.w):''}</span></p>`:''}</div>
+    ${done(i)?`<div class="unlocked"><strong class="ok">✓ Lock ${i+1} is open.</strong><div class="row" style="margin-top:8px"><button class="btn" data-next="${i+1}">On to Lock ${i+2}</button></div></div>`:''}`;navDraw()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kq]');if(b){const i=+b.dataset.kq,j=+b.dataset.o,g=S.kq[i]||(S.kq[i]={first:j});g.last=j;if(j===KQ[i].a)g.got=1;save();kqDraw(i);return}
+  const n=e.target.closest('[data-next]');if(n)go(+n.dataset.next)});
+function solve(i){if(!S.L[i].solved){S.L[i].solved=1;S.L[i].runsToSolve=S.L[i].runs;save()}kqDraw(i);const k=$('k'+i).querySelector('.kq');if(k)k.scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'})}
+/* ---------- program editor ---------- */
+function edit(el,getProg,o){ // o.fixed, o.orig, o.onChange
+  const sel=(path,c)=>`<select data-cmd="${path}" aria-label="Command">${['F','L','R'].map(k=>`<option value="${k}" ${k===c?'selected':''}>${CMD[k]}</option>`).join('')}</select>`;
+  const origLines=o.orig?flatSig(o.orig):null;
+  function draw(hl){const prog=getProg(),sig=flatSig(prog);let n=-1,h='';
+    const walk=(list,pre,depth)=>list.forEach((it,i)=>{n++;const path=pre+i,cls=`num${n===hl?' hl':''}${origLines&&origLines[n]!==sig[n]?' ch':''}`,pad=depth?' in':'';
+      const del=o.fixed?'':`<button class="mini" data-del="${path}" aria-label="Delete line" style="margin-left:auto">✕</button>`;
+      if(it.c==='rep'){h+=`<li class="${cls}${pad}" data-ln="${n}"><span class="k">repeat</span><span class="stp"><button data-rn="${path}" data-d="-1" aria-label="Fewer times" ${it.n<=1?'disabled':''}>−</button><output>${it.n}</output><button data-rn="${path}" data-d="1" aria-label="More times" ${it.n>=9?'disabled':''}>+</button></span><span class="k">times {</span>${del}</li>`;
+        walk(it.body,path+'.',depth+1);
+        if(!o.fixed)h+=`<li class="close in">${['F','L','R'].map(k=>`<button class="add" data-addin="${path}" data-c="${k}">+ ${CMD[k]}</button>`).join('')}</li>`;
+        h+=`<li class="close${pad}"><span class="k">}</span></li>`}
+      else h+=`<li class="${cls}${pad}" data-ln="${n}">${sel(path,it.c)}${del}</li>`});
+    walk(prog,'',0);if(!prog.length)h='<li class="close"><span class="cm">// empty: add a block below</span></li>';el.innerHTML=h}
+  const at=path=>{const prog=getProg(),p=path.split('.').map(Number);let list=prog;for(let k=0;k<p.length-1;k++)list=list[p[k]].body;return[list,p[p.length-1]]};
+  el.addEventListener('change',e=>{const s=e.target.closest('[data-cmd]');if(!s)return;const[l,i]=at(s.dataset.cmd);l[i].c=s.value;o.onChange()});
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.rn){const[l,i]=at(b.dataset.rn);l[i].n=Math.max(1,Math.min(9,l[i].n+ +b.dataset.d))}
+    else if(b.dataset.del){const[l,i]=at(b.dataset.del);l.splice(i,1)}
+    else if(b.dataset.addin){const[l,i]=at(b.dataset.addin);l[i].body.push({c:b.dataset.c})}else return;
+    o.onChange();const f=b.dataset.rn?el.querySelector(`[data-rn="${b.dataset.rn}"][data-d="${b.dataset.d}"]`):null;if(f&&!f.disabled)f.focus()});
+  return{draw}}
+function flatSig(prog){const out=[];const w=l=>l.forEach(it=>{out.push(it.c==='rep'?'rep'+it.n:it.c);if(it.c==='rep')w(it.body)});w(prog);return out}
+const hlLine=(el,n)=>el.querySelectorAll('[data-ln]').forEach(li=>li.classList.toggle('hl',+li.dataset.ln===n));
+function resultText(r,M,i){if(r.res==='goal')return['ok','✓ Rivet reached the door!'];
+  if(r.res==='crash'){const a=r.act,where=a.ctx?` (time ${a.ctx.k} of ${a.ctx.n} through the loop on line ${a.ctx.line+1})`:'';return['bad',`✗ Bump! Rivet hit ${outside(M,r.act,r)?'the edge of the room':'a wall'} on line ${a.line+1}${where}.`]}
+  return['bad','✗ The program ended before Rivet reached the door.']}
+function outside(M,a,r){const c=r.fr[r.fr.length-1].st.crash;return c[0]<0||c[1]<0||c[0]>=M.rows||c[1]>=M.cols}
+function setStat(i,[cls,t]){const e=$('st'+i);e.className='bstat '+cls;e.textContent=t}
+/* ---------- lock 1 ---------- */
+const v0=board($('b0'),MZ.m0);
+function draw0(hl){$('p0').innerHTML=S.p0.map((ci,k)=>`<li class="num${k===hl?' hl':''}" data-ln="${k}"><span class="card"><b>${k===hl?'▶':'•'}</b>${CMD[CARDS[ci]]}</span><button class="mini" data-mv="${k}" data-d="-1" aria-label="Move ${WORD[CARDS[ci]]} up" ${k===0?'disabled':''}>↑</button><button class="mini" data-mv="${k}" data-d="1" aria-label="Move ${WORD[CARDS[ci]]} down" ${k===S.p0.length-1?'disabled':''}>↓</button></li>`).join('')}
+$('p0').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b)return;const k=+b.dataset.mv,d=+b.dataset.d,j=k+d;[S.p0[k],S.p0[j]]=[S.p0[j],S.p0[k]];save();stopAnim();v0.reset();setStat(0,['','']);draw0();
+  const f=$('p0').querySelector(`[data-mv="${j}"][data-d="${d}"]`)||$('p0').querySelector(`[data-mv="${j}"]:not(:disabled)`);if(f)f.focus()});
+$('run0').addEventListener('click',()=>{const prog=S.p0.map(ci=>({c:CARDS[ci]})),r=simulate(MZ.m0,expand(prog));S.L[0].runs++;save();setStat(0,['','Running...']);
+  animate([v0],[r],i=>draw0(r.fr[i]&&r.fr[i].act?r.fr[i].act.line:-1),()=>{setStat(0,resultText(r,MZ.m0));if(r.res==='goal')solve(0)})});
+$('rs0').addEventListener('click',()=>{stopAnim();v0.reset();draw0();setStat(0,['',''])});
+DRAW[0]=()=>{draw0();hintsDraw(0);kqDraw(0)};
+/* ---------- lock 2 ---------- */
+const v1=board($('b1'),MZ.m1);
+const ed1=edit($('p1'),()=>S.p1,{onChange:()=>{save();stopAnim();v1.reset();setStat(1,['','']);ref1()}});
+function ref1(hl){ed1.draw(hl);const b=blocks(S.p1);$('m1').textContent=b;$('m1').className='meter'+(b>6?' bad':'');
+  $('add1').innerHTML=['F','L','R'].map(k=>`<button class="add" style="color:var(--ink);border-color:var(--line)" data-top="${k}">+ ${CMD[k]}</button>`).join('')+`<button class="add" style="color:var(--ink);border-color:var(--line)" data-top="rep">+ repeat block</button>`}
+$('add1').addEventListener('click',e=>{const b=e.target.closest('[data-top]');if(!b)return;S.p1.push(b.dataset.top==='rep'?{c:'rep',n:2,body:[]}:{c:b.dataset.top});save();stopAnim();v1.reset();setStat(1,['','']);ref1()});
+$('run1').addEventListener('click',()=>{const r=simulate(MZ.m1,expand(S.p1)),b=blocks(S.p1);S.L[1].runs++;save();setStat(1,['','Running...']);
+  animate([v1],[r],i=>ed1.draw(r.fr[i]&&r.fr[i].act?r.fr[i].act.line:-1),()=>{
+    if(r.res==='goal'&&b>6)setStat(1,['bad',`Rivet reached the door, but the lock rejects a ${b}-block program. Get it down to 6 or fewer with a loop.`]);
+    else{setStat(1,resultText(r,MZ.m1));if(r.res==='goal')solve(1)}})});
+$('rs1').addEventListener('click',()=>{stopAnim();v1.reset();ref1();setStat(1,['',''])});
+DRAW[1]=()=>{ref1();hintsDraw(1);kqDraw(1)};
+/* ---------- lock 3 ---------- */
+$('halls').innerHTML=MZ.h.map((M,k)=>`<figure><div class="board" id="hb${k}"></div><figcaption id="hc${k}">Hallway ${'ABC'[k]}</figcaption></figure>`).join('');
+const vh=MZ.h.map((M,k)=>board($('hb'+k),M,`Hallway ${'ABC'[k]}`));
+const CONDS={ahead:'ahead',left:'left',right:'right'};
+function draw2(){const p=S.p2,cs=k=>`<select data-r="${k}" aria-label="Direction to check">${Object.keys(CONDS).map(c=>`<option ${p[k]===c?'selected':''}>${c}</option>`).join('')}</select>`,
+    as=k=>`<select data-r="${k}" aria-label="Action">${['F','L','R'].map(a=>`<option value="${a}" ${p[k]===a?'selected':''}>${CMD[a]}</option>`).join('')}</select>`;
+  $('p2').innerHTML=[`<span class="k">while</span> (notAtDoor()) {`,`<span class="in"></span><span class="k">if</span> (pathClear(${cs('c1')})) {`,`<span class="in"></span><span class="in"></span>${as('a1')}`,
+    `<span class="in"></span>} <span class="k">else if</span> (pathClear(${cs('c2')})) {`,`<span class="in"></span><span class="in"></span>${as('a2')}`,`<span class="in"></span>} <span class="k">else</span> {`,`<span class="in"></span><span class="in"></span>${as('a3')}`,'<span class="in"></span>}','}']
+    .map((l,k)=>`<li class="num" data-ln="${k}">${l}</li>`).join('')}
+$('p2').addEventListener('change',e=>{const s=e.target.closest('[data-r]');if(!s)return;S.p2[s.dataset.r]=s.value;save();stopAnim();vh.forEach(v=>v.reset());cap2()});
+function cap2(res){MZ.h.forEach((M,k)=>{const c=$('hc'+k),r=res&&res[k];c.className=r?(r.res==='goal'?'ok':'bad'):'';c.textContent=`Hallway ${'ABC'[k]}`+(r?(r.res==='goal'?': escaped ✓':r.res==='crash'?': hit a wall ✗':': stuck going in circles ✗'):'')});if(!res)setStat(2,['',''])}
+const OFF={ahead:0,left:3,right:1};
+function rule(M,p){let st=start(M);const fr=[{st}];
+  for(let i=0;i<60;i++){const clear=dir=>{const d=(st.d+OFF[dir])%4;return open(M,st.r+DV[d][0],st.c+DV[d][1])};
+    let a,line;if(clear(p.c1)){a=p.a1;line=2}else if(clear(p.c2)){a=p.a2;line=4}else{a=p.a3;line=6}
+    const ns=move(M,st,a);fr.push({st:ns,act:{a,line}});if(ns.crash)return{fr,res:'crash'};st=ns;if(atGoal(M,st))return{fr,res:'goal'}}
+  return{fr,res:'loop'}}
+$('run2').addEventListener('click',()=>{const rs=MZ.h.map(M=>rule(M,S.p2));S.L[2].runs++;save();cap2();setStat(2,['','Running all three...']);
+  animate(vh,rs,null,()=>{cap2(rs);const w=rs.filter(r=>r.res==='goal').length;
+    if(w===3){setStat(2,['ok','✓ One rule, three hallways, three escapes!']);solve(2)}
+    else setStat(2,['bad',`✗ Your rule escaped ${w} of 3 hallways. Watch where the others go wrong.`])})});
+$('rs2').addEventListener('click',()=>{stopAnim();vh.forEach(v=>v.reset());cap2()});
+DRAW[2]=()=>{draw2();cap2();hintsDraw(2);kqDraw(2)};
+/* ---------- lock 4 ---------- */
+const v3=board($('b3'),MZ.m3);let dbg=null;
+const ed3=edit($('p3'),()=>S.p3,{fixed:1,orig:BUG,onChange:()=>{save();stopAnim();dbg=null;v3.reset();setStat(3,['','']);ref3()}});
+const changed=()=>{const a=flatSig(S.p3),b=flatSig(BUG);return a.filter((x,i)=>x!==b[i]).length};
+function ref3(hl){ed3.draw(hl);$('chg3').textContent=changed()}
+function fin3(r){setStat(3,resultText(r,MZ.m3));if(r.res==='goal')solve(3)}
+$('run3').addEventListener('click',()=>{dbg=null;const r=simulate(MZ.m3,expand(S.p3));S.L[3].runs++;save();setStat(3,['','Running...']);
+  animate([v3],[r],i=>hlLine($('p3'),r.fr[i]&&r.fr[i].act?r.fr[i].act.line:-1),()=>fin3(r))});
+$('step3').addEventListener('click',()=>{stopAnim();if(!dbg||dbg.i>=dbg.r.fr.length-1){dbg={r:simulate(MZ.m3,expand(S.p3)),i:0};v3.reset();S.L[3].runs++;save()}
+  dbg.i++;const f=dbg.r.fr[dbg.i];if(f.st.crash)v3.crash(f.st.crash);else v3.set(f.st,true);hlLine($('p3'),f.act.line);
+  if(dbg.i>=dbg.r.fr.length-1)fin3(dbg.r);else setStat(3,['',`Step ${dbg.i}: line ${f.act.line+1}, ${WORD[f.act.a]}${f.act.ctx?` (time ${f.act.ctx.k} of ${f.act.ctx.n} through the loop)`:''}`])});
+$('rs3').addEventListener('click',()=>{stopAnim();dbg=null;v3.reset();ref3();setStat(3,['',''])});
+$('undo3').addEventListener('click',()=>{S.p3=clone(BUG);save();stopAnim();dbg=null;v3.reset();ref3();setStat(3,['',''])});
+DRAW[3]=()=>{ref3();hintsDraw(3);kqDraw(3)};
+/* ---------- lock 5 ---------- */
+const VQ=[
+  {q:'A bigger vault has codes from 1 to 1,000. If you guess in order (1, 2, 3, ...), what is the most guesses you could need?',o:['10','100','500','1,000'],a:3,w:'Guessing in order is linear search. In the worst case the code is the last one you try.'},
+  {q:'Same vault, 1 to 1,000. If you always guess the middle, what is the most guesses you need?',o:['10','50','100','500'],a:0,w:'Each guess halves what is left: 1,000, 500, 250, 125, 63, 32, 16, 8, 4, 2, 1. That is binary search, and 2 to the 10th is 1,024.'},
+  {q:'Why does guessing the middle only work because the vault says HIGHER or LOWER?',o:['The vault would be too easy otherwise','Without higher or lower you cannot rule out half the codes, so you are back to guessing one at a time','Halving only works with even numbers','The middle number is always the code'],a:1,w:'Binary search needs ordered values and feedback that tells you which half to throw away.'}];
+function vReset(){S.v={lo:1,hi:100,g:[],games:(S.v.games||0)+1,won:0,tries:S.v.tries||0};save()}
+function vDraw(){const v=S.v,left=7-v.g.length;
+  $('pips').innerHTML=Array.from({length:7},(_,k)=>`<i class="${k<left?'':'u'}"></i>`).join('');
+  $('rng').innerHTML=`<div class="live" style="left:${(v.lo-1)}%;width:${Math.max(.6,v.hi-v.lo+1)}%"></div>`+v.g.map(g=>`<div class="gm" style="left:calc(${g.n-.5}% - 1px)"></div>`).join('');
+  $('glog').innerHTML=v.g.map((g,k)=>`<li>Try ${k+1}: <b>${g.n}</b>, ${g.r==='ok'?'OPEN':g.r==='hi'?'HIGHER':'LOWER'}${g.r==='ok'?'':`, ${g.left} code${g.left===1?'':'s'} still possible`}</li>`).join('');
+  const over=!v.won&&left<=0;$('vg').disabled=$('vgo').disabled=v.won||over;$('vnew').hidden=!over;
+  $('vmsg').textContent=v.won?`CLICK. The code was ${v.g[v.g.length-1].n}. The vault is open!`:over?`Out of tries. ${v.hi-v.lo+1} codes were still possible.`:v.g.length?'':'Enter a code from 1 to 100.';
+  vAfter()}
+function guess(){const v=S.v,n=Math.round(+$('vg').value);if(v.won||v.g.length>=7)return;
+  if(!n||n<1||n>100){$('vmsg').textContent='Enter a whole number from 1 to 100.';return}
+  let r;if(n<v.lo)r='hi';else if(n>v.hi)r='lo';else if(v.lo===v.hi)r='ok';
+  else{const below=n-v.lo,above=v.hi-n;r=above>below?'hi':below>above?'lo':(Math.random()<.5?'hi':'lo')}
+  if(r==='hi')v.lo=Math.max(v.lo,n+1);if(r==='lo')v.hi=Math.min(v.hi,n-1);if(r==='ok')v.won=1;v.tries++;
+  v.g.push({n,r,left:v.hi-v.lo+1});S.L[4].runs=v.games;save();$('vg').value='';vDraw();if(!v.won&&v.g.length<7)$('vg').focus()}
+$('vgo').addEventListener('click',guess);$('vg').addEventListener('keydown',e=>{if(e.key==='Enter')guess()});
+$('vagain').addEventListener('click',()=>{vReset();vDraw();$('vg').focus()});
+function vAfter(){const el=$('vafter');if(!S.v.won){el.innerHTML='';return}const allQ=VQ.every((q,i)=>S.vq[i]&&S.vq[i].got);
+  if(allQ&&!S.esc){S.esc=1;save();navDraw()}
+  el.innerHTML=`<div class="panel" style="margin-top:18px"><h3>How much faster was your algorithm?</h3><p class="hint" style="margin-top:4px">Most guesses ever needed for codes 1 to 100</p>
+    <div class="cmp"><div>Guess in order<span style="width:100%">100</span></div><div>Guess the middle<span style="width:7%;min-width:3.2em">7</span></div><div>You, this time<span style="width:${S.v.g.length}%;min-width:3.2em">${S.v.g.length}</span></div></div></div>`+
+    VQ.map((q,i)=>{const g=S.vq[i];return`<div class="kq"><h3><span>Vault question ${i+1}.</span> ${esc(q.q)}</h3><div class="opts4">${q.o.map((o,j)=>`<button data-vq="${i}" data-o="${j}" class="${g&&g.last===j?(j===q.a?'y':'n'):''}">${esc(o)}</button>`).join('')}</div>${g?`<p class="fbk ${g.last===q.a?'ok':'bad'}">${g.last===q.a?'✓ Correct. ':'✗ Not quite. Try again.'}<span style="color:var(--ink);font-weight:400">${g.last===q.a?esc(q.w):''}</span></p>`:''}</div>`}).join('')+
+    (S.esc?`<div class="escaped" id="escaped"><h3>You escaped in ${fmt(S.t)}!</h3><p style="margin:6px 0 0">Five locks, five algorithms: a sequence, a loop, a decision, a debug and a search. Write your escape report to finish.</p><div class="row" style="margin-top:10px"><button class="btn" data-next="5" style="background:#0f3b3f;color:#effaf8">Write my escape report</button></div></div>`:
+      `<p class="hint">Answer all three vault questions to step outside.</p>`)}
+$('vafter').addEventListener('click',e=>{const b=e.target.closest('[data-vq]');if(!b)return;const i=+b.dataset.vq,j=+b.dataset.o,g=S.vq[i]||(S.vq[i]={first:j});g.last=j;if(j===VQ[i].a)g.got=1;save();const was=S.esc;vAfter();
+  if(!was&&S.esc){tick();$('escaped').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'})}});
+DRAW[4]=()=>{vDraw();hintsDraw(4)};
+/* ---------- report ---------- */
+const sentences=t=>(t.match(/[A-Za-z][^.!?]{8,}[.!?]/g)||[]).length;
+function summary(){const L=S.L,kq=i=>S.kq[i]&&S.kq[i].first===KQ[i].a?'right on first try':'needed another try',vfirst=VQ.filter((q,i)=>S.vq[i]&&S.vq[i].first===q.a).length,p=S.p2;
+  return[`Algorithm Escape Room: ${S.a.nm||'(name)'}`,`Escape time: ${fmt(S.t)}${S.esc?'':' (not escaped yet)'}`,'',
+    `Lock 1 Order: ${L[0].solved?`solved in ${L[0].runsToSolve} run${L[0].runsToSolve>1?'s':''}`:'not solved'}, hints ${L[0].hints}, key question ${kq(0)}`,
+    `Lock 2 Repeat: ${L[1].solved?`solved in ${L[1].runsToSolve} run${L[1].runsToSolve>1?'s':''}`:'not solved'}, hints ${L[1].hints}, ${blocks(S.p1)} blocks, key question ${kq(1)}`,
+    `Lock 3 Decide: ${L[2].solved?`solved in ${L[2].runsToSolve} run${L[2].runsToSolve>1?'s':''}`:'not solved'}, hints ${L[2].hints}, key question ${kq(2)}`,
+    `Lock 4 Debug: ${L[3].solved?`solved in ${L[3].runsToSolve} run${L[3].runsToSolve>1?'s':''}`:'not solved'}, hints ${L[3].hints}, ${changed()} line${changed()===1?'':'s'} changed, key question ${kq(3)}`,
+    `Lock 5 Vault: ${S.v.won?`opened in ${S.v.g.length} guesses on attempt ${S.v.games}`:'not opened'} (guesses: ${S.v.g.map(g=>g.n).join(', ')||'none'}), hints ${L[4].hints}, vault questions ${vfirst}/3 right on first try`,'',
+    `1. Order and repetition: ${S.a.a1||''}`,`2. Decisions and bugs: ${S.a.a2||''}`,`3. Efficiency: ${S.a.a3||''}`,'',
+    'Lock 2 program:',progText(S.p1),'',
+    'Lock 3 rule:',`while (notAtDoor()) {\n  if (pathClear(${p.c1})) ${CMD[p.a1]}\n  else if (pathClear(${p.c2})) ${CMD[p.a2]}\n  else ${CMD[p.a3]}\n}`,'',
+    'Lock 4 fixed program:',progText(S.p3)].join('\n')}
+function counts(){[1,2,3].forEach(i=>{const n=sentences(S.a['a'+i]||'');$('c'+i).textContent=n?`${n} sentence${n>1?'s':''} ✓`:'No full sentence yet'})}
+DRAW[5]=()=>{for(const f of ['nm','a1','a2','a3'])$(f).value=S.a[f]||'';counts();$('out').value=summary()};
+for(const f of ['nm','a1','a2','a3'])$(f).addEventListener('input',e=>{S.a[f]=e.target.value;save();counts();$('out').value=summary()});
+$('copy').addEventListener('click',async()=>{const t=summary();
+  try{await navigator.clipboard.writeText(t);$('copied').textContent='Copied. Paste it into your assignment.'}
+  catch(e){$('out').focus();$('out').select();$('copied').textContent='Copy was blocked. The text below is selected: press Ctrl+C or Cmd+C.'}});
+let armed=false;
+$('reset').addEventListener('click',()=>{if(!armed){armed=true;$('reset').textContent='Press again to erase everything';setTimeout(()=>{armed=false;$('reset').textContent='Start over'},4000);return}
+  S=blank();armed=false;$('reset').textContent='Start over';save();tick();go(0)});
+
+go(allowed(S.step)?S.step:0,1);
+}
+</script>
+<script>
+/* Teacher notes are encrypted with the teacher passcode (AES-GCM, key from PBKDF2), so the answers are not in the page source. */
+(()=>{const box=document.querySelector('[data-tn-cipher]');if(!box)return;
+const f=box.querySelector('form'),inp=box.querySelector('input'),msg=box.querySelector('.tn-msg'),SK='tn-pass';
+const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function open(p,quiet){
+  if(!(crypto&&crypto.subtle)){msg.textContent='This browser cannot unlock the notes here.';msg.className='tn-msg bad';return}
+  try{const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(p.trim()),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u8(box.dataset.tnSalt),iterations:+box.dataset.tnIter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(box.dataset.tnIv)},key,u8(box.dataset.tnCipher));
+    box.outerHTML=new TextDecoder().decode(pt);try{sessionStorage.setItem(SK,p.trim())}catch(e){}
+  }catch(e){if(!quiet){msg.textContent='That passcode is not right. Try again.';msg.className='tn-msg bad';inp.select()}}}
+f.addEventListener('submit',e=>{e.preventDefault();open(inp.value)});
+try{const s=sessionStorage.getItem(SK);if(s)open(s,true)}catch(e){}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chatbot Decision Tree</title>
+<link rel="canonical" href="https://msmeyercs.com/projects/chatbot-decision-tree.html">
+<meta name="claude:search" content="An interactive classroom project where students build a help chatbot as a decision tree of if/else branches. They trace a sample library bot, plan five questions about a topic, build the tree with a live flowchart and generated code, test it in a phone-style chat, then write a three-part reflection with a copy button. Styled with a chalkboard header and yellow question and green answer boxes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, hands-on, a classroom lab students can run alone (sibling of Train the Classifier).
+   IDEA: a help-desk flowchart pinned to a chalkboard: yellow question cards branch into green answer cards.
+   PICTURE: the decision tree itself, drawn live as students build it, and a phone running the bot.
+   COLOUR and TYPE: chalkboard green band, citrus questions, leaf-green answers; Fredoka + Nunito.
+   LAYOUT: chalkboard header with step tabs, one step at a time, single column up to 1100px, side panel on wide screens. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1f19);--ink:light-dark(#14271f,#eef5ef);--mut:light-dark(#4d6157,#a9bdb2);
+--card:light-dark(#f3f7f2,#18302a);--line:light-dark(#d6e2d8,#2c4a3d);
+--board:#17332a;--chalk:#f4f1e6;--cit:#ffc93c;
+--qb:light-dark(#d9a400,#ffc93c);--qs:light-dark(#fff6d9,#33301a);--vg:#2f8a45;--vgs:light-dark(#e5f4e8,#16331f);
+--btn:light-dark(#17332a,#ffc93c);--btnk:light-dark(#f4f1e6,#17332a);
+--ok:light-dark(#237a3b,#6fd68a);--bad:light-dark(#c0362a,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(24px,3.2vw,32px)}h3{font-size:19px}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:var(--board);color:var(--chalk);padding:clamp(22px,3.5vw,40px) max(5vw,16px) 0}
+header p{margin:8px 0 18px;max-width:62ch;color:#cfdcd3}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button{font:600 16px Fredoka,sans-serif;background:transparent;color:#cfdcd3;border:0;border-bottom:4px solid transparent;padding:10px 14px;min-height:44px;cursor:pointer}
+nav button[aria-current=true]{color:var(--chalk);border-color:var(--cit)}
+nav button:disabled{opacity:.4;cursor:not-allowed}
+nav b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#2c4f42;margin-right:6px;font-size:14px}
+nav button[aria-current=true] b{background:var(--cit);color:var(--board)}
+main{padding:clamp(22px,3.5vw,44px) max(5vw,16px) 56px}
+[hidden]{display:none!important}
+.lead{color:var(--mut);max-width:70ch;margin:8px 0 20px}
+button,.btn{font:800 16px Nunito,sans-serif;min-height:44px;border-radius:12px;cursor:pointer}
+.btn{background:var(--btn);color:var(--btnk);border:0;padding:10px 20px}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--cit);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+.hint{font-size:14px;color:var(--mut);margin:10px 0 0}
+.ok{color:var(--ok);font-weight:800}.bad{color:var(--bad);font-weight:800}
+textarea,input[type=text]{width:100%;font:16px/1.5 Nunito,sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+/* flowchart */
+.fc{background:var(--card);border-radius:18px;padding:16px;overflow:auto;margin-top:12px}
+.fcin{position:relative}
+.fcin svg{position:absolute;inset:0;overflow:visible}
+.fcin path{fill:none;stroke:var(--mut);stroke-width:2;opacity:.55}
+.fcin path.on{stroke:var(--cit);stroke-width:5;opacity:1}
+.fb{position:absolute;width:180px;height:84px;border-radius:12px;padding:5px 9px;font-size:13px;line-height:1.3;border:2px solid;overflow:hidden;background:var(--bg)}
+.fb.q{border-color:var(--qb);background:var(--qs)}.fb.a{border-color:var(--vg);background:var(--vgs);border-radius:4px 16px 16px 16px}
+.fb.on{box-shadow:0 0 0 4px var(--cit)}
+.fb .if{display:block;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fb p{margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-weight:600}
+.fb.q.top{border-width:3px}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mut);margin-top:8px}
+.key i{display:inline-block;width:16px;height:12px;border-radius:3px;border:2px solid;vertical-align:-1px;margin-right:6px}
+.key .kq{border-color:var(--qb);background:var(--qs)}.key .ka{border-color:var(--vg);background:var(--vgs)}
+pre.code{background:var(--board);color:var(--chalk);border-radius:14px;padding:14px 16px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;margin:10px 0 0}
+pre.code .s{color:#ffd77a}pre.code .k{color:#8fd6a5}
+details.box{margin-top:16px;background:var(--card);border-radius:14px;padding:10px 16px}
+summary{font-weight:800;cursor:pointer;min-height:32px}
+/* trace quiz */
+.tq{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+.tq h3{font-size:18px;font-family:Nunito,sans-serif;font-weight:800}
+.opts4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.opts4 button{background:var(--bg);color:var(--ink);border:2px solid var(--line);text-align:left;padding:10px 14px;font-weight:600}
+.opts4 button.y{border-color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok)}.opts4 button.n{border-color:var(--bad)}
+.fbk{margin:8px 0 0}
+.tally{background:var(--board);color:var(--chalk);border-radius:14px;padding:12px 18px;display:inline-block;margin-top:18px;font-weight:800}
+.tally strong{color:var(--cit);font:600 28px Fredoka,sans-serif;margin-right:6px}
+/* plan */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chips button{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700}
+.q{margin-top:18px}.q label{font-weight:800;display:block}.q .sub{font-size:14px;color:var(--mut);margin:2px 0 8px}
+.plist{display:grid;gap:8px;counter-reset:p;padding:0;margin:0;list-style:none}
+.plist li{display:grid;grid-template-columns:2em minmax(0,1fr);align-items:center}
+.plist li::before{counter-increment:p;content:counter(p);font:600 18px Fredoka,sans-serif;color:var(--mut)}
+/* build */
+.bgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+.side{position:sticky;top:12px;display:grid;gap:14px}
+.panel{background:var(--card);border-radius:16px;padding:14px 16px}
+.checks{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px;font-size:15px}
+.checks li{display:grid;grid-template-columns:1.6em minmax(0,1fr)}
+.checks li::before{content:"○";color:var(--mut);font-weight:800}
+.checks li.y::before{content:"✓";color:var(--ok)}
+.checks small{display:block;color:var(--mut);font-size:13px}
+.myplan{margin:6px 0 0;padding-left:1.3em;font-size:15px}
+.nd{border:2px solid;border-radius:14px;padding:10px 12px}
+.nd.q{border-color:var(--qb);background:var(--qs)}.nd.a{border-color:var(--vg);background:var(--vgs)}
+.nh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px}
+.tg{font:600 15px Fredoka,sans-serif}.q>.nh .tg{color:light-dark(#7a5c00,#ffc93c)}.a>.nh .tg{color:var(--ok)}
+.lk{background:transparent;color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:4px 10px;font-size:14px;font-weight:800}
+.lk.add{margin-top:10px;border-style:dashed}
+.ol{list-style:none;margin:10px 0 0;padding:0 0 0 14px;border-left:3px dotted var(--qb);display:grid;gap:12px}
+.oh{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.oh span{font-weight:800;font-size:14px;white-space:nowrap}
+.oh input{flex:1}
+.x{flex:none;width:44px;background:var(--bg);color:var(--bad);border:2px solid var(--line);font-size:16px}
+.tabs{display:flex;gap:6px;margin-top:24px;flex-wrap:wrap}
+.tabs button{background:transparent;color:var(--ink);border:2px solid var(--line);padding:6px 16px}
+.tabs button[aria-pressed=true]{background:var(--btn);color:var(--btnk);border-color:var(--btn)}
+/* test */
+.tgrid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:22px;align-items:start}
+.phone{border:3px solid var(--board);border-radius:26px;overflow:hidden;display:flex;flex-direction:column;height:560px;background:var(--card)}
+.ph{background:var(--board);color:var(--chalk);padding:12px 16px;font:600 18px Fredoka,sans-serif;display:flex;justify-content:space-between;align-items:center}
+.ph small{font:600 13px Nunito,sans-serif;color:#cfdcd3}
+.log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.bb{max-width:86%;padding:9px 13px;border-radius:16px;overflow-wrap:anywhere}
+.bb.bot{background:var(--bg);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.bb.me{background:var(--board);color:var(--chalk);align-self:flex-end;border-bottom-right-radius:4px}
+.bb.sys{align-self:center;background:transparent;color:var(--mut);font-size:14px;font-weight:700}
+.chs{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-top:1px solid var(--line);background:var(--bg)}
+.chs button{background:var(--bg);color:var(--ink);border:2px solid var(--qb);border-radius:999px;padding:4px 14px;font-weight:700}
+.type{display:flex;gap:6px;padding:0 10px 10px;background:var(--bg)}
+.type button{flex:none;background:var(--btn);color:var(--btnk);border:0;padding:0 16px}
+.cov{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px;font-size:15px}
+.cov li{display:grid;grid-template-columns:1.6em minmax(0,1fr)}
+.cov li::before{content:"○";color:var(--mut);font-weight:800}.cov li.y::before{content:"✓";color:var(--ok)}
+.cov small{display:block;color:var(--mut);font-size:13px}
+.gate{background:var(--qs);border-left:6px solid var(--qb);border-radius:12px;padding:12px 16px;margin-top:16px}
+/* reflect */
+.cnt{font-size:13px;color:var(--mut);margin-top:4px}
+.r textarea{min-height:110px}
+details.tn{margin-top:36px;background:var(--card);border-radius:14px;padding:12px 16px}
+details.tn li{margin:4px 0}
+@media(max-width:860px){.bgrid,.tgrid{grid-template-columns:minmax(0,1fr)}.side{position:static}.phone{height:500px}}
+@media(max-width:520px){.opts4{grid-template-columns:minmax(0,1fr)}.oh{flex-wrap:wrap}.oh span{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+details .tn-lock{margin-top:12px}
+details .tn-lock form{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+details .tn-lock input{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;width:12em}
+details .tn-lock .tn-msg{margin-top:8px!important;color:var(--mut);font-size:.92em;margin:0}
+details .tn-lock .tn-msg.bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Chatbot Decision Tree</h1>
+  <p>Build a help bot that answers questions about a topic you know. Every chatbot choice is an if/else branch: plan it, build it as a flowchart, then test every path.</p>
+  <nav id="nav" aria-label="Steps">
+    <button data-s="trace"><b>1</b>Trace</button>
+    <button data-s="plan"><b>2</b>Plan</button>
+    <button data-s="build"><b>3</b>Build</button>
+    <button data-s="test"><b>4</b>Test</button>
+    <button data-s="reflect"><b>5</b>Reflect</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+<section id="trace">
+  <h2>Step 1: Trace a bot</h2>
+  <p class="lead">This is the Library Help Bot. Yellow boxes are questions the bot asks. Green boxes are answers. Each arrow is one choice a student can pick. Follow the arrows to answer the five questions below.</p>
+  <div class="fc"><div class="fcin" id="sampleFc"></div></div>
+  <div class="key"><span><i class="kq"></i>Bot asks a question</span><span><i class="ka"></i>Bot gives an answer</span></div>
+  <details class="box"><summary>See this bot as code</summary><pre class="code" id="sampleCode"></pre></details>
+  <div id="tqs"></div>
+  <div id="tally"></div>
+  <div class="row"><button class="btn" id="toPlan">Next: plan your bot</button></div>
+</section>
+
+<section id="plan" hidden>
+  <h2>Step 2: Plan your bot</h2>
+  <p class="lead">Big problems get easier when you break them into small parts. That is called decomposition. Choose a topic, then list five questions people really ask about it. Each one will become a branch of your bot.</p>
+  <div class="q"><label for="topic">Your bot's topic</label><p class="sub">Pick an idea or type your own.</p>
+    <div class="chips" id="ideas"></div><input type="text" id="topic" placeholder="For example: Pet care helper"></div>
+  <div class="q"><label for="who">Who will use your bot?</label><input type="text" id="who" placeholder="For example: kids who just got their first pet"></div>
+  <div class="q"><label>Five questions people ask about your topic</label><p class="sub">Write them the way a real person would ask.</p><ol class="plist" id="plist"></ol></div>
+  <div class="row"><button class="btn" id="toBuild" disabled>Start building</button><span class="hint" id="planMsg"></span></div>
+</section>
+
+<section id="build" hidden>
+  <h2>Step 3: Build the decision tree</h2>
+  <p class="lead">Your bot starts by asking a question with choices. Under each choice, the bot either answers or asks a follow-up question. Type into every box. The flowchart and code below update as you build.</p>
+  <div class="bgrid">
+    <div>
+      <div id="editor"></div>
+      <div class="row"><button class="btn alt" id="undo" disabled>Undo</button><button class="btn" id="toTest">Test my bot</button></div>
+    </div>
+    <div class="side">
+      <div class="panel"><h3>Bot checklist</h3><ul class="checks" id="checks"></ul></div>
+      <div class="panel"><h3>Your plan</h3><ol class="myplan" id="myplan"></ol></div>
+    </div>
+  </div>
+  <div class="tabs" role="group" aria-label="View"><button data-v="fc" aria-pressed="true">Flowchart</button><button data-v="code" aria-pressed="false">Code</button></div>
+  <div id="vfc"><div class="fc"><div class="fcin" id="myFc"></div></div><div class="key"><span><i class="kq"></i>Bot asks</span><span><i class="ka"></i>Bot answers</span><span>Scroll sideways if it is wide.</span></div></div>
+  <div id="vcode" hidden><pre class="code" id="myCode"></pre><p class="hint">Each choice is an <code>if</code> or <code>else if</code>. A catch-all choice such as "Something else" becomes the <code>else</code>.</p></div>
+</section>
+
+<section id="test" hidden>
+  <h2>Step 4: Test every path</h2>
+  <p class="lead">Chat with your bot like a real user. Tap choices or type a message. Reach every green answer at least once. If something is wrong, go back to Build, fix it, and test again.</p>
+  <div class="tgrid">
+    <div class="phone"><div class="ph"><span id="botName">Help Bot</span><small>online</small></div><div class="log" id="log" aria-live="polite"></div><div class="chs" id="chs"></div><form class="type" id="typeF"><input type="text" id="typeIn" placeholder="Or type a message" aria-label="Type a message"><button>Send</button></form></div>
+    <div>
+      <div class="panel"><h3 id="covH">Answers tested</h3><ul class="cov" id="cov"></ul><p class="hint" id="miss"></p></div>
+      <div class="fc"><div class="fcin" id="testFc"></div></div>
+      <p class="hint">The yellow path shows where this chat has gone in your tree.</p>
+      <div id="gate"></div>
+    </div>
+  </div>
+</section>
+
+<section id="reflect" hidden>
+  <h2>Step 5: Reflect</h2>
+  <p class="lead">Write at least one full sentence for each question. Then press Copy my answers and paste them where your teacher asks. Your bot's outline is included so your teacher can see what you built.</p>
+  <div class="q r"><label for="nm">Your name</label><input type="text" id="nm" autocomplete="name"></div>
+  <div class="q r"><label for="a1">1. How did planning help?</label><p class="sub">How did breaking your topic into five smaller questions (decomposition) help you build the branches?</p><textarea id="a1" placeholder="Planning first helped because ..."></textarea><div class="cnt" id="c1"></div></div>
+  <div class="q r"><label for="a2">2. What bug did you find?</label><p class="sub">Describe something that went wrong while testing, such as a wrong answer, a missing choice or typed words the bot did not understand, and how you fixed it. If nothing broke, explain how you checked every path.</p><textarea id="a2" placeholder="When I tested ..., the bot ... I fixed it by ..."></textarea><div class="cnt" id="c2"></div></div>
+  <div class="q r"><label for="a3">3. How is your bot different from an AI chatbot?</label><p class="sub">Your bot follows if/else rules you wrote. What can a chatbot trained on lots of data do that yours cannot? What does yours do more reliably?</p><textarea id="a3" placeholder="My bot can only ... An AI chatbot can ... but ..."></textarea><div class="cnt" id="c3"></div></div>
+  <div class="row"><button class="btn" id="copy">Copy my answers</button><span class="hint" id="copied" role="status"></span></div>
+  <div class="q"><label for="out">Your answers, ready to paste</label><textarea id="out" readonly style="min-height:240px"></textarea></div>
+  <div class="row"><button class="btn alt" id="reset">Start over</button></div>
+</section>
+
+<details class="tn">
+  <summary>Teacher notes</summary>
+  <div class="tn-lock" data-tn-salt="B3l+dePe68py458xycz3kw==" data-tn-iv="njwiNjiOqyflqWJA" data-tn-iter="200000" data-tn-cipher="U4iLN7s93oYpAbT6PehuDzNIzLHifSUbiDzK9uP1qKFN2vyOPhSgsL36PcwXlNTxkftnB2YhJCuwYjNBueNCzcUdXHtrwXRqTH/wCyFeVKzq130+d7KBErzOKNxKlj3DdvCbiTd7JjgLOj0BL+D32eWMyCkltm47bFaBTk15rK7zrDs2GbBPuOHnMxQutOOWsGckd2zFZPn1z4Ku//Oe+X0PVNCY60anShWBd7t1e/14dLrGwNM4xSax2EVanOmh6Zcn6SiC2+KKrr0PwOn/msn6XNr44sueQ231XK5JI7a3X/DOAp6PMMbXOCNPFsEwmtHV2OcXbWF9O+J4OSkazRsImfCWXf6KlMVAwDdZNlmZ8t3XW4CnscTVwINy6gVQl4IxUGSDvXJ9zSSCJ4KeZUe95mBBCqaQ/JEGFSMnVUQ+a4C5vZAH3iYG5eF3V01+P2jlTm2Q5w1OeE64V4pSaKrg+DSbwjz76evsfS5sxU1umefqXV03JPq4Ko6TbICfz8a8o7Uwu9nSv3EH61VflwaX2Ty07WgWwsmMkh3AAKGrw050c/wnGUWllm5skBj1JeLb+f6lMQLry0Gw/zIQnkwtXtUogkPQ8GVOgMXtqiA3AxD646tL7AD8XH2b2gWqpWeavNFAMYZBZpzxQ8CcwrZ1oxZne34h174qQTo8xEmnsO+nk7/9rX2KYYa2SzU2euQdLDaB/ioUDwecAptBA1GMvQ0H0Nwns7nskO84C29tmaoDveXWzisiE2NqlwTtuSfmX5dJLXJmz8o7CtqKw338EjI7bYeGzUbQHZ5EDmQnz2wf+TBuul5Mie9BRGx7xSUkmG+GhWe9E6AKJENUdYlE1I1EC6ODQuEjNegkYHfngf1BUeb+W13O82eokqGLIVGNevRHFAB0AXyN6iQD9bEyv0TqORJDJ3osfnr+UvhmobcEXy6zjKcke9PPOP29mtTSeALEAdoUMw54mS//x9jY0MwOxOhRHR6DQFVpfcjxIGN+Lnj0U45CEagxTaAsa7/IBfOAOQY4HSIYmmI6uTDg9YcoxKsXrMTXO4G8qnRcZp3CtpVlcb870VFD8vjJcorJKUWcLzh3/DvR5fQecvTSGwuHekka131HZ6iI0UsSk4x5fwwImGTugwmTc6X0/Vs/b4oz9UE0Ow0/xERgH28BZ9jJmnj+A+4cNsMryqzaDvqj27Rpz/k4UQe5XDM0GYPKQ57khOelMbOc0J9+5L9c6avuaEpX1BY9tl1HmO6L7psgdsICAsiP/aLkOSPt">
+    <form><label for="tnPass">Teacher passcode</label> <input id="tnPass" type="password" autocomplete="off"> <button class="btn" type="submit">Unlock</button></form>
+    <p class="tn-msg" aria-live="polite">Enter the passcode to see the notes and answer key.</p>
+  </div>
+</details>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const KEY='cdt-v1';
+const Q=(id,t,o)=>({id,k:'q',t,o:o.map(([l,n])=>({l,n}))}),A=(id,t)=>({id,k:'a',t});
+
+/* sample bot for the warm-up */
+const SAMPLE=Q('s0','Hi! I am the Library Help Bot. What do you need help with?',[
+ ['Find a book',Q('s1','Are you looking for fiction or nonfiction?',[['Fiction',A('s2','Fiction is shelved A to Z by the author\'s last name, along the left wall.')],['Nonfiction',A('s3','Search the catalog for the call number, then find that number on the shelves.')]])],
+ ['Return a book',A('s4','Drop it in the return slot by the front desk. Thanks!')],
+ ['Print something',Q('s5','Color or black and white?',[['Color',A('s6','Color printing is at the front desk. It costs 25 cents a page.')],['Black and white',A('s7','Send it to LIB-PRINT-1. Black and white is free.')]])],
+ ['Something else',A('s8','Ask a librarian at the front desk. We are happy to help!')]]);
+const TQ=[
+ {q:'A student picks "Print something", then "Color". What does the bot say?',o:['Color printing is at the front desk. It costs 25 cents a page.','Send it to LIB-PRINT-1. Black and white is free.','Ask a librarian at the front desk.','Color or black and white?'],a:0,w:'Follow the arrows: Print something, then Color. The green box at the end of that path is the one about 25 cents a page.'},
+ {q:'A student wants to return a book. How many choices do they tap before the bot answers?',o:['0','2','1','3'],a:2,w:'"Return a book" leads straight to a green answer. No follow-up question is needed.'},
+ {q:'A student types "Where is the bathroom?" Which branch should catch it?',o:['Find a book','Something else','Print something','None of them, so the bot breaks'],a:1,w:'"Something else" is the catch-all. Like else in code, it runs when nothing more specific matches.'},
+ {q:'How many different answers can this bot give?',o:['4','5','6','8'],a:2,w:'Count the green boxes at the ends of the branches: fiction, nonfiction, return, color, black and white, and something else.'},
+ {q:'In the code, the line ask(["Fiction", "Nonfiction"]) only runs when...',o:['every time the bot starts','choice == "Print something"','choice2 == "Fiction"','choice == "Find a book"'],a:3,w:'That ask() is nested inside the if for "Find a book". Code inside an if only runs when its condition is true.'}];
+const IDEAS=['School help desk','Pet care helper','Video game tips','Healthy snacks','Sports team info','Study tips'];
+
+let S;
+const blank=()=>({step:'trace',tq:{},topic:'',who:'',plan:['','','','',''],tree:null,nid:1,tested:{},miss:0,view:'fc',a:{nm:'',a1:'',a2:'',a3:''}});
+try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){S=blank()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const nid=()=>'n'+(S.nid++);
+const newTree=()=>Q(nid(),`Hi! I am the ${S.topic.trim()||'Help'} bot. What do you need help with?`,[['',A(nid(),'')],['',A(nid(),'')]]);
+
+/* tree helpers */
+const find=(n,id)=>{if(n.id===id)return n;for(const o of n.o||[]){const r=find(o.n,id);if(r)return r}return null};
+const leaves=(n,p=[])=>n.k==='a'?[{n,p}]:n.o.flatMap(o=>leaves(o.n,p.concat(o.l||'(blank)')));
+const walk=(n,f,d=0)=>{f(n,d);(n.o||[]).forEach(o=>walk(o.n,f,d+1))};
+const isElse=l=>/\b(something else|other|anything else|none|not sure|else)\b/i.test(l||'');
+
+/* flowchart: left to right, leaves stacked */
+function flow(el,tree,on=new Set()){
+  const CW=220,W=180,H=84,R=96,pos=new Map();let row=0,maxD=0;
+  const lay=(n,d)=>{maxD=Math.max(maxD,d);if(n.k==='a')pos.set(n.id,{d,y:row++*R});else{n.o.forEach(o=>lay(o.n,d+1));pos.set(n.id,{d,y:(pos.get(n.o[0].n.id).y+pos.get(n.o[n.o.length-1].n.id).y)/2})}};
+  lay(tree,0);
+  const w=maxD*CW+W,h=(row-1)*R+H;let boxes='',paths='';
+  const out=(n,lab)=>{const p=pos.get(n.id),x=p.d*CW;
+    boxes+=`<div class="fb ${n.k}${p.d?'':' top'}${on.has(n.id)?' on':''}" style="left:${x}px;top:${p.y}px" title="${esc(n.t)}">${lab!==undefined?`<b class="if">If: ${esc(lab)||'(blank choice)'}</b>`:''}<p>${esc(n.t)||'<i>(empty)</i>'}</p></div>`;
+    (n.o||[]).forEach(o=>{const c=pos.get(o.n.id),x1=x+W,y1=p.y+H/2,x2=c.d*CW,y2=c.y+H/2,m=(x1+x2)/2;
+      paths+=`<path class="${on.has(n.id)&&on.has(o.n.id)?'on':''}" d="M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}"/>`;out(o.n,o.l)})};
+  out(tree);
+  el.style.width=w+'px';el.style.height=h+'px';
+  el.innerHTML=`<svg width="${w}" height="${h}" aria-hidden="true">${paths}</svg>${boxes}`;
+  el.setAttribute('role','img');el.setAttribute('aria-label',`Flowchart with ${leaves(tree).length} answers`);
+}
+/* code view */
+function code(n){
+  const L=[],str=s=>`<span class="s">"${esc(String(s||'').replace(/"/g,"'"))}"</span>`;
+  const go=(n,ind,d)=>{L.push(`${ind}say(${str(n.t)})`);if(n.k==='a')return;
+    const v=d?'choice'+(d+1):'choice';L.push(`${ind}${v} = ask([${n.o.map(o=>str(o.l)).join(', ')}])`);
+    n.o.forEach((o,i)=>{const last=i===n.o.length-1&&isElse(o.l)&&n.o.length>1;
+      L.push(i===0?`${ind}<span class="k">if</span> (${v} == ${str(o.l)}) {`:last?`${ind}} <span class="k">else</span> {`:`${ind}} <span class="k">else if</span> (${v} == ${str(o.l)}) {`);
+      go(o.n,ind+'  ',d+1)});L.push(ind+'}')};
+  go(n,'',0);return L.join('\n')}
+
+/* navigation */
+const reqs=()=>{const t=S.tree;if(!t)return[];let qs=0,blank=0,els=false;
+  walk(t,(n,d)=>{if(!n.t.trim())blank++;if(n.k==='q'){if(d>0)qs++;n.o.forEach(o=>{if(!o.l.trim())blank++;if(isElse(o.l))els=true})}});
+  const na=leaves(t).length;
+  return[{ok:!!S.topic.trim()&&!!t.t.trim(),t:'Topic and opening question',s:'Your bot greets the user and asks what they need.'},
+   {ok:na>=5,t:`At least 5 answers (you have ${na})`,s:'Green answer boxes. Use + Add a choice.'},
+   {ok:qs>=1,t:'At least one follow-up question',s:'Press "Add a follow-up question here" on an answer.'},
+   {ok:els,t:'A catch-all choice',s:'Add a choice like "Something else" so no user gets stuck. It works like else.'},
+   {ok:blank===0,t:blank?`No empty boxes (${blank} empty)`:'No empty boxes',s:'Every question, choice and answer needs words.'}]};
+const built=()=>reqs().every(r=>r.ok);
+const allTested=()=>S.tree&&leaves(S.tree).every(l=>S.tested[l.n.id]);
+const planOK=()=>S.topic.trim()&&S.plan.filter(p=>p.trim()).length>=5;
+function allowed(s){return s==='trace'||s==='plan'||((s==='build'||s==='test')&&(planOK()||S.tree))||(s==='reflect'&&built()&&allTested())}
+function go(s,stay){if(!allowed(s))return;if(!S.tree&&(s==='build'||s==='test'))S.tree=newTree();S.step=s;save();
+  for(const sec of ['trace','plan','build','test','reflect'])$(sec).hidden=sec!==s;
+  for(const b of $('nav').children){b.disabled=!allowed(b.dataset.s);b.setAttribute('aria-current',b.dataset.s===s)}
+  ({trace:drawTrace,plan:drawPlan,build:drawBuild,test:startChat,reflect:drawReflect})[s]();
+  if(!stay)window.scrollTo({top:0,behavior:'smooth'})}
+const navState=()=>{for(const b of $('nav').children)b.disabled=!allowed(b.dataset.s)};
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.s)});
+
+/* step 1 */
+function drawTrace(){
+  flow($('sampleFc'),SAMPLE);$('sampleCode').innerHTML=code(SAMPLE);
+  $('tqs').innerHTML=TQ.map((q,i)=>{const g=S.tq[i];return`<div class="tq"><h3>${i+1}. ${esc(q.q)}</h3><div class="opts4">${q.o.map((o,j)=>`<button data-q="${i}" data-o="${j}" class="${g&&g.last===j?(j===q.a?'y':'n'):''}">${esc(o)}</button>`).join('')}</div>${g?`<p class="fbk ${g.last===q.a?'ok':'bad'}">${g.last===q.a?'✓ Correct. ':'✗ Not quite. Try again. '}<span style="color:var(--ink);font-weight:400">${g.last===q.a?esc(q.w):''}</span></p>`:''}</div>`}).join('');
+  const done=Object.keys(S.tq).length,first=TQ.filter((q,i)=>S.tq[i]&&S.tq[i].first===q.a).length;
+  $('tally').innerHTML=done?`<div class="tally"><strong>${first}/5</strong>right on the first try</div>`:'';
+}
+$('tqs').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const i=+b.dataset.q,j=+b.dataset.o;
+  S.tq[i]=S.tq[i]||{first:j};S.tq[i].last=j;save();drawTrace()});
+$('toPlan').addEventListener('click',()=>go('plan'));
+
+/* step 2 */
+function drawPlan(){
+  $('ideas').innerHTML=IDEAS.map(t=>`<button data-t="${esc(t)}">${esc(t)}</button>`).join('');
+  $('topic').value=S.topic;$('who').value=S.who;
+  $('plist').innerHTML=S.plan.map((p,i)=>`<li><input type="text" data-p="${i}" value="${esc(p)}" aria-label="Question ${i+1}" placeholder="${['How often should I ...?','What do I do if ...?','Where can I find ...?','Is it okay to ...?','What is the best way to ...?'][i]}"></li>`).join('');
+  planBtn()}
+function planBtn(){const n=S.plan.filter(p=>p.trim()).length;$('toBuild').disabled=!planOK();
+  $('planMsg').textContent=planOK()?'Ready to build.':`${S.topic.trim()?'':'Name your topic. '}${n} of 5 questions written.`;navState()}
+$('ideas').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){S.topic=b.dataset.t;$('topic').value=S.topic;save();planBtn()}});
+$('topic').addEventListener('input',e=>{S.topic=e.target.value;save();planBtn()});
+$('who').addEventListener('input',e=>{S.who=e.target.value;save()});
+$('plist').addEventListener('input',e=>{const i=e.target.dataset.p;if(i!==undefined){S.plan[i]=e.target.value;save();planBtn()}});
+$('toBuild').addEventListener('click',()=>{if(!S.tree){S.tree=newTree();save()}go('build')});
+
+/* step 3 */
+const undoStack=[];
+function ed(n,d){
+  if(n.k==='a')return`<div class="nd a"><div class="nh"><span class="tg">Bot answers</span>${d<3?`<button class="lk" data-act="toq" data-id="${n.id}">Add a follow-up question here</button>`:''}</div><textarea class="tx" data-id="${n.id}" rows="2" aria-label="Bot answer" placeholder="What the bot says to help">${esc(n.t)}</textarea></div>`;
+  return`<div class="nd q"><div class="nh"><span class="tg">${d?'Bot asks a follow-up':'Bot starts by asking'}</span>${d?`<button class="lk" data-act="toa" data-id="${n.id}">Change to an answer</button>`:''}</div><input type="text" class="tx" data-id="${n.id}" value="${esc(n.t)}" aria-label="Bot question" placeholder="A question with choices"><ul class="ol">${n.o.map((o,i)=>`<li><div class="oh"><span>If they pick</span><input type="text" class="lb" data-id="${n.id}" data-i="${i}" value="${esc(o.l)}" aria-label="Choice ${i+1}" placeholder="Choice ${i+1}">${n.o.length>2?`<button class="x" data-act="del" data-id="${n.id}" data-i="${i}" aria-label="Remove this choice and everything under it">✕</button>`:''}</div>${ed(o.n,d+1)}</li>`).join('')}</ul>${n.o.length<5?`<button class="lk add" data-act="add" data-id="${n.id}">+ Add a choice</button>`:''}</div>`}
+function drawBuild(){if(!S.tree){S.tree=newTree();save()}
+  $('editor').innerHTML=ed(S.tree,0);
+  $('myplan').innerHTML=S.plan.filter(p=>p.trim()).map(p=>`<li>${esc(p)}</li>`).join('')||'<li>No plan yet</li>';
+  $('undo').disabled=!undoStack.length;refresh()}
+function refresh(){
+  $('checks').innerHTML=reqs().map(r=>`<li class="${r.ok?'y':''}"><span>${esc(r.t)}${r.ok?'':`<small>${esc(r.s)}</small>`}</span></li>`).join('');
+  for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-pressed',b.dataset.v===S.view);
+  $('vfc').hidden=S.view!=='fc';$('vcode').hidden=S.view!=='code';
+  if(S.view==='fc')flow($('myFc'),S.tree);else $('myCode').innerHTML=code(S.tree);navState()}
+$('editor').addEventListener('input',e=>{const t=e.target,n=find(S.tree,t.dataset.id);if(!n)return;
+  if(t.classList.contains('tx'))n.t=t.value;else if(t.classList.contains('lb'))n.o[+t.dataset.i].l=t.value;save();refresh()});
+$('editor').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const n=find(S.tree,b.dataset.id);if(!n)return;
+  undoStack.push(JSON.stringify(S.tree));if(undoStack.length>40)undoStack.shift();const a=b.dataset.act;let focus;
+  if(a==='add'){n.o.push({l:'',n:A(nid(),'')});focus=`.lb[data-id="${n.id}"][data-i="${n.o.length-1}"]`}
+  if(a==='del')n.o.splice(+b.dataset.i,1);
+  if(a==='toq'){n.k='q';n.o=[{l:'',n:A(nid(),'')},{l:'',n:A(nid(),'')}];focus=`.tx[data-id="${n.id}"]`}
+  if(a==='toa'){n.k='a';delete n.o;focus=`.tx[data-id="${n.id}"]`}
+  save();drawBuild();const f=focus&&$('editor').querySelector(focus);if(f)f.focus()});
+$('undo').addEventListener('click',()=>{if(!undoStack.length)return;S.tree=JSON.parse(undoStack.pop());save();drawBuild()});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){S.view=b.dataset.v;save();refresh()}});
+$('toTest').addEventListener('click',()=>go('test'));
+
+/* step 4 */
+let chat;
+const STOP=new Set('the and for you your with what how can are is a an to of in on it my i do does about this that'.split(' '));
+const words=s=>(s.toLowerCase().match(/[a-z0-9']+/g)||[]).filter(w=>w.length>2&&!STOP.has(w)).map(w=>w.replace(/'s$|s$/,''));
+function startChat(){chat={node:S.tree,log:[{b:S.tree.t}],path:[S.tree.id]};$('botName').textContent=(S.topic.trim()||'Help')+' bot';drawChat()}
+function pick(i,typed,note){const o=chat.node.o[i];chat.log.push({me:typed||o.l});if(note)chat.log.push({s:note});chat.node=o.n;chat.path.push(o.n.id);chat.log.push({b:o.n.t});
+  if(o.n.k==='a'){S.tested[o.n.id]=1;save();chat.log.push({s:'End of this path'})}drawChat()}
+function drawChat(){
+  $('log').innerHTML=chat.log.map(m=>m.b!==undefined?`<div class="bb bot">${esc(m.b)||'<i>(empty box)</i>'}</div>`:m.me!==undefined?`<div class="bb me">${esc(m.me)}</div>`:`<div class="bb sys">${esc(m.s)}</div>`).join('');
+  $('log').scrollTop=$('log').scrollHeight;
+  const q=chat.node.k==='q';
+  $('chs').innerHTML=q?chat.node.o.map((o,i)=>`<button data-i="${i}">${esc(o.l)||'(blank choice)'}</button>`).join(''):`<button data-r="1">Start over</button>`;
+  $('typeF').hidden=!q;
+  const ls=leaves(S.tree),t=ls.filter(l=>S.tested[l.n.id]).length;
+  $('covH').textContent=`Answers tested: ${t} of ${ls.length}`;
+  $('cov').innerHTML=ls.map(l=>`<li class="${S.tested[l.n.id]?'y':''}"><span>${esc(l.p.join(' → '))}<small>${esc(l.n.t)||'(empty)'}</small></span></li>`).join('');
+  $('miss').textContent=S.miss?`Typed messages your bot did not understand: ${S.miss}. Could a better choice label or a catch-all help?`:'';
+  flow($('testFc'),S.tree,new Set(chat.path));
+  const r=reqs().filter(x=>!x.ok);
+  $('gate').innerHTML=r.length?`<div class="gate"><strong>Back to Build first:</strong> ${r.map(x=>esc(x.t)).join('; ')}.</div>`:t<ls.length?`<div class="gate">Test ${ls.length-t} more answer${ls.length-t>1?'s':''} to unlock the reflection.</div>`:`<div class="row"><button class="btn" id="toRef">Every path works. Write your reflection</button></div>`;
+  const tr=$('toRef');if(tr)tr.onclick=()=>go('reflect');navState()}
+$('chs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r)startChat();else pick(+b.dataset.i)});
+$('typeF').addEventListener('submit',e=>{e.preventDefault();const v=$('typeIn').value.trim();if(!v||chat.node.k!=='q')return;$('typeIn').value='';
+  const w=new Set(words(v));let best=-1,bs=0;
+  chat.node.o.forEach((o,i)=>{const s=words(o.l).filter(x=>w.has(x)).length+(v.toLowerCase()===o.l.toLowerCase().trim()?5:0);if(s>bs){bs=s;best=i}});
+  const el=chat.node.o.findIndex(o=>isElse(o.l));
+  if(best<0&&el>=0)pick(el,v,'No choice matched, so the catch-all ran, like else');
+  else if(best>=0)pick(best,v);else{S.miss++;save();chat.log.push({me:v},{b:"Sorry, I don't understand that yet. Try one of the buttons."});drawChat()}});
+
+/* step 5 */
+const sentences=t=>(t.match(/[^.!?]*[a-z][^.!?]*[.!?]/gi)||[]).length;
+function outline(n,ind=''){if(n.k==='a')return`${ind}ANSWER: ${n.t}`;return[`${ind}ASK: ${n.t}`,...n.o.map(o=>`${ind}  [${o.l}]\n${outline(o.n,ind+'    ')}`)].join('\n')}
+function summary(){
+  const ls=S.tree?leaves(S.tree):[];let qs=0,dep=0;if(S.tree)walk(S.tree,(n,d)=>{if(n.k==='q')qs++;dep=Math.max(dep,d)});
+  const first=TQ.filter((q,i)=>S.tq[i]&&S.tq[i].first===q.a).length,done=Object.keys(S.tq).length;
+  return[`Chatbot Decision Tree: ${S.a.nm||'(name)'}`,`Topic: ${S.topic}${S.who?` (for ${S.who})`:''}`,
+   `Warm-up trace: ${done===5?first+'/5 right on the first try':done+' of 5 answered'}`,
+   `My bot: ${ls.length} answers, ${qs} questions, ${dep} levels deep, ${ls.filter(l=>S.tested[l.n.id]).length} of ${ls.length} answers tested`,
+   `Planned questions: ${S.plan.filter(p=>p.trim()).join(' | ')}`,'',
+   `1. How did planning help? ${S.a.a1}`,`2. What bug did you find? ${S.a.a2}`,`3. How is your bot different from an AI chatbot? ${S.a.a3}`,'',
+   'My bot outline:',S.tree?outline(S.tree):''].join('\n')}
+function counts(){[1,2,3].forEach(i=>{const n=sentences(S.a['a'+i]||'');$('c'+i).textContent=n?`${n} sentence${n>1?'s':''} ✓`:'No full sentence yet'})}
+function drawReflect(){for(const f of ['nm','a1','a2','a3'])$(f).value=S.a[f]||'';counts();$('out').value=summary()}
+for(const f of ['nm','a1','a2','a3'])$(f).addEventListener('input',e=>{S.a[f]=e.target.value;save();counts();$('out').value=summary()});
+$('copy').addEventListener('click',async()=>{const t=summary();
+  try{await navigator.clipboard.writeText(t);$('copied').textContent='Copied. Paste it into your assignment.'}
+  catch(e){$('out').focus();$('out').select();$('copied').textContent='Copy was blocked. The text below is selected: press Ctrl+C or Cmd+C.'}});
+let armed=false;
+$('reset').addEventListener('click',()=>{if(!armed){armed=true;$('reset').textContent='Press again to erase everything';setTimeout(()=>{armed=false;$('reset').textContent='Start over'},4000);return}
+  S=blank();armed=false;undoStack.length=0;$('reset').textContent='Start over';save();go('trace')});
+
+go(allowed(S.step)?S.step:'trace',1);
+}
+</script>
+<script>
+/* Teacher notes are encrypted with the teacher passcode (AES-GCM, key from PBKDF2), so the answers are not in the page source. */
+(()=>{const box=document.querySelector('[data-tn-cipher]');if(!box)return;
+const f=box.querySelector('form'),inp=box.querySelector('input'),msg=box.querySelector('.tn-msg'),SK='tn-pass';
+const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function open(p,quiet){
+  if(!(crypto&&crypto.subtle)){msg.textContent='This browser cannot unlock the notes here.';msg.className='tn-msg bad';return}
+  try{const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(p.trim()),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u8(box.dataset.tnSalt),iterations:+box.dataset.tnIter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(box.dataset.tnIv)},key,u8(box.dataset.tnCipher));
+    box.outerHTML=new TextDecoder().decode(pt);try{sessionStorage.setItem(SK,p.trim())}catch(e){}
+  }catch(e){if(!quiet){msg.textContent='That passcode is not right. Try again.';msg.className='tn-msg bad';inp.select()}}}
+f.addEventListener('submit',e=>{e.preventDefault();open(inp.value)});
+try{const s=sessionStorage.getItem(SK);if(s)open(s,true)}catch(e){}
+})();
+</script>
+</body>
+</html>
