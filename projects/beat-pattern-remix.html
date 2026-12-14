@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beat Pattern Remix</title>
+<link rel="canonical" href="https://msmeyercs.com/projects/beat-pattern-remix.html">
+<meta name="claude:search" content="An interactive classroom project for the Programming with Music unit. Students decode a starter beat on a 16-step grid, solve loop puzzles that turn long code into repeat loops, remix the beat by editing two pattern functions and arranging a song with repeats, perform it live with event triggers, then write a three-part reflection with a copy button. Sounds are synthesized in the browser with Web Audio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, hands-on classroom lab students can run alone (sibling of Train the Classifier and Chatbot Decision Tree).
+   IDEA: a night-stage step sequencer: each track is a coloured row of 16 pads, and the code is written out beside it.
+   LAYOUT: stage-band header with step tabs and a 16-light strip that follows the playhead; one step at a time, up to 1100px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121028);--ink:light-dark(#1c1838,#f1eeff);--mut:light-dark(#575270,#b3acd4);
+--card:light-dark(#f4f2fb,#1d1a3b);--line:light-dark(#dcd8ec,#36325c);--off:light-dark(#e7e4f3,#2a2650);--off2:light-dark(#d9d5ea,#343062);
+--band:#1d1838;--chalk:#f6f1ff;--acc:#ffb84d;
+--btn:light-dark(#1d1838,#ffb84d);--btnk:light-dark(#f6f1ff,#1d1838);
+--ok:light-dark(#1f7a45,#6fd68a);--bad:light-dark(#c0362a,#ff8a7a);
+--kick:#ff6b5e;--snare:#f0a020;--hat:#22b5a6;--clap:#e95aa8;--bass:#8b6cf6;--bell:#3a9cf0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(24px,3.2vw,32px)}h3{font-size:19px}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:var(--band);color:var(--chalk);padding:clamp(22px,3.5vw,40px) max(5vw,16px) 0}
+header p{margin:8px 0 14px;max-width:64ch;color:#cfc8ea}
+.leds{display:flex;gap:5px;margin-bottom:14px}
+.leds i{width:14px;height:8px;border-radius:3px;background:#3a3466}.leds i:nth-child(4n+1){background:#4a4380}
+.leds i.on{background:var(--acc);box-shadow:0 0 10px var(--acc)}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button{font:600 16px Fredoka,sans-serif;background:transparent;color:#cfc8ea;border:0;border-bottom:4px solid transparent;padding:10px 14px;min-height:44px;cursor:pointer}
+nav button[aria-current=true]{color:var(--chalk);border-color:var(--acc)}
+nav button:disabled{opacity:.4;cursor:not-allowed}
+nav b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#353063;margin-right:6px;font-size:14px}
+nav button[aria-current=true] b{background:var(--acc);color:var(--band)}
+main{padding:clamp(22px,3.5vw,44px) max(5vw,16px) 56px}
+[hidden]{display:none!important}
+.lead{color:var(--mut);max-width:72ch;margin:8px 0 20px}
+button,.btn{font:800 16px Nunito,sans-serif;min-height:44px;border-radius:12px;cursor:pointer}
+.btn{background:var(--btn);color:var(--btnk);border:0;padding:10px 20px}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.play::before{content:"▶ "}.btn.play[aria-pressed=true]::before{content:"■ "}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+.hint{font-size:14px;color:var(--mut);margin:10px 0 0}
+.ok{color:var(--ok);font-weight:800}.bad{color:var(--bad);font-weight:800}
+textarea,input[type=text]{width:100%;font:16px/1.5 Nunito,sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+select{font:700 14px Nunito,sans-serif;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:4px 6px;min-height:34px}
+.panel{background:var(--card);border-radius:16px;padding:14px 16px}
+pre.code{background:var(--band);color:var(--chalk);border-radius:14px;padding:14px 16px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;margin:10px 0 0;white-space:pre}
+pre.code .k{color:#8fd6a5}pre.code .f{color:#ffd77a}pre.code .cm{color:#9c94c4}
+details.box{margin-top:16px;background:var(--card);border-radius:14px;padding:10px 16px}
+summary{font-weight:800;cursor:pointer;min-height:32px}
+/* sequencer grid */
+.seq{background:var(--card);border-radius:18px;padding:14px;overflow-x:auto}
+.g{display:grid;grid-template-columns:var(--lab,112px) repeat(16,minmax(28px,1fr));column-gap:4px;row-gap:6px;min-width:620px;align-items:center}
+.g .n{font:600 12px Fredoka,sans-serif;color:var(--mut);text-align:center;border-radius:6px;padding:2px 0}
+.g .n.bt{color:var(--ink);font-size:14px}
+.g .n.ph{background:var(--acc);color:var(--band)}
+.g .c.a:not(.on):not(.miss){background:var(--off2)}
+.lab{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-weight:800;font-size:15px;padding-right:6px}
+.lab .sw{width:12px;height:12px;border-radius:4px;background:var(--tc);flex:none}
+.lab small{display:block;width:100%;font-weight:600;color:var(--mut);font-size:12px;margin-top:-2px}
+.lab select{font-size:13px;min-height:30px;padding:2px 4px}
+.tog{min-height:30px;font-size:13px;padding:2px 8px;border-radius:9px;background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.tog[aria-pressed=true]{background:var(--tc,var(--btn));border-color:var(--tc,var(--btn));color:#fff}
+.c{aspect-ratio:1;min-height:0;width:100%;border-radius:8px;border:2px solid transparent;background:var(--off);padding:0;font:800 12px Nunito,sans-serif;color:#fff;display:grid;place-items:center;transition:transform .08s}
+button.c{cursor:pointer}button.c:hover{border-color:var(--tc)}
+.c.on{background:var(--tc)}
+.c.ph{box-shadow:0 0 0 3px var(--acc)}.c.on.ph{transform:scale(1.12)}
+.c.ghost{border:2px dashed var(--tc)}
+.c.miss{background:repeating-linear-gradient(45deg,var(--off),var(--off) 4px,transparent 4px,transparent 8px);border:2px dashed var(--bad)}
+.g.muted-kick [data-t=kick],.g.muted-snare [data-t=snare],.g.muted-hat [data-t=hat],.g.muted-clap [data-t=clap],.g.muted-bass [data-t=bass],.g.muted-bell [data-t=bell]{opacity:.3}
+/* song strip */
+.strip{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.strip span{font:600 14px Fredoka,sans-serif;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg)}
+.strip span.fill{border-style:dashed}
+.strip span.now{background:var(--acc);border-color:var(--acc);color:var(--band)}
+.strip span small{display:block;font:700 11px Nunito,sans-serif;color:inherit;opacity:.75}
+.vtabs{display:flex;gap:6px;flex-wrap:wrap}
+.vtabs button{background:transparent;color:var(--ink);border:2px solid var(--line);padding:6px 16px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px}
+.vtabs button[aria-pressed=true]{background:var(--btn);color:var(--btnk);border-color:var(--btn)}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:20px}
+/* quiz */
+.tq{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+.tq h3{font-size:18px;font-family:Nunito,sans-serif;font-weight:800}
+.opts4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.opts4 button{background:var(--bg);color:var(--ink);border:2px solid var(--line);text-align:left;padding:10px 14px;font-weight:600}
+.opts4 button.y{border-color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok)}.opts4 button.n{border-color:var(--bad)}
+.fbk{margin:8px 0 0}
+.tally{background:var(--band);color:var(--chalk);border-radius:14px;padding:12px 18px;display:inline-block;margin-top:18px;font-weight:800}
+.tally strong{color:var(--acc);font:600 28px Fredoka,sans-serif;margin-right:6px}
+/* loop lab */
+.puz{border:2px solid var(--line);border-radius:18px;padding:16px;margin-top:18px}
+.puz.done{border-color:var(--ok)}
+.puz h3 .st{font:800 14px Nunito,sans-serif;margin-left:8px}
+.knobs{display:flex;flex-wrap:wrap;gap:14px 22px;margin-top:12px}
+.knob{display:grid;gap:4px}.knob>span{font-weight:800;font-size:14px}
+.stp{display:flex;align-items:center;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.stp button{width:44px;border:0;background:transparent;color:var(--ink);font-size:20px;border-radius:0}
+.stp output{min-width:2.4em;text-align:center;font:600 20px Fredoka,sans-serif}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.cmp h4{margin:12px 0 0;font-size:14px}
+.cmp pre{max-height:220px;overflow:auto}
+/* remix */
+.checks{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px;font-size:15px}
+.checks li{display:grid;grid-template-columns:1.6em minmax(0,1fr)}
+.checks li::before{content:"○";color:var(--mut);font-weight:800}
+.checks li.y::before{content:"✓";color:var(--ok)}
+.checks li.bonus::before{content:"☆"}.checks li.bonus.y::before{content:"★";color:var(--acc)}
+.checks small{display:block;color:var(--mut);font-size:13px}
+.blocks{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.blocks li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px}
+.blocks .stp output{font-size:17px}.blocks .stp button{width:36px;min-height:36px}
+.x{width:40px;min-height:36px;background:transparent;color:var(--bad);border:2px solid var(--line);margin-left:auto}
+input[type=range]{width:min(320px,100%);accent-color:var(--acc)}
+/* perform */
+.pads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pad{border-radius:16px;background:var(--card);padding:10px;display:grid;gap:6px}
+.pad>button{min-height:96px;border-radius:14px;border:0;background:var(--band);color:var(--chalk);font:600 18px Fredoka,sans-serif;transition:transform .06s}
+.pad>button kbd{display:block;font:800 13px Nunito,sans-serif;color:var(--acc)}
+.pad>button.hit{transform:scale(.95);background:var(--acc);color:var(--band)}
+.pad select{width:100%}
+.elog{list-style:none;padding:0;margin:8px 0 0;font-size:14px;display:grid;gap:4px;min-height:40px}
+.elog li{background:var(--bg);border-radius:8px;padding:4px 10px}
+.gate{background:var(--card);border-left:6px solid var(--acc);border-radius:12px;padding:12px 16px;margin-top:16px}
+.q{margin-top:18px}.q label{font-weight:800;display:block}.q .sub{font-size:14px;color:var(--mut);margin:2px 0 8px}
+.cnt{font-size:13px;color:var(--mut);margin-top:4px}
+.note{background:var(--card);border-radius:12px;padding:10px 14px;font-size:14px;margin-top:12px}
+details.tn{margin-top:36px;background:var(--card);border-radius:14px;padding:12px 16px}
+details.tn li{margin:4px 0}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.cmp{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.opts4,.pads{grid-template-columns:minmax(0,1fr)}.pad>button{min-height:64px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.c.on.ph{transform:none}}
+details .tn-lock{margin-top:12px}
+details .tn-lock form{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+details .tn-lock input{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;width:12em}
+details .tn-lock .tn-msg{margin-top:8px!important;color:var(--mut);font-size:.92em;margin:0}
+details .tn-lock .tn-msg.bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Beat Pattern Remix</h1>
+  <p>Every beat is a program: sequences of sounds, loops that repeat them, functions that name them and events that let you jump in live. Decode a starter beat, remix it into your own, then perform it.</p>
+  <div class="leds" id="leds" aria-hidden="true"></div>
+  <nav id="nav" aria-label="Steps">
+    <button data-s="listen"><b>1</b>Listen</button>
+    <button data-s="loop"><b>2</b>Loop</button>
+    <button data-s="remix"><b>3</b>Remix</button>
+    <button data-s="perform"><b>4</b>Perform</button>
+    <button data-s="reflect"><b>5</b>Reflect</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+<section id="listen">
+  <h2>Step 1: Listen and decode</h2>
+  <p class="lead">This is the starter beat, "Hallway Groove". Each row is one sound and each square is one step of a measure. A lit square means "play this sound on this step". Squares in the same column play together. Turn your sound on (headphones help), press play, and watch the light move across.</p>
+  <div class="row" style="margin-top:0"><button class="btn play" id="lPlay" aria-pressed="false">Play the song</button>
+    <div class="vtabs" role="group" aria-label="Show pattern" id="lTabs"><button data-p="main" aria-pressed="true">mainBeat()</button><button data-p="fill" aria-pressed="false">fill()</button></div></div>
+  <div class="strip" id="lStrip"></div>
+  <div class="seq" style="margin-top:12px"><div class="g" id="lGrid"></div></div>
+  <p class="hint">L, M and H on the Bass and Bell rows mean a low, middle or high note. Big numbers mark the 4 beats in each measure.</p>
+  <details class="box"><summary>See this song as code</summary><pre class="code" id="lCode"></pre></details>
+  <div id="tqs"></div>
+  <div id="tally"></div>
+  <div class="row"><button class="btn" id="toLoop" disabled>Next: loop lab</button><span class="hint" id="lMsg"></span></div>
+</section>
+
+<section id="loop" hidden>
+  <h2>Step 2: Loop lab</h2>
+  <p class="lead">Writing "play hat at step 1, play hat at step 3, play hat at step 5 ..." takes a lot of lines. When you spot a pattern, a loop can do it for you. Set where the loop starts, how many steps it jumps each time, and how many times it repeats. Make the lit squares match the dashed target, then press Check.</p>
+  <div id="puzzles"></div>
+  <div class="row"><button class="btn" id="toRemix" disabled>Next: remix the beat</button><span class="hint" id="labMsg"></span></div>
+</section>
+
+<section id="remix" hidden>
+  <h2>Step 3: Remix the beat</h2>
+  <p class="lead">A remix starts from someone else's music and changes it into something new. The song is built from two functions: <code>mainBeat()</code> and <code>fill()</code>. Pick a function, tap squares to change it (tap Bass and Bell squares again for higher notes), swap sounds, then arrange your song. Follow the remix checklist.</p>
+  <div class="row" style="margin-top:0">
+    <div class="vtabs" role="group" aria-label="Edit function" id="rTabs"><button data-p="main" aria-pressed="true">mainBeat()</button><button data-p="fill" aria-pressed="false">fill()</button></div>
+    <button class="btn play alt" id="rLoop" aria-pressed="false">Loop this function</button>
+    <button class="btn alt" id="rCopy">Copy mainBeat into fill</button>
+    <button class="btn alt" id="rReset">Reset to starter</button>
+  </div>
+  <div class="seq" style="margin-top:12px"><div class="g" id="rGrid" style="--lab:200px"></div></div>
+  <p class="hint">🎲 makes a track's sounds play only half the time, picked at random, so every loop is a little different.</p>
+  <div class="two">
+    <div>
+      <h3>Arrange your song</h3>
+      <p class="hint" style="margin-top:4px">Each block calls a function. Repeat a block to loop it. Songs can be up to 8 measures.</p>
+      <ul class="blocks" id="blocks"></ul>
+      <div class="row"><button class="btn alt" id="addB">+ Add a block</button><button class="btn play" id="rPlay" aria-pressed="false">Play my song</button></div>
+      <div class="strip" id="rStrip"></div>
+      <div class="row"><label for="bpm"><strong>Tempo</strong> <span id="bpmV">100</span> beats per minute</label><input type="range" id="bpm" min="70" max="150" step="5"></div>
+    </div>
+    <div class="panel"><h3>Remix checklist</h3><ul class="checks" id="checks"></ul></div>
+  </div>
+  <details class="box" open><summary>Your remix as code</summary><pre class="code" id="rCode"></pre></details>
+  <div class="row"><button class="btn" id="toPerform" disabled>Next: perform it live</button><span class="hint" id="rMsg"></span></div>
+</section>
+
+<section id="perform" hidden>
+  <h2>Step 4: Perform with events</h2>
+  <p class="lead">An event is something that happens while a program runs, like a button press. Your code says what to do <em>when</em> it happens. Set up three triggers, start your song, and press the pads (or keys 1, 2 and 3) while it plays. Try the timing options: a sound that waits for the next beat lands in time with the music.</p>
+  <div class="row" style="margin-top:0"><button class="btn play" id="pPlay" aria-pressed="false">Play my song</button><span class="hint" id="pPos" style="margin:0"></span></div>
+  <div class="strip" id="pStrip"></div>
+  <div class="seq" style="margin-top:12px"><div class="g" id="pGrid" style="--lab:150px"></div></div>
+  <p class="hint">Mute a track while the song plays to change it live, the way a DJ does.</p>
+  <div class="two">
+    <div>
+      <h3>Trigger pads</h3>
+      <div class="pads" id="pads" style="margin-top:10px"></div>
+      <pre class="code" id="eCode"></pre>
+    </div>
+    <div>
+      <div class="panel"><h3>Event log</h3><ul class="elog" id="elog"></ul></div>
+      <div class="gate" id="pGate"></div>
+    </div>
+  </div>
+</section>
+
+<section id="reflect" hidden>
+  <h2>Step 5: Reflect</h2>
+  <p class="lead">Write at least one full sentence for each question. Then press Copy my answers and paste them where your teacher asks. Your remix code and a text picture of your beat are included so your teacher can see what you built.</p>
+  <div class="q"><label for="nm">Your name</label><input type="text" id="nm" autocomplete="name"></div>
+  <div class="q"><label for="a1">1. How did loops and functions help?</label><p class="sub">Your song calls <code>mainBeat()</code> and <code>fill()</code> inside repeat blocks. How would your code look without them? What would you have to do to change one sound everywhere?</p><textarea id="a1" placeholder="Without loops and functions I would have to ... Because mainBeat is a function, ..."></textarea><div class="cnt" id="c1"></div></div>
+  <div class="q"><label for="a2">2. What did you remix, and why?</label><p class="sub">Describe two changes you made to Hallway Groove and how each one changed the feel of the music.</p><textarea id="a2" placeholder="First I changed ... which made it sound ... I also ..."></textarea><div class="cnt" id="c2"></div></div>
+  <div class="q"><label for="a3">3. What did events and timing do?</label><p class="sub">What happened when a trigger played "right away" compared with "on the next beat"? Why might a performer want the program to wait for the beat?</p><textarea id="a3" placeholder="When I pressed the trigger set to right away, ... When it waited for the next beat, ..."></textarea><div class="cnt" id="c3"></div></div>
+  <div class="row"><button class="btn" id="copy">Copy my answers</button><span class="hint" id="copied" role="status"></span></div>
+  <div class="q"><label for="out">Your answers, ready to paste</label><textarea id="out" readonly style="min-height:260px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px"></textarea></div>
+  <div class="row"><button class="btn alt" id="reset">Start over</button></div>
+</section>
+
+<details class="tn">
+  <summary>Teacher notes</summary>
+  <div class="tn-lock" data-tn-salt="nHEhk4KqSSCfuvhMjB0L5w==" data-tn-iv="SLfoabN+ohNYlY4U" data-tn-iter="200000" data-tn-cipher="eeIxqr/nXfnU6EZF9mUECLxE1rKcVR24HwOCbmX6zyHodPP6wADlTMLwspkyDc3zDI0E3lfzavvnKYJEDmLjYRNBtr0RAaobhR1X9/P4frHWjIh+MySWSlEUuXDK8zKHXrJ7nL2SfAmIvaHNTtd2MoqBwOByjuYv8O5Dk9LIyARghcvScGEnF0sBG9UjBcaVAhMrWny3jop1e5quvFVyJ3GlZ+fc2OrN67xhwwYEZC1WwHdnMXiGANYO3v76D0HQo8ae93RCGYGJgV0ySXSEbZ8q9JpgszXpzMk9hCLPNU2tyzcDaLrDWRXBqJ1eeOD7MyqRiRf8xTTMvp2nuVKc9aVjdsObCaHJeBTfv3zi4BiaAliDpptTflhuQ9HOEEgJ+6FbhcmNjKmK7YPJqpUXvSJjx5XUzCaQdvgUZJIYpa8XV6NXB8AeBN5/4nneQKIvv68gR+qu92i7aDG5pFsSGA9CBPTbbIyHao4XYnvtzsAtlyCWVVkk1rLyCxlq6b6V+oBhkeUHHB3hitiYcY9x0o77HOSfVqy5Fdpv+3U9YF98yxXOdFJmP0KmmtwDufaS6qp6Qb3nCQBA4wzV7CNtZ6yEWnJphvFYo0IG+vFBmBcP+r491oMun6dUl8FV4GlQE4vK8pbl/IIEzQ/osInqUt1+exyyqRPaqtex9KpmNClmhVJP81Rx1nzJsU7j4ntQCvGcFDe4srSSuKkkjLpGo9WlaS6huaoUIHnGCYny9ZeSgTgcjdVEQGhCdxSZfn8WzUT9A8EDOPttktew6pCN9s0Bdkz4fefVkqVXojzZJKW0B5p/7P4G3Oga0mqpbSZgszaOqe26YanHM2xUmDlqkGRRjZ10QZ4ExbwqsXqC5Ifj6n8aOLAZYLSEw6Buq607QgWIxsxlubR/fnpz6GQ1zdumHey5Obllo5M6kERsXZtkwqu6bXEk+lDST8Ak/3ZmqUskg9CsZG0aoloJZ2lRENVUz65Ygh9haljuSS4P6gS7UVYuMaS7xWkuQoOTbI9DJGTJAc1yHQ0ynQtoMD5zroUctJSqqrHBzZACceIjoxuR+ck6okrSntBRBnbzSsdytsE7wdyTqULEQNHANeghb+XwLRbrM+wmR4yfjcATQIddb/Rh3wPaHb/tHwGnT8h3XCjDYx2bnO05ygyPgeix3IzdpqaUSsuup5wjWaN0dxxMzHQhrEjR/KKzGb3yQ/Fe/+iYI4jRW3i7ZCbFmKwRmEs6q33zvqPkbdc7KIcO6WgjYRRa54iTl6Vt5DZLjuTY3xAtLBeFLefZXoLJH1KK0cUus2XJA78gxRRjYT9u1JgjyOdVCWR8Yjj778M5k7IEuLxiSEdgDyRK4HobpXgKjaXEhzzUjD5Be2ExyRFhWFn6AWNbUQCdibvo9tJVrVTUGL6hzVCpq5BdUWaO0+lYjzoCoUjcAs022+ggJPwfKx5RIok/+zQ6Th6cEk91iEESoQdxF1ykokaQsnWh5N8V2JKZLVRaz8XHs2UieUFtBW3e2VDyr1PB9h77NnQQNepHAisYnxYSoOqh0kDQ0jTSxXE3pq1JglJDq3v7F5S3A5S9tgjRkhJSG/VKLq3MxHky1m5bW0v3irZHQui/Lp36/B/Yc9iXtkWkFoYnY0WhGWTAA6yLiS9RBJD33BWCzwn4d1dUa3Hg3adPoZuem+v3iLBh2VZDxyThkWzI82bsoYWbew27dsbCxBzi4wVowHkIScUUNlPawrfjOpJq0PtCMS8G/Md1/EE7iHLR3jMVVmakotGcHHVpMsGH1YDdgLvoBnQozWoGGymADrWPVxFdXgNKbfN25w==">
+    <form><label for="tnPass">Teacher passcode</label> <input id="tnPass" type="password" autocomplete="off"> <button class="btn" type="submit">Unlock</button></form>
+    <p class="tn-msg" aria-live="polite">Enter the passcode to see the notes and answer key.</p>
+  </div>
+</details>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TR=[
+  {id:'kick',name:'Kick',vars:['Boom','Punch']},
+  {id:'snare',name:'Snare',vars:['Snap','Rim']},
+  {id:'hat',name:'Hi-hat',vars:['Tick','Shaker']},
+  {id:'clap',name:'Clap',vars:['Clap','Finger snap']},
+  {id:'bass',name:'Bass',mel:1,vars:['Smooth','Buzzy']},
+  {id:'bell',name:'Bell',mel:1,vars:['Chime','Pluck']}];
+const NOTE=['','low','mid','high'],NL=['','L','M','H'];
+const FN={main:'mainBeat',fill:'fill'};
+const mk=o=>{const p={};TR.forEach(t=>{p[t.id]=Array(16).fill(0);(o[t.id]||[]).forEach(x=>{Array.isArray(x)?p[t.id][x[0]-1]=x[1]:p[t.id][x-1]=1})});return p};
+const ORIG={
+  main:mk({kick:[1,9,11],snare:[5,13],hat:[1,3,5,7,9,11,13,15],bass:[[1,1],[11,3]],bell:[[1,2],[7,3]]}),
+  fill:mk({kick:[1,9],snare:[5,13,14,15,16],hat:[1,3,5,7,9,11],bass:[[1,1],[9,2]],bell:[[1,2]]})};
+const ORIG_SONG=[{f:'main',n:3},{f:'fill',n:1}];
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* ---------- state ---------- */
+const KEY='beatPatternRemix.v1';
+const blank=()=>({step:'listen',tq:{},lab:{},pat:clone(ORIG),snd:{},chance:{},song:clone(ORIG_SONG),bpm:100,
+  pads:[{s:'crash',t:'now'},{s:'zap',t:'beat'},{s:'rise',t:'measure'}],perf:{full:0,fired:[0,0,0],times:[]},a:{}});
+let S;try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){S=blank()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- audio ---------- */
+let AC=null,NOISE=null,OUT=null;
+function ac(){
+  if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();
+    const comp=AC.createDynamicsCompressor();OUT=AC.createGain();OUT.gain.value=.7;OUT.connect(comp);comp.connect(AC.destination);
+    const n=AC.sampleRate;NOISE=AC.createBuffer(1,n,n);const d=NOISE.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}
+  if(AC.state==='suspended')AC.resume();return AC}
+function env(g,t,a,pk,dec){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec)}
+function osc(t,type,f0,f1,sw,pk,dec,lp){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);
+  if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+sw);let n=o;if(lp){const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;o.connect(f);n=f}
+  n.connect(g);g.connect(OUT);env(g,t,.004,pk,dec);o.start(t);o.stop(t+dec+.06)}
+function noise(t,ft,fr,q,pk,dec,a=.002){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NOISE;s.loop=true;
+  f.type=ft;f.frequency.value=fr;f.Q.value=q;s.connect(f);f.connect(g);g.connect(OUT);env(g,t,a,pk,dec);s.start(t,Math.random()*.5);s.stop(t+a+dec+.06)}
+const BASS=[0,65.41,77.78,98],BELL=[0,523.25,622.25,783.99];
+function hit(id,vr,v,t){switch(id){
+  case'kick':vr?(osc(t,'sine',230,55,.07,1,.2),noise(t,'highpass',3000,1,.25,.02)):osc(t,'sine',160,40,.35,1,.42);break;
+  case'snare':vr?(noise(t,'highpass',4200,1,.45,.04),osc(t,'square',430,0,0,.2,.05,2200)):(noise(t,'bandpass',1800,.8,.7,.17),osc(t,'triangle',190,120,.1,.45,.1));break;
+  case'hat':vr?noise(t,'bandpass',6000,1.5,.3,.09,.025):noise(t,'highpass',7500,1,.32,.045);break;
+  case'clap':vr?noise(t,'bandpass',2800,3,.9,.05):([0,.012,.024].forEach(d=>noise(t+d,'bandpass',1300,1.2,.6,.05)),noise(t+.034,'bandpass',1300,1.2,.5,.16));break;
+  case'bass':vr?osc(t,'sawtooth',BASS[v],0,0,.45,.26,650):osc(t,'triangle',BASS[v],0,0,.9,.3);break;
+  case'bell':vr?osc(t,'square',BELL[v],0,0,.16,.17,2400):(osc(t,'sine',BELL[v],0,0,.32,.9),osc(t,'sine',BELL[v]*2.76,0,0,.08,.35));break}}
+const PADS={crash:'Crash',zap:'Zap',rise:'Riser',boom:'Boom',airclap:'Big clap'};
+function padSound(s,t){switch(s){
+  case'crash':noise(t,'highpass',5000,.7,.5,1.4);noise(t,'bandpass',8500,1,.2,.8);break;
+  case'zap':osc(t,'square',1600,90,.25,.25,.28,3000);break;
+  case'rise':osc(t,'sawtooth',150,1400,.6,.22,.7,2600);break;
+  case'boom':osc(t,'sine',95,28,.9,1,1.1);break;
+  case'airclap':[0,.015,.03,.05].forEach(d=>noise(t+d,'bandpass',1100,1,.7,.06));noise(t+.06,'bandpass',1100,1,.6,.5);break}}
+const TIM={now:'right away',beat:'on the next beat',measure:'on the next measure'},TIMS={now:'Right away',beat:'Next beat',measure:'Next measure'};
+
+/* ---------- player ---------- */
+const PL={on:false,timer:0,raf:0,q:[],i:0,s:0,next:0,cur:null,opt:null};
+const leds=$('leds');leds.innerHTML='<i></i>'.repeat(16);
+function setLed(s){[...leds.children].forEach((l,i)=>l.classList.toggle('on',i===s))}
+function stepDur(){return 60/((PL.opt&&PL.opt.bpm)||S.bpm)/4}
+function startPlay(opt){if(!ac()){document.querySelectorAll('.lead').forEach(l=>{if(!l.closest('[hidden]'))l.insertAdjacentHTML('afterend','<p class="note bad">This browser cannot play sound. Try Chrome, Edge, Firefox or Safari.</p>')});return}
+  stopPlay();Object.assign(PL,{on:true,opt,i:0,s:0,q:[],cur:null});PL.next=AC.currentTime+.06;
+  PL.timer=setInterval(sched,25);sched();PL.raf=requestAnimationFrame(draw);opt.onStart&&opt.onStart()}
+function sched(){const o=PL.opt;
+  while(PL.on===true&&PL.next<AC.currentTime+.12){
+    if(PL.i>=o.ms.length){if(o.loop)PL.i=0;else{PL.on='ending';PL.endAt=PL.next;break}}
+    const m=o.ms[PL.i],pat=(o.pats||S.pat)[m],snd=o.snd||S.snd;
+    TR.forEach(t=>{const v=pat[t.id][PL.s];if(v&&!(o.mute&&o.mute[t.id])&&!(S.chance[t.id]&&o.useChance&&Math.random()<.5))hit(t.id,snd[t.id]||0,v,PL.next)});
+    PL.q.push({t:PL.next,m:PL.i,s:PL.s});PL.next+=stepDur();if(++PL.s>=16){PL.s=0;PL.i++}}}
+function draw(){const now=AC.currentTime;
+  while(PL.q.length&&PL.q[0].t<=now){const e=PL.q.shift();PL.cur=e;setLed(e.s);PL.opt.onStep&&PL.opt.onStep(e.m,e.s)}
+  if(PL.on==='ending'&&now>=PL.endAt){const o=PL.opt;stopPlay();o.onEnd&&o.onEnd();return}
+  if(PL.on)PL.raf=requestAnimationFrame(draw)}
+function stopPlay(){clearInterval(PL.timer);cancelAnimationFrame(PL.raf);const o=PL.opt,was=PL.on;PL.on=false;PL.q=[];PL.cur=null;PL.opt=null;setLed(-1);if(was&&o&&o.onStop)o.onStop()}
+const expand=song=>song.flatMap(b=>Array(b.n).fill(b.f));
+
+/* ---------- grid ---------- */
+function makeGrid(el,o={}){ // o.edit, o.ctl: 'remix'|'mute', o.onChange
+  const cols=Array.from({length:16},()=>[]);let curP=null,ph=-1;
+  let h='<span></span>';for(let s=0;s<16;s++)h+=`<span class="n${s%4===0?' bt':''}" data-col="${s}">${s%4===0?s/4+1:s+1}</span>`;
+  TR.forEach(t=>{
+    let lab=`<span class="sw"></span>${t.name}`;
+    if(o.ctl==='remix')lab+=`<select data-snd="${t.id}" aria-label="${t.name} sound">${t.vars.map((v,i)=>`<option value="${i}">${v}</option>`).join('')}</select><button class="tog" data-ch="${t.id}" aria-pressed="false" aria-label="${t.name} random chance" title="50% chance">🎲</button>`;
+    else if(o.ctl==='mute')lab+=`<button class="tog" data-mu="${t.id}" aria-pressed="false">Mute</button>`;
+    else lab+=`<small data-sv="${t.id}"></small>`;
+    h+=`<div class="lab" style="--tc:var(--${t.id})">${lab}</div>`;
+    for(let s=0;s<16;s++)h+=o.edit?`<button class="c${Math.floor(s/4)%2?' a':''}" data-t="${t.id}" data-s="${s}" style="--tc:var(--${t.id})"></button>`:`<span class="c${Math.floor(s/4)%2?' a':''}" data-t="${t.id}" data-s="${s}" style="--tc:var(--${t.id})"></span>`});
+  el.innerHTML=h;
+  el.querySelectorAll('[data-col],.c').forEach(c=>cols[+(c.dataset.col??c.dataset.s)].push(c));
+  const cells={};el.querySelectorAll('.c').forEach(c=>{(cells[c.dataset.t]=cells[c.dataset.t]||[])[+c.dataset.s]=c});
+  function set(key){curP=key;const p=(o.pats||S.pat)[key];TR.forEach(t=>p[t.id].forEach((v,s)=>{const c=cells[t.id][s];c.classList.toggle('on',!!v);c.textContent=t.mel&&v?NL[v]:'';
+      if(o.edit)c.setAttribute('aria-label',`${t.name} step ${s+1}: ${v?(t.mel?NOTE[v]+' note':'on'):'off'}`)}));
+    el.querySelectorAll('[data-snd]').forEach(x=>x.value=S.snd[x.dataset.snd]||0);
+    el.querySelectorAll('[data-ch]').forEach(x=>x.setAttribute('aria-pressed',!!S.chance[x.dataset.ch]));
+    el.querySelectorAll('[data-sv]').forEach(x=>{const t=TR.find(t=>t.id===x.dataset.sv);x.textContent=t.vars[o.pats?0:S.snd[t.id]||0]})}
+  function playhead(s){if(ph>=0)cols[ph].forEach(c=>c.classList.remove('ph'));ph=s;if(s>=0)cols[s].forEach(c=>c.classList.add('ph'))}
+  if(o.edit)el.addEventListener('click',e=>{const c=e.target.closest('button.c');if(!c)return;const t=TR.find(t=>t.id===c.dataset.t),a=S.pat[curP][t.id],s=+c.dataset.s;
+    a[s]=t.mel?(a[s]+1)%4:a[s]?0:1;if(a[s]&&!PL.on&&ac())hit(t.id,S.snd[t.id]||0,a[s],AC.currentTime+.01);save();set(curP);o.onChange&&o.onChange()});
+  el.addEventListener('change',e=>{const x=e.target.closest('[data-snd]');if(!x)return;S.snd[x.dataset.snd]=+x.value;save();if(!PL.on&&ac())hit(x.dataset.snd,+x.value,2,AC.currentTime+.01);o.onChange&&o.onChange()});
+  el.addEventListener('click',e=>{const x=e.target.closest('[data-ch]');if(!x)return;S.chance[x.dataset.ch]=!S.chance[x.dataset.ch];save();set(curP);o.onChange&&o.onChange()});
+  return{set,playhead,get key(){return curP}}}
+function strip(el,list,now){el.innerHTML=list.map((f,i)=>`<span class="${f}${i===now?' now':''}"><small>measure ${i+1}</small>${FN[f]}()</span>`).join('')}
+
+/* ---------- code ---------- */
+const K=s=>`<span class="k">${s}</span>`,F=s=>`<span class="f">${s}</span>`,Cm=s=>`<span class="cm">${esc(s)}</span>`;
+function fnCode(key,p){const L=[`${K('function')} ${F(FN[key])}() {`];let any=0;
+  TR.forEach(t=>{const on=p[t.id].map((v,i)=>v?[i+1,v]:0).filter(Boolean);if(!on.length)return;any=1;
+    const steps=t.mel?on.map(([s,v])=>`${s} (${NOTE[v]})`).join(', '):on.map(x=>x[0]).join(', ');
+    L.push(`  play ${t.id} at step${on.length>1?'s':''} ${steps}${S.chance[t.id]&&p===S.pat[key]&&useChanceCode?' '+K('with chance(50%)'):''}`)});
+  if(!any)L.push('  '+Cm('// silent: nothing plays'));L.push('}');return L.join('\n')}
+let useChanceCode=false;
+function songCode(song,o={}){const L=[];
+  if(o.head)L.push(...o.head);
+  for(const b of song){if(b.n>1)L.push(`${K('repeat')} ${b.n} ${K('times')} {`,`  ${F(FN[b.f])}()`,'}');else L.push(`${F(FN[b.f])}()`)}
+  return L.join('\n')}
+function fullCode(remix){useChanceCode=remix;const pats=remix?S.pat:ORIG,song=remix?S.song:ORIG_SONG;
+  const head=[Cm('// set up'),`tempo(${remix?S.bpm:100})`];
+  if(remix)TR.forEach(t=>{if(S.snd[t.id])head.push(`setSound(${t.id}, "${t.vars[S.snd[t.id]]}")`)});
+  head.push('',Cm('// the song'));
+  const used=new Set(song.map(b=>b.f));
+  const fns=['main','fill'].filter(k=>used.has(k)||!remix).map(k=>fnCode(k,pats[k]));
+  const out=[Cm('// define the functions'),...fns.flatMap(f=>[f,'']),songCode(song,{head})].join('\n');useChanceCode=false;return out}
+
+/* ---------- nav ---------- */
+const STEPS=['listen','loop','remix','perform','reflect'];
+const tqDone=()=>TQ.every((q,i)=>S.tq[i]&&S.tq[i].got);
+const labDone=()=>LAB.every((p,i)=>S.lab[i]&&S.lab[i].done);
+const perfOk=()=>S.perf.full&&S.perf.fired.every(Boolean)&&new Set(S.perf.times).size>=2;
+function allowed(s){const i=STEPS.indexOf(s);return i<=0||(tqDone()&&(i<2||labDone())&&(i<3||remixOk())&&(i<4||perfOk()))}
+const navState=()=>{for(const b of $('nav').children)b.disabled=!allowed(b.dataset.s)};
+function go(s,stay){if(!allowed(s))return;stopPlay();S.step=s;save();
+  for(const sec of STEPS)$(sec).hidden=sec!==s;
+  for(const b of $('nav').children){b.disabled=!allowed(b.dataset.s);b.setAttribute('aria-current',b.dataset.s===s)}
+  ({listen:drawListen,loop:drawLab,remix:drawRemix,perform:drawPerform,reflect:drawReflect})[s]();
+  if(!stay)window.scrollTo({top:0,behavior:'smooth'})}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.s)});
+function playBtn(b,on){b.setAttribute('aria-pressed',on);b.textContent=on?b.dataset.stop||'Stop':b.dataset.lab}
+document.querySelectorAll('.btn.play').forEach(b=>b.dataset.lab=b.textContent);
+
+/* ---------- step 1 ---------- */
+const TQ=[
+  {q:'Which steps does the kick play on in mainBeat()?',o:['1, 5, 9 and 13','1, 9 and 11','5 and 13','Every odd step'],a:1,w:'Read across the Kick row: the lit squares are steps 1, 9 and 11.'},
+  {q:'Which sounds play together on step 1 of mainBeat()?',o:['Only the kick','Kick and snare','Kick, hi-hat, bass and bell','Every sound'],a:2,w:'Read down the first column. Sounds in the same column play at the same time.'},
+  {q:'How many hi-hat hits are in one measure of mainBeat()?',o:['16','4','12','8'],a:3,w:'The hi-hat plays every other step: 1, 3, 5, 7, 9, 11, 13 and 15.'},
+  {q:'The song calls mainBeat() 3 times, then fill() once. How many times does the snare play in the whole song?',o:['8','10','11','14'],a:2,w:'mainBeat() has 2 snares, and 2 × 3 = 6. fill() has 5 snares. 6 + 5 = 11.'},
+  {q:'Why is mainBeat() written as a function instead of copying the same 16 steps three times?',o:['It is defined once and can be called by name as many times as needed','Functions make the music louder','A computer can only play patterns inside a function','Each call of a function sounds different'],a:0,w:'Define once, call many times. Change the function and every call changes too.'}];
+const lGrid=makeGrid($('lGrid'),{pats:ORIG});let lView='main';
+function drawListen(){lGrid.set(lView);strip($('lStrip'),expand(ORIG_SONG),-1);$('lCode').innerHTML=fullCode(false);
+  for(const b of $('lTabs').children)b.setAttribute('aria-pressed',b.dataset.p===lView);
+  $('tqs').innerHTML=TQ.map((q,i)=>{const g=S.tq[i];return`<div class="tq"><h3>${i+1}. ${esc(q.q)}</h3><div class="opts4">${q.o.map((o,j)=>`<button data-q="${i}" data-o="${j}" class="${g&&g.last===j?(j===q.a?'y':'n'):''}">${esc(o)}</button>`).join('')}</div>${g?`<p class="fbk ${g.last===q.a?'ok':'bad'}">${g.last===q.a?'✓ Correct. ':'✗ Not quite. Look at the grid and try again.'}<span style="color:var(--ink);font-weight:400">${g.last===q.a?esc(q.w):''}</span></p>`:''}</div>`}).join('');
+  const first=TQ.filter((q,i)=>S.tq[i]&&S.tq[i].first===q.a).length,done=TQ.filter((q,i)=>S.tq[i]&&S.tq[i].got).length;
+  $('tally').innerHTML=Object.keys(S.tq).length?`<div class="tally"><strong>${first}/5</strong>right on the first try</div>`:'';
+  $('toLoop').disabled=!tqDone();$('lMsg').textContent=tqDone()?'':`Find the right answer to all 5 questions to go on (${done} of 5 so far).`;navState()}
+$('tqs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;const i=+b.dataset.q,j=+b.dataset.o;
+  const g=S.tq[i]||(S.tq[i]={first:j});g.last=j;if(j===TQ[i].a)g.got=1;save();const y=scrollY;drawListen();scrollTo(0,y)});
+$('lTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||PL.on)return;lView=b.dataset.p;drawListen()});
+$('lPlay').addEventListener('click',()=>{if(PL.on){stopPlay();return}const ms=expand(ORIG_SONG);
+  startPlay({ms,pats:ORIG,snd:{},bpm:100,onStart:()=>playBtn($('lPlay'),true),
+    onStep:(m,s)=>{if(lGrid.key!==ms[m]){lView=ms[m];lGrid.set(lView);for(const b of $('lTabs').children)b.setAttribute('aria-pressed',b.dataset.p===lView)}lGrid.playhead(s);strip($('lStrip'),ms,m)},
+    onStop:()=>{playBtn($('lPlay'),false);lGrid.playhead(-1);strip($('lStrip'),ms,-1)}})});
+$('toLoop').addEventListener('click',()=>go('loop'));
+
+/* ---------- step 2 ---------- */
+const LAB=[
+  {name:'Steady hi-hats',tr:'hat',target:[1,3,5,7,9,11,13,15],tip:'The hats are 2 steps apart.'},
+  {name:'Four on the floor',tr:'kick',target:[1,5,9,13],tip:'One kick on every beat. How far apart are the beats?'},
+  {name:'Backbeat snare',tr:'snare',target:[5,13],tip:'The snare starts on step 5, not step 1. That is an offset.'},
+  {name:'Off-beat claps',tr:'clap',target:[3,7,11,15],tip:'Start the loop at the first clap, then count the gap to the next one.'}];
+const labState=i=>S.lab[i]||(S.lab[i]={st:1,gap:1,rep:1,checks:0});
+const loopHits=p=>Array.from({length:p.rep},(_,k)=>p.st+k*p.gap);
+function drawLab(){
+  $('puzzles').innerHTML=LAB.map((P,i)=>{const p=labState(i),t=TR.find(t=>t.id===P.tr),hits=loopHits(p),inb=hits.filter(h=>h<=16),over=hits.length-inb.length;
+    const match=!over&&inb.length===P.target.length&&inb.every((h,k)=>h===P.target[k]);
+    let g='<span></span>';for(let s=1;s<=16;s++)g+=`<span class="n${(s-1)%4===0?' bt':''}">${(s-1)%4===0?(s-1)/4+1:s}</span>`;
+    const row=set=>{let r='';for(let s=1;s<=16;s++){const on=set.includes(s),tg=P.target.includes(s);r+=`<span class="c${Math.floor((s-1)/4)%2?' a':''}${on?' on':''}${tg&&!on?' ghost':''}${on&&!tg?' miss':''}" style="--tc:var(--${t.id})"></span>`}return r};
+    g+=`<div class="lab" style="--tc:var(--${t.id})"><span class="sw"></span>Target</div>`+Array.from({length:16},(_,k)=>`<span class="c${Math.floor(k/4)%2?' a':''}${P.target.includes(k+1)?' ghost':''}" style="--tc:var(--${t.id})"></span>`).join('');
+    g+=`<div class="lab" style="--tc:var(--${t.id})"><span class="sw"></span>Your loop</div>`+row(inb);
+    const longC=[Cm(`// without a loop: ${P.target.length} lines`),...P.target.map(s=>`play ${t.id} at step ${s}`)].join('\n');
+    const loopC=[Cm('// with a loop: 5 lines'),`step = ${p.st}`,`${K('repeat')} ${p.rep} ${K('times')} {`,`  play ${t.id} at step`,`  step = step + ${p.gap}`,'}'].join('\n');
+    const st=p.done?'<span class="st ok">✓ Solved</span>':'';
+    const fb=p.msg?`<p class="fbk ${p.msg[0]==='✓'?'ok':'bad'}">${esc(p.msg)}</p>`:'';
+    return`<div class="puz${p.done?' done':''}" data-i="${i}"><h3>${i+1}. ${esc(P.name)}${st}</h3>
+      <div class="seq" style="margin-top:10px"><div class="g">${g}</div></div>
+      <div class="knobs">${[['st','Start at step',1,16],['gap','Jump this many steps',1,8],['rep','Repeat this many times',1,16]].map(([k,l,mn,mx])=>`<div class="knob"><span id="kl${i}${k}">${l}</span><div class="stp" role="group" aria-labelledby="kl${i}${k}"><button data-k="${k}" data-d="-1" aria-label="less" ${p[k]<=mn?'disabled':''}>−</button><output>${p[k]}</output><button data-k="${k}" data-d="1" aria-label="more" ${p[k]>=mx?'disabled':''}>+</button></div></div>`).join('')}</div>
+      ${over?`<p class="hint bad">${over} hit${over>1?'s':''} would land past step 16 and fall off the end of the measure.</p>`:''}
+      <div class="row"><button class="btn" data-check="${i}">Check and play</button>${!p.done&&p.checks>=2?`<span class="hint" style="margin:0">Hint: ${esc(P.tip)}</span>`:''}</div>${fb}
+      <div class="cmp"><div><h4>Long way</h4><pre class="code">${longC}</pre></div><div><h4>Your loop</h4><pre class="code">${loopC}</pre></div></div>
+      ${p.done?`<p class="hint">The loop is always 5 lines. Writing it out the long way takes ${P.target.length} lines, and 100 hits would take 100 lines.</p>`:''}</div>`}).join('');
+  const n=LAB.filter((P,i)=>S.lab[i]&&S.lab[i].done).length;$('toRemix').disabled=!labDone();$('labMsg').textContent=labDone()?'':`${n} of 4 loops solved.`;navState()}
+$('puzzles').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const card=b.closest('.puz'),i=+card.dataset.i,p=labState(i),P=LAB[i];
+  if(b.dataset.k){const lim={st:[1,16],gap:[1,8],rep:[1,16]}[b.dataset.k];p[b.dataset.k]=Math.min(lim[1],Math.max(lim[0],p[b.dataset.k]+ +b.dataset.d));p.msg='';}
+  else if(b.dataset.check!==undefined){p.checks++;const hits=loopHits(p),ok=hits.length===P.target.length&&hits.every((h,k)=>h===P.target[k]);
+    if(ok){if(!p.done)p.first=p.checks===1;p.done=1;p.msg='✓ It matches. Listen to your loop.'}
+    else{const inb=hits.filter(h=>h<=16);p.msg=hits.some(h=>h>16)?'✗ Some hits fall past step 16. Try fewer repeats or a smaller jump.':inb.length<P.target.length?'✗ Not enough hits yet. Count the dashed squares.':'✗ Close. Compare your lit squares with the dashed ones.'}
+    // play one measure of this lane
+    if(ac()){const d=stepDur(),t0=AC.currentTime+.05;hits.filter(h=>h<=16).forEach(h=>hit(P.tr,0,1,t0+(h-1)*d));for(let s=0;s<16;s+=4)noise(t0+s*d,'highpass',9000,1,.06,.02)}}
+  save();const y=scrollY;drawLab();scrollTo(0,y);const nb=$('puzzles').querySelector(`.puz[data-i="${i}"] ${b.dataset.k?`[data-k="${b.dataset.k}"][data-d="${b.dataset.d}"]`:'[data-check]'}`);if(nb&&!nb.disabled)nb.focus()});
+$('toRemix').addEventListener('click',()=>go('remix'));
+
+/* ---------- step 3 ---------- */
+const diff=(a,b)=>TR.reduce((n,t)=>n+a[t.id].reduce((m,v,s)=>m+(v!==b[t.id][s]),0),0);
+const total=()=>S.song.reduce((n,b)=>n+b.n,0);
+function reqs(){const dm=diff(S.pat.main,ORIG.main),df=diff(S.pat.fill,S.pat.main),used=new Set(S.song.map(b=>b.f));return[
+  {ok:dm>=6,t:'Change at least 6 squares in mainBeat()',s:`${dm} changed from the starter`},
+  {ok:df>=3,t:'Make fill() at least 3 squares different from mainBeat()',s:`${df} different`},
+  {ok:TR.some(t=>S.snd[t.id]),t:'Swap the sound on at least one track',s:'Use a sound menu next to a track name'},
+  {ok:total()>=4&&used.size===2,t:'Arrange a song of 4 or more measures that calls both functions',s:`${total()} measure${total()>1?'s':''}, calls ${[...used].map(f=>FN[f]+'()').join(' and ')}`},
+  {ok:S.song.some(b=>b.n>1),t:'Use repeat with a number bigger than 1',s:'A loop in your song'}]}
+const bonus=()=>[{ok:S.bpm!==100,t:'Change the tempo'},{ok:TR.some(t=>S.chance[t.id]),t:'Add 🎲 chance to a track'},{ok:['main','fill'].some(k=>S.pat[k].clap.some(Boolean)),t:'Use the Clap track (the starter has none)'}];
+const remixOk=()=>reqs().every(r=>r.ok);
+const rGrid=makeGrid($('rGrid'),{edit:1,ctl:'remix',onChange:()=>refreshRemix()});let rKey='main';
+function refreshRemix(){
+  $('checks').innerHTML=reqs().map(r=>`<li class="${r.ok?'y':''}"><span>${esc(r.t)}<small>${esc(r.s)}</small></span></li>`).join('')+bonus().map(r=>`<li class="bonus${r.ok?' y':''}"><span>Bonus: ${esc(r.t)}</span></li>`).join('');
+  $('rCode').innerHTML=fullCode(true);
+  $('blocks').innerHTML=S.song.map((b,i)=>`<li>${b.n>1?K('repeat'):'call'}<div class="stp" role="group" aria-label="Block ${i+1} times"><button data-bi="${i}" data-d="-1" aria-label="fewer times" ${b.n<=1?'disabled':''}>−</button><output>${b.n}</output><button data-bi="${i}" data-d="1" aria-label="more times" ${total()>=8?'disabled':''}>+</button></div>${b.n>1?K('times')+':':''}
+    <select data-bf="${i}" aria-label="Block ${i+1} function"><option value="main" ${b.f==='main'?'selected':''}>mainBeat()</option><option value="fill" ${b.f==='fill'?'selected':''}>fill()</option></select>
+    <button class="x" data-bx="${i}" aria-label="Remove block ${i+1}" ${S.song.length<=1?'disabled':''}>✕</button></li>`).join('');
+  $('addB').disabled=total()>=8;
+  if(!PL.on||PL.opt.loop)strip($('rStrip'),expand(S.song),-1);
+  $('bpm').value=S.bpm;$('bpmV').textContent=S.bpm;
+  const ok=remixOk();$('toPerform').disabled=!ok;$('rMsg').textContent=ok?'Checklist done. You can keep remixing or move on.':`${reqs().filter(r=>!r.ok).length} checklist item${reqs().filter(r=>!r.ok).length>1?'s':''} to go.`;navState()}
+function drawRemix(){rGrid.set(rKey);for(const b of $('rTabs').children)b.setAttribute('aria-pressed',b.dataset.p===rKey);refreshRemix()}
+$('rTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const looping=PL.on&&PL.opt&&PL.opt.loop;if(PL.on&&!looping)stopPlay();rKey=b.dataset.p;drawRemix();if(looping)loopFn()});
+function loopFn(){startPlay({ms:[rKey],loop:true,useChance:true,onStart:()=>playBtn($('rLoop'),true),onStep:(m,s)=>rGrid.playhead(s),onStop:()=>{playBtn($('rLoop'),false);rGrid.playhead(-1)}})}
+$('rLoop').addEventListener('click',()=>{if(PL.on&&PL.opt.loop){stopPlay();return}loopFn()});
+$('rPlay').addEventListener('click',()=>{if(PL.on&&!PL.opt.loop){stopPlay();return}const ms=expand(S.song);
+  startPlay({ms,useChance:true,onStart:()=>playBtn($('rPlay'),true),onStep:(m,s)=>{if(rGrid.key!==ms[m]){rKey=ms[m];rGrid.set(rKey);for(const b of $('rTabs').children)b.setAttribute('aria-pressed',b.dataset.p===rKey)}rGrid.playhead(s);strip($('rStrip'),ms,m)},
+    onStop:()=>{playBtn($('rPlay'),false);rGrid.playhead(-1);strip($('rStrip'),ms,-1)},onEnd:()=>{}})});
+$('rCopy').addEventListener('click',()=>{S.pat.fill=clone(S.pat.main);save();rKey='fill';drawRemix();$('rMsg').textContent='mainBeat copied into fill(). Now change a few squares so the fill stands out.'});
+let rArm=false;$('rReset').addEventListener('click',()=>{if(!rArm){rArm=true;$('rReset').textContent=`Press again to reset ${FN[rKey]}()`;setTimeout(()=>{rArm=false;$('rReset').textContent='Reset to starter'},4000);return}
+  rArm=false;$('rReset').textContent='Reset to starter';S.pat[rKey]=clone(ORIG[rKey]);save();drawRemix()});
+$('blocks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.bi!==undefined){const k=S.song[+b.dataset.bi];k.n=Math.max(1,Math.min(8,k.n+ +b.dataset.d));if(total()>8)k.n--}
+  else if(b.dataset.bx!==undefined)S.song.splice(+b.dataset.bx,1);else return;if(PL.on&&!PL.opt.loop)stopPlay();save();refreshRemix()});
+$('blocks').addEventListener('change',e=>{const x=e.target.closest('[data-bf]');if(!x)return;S.song[+x.dataset.bf].f=x.value;if(PL.on&&!PL.opt.loop)stopPlay();save();refreshRemix()});
+$('addB').addEventListener('click',()=>{if(total()>=8)return;if(PL.on&&!PL.opt.loop)stopPlay();S.song.push({f:S.song[S.song.length-1].f==='main'?'fill':'main',n:1});save();refreshRemix()});
+$('bpm').addEventListener('input',e=>{S.bpm=+e.target.value;save();refreshRemix()});
+$('toPerform').addEventListener('click',()=>go('perform'));
+
+/* ---------- step 4 ---------- */
+const pGrid=makeGrid($('pGrid'),{ctl:'mute'});const mute={};let pMs=[],pElog=[];
+function eventCode(){return S.pads.map((p,i)=>[`${K('when')} trigger${i+1} ${K('pressed')} {`,...(p.t==='now'?[]:[`  ${K('wait until')} next ${p.t}`]),`  play ${p.s}`,'}'].join('\n')).join('\n')}
+function perfGate(){const f=S.perf;const items=[[f.full,'Play your whole song to the end'],...[0,1,2].map(i=>[f.fired[i],`Fire trigger ${i+1} while the song plays`]),[new Set(f.times).size>=2,'Fire triggers with at least two different timings']];
+  $('pGate').innerHTML=perfOk()?`<strong class="ok">✓ Great show.</strong> <div class="row" style="margin-top:8px"><button class="btn" id="toRef">Write your reflection</button></div>`:`<strong>To unlock the reflection:</strong><ul class="checks">${items.map(([ok,t])=>`<li class="${ok?'y':''}"><span>${t}</span></li>`).join('')}</ul>`;
+  const tr=$('toRef');if(tr)tr.onclick=()=>go('reflect');navState()}
+function drawPads(){
+  $('pads').innerHTML=S.pads.map((p,i)=>`<div class="pad"><button data-fire="${i}" aria-label="Trigger ${i+1}: ${PADS[p.s]}">${PADS[p.s]}<kbd>key ${i+1}</kbd></button>
+    <select data-ps="${i}" aria-label="Trigger ${i+1} sound">${Object.entries(PADS).map(([k,v])=>`<option value="${k}" ${p.s===k?'selected':''}>${v}</option>`).join('')}</select>
+    <select data-pt="${i}" aria-label="Trigger ${i+1} timing">${Object.entries(TIMS).map(([k,v])=>`<option value="${k}" ${p.t===k?'selected':''}>${v}</option>`).join('')}</select></div>`).join('');
+  $('eCode').innerHTML=Cm('// event handlers')+'\n'+eventCode()}
+function drawPerform(){pMs=expand(S.song);pGrid.set(pMs[0]);strip($('pStrip'),pMs,-1);drawPads();$('elog').innerHTML=pElog.map(x=>`<li>${esc(x)}</li>`).join('')||'<li>Nothing yet. Start the song and press a pad.</li>';$('pPos').textContent='';
+  $('pGrid').querySelectorAll('[data-mu]').forEach(x=>x.setAttribute('aria-pressed',!!mute[x.dataset.mu]));perfGate()}
+$('pGrid').addEventListener('click',e=>{const x=e.target.closest('[data-mu]');if(!x)return;mute[x.dataset.mu]=!mute[x.dataset.mu];x.setAttribute('aria-pressed',mute[x.dataset.mu]);x.textContent=mute[x.dataset.mu]?'Muted':'Mute';$('pGrid').classList.toggle('muted-'+x.dataset.mu,mute[x.dataset.mu])});
+$('pPlay').addEventListener('click',()=>{if(PL.on){stopPlay();return}pMs=expand(S.song);
+  startPlay({ms:pMs,mute,useChance:true,onStart:()=>playBtn($('pPlay'),true),
+    onStep:(m,s)=>{if(pGrid.key!==pMs[m])pGrid.set(pMs[m]);pGrid.playhead(s);if(s===0)strip($('pStrip'),pMs,m);$('pPos').textContent=`Measure ${m+1} of ${pMs.length}, beat ${Math.floor(s/4)+1}`},
+    onStop:()=>{playBtn($('pPlay'),false);pGrid.playhead(-1);strip($('pStrip'),pMs,-1);$('pPos').textContent=''},
+    onEnd:()=>{S.perf.full=1;save();logE('The song played all the way to the end.');perfGate()}})});
+function logE(t){pElog.unshift(t);pElog=pElog.slice(0,6);$('elog').innerHTML=pElog.map(x=>`<li>${esc(x)}</li>`).join('')}
+function fire(i){const p=S.pads[i],btn=$('pads').querySelector(`[data-fire="${i}"]`);if(!ac())return;
+  btn.classList.add('hit');setTimeout(()=>btn.classList.remove('hit'),120);
+  const now=AC.currentTime;let t=now,where='';
+  if(PL.on&&PL.cur){const c=PL.cur,d=stepDur();where=` at measure ${c.m+1}, beat ${Math.floor(c.s/4)+1}`;
+    if(p.t==='beat')t=c.t+(4-c.s%4)*d;else if(p.t==='measure')t=c.t+(16-c.s)*d;while(t<now)t+=p.t==='measure'?16*d:4*d}
+  padSound(p.s,t+.005);
+  if(PL.on&&PL.cur){S.perf.fired[i]=1;if(!S.perf.times.includes(p.t))S.perf.times.push(p.t);save()}
+  logE(`trigger${i+1} pressed${where} → ${PADS[p.s]} played ${PL.on?TIM[p.t]:'right away (the song is not playing)'}`);perfGate()}
+$('pads').addEventListener('click',e=>{const b=e.target.closest('[data-fire]');if(b)fire(+b.dataset.fire)});
+$('pads').addEventListener('change',e=>{const x=e.target;if(x.dataset.ps!==undefined)S.pads[+x.dataset.ps].s=x.value;else if(x.dataset.pt!==undefined)S.pads[+x.dataset.pt].t=x.value;else return;save();const f=document.activeElement===x?x.dataset.ps!==undefined?`[data-ps="${x.dataset.ps}"]`:`[data-pt="${x.dataset.pt}"]`:null;drawPads();if(f)$('pads').querySelector(f).focus()});
+document.addEventListener('keydown',e=>{if($('perform').hidden||e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const i='123'.indexOf(e.key);if(i>=0){e.preventDefault();fire(i)}});
+
+/* ---------- step 5 ---------- */
+const sentences=t=>(t.match(/[^.!?]*[a-z][^.!?]*[.!?]/gi)||[]).length;
+function textGrid(key){const p=S.pat[key];return[`${FN[key]}()`,...TR.map(t=>`  ${t.name.padEnd(7)}${p[t.id].map((v,s)=>(s%4===0?'|':'')+(v?(t.mel?NL[v]:'x'):'.')).join('')}|`)].join('\n')}
+const plain=h=>h.replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
+function summary(){const first=TQ.filter((q,i)=>S.tq[i]&&S.tq[i].first===q.a).length,lab1=LAB.filter((P,i)=>S.lab[i]&&S.lab[i].first).length,labN=LAB.filter((P,i)=>S.lab[i]&&S.lab[i].done).length;
+  const r=reqs(),b=bonus();
+  return[`Beat Pattern Remix: ${S.a.nm||'(name)'}`,
+    `Decode warm-up: ${first}/5 right on the first try`,
+    `Loop lab: ${labN} of 4 solved, ${lab1} on the first check`,
+    `Remix checklist: ${r.filter(x=>x.ok).length} of 5 done, bonus stars ${b.filter(x=>x.ok).length} of 3`,
+    `Remix: ${diff(S.pat.main,ORIG.main)} squares changed in mainBeat, fill differs by ${diff(S.pat.fill,S.pat.main)}, ${total()} measures at ${S.bpm} bpm`,
+    `Performance: ${S.perf.full?'played to the end':'not finished'}, timings used: ${S.perf.times.map(t=>TIM[t]).join(', ')||'none'}`,'',
+    `1. How did loops and functions help? ${S.a.a1||''}`,`2. What did you remix, and why? ${S.a.a2||''}`,`3. What did events and timing do? ${S.a.a3||''}`,'',
+    'My beat (x = hit, L/M/H = low/mid/high note):',textGrid('main'),textGrid('fill'),'',
+    'My code:',plain(fullCode(true)),'',plain(eventCode())].join('\n')}
+function counts(){[1,2,3].forEach(i=>{const n=sentences(S.a['a'+i]||'');$('c'+i).textContent=n?`${n} sentence${n>1?'s':''} ✓`:'No full sentence yet'})}
+function drawReflect(){for(const f of ['nm','a1','a2','a3'])$(f).value=S.a[f]||'';counts();$('out').value=summary()}
+for(const f of ['nm','a1','a2','a3'])$(f).addEventListener('input',e=>{S.a[f]=e.target.value;save();counts();$('out').value=summary()});
+$('copy').addEventListener('click',async()=>{const t=summary();
+  try{await navigator.clipboard.writeText(t);$('copied').textContent='Copied. Paste it into your assignment.'}
+  catch(e){$('out').focus();$('out').select();$('copied').textContent='Copy was blocked. The text below is selected: press Ctrl+C or Cmd+C.'}});
+let armed=false;
+$('reset').addEventListener('click',()=>{if(!armed){armed=true;$('reset').textContent='Press again to erase everything';setTimeout(()=>{armed=false;$('reset').textContent='Start over'},4000);return}
+  S=blank();armed=false;pElog=[];$('reset').textContent='Start over';save();rKey='main';lView='main';go('listen')});
+
+go(allowed(S.step)?S.step:'listen',1);
+}
+</script>
+<script>
+/* Teacher notes are encrypted with the teacher passcode (AES-GCM, key from PBKDF2), so the answers are not in the page source. */
+(()=>{const box=document.querySelector('[data-tn-cipher]');if(!box)return;
+const f=box.querySelector('form'),inp=box.querySelector('input'),msg=box.querySelector('.tn-msg'),SK='tn-pass';
+const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function open(p,quiet){
+  if(!(crypto&&crypto.subtle)){msg.textContent='This browser cannot unlock the notes here.';msg.className='tn-msg bad';return}
+  try{const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(p.trim()),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u8(box.dataset.tnSalt),iterations:+box.dataset.tnIter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(box.dataset.tnIv)},key,u8(box.dataset.tnCipher));
+    box.outerHTML=new TextDecoder().decode(pt);try{sessionStorage.setItem(SK,p.trim())}catch(e){}
+  }catch(e){if(!quiet){msg.textContent='That passcode is not right. Try again.';msg.className='tn-msg bad';inp.select()}}}
+f.addEventListener('submit',e=>{e.preventDefault();open(inp.value)});
+try{const s=sessionStorage.getItem(SK);if(s)open(s,true)}catch(e){}
+})();
+</script>
+</body>
+</html>
