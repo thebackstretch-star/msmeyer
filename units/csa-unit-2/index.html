@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unit 2: Selection and Iteration | Ms. Meyer</title>
+  <link rel="canonical" href="https://msmeyercs.com/units/csa-unit-2/">
+  <link rel="stylesheet" href="../../style.css?v=5">
+  <style>
+    .unit-part { margin-bottom: 24px; }
+    .unit-part > h2 { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+    .unit-part > h2 small { font-size: 0.95rem; font-weight: 600; color: var(--muted); }
+    .items { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .item {
+      display: flex; flex-direction: column; gap: 4px;
+      padding: 16px 18px; border: 1px solid var(--line); border-left: 6px solid var(--accent);
+      border-radius: var(--radius); background: var(--card); color: var(--ink); text-decoration: none;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .item:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+    .item .kind { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .item strong { font-size: 1.05rem; }
+    .item span.d { color: var(--muted); font-size: 0.93rem; }
+    .item.quiz { border-left-color: #c62828; }
+    .item.practice { border-left-color: #2e7d32; }
+    .item.project { border-left-color: #d9631e; }
+    .item.slides { border-left-color: #6a3d9a; }
+    .item.room { border-left-color: #1565c0; }
+    .extra { font-size: 0.9rem; margin-top: 2px; }
+    .extra a { color: var(--accent); font-weight: 600; }
+    .crumb a { color: var(--accent); font-weight: 600; }
+  </style>
+</head>
+<body class="theme-csa">
+  <header>
+    <div class="header-inner">
+      <h1 class="site-title"><a href="../../index.html">Ms. Meyer</a></h1>
+      <p class="tagline">Computer Science &amp; Math</p>
+      <nav class="tabs">
+        <a href="../../index.html">Home</a>
+        <a href="../../cs-foundations.html">CS Foundations</a>
+        <a href="../../ap-csp.html">AP CSP</a>
+        <a href="../../cs-languages.html">CS Languages</a>
+        <a href="../../ap-csa.html" class="active">AP CSA</a>
+        <a href="../../houk.html">Houk</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <p class="crumb"><a href="../../ap-csa.html">&larr; AP CSA</a></p>
+    <h2>Unit 2: Selection and Iteration</h2>
+    <p class="page-intro">AP Computer Science A &middot; if statements, Boolean logic, while and for loops, String algorithms and nested loops</p>
+
+    <section class="card unit-part">
+      <h2>Start here <small>Pre-assessment and previews</small></h2>
+      <div class="items">
+        <a class="item room" href="escape-room-1-locked-in-the-lab.html">
+          <span class="kind">Escape room &middot; Room 1</span>
+          <strong>Locked In the Lab</strong>
+          <span class="d">Five locks that check the Unit 1 skills Unit 2 builds on.</span>
+        </a>
+        <a class="item room" href="escape-room-2-night-hallway.html">
+          <span class="kind">Escape room &middot; Room 2</span>
+          <strong>The Night Hallway</strong>
+          <span class="d">Play a security robot running AP-style pseudocode.</span>
+        </a>
+        <a class="item room" href="escape-room-3-robot-rulebook.html">
+          <span class="kind">Escape room &middot; Room 3</span>
+          <strong>The Robot Rulebook</strong>
+          <span class="d">Sort scenario cards by predicting what the robot's rules do.</span>
+        </a>
+        <a class="item slides" href="slides/lesson-previews.html">
+          <span class="kind">Slides</span>
+          <strong>Unit 2 Lesson Previews</strong>
+          <span class="d">One slide of big ideas for each of the 8 lessons.</span>
+        </a>
+        <a class="item slides" href="slides/key-ideas.html">
+          <span class="kind">Slides</span>
+          <strong>Unit 2 Key Ideas</strong>
+          <span class="d">The key ideas of every lesson, in one deck.</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="card unit-part">
+      <h2>Part 1: Selection <small>Lessons 1&ndash;3</small></h2>
+      <div class="items">
+        <a class="item" href="lessons/lesson-1-conditional-statements.html">
+          <span class="kind">Lesson 1</span>
+          <strong>Conditional Statements</strong>
+          <span class="d">if and if-else, with step-through tracers and practice.</span>
+        </a>
+        <a class="item" href="lessons/lesson-2-nested-selection.html">
+          <span class="kind">Lesson 2</span>
+          <strong>Nested Selection</strong>
+          <span class="d">else if chains and nested conditionals.</span>
+        </a>
+        <a class="item" href="lessons/lesson-3-compound-boolean-expressions.html">
+          <span class="kind">Lesson 3</span>
+          <strong>Compound Boolean Expressions</strong>
+          <span class="d">&amp;&amp;, ||, !, De Morgan's laws and short-circuiting.</span>
+        </a>
+        <div class="item practice">
+          <span class="kind">Programming assignment</span>
+          <a href="system-override.html" style="color:inherit;text-decoration:none"><strong>PA 1: System Override</strong>
+          <span class="d" style="display:block">Write real Java to fix four school systems.</span></a>
+          <span class="extra"><a href="handouts/PA-1-Conditionals-and-Booleans.pdf" target="_blank" rel="noopener">Assignment handout (PDF)</a></span>
+        </div>
+        <a class="item practice" href="checkpoint-practice-1.html">
+          <span class="kind">Practice</span>
+          <strong>Checkpoint Practice 1</strong>
+          <span class="d">All 14 problems with instant feedback.</span>
+        </a>
+        <a class="item quiz" href="quiz-1.html">
+          <span class="kind">Quiz &middot; access code required</span>
+          <strong>Quiz 1: Lessons 1&ndash;3</strong>
+          <span class="d">12 multiple choice + free response.</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="card unit-part">
+      <h2>Part 2: Loops <small>Lessons 4&ndash;6</small></h2>
+      <div class="items">
+        <a class="item" href="lessons/lesson-4-while-loops.html">
+          <span class="kind">Lesson 4</span>
+          <strong>while Loops</strong>
+          <span class="d">while loops, infinite loops and variable scope.</span>
+        </a>
+        <a class="item" href="lessons/lesson-5-selection-and-iteration-algorithms.html">
+          <span class="kind">Lesson 5</span>
+          <strong>Selection and Iteration Algorithms</strong>
+          <span class="d">Divisibility, digits, counting, min/max and averages.</span>
+        </a>
+        <a class="item" href="lessons/lesson-6-for-loops.html">
+          <span class="kind">Lesson 6</span>
+          <strong>for Loops</strong>
+          <span class="d">for loop headers and staying in bounds.</span>
+        </a>
+        <div class="item practice">
+          <span class="kind">Programming assignment</span>
+          <a href="loop-factory.html" style="color:inherit;text-decoration:none"><strong>PA 2: Loop Factory</strong>
+          <span class="d" style="display:block">Write Java to power four machines and earn stars.</span></a>
+          <span class="extra"><a href="handouts/PA-2-Loops.pdf" target="_blank" rel="noopener">Assignment handout (PDF)</a></span>
+        </div>
+        <a class="item practice" href="checkpoint-practice-2.html">
+          <span class="kind">Practice</span>
+          <strong>Checkpoint Practice 2</strong>
+          <span class="d">Loop practice with review if you need it.</span>
+        </a>
+        <a class="item quiz" href="quiz-2.html">
+          <span class="kind">Quiz &middot; access code required</span>
+          <strong>Quiz 2: Lessons 4&ndash;6</strong>
+          <span class="d">10 multiple choice + free response.</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="card unit-part">
+      <h2>Part 3: Strings and Nested Loops <small>Lessons 7&ndash;8</small></h2>
+      <div class="items">
+        <a class="item" href="lessons/lesson-7-string-algorithms.html">
+          <span class="kind">Lesson 7</span>
+          <strong>String Algorithms</strong>
+          <span class="d">Checking letters, counting substrings and reversing.</span>
+        </a>
+        <a class="item" href="lessons/lesson-8-nested-iteration.html">
+          <span class="kind">Lesson 8</span>
+          <strong>Nested Iteration</strong>
+          <span class="d">Nested loops, star patterns and counting how often code runs.</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="card unit-part">
+      <h2>Unit project</h2>
+      <div class="items">
+        <a class="item project" href="treasure-hunter.html">
+          <span class="kind">Coding project &middot; 100 points</span>
+          <strong>Treasure Hunter</strong>
+          <span class="d">Instructions, sample runs, hints and the rubric.</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>Ms. Meyer &middot; Computer Science &amp; Math</footer>
+</body>
+</html>

@@ -1,0 +1,1097 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Checkpoint Practice 2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+
+/* Layout: lesson rail on the left (progress per section), one reading column on the right; code blocks look like a notebook trace page */
+:root{
+  --bg:#eef1f6; --surface:#ffffff; --ink:#17203a; --muted:#56607b; --line:#d3d9e6;
+  --accent:#2f4fd0; --accent-ink:#ffffff; --accent-soft:#e3e8fb;
+  --hl:#fff0a0; --hl-ink:#17203a;
+  --true:#1d7f54; --true-soft:#dcf2e6; --false:#b93a34; --false-soft:#fbe2df;
+  --code-bg:#f7f8fc; --code-kw:#7a2fc4; --code-str:#a3530e; --code-num:#1d6fb0; --code-com:#7b849c;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-code:"JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0f1422; --surface:#171d2e; --ink:#e6e9f2; --muted:#9ba4bc; --line:#2b3349;
+  --accent:#8fa3ff; --accent-ink:#0f1422; --accent-soft:#232c4d;
+  --hl:#5b4e10; --hl-ink:#fff6cf;
+  --true:#53c993; --true-soft:#13301f; --false:#ff8077; --false-soft:#3a1b19;
+  --code-bg:#121829; --code-kw:#c79bff; --code-str:#f0a56a; --code-num:#7cc0ff; --code-com:#7f89a3;
+  color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0f1422; --surface:#171d2e; --ink:#e6e9f2; --muted:#9ba4bc; --line:#2b3349;
+  --accent:#8fa3ff; --accent-ink:#0f1422; --accent-soft:#232c4d;
+  --hl:#5b4e10; --hl-ink:#fff6cf;
+  --true:#53c993; --true-soft:#13301f; --false:#ff8077; --false-soft:#3a1b19;
+  --code-bg:#121829; --code-kw:#c79bff; --code-str:#f0a56a; --code-num:#7cc0ff; --code-com:#7f89a3;
+  color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;padding-block:40px 80px}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:20px;padding-block:20px 60px}}
+
+/* rail */
+.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:start;display:flex;flex-direction:column;gap:18px}
+.rail .unit{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+.meter-label{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rail ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;counter-reset:s}
+.rail a{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.3}
+.rail a:hover{background:var(--surface)}
+.rail a .n{font-family:var(--f-code);font-size:12px;color:var(--muted)}
+.rail a .c{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rail a.done .c{color:var(--true);font-weight:700}
+@media (max-width:900px){
+  .rail{position:static}
+  .rail ol{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:4px}
+  .rail a{grid-template-columns:auto auto;white-space:nowrap;background:var(--surface);border:1px solid var(--line)}
+  .rail a .c{display:none}
+}
+
+/* main column */
+main{min-width:0;max-width:760px}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:30px;font-weight:800;letter-spacing:-.01em}
+h3{font-size:20px;font-weight:600}
+p{margin:0}
+.eyebrow{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.intro{display:flex;flex-direction:column;gap:16px;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.lede{font-size:19px;color:var(--muted);max-width:62ch}
+section.lesson{display:flex;flex-direction:column;gap:20px;padding-block:44px;border-bottom:1px solid var(--line);scroll-margin-top:20px}
+section.lesson > p, .prose{max-width:65ch}
+ul.points{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;max-width:65ch}
+code, .mono{font-family:var(--f-code);font-size:.88em}
+p code, li code, td code{background:var(--code-bg);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+
+.objectives{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:600px){.objectives{grid-template-columns:1fr}}
+.objectives div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px}
+.video{display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+.player{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video:hover{border-color:var(--accent)}
+.video .play{flex:none;width:48px;height:48px;border-radius:50%;background:var(--accent);display:grid;place-items:center}
+.video .play svg{fill:var(--accent-ink)}
+.video small{display:block;color:var(--muted);font-size:14px}
+.how{font-size:15px;color:var(--muted)}
+
+/* callouts */
+.note{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 10px 10px 0;max-width:65ch}
+.note.warn{border-color:var(--false);background:var(--false-soft)}
+.note b{display:block;margin-bottom:2px}
+
+/* code */
+.code{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;font-family:var(--f-code);font-size:14.5px;line-height:1.65;padding:12px 0;overflow-x:auto;margin:0}
+.code .ln{display:grid;grid-template-columns:38px 1fr;padding-right:16px;white-space:pre;min-height:1.65em;transition:background .15s}
+.code .ln::before{content:attr(data-n);color:var(--code-com);text-align:right;padding-right:12px;font-size:12px;user-select:none}
+.code .ln.cur{background:var(--hl);color:var(--hl-ink)}
+.code .ln.skip{opacity:.38}
+.code .ln.ran{box-shadow:inset 3px 0 0 var(--true)}
+.k{color:var(--code-kw);font-weight:600}.s{color:var(--code-str)}.nu{color:var(--code-num)}.cm{color:var(--code-com);font-style:italic}.fn{color:var(--accent)}
+.code .ln .lc{min-width:0}
+.ln.cur .k,.ln.cur .s,.ln.cur .nu,.ln.cur .fn{color:inherit}
+
+/* activity cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.card .tag{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.card .tag .dot{width:9px;height:9px;border-radius:50%;border:2px solid var(--muted)}
+.card.complete .tag{color:var(--true)}
+.card.complete .tag .dot{background:var(--true);border-color:var(--true)}
+.card .q{font-weight:700;font-size:17px}
+.opts{display:grid;gap:8px}
+.opt{font:inherit;font-size:16px;text-align:left;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;display:flex;gap:10px;align-items:baseline}
+.opt:hover{border-color:var(--accent)}
+.opt .l{font-family:var(--f-code);font-size:13px;color:var(--muted);font-weight:600}
+.opt.right{border-color:var(--true);background:var(--true-soft)}
+.opt.wrong{border-color:var(--false);background:var(--false-soft)}
+.opt:disabled{cursor:default}
+.fb{border-radius:10px;padding:10px 14px;font-size:15.5px}
+.fb.ok{background:var(--true-soft);border:1px solid var(--true)}
+.fb.no{background:var(--false-soft);border:1px solid var(--false)}
+.fb.hint{background:var(--accent-soft);border:1px solid var(--accent)}
+.fb b{margin-right:4px}
+
+button.btn{font:inherit;font-size:15px;font-weight:700;border-radius:9px;padding:9px 16px;cursor:pointer;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink)}
+button.btn.ghost{background:transparent;color:var(--accent)}
+button.btn:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* true/false quick fire */
+.tf{display:grid;gap:8px}
+.tf-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.tf-row code{font-size:15px;background:none;border:0;padding:0}
+.tf-row .why{grid-column:1 / -1;font-size:14.5px;color:var(--muted)}
+.tf-btns{display:flex;gap:6px}
+.tf-btns button{font:inherit;font-size:14px;font-weight:700;padding:5px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.tf-btns button.right{border-color:var(--true);background:var(--true-soft);color:var(--true)}
+.tf-btns button.wrong{border-color:var(--false);background:var(--false-soft);color:var(--false)}
+
+/* operators table */
+.ops{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media (max-width:600px){.ops{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ops div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 6px;text-align:center}
+.ops b{display:block;font-family:var(--f-code);font-size:24px;color:var(--accent)}
+.ops span{font-size:13px;color:var(--muted);line-height:1.25;display:block}
+
+/* tracer */
+.tracer{display:flex;flex-direction:column;gap:12px}
+.tr-grid{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:12px}
+@media (max-width:640px){.tr-grid{grid-template-columns:minmax(0,1fr)}}
+.ttable{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);align-self:start}
+.ttable .th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line)}
+.ttable .cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.ttable .col{border-right:1px solid var(--line);min-height:90px}
+.ttable .col:last-child{border-right:0}
+.ttable .vn{font-family:var(--f-code);font-weight:600;text-align:center;padding:6px 4px;border-bottom:2px solid var(--ink);font-size:14px;overflow:hidden;text-overflow:ellipsis}
+.ttable .vv{font-family:var(--f-code);text-align:center;padding:3px 4px;font-size:14px;overflow-wrap:anywhere}
+.ttable .vv.old{text-decoration:line-through;color:var(--muted)}
+.ttable .vv.new{font-weight:600}
+.ttable .empty{padding:14px 10px;font-size:13.5px;color:var(--muted)}
+.tr-say{min-height:64px;border-radius:10px;background:var(--bg);border:1px solid var(--line);padding:10px 14px;display:flex;flex-direction:column;gap:6px;font-size:15.5px}
+.chip{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;font-family:var(--f-code);font-size:14px;padding:4px 10px;border-radius:8px;align-self:flex-start}
+.chip.t{background:var(--true-soft);color:var(--true);border:1px solid var(--true)}
+.chip.f{background:var(--false-soft);color:var(--false);border:1px solid var(--false)}
+.chip strong{font-family:var(--f-body);letter-spacing:.06em}
+.final{font-family:var(--f-code);font-weight:600;font-size:16px}
+.tr-ctrl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tr-ctrl .count{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto}
+
+/* predict inputs */
+.fields{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.fields label{display:flex;flex-direction:column;gap:4px;font-family:var(--f-code);font-size:14px;font-weight:600}
+.fields input{font:inherit;font-family:var(--f-code);font-size:16px;width:110px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.fields input.right{border-color:var(--true)}
+.fields input.wrong{border-color:var(--false)}
+
+/* simulators */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:640px){.sim{grid-template-columns:minmax(0,1fr)}}
+.slider{display:flex;flex-direction:column;gap:6px;font-size:15px}
+.slider input{width:100%;accent-color:var(--accent)}
+.slider output{font-family:var(--f-code);font-weight:600;font-size:18px}
+.console{background:#10141f;color:#d9f7e4;border-radius:10px;font-family:var(--f-code);font-size:14px;padding:12px 14px;min-height:84px}
+.console .lbl{color:#8b93a8;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;font-family:var(--f-body);font-weight:700}
+.console div{white-space:pre-wrap}
+
+/* flowchart */
+.flow{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto}
+.flow svg{display:block;margin:0 auto;max-width:100%;height:auto}
+.flow text{font-family:var(--f-body);font-size:13px;fill:var(--ink)}
+.flow .mono{font-family:var(--f-code)}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.figs{grid-template-columns:minmax(0,1fr)}}
+.figs figcaption{font-size:14px;color:var(--muted);text-align:center;margin-top:6px}
+figure{margin:0}
+
+/* writer */
+.writer .blank{display:inline-flex;align-items:center;gap:0}
+.wline{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-family:var(--f-code);font-size:14.5px}
+.wline input{font:inherit;font-family:var(--f-code);font-size:14.5px;padding:5px 8px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:180px;max-width:100%}
+.wline input.right{border-color:var(--true);background:var(--true-soft)}
+.wline input.wrong{border-color:var(--false)}
+.wgrid{display:grid;gap:10px}
+.witem{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.witem .msg{font-size:14px;color:var(--muted)}
+.witem .msg.ok{color:var(--true);font-weight:700}
+.witem .msg.no{color:var(--false)}
+.witem .print{font-family:var(--f-code);font-size:13.5px;color:var(--muted)}
+
+/* final */
+.score{display:flex;align-items:center;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.score .big{font-family:var(--f-display);font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent);line-height:1}
+.selfcheck{display:grid;gap:8px}
+.selfcheck label{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}
+.selfcheck input{margin-top:5px;accent-color:var(--true);width:18px;height:18px;flex:none}
+.reset{font:inherit;font-size:13px;color:var(--muted);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0;align-self:flex-start}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+.q2{font-size:15.5px;color:var(--muted)}
+.tr-side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.console .dim,.dim{color:#8b93a8}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.wlabel{font-size:14.5px;font-weight:700}
+.codeopt{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start}
+.codeopt .oc{min-width:0}
+.codeopt .code{font-size:13px;padding:6px 0;background:var(--surface)}
+.parsons{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:640px){.parsons{grid-template-columns:minmax(0,1fr)}}
+.pp{border:1px solid var(--line);border-radius:10px;background:var(--bg);display:flex;flex-direction:column;min-width:0}
+.pp-h{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line)}
+.pp-list{display:flex;flex-direction:column;gap:6px;padding:10px;min-height:80px}
+.pp-list .empty{font-size:14px;color:var(--muted)}
+.blk{font:inherit;font-family:var(--f-code);font-size:13.5px;text-align:left;background:var(--code-bg);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;white-space:pre;overflow-x:auto}
+.blk:hover{border-color:var(--accent)}
+.sol .blk{background:var(--surface)}
+table.io{border-collapse:collapse;font-size:15px}
+table.io td,table.io th{border:1px solid var(--line);padding:6px 12px;text-align:left}
+table.io th{background:var(--surface);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tablewrap{overflow-x:auto}
+.toggle{display:flex;gap:8px;align-items:center;font-family:var(--f-code);font-size:14px;cursor:pointer}
+.toggle input{width:18px;height:18px;accent-color:var(--accent)}
+.tr-grid.solo{grid-template-columns:minmax(0,1fr)}
+table.tt td{text-align:center;font-family:var(--f-code);padding:4px 8px}
+table.tt td.given{font-weight:600;color:var(--muted)}
+.ttc{font:inherit;font-family:var(--f-code);font-weight:700;width:44px;height:34px;border-radius:7px;border:1.5px dashed var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.ttc.right{border:1.5px solid var(--true);background:var(--true-soft)}
+.ttc.wrong{border:1.5px solid var(--false);background:var(--false-soft)}
+.ops.ops3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ops.ops2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ops.ops2 b{font-size:19px}
+@media (max-width:600px){.ops.ops3,.ops.ops2{grid-template-columns:minmax(0,1fr)}}
+.chips.big .chip{font-size:15px;padding:6px 12px}
+.card > *, section.lesson > *{min-width:0;max-width:100%}
+.tf-row code{min-width:0;overflow-wrap:anywhere}
+.wcode{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;overflow-x:auto}
+.wcode .wline{flex-wrap:nowrap;white-space:pre}
+.witem .console{min-height:0;font-size:13.5px}
+.hdr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.hdr{grid-template-columns:minmax(0,1fr)}}
+.hdr div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.hdr b{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.hdr code{font-size:15px;align-self:flex-start}
+.fieldlbl{display:flex;align-items:center;gap:8px;font-family:var(--f-code);font-size:14px;font-weight:600}
+.fieldlbl input,.fieldlbl select{font:inherit;font-family:var(--f-code);font-size:15px;padding:7px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.fieldlbl input{width:220px;max-width:60vw}
+.sbox{display:flex;flex-wrap:wrap;gap:4px}
+.sc{display:flex;flex-direction:column;align-items:center;width:34px;border:1.5px solid var(--line);border-radius:7px;background:var(--bg);padding:4px 0}
+.sc .ch{font-family:var(--f-code);font-size:16px;font-weight:600}
+.sc .ix{font-family:var(--f-code);font-size:11px;color:var(--muted)}
+.sc.on{background:var(--hl);border-color:var(--accent);color:var(--hl-ink)}
+.sc.on .ix{color:var(--hl-ink)}
+.sc.out{border-style:dashed;border-color:var(--false);background:var(--false-soft)}
+.console .lbl.codey{text-transform:none;letter-spacing:0;font-family:var(--f-code);font-size:13px}
+.fields label.multi{flex-basis:100%}
+.fields textarea{font:inherit;font-family:var(--f-code);font-size:15px;width:100%;max-width:320px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.fields textarea.right{border-color:var(--true)}
+.fields textarea.wrong{border-color:var(--false)}
+.nestitem{grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:640px){.nestitem{grid-template-columns:minmax(0,1fr)}}
+.nr{display:flex;flex-direction:column;gap:8px;min-width:0}
+pre.goal{margin:0;font-family:var(--f-code);font-size:15px;line-height:1.3;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+
+/* ===== Checkpoint additions ===== */
+main{max-width:800px}
+.ptag{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.ptag b{color:var(--accent)}
+.shead{display:flex;flex-direction:column;gap:8px}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.item.good{border-color:var(--true)}
+.ihead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start}
+.ihead .lt{font-family:var(--f-code);font-weight:600;color:var(--muted);font-size:14px;padding-top:2px}
+.why{font-size:15px;color:var(--ink);background:var(--bg);border-radius:8px;padding:8px 12px;border-left:3px solid var(--accent)}
+.why.no{border-left-color:var(--false)}
+.why.yes{border-left-color:var(--true)}
+.tfb{display:flex;gap:6px}
+.tfb button{font:inherit;font-size:14px;font-weight:700;padding:6px 14px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-width:64px}
+.tfb button:hover{border-color:var(--accent)}
+.tfb button.right{border-color:var(--true);background:var(--true-soft);color:var(--true)}
+.tfb button.wrong{border-color:var(--false);background:var(--false-soft);color:var(--false)}
+.cin{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cin input{flex:1 1 260px;min-width:0;font-family:var(--f-code);font-size:15.5px;padding:9px 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--code-bg);color:var(--ink)}
+.cin input.right{border-color:var(--true)}
+.cin input.wrong{border-color:var(--false)}
+.cin .pre{font-family:var(--f-code);font-size:15px;color:var(--muted)}
+.mtable{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:640px){.mtable{grid-template-columns:minmax(0,1fr)}}
+.mrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:58px}
+.mrow.right{border-color:var(--true);background:var(--true-soft)}
+.mrow.wrong{border-color:var(--false);background:var(--false-soft)}
+.mrow select{font:inherit;font-family:var(--f-code);font-weight:600;font-size:15px;padding:6px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:64px}
+.mrow .what{font-family:var(--f-code);font-size:15.5px;min-width:0;overflow-wrap:anywhere}
+.mrow .what.math{font-family:var(--f-body);font-size:17px}
+.mrow svg{width:100%;max-width:360px;height:auto;display:block}
+.bank{display:flex;flex-direction:column;gap:8px}
+.bank div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:var(--f-code);font-size:15px}
+.bank b{color:var(--accent)}
+.mwhy{grid-column:1 / -1;font-size:14.5px;color:var(--muted)}
+.ttab{border-collapse:collapse;width:100%;background:var(--surface);border-radius:12px;overflow:hidden;font-family:var(--f-code);font-size:15px}
+.ttab th,.ttab td{border:1px solid var(--line);text-align:center;padding:8px 6px}
+.ttab th{background:var(--bg);font-weight:600;font-size:14px}
+.ttab td.given{color:var(--muted)}
+.ttab button{font:inherit;font-weight:700;width:100%;min-width:44px;height:38px;border-radius:8px;border:1.5px dashed var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.ttab button.T{border-style:solid;color:var(--true);border-color:var(--line)}
+.ttab button.F{border-style:solid;color:var(--false);border-color:var(--line)}
+.ttab button.right{background:var(--true-soft);border-color:var(--true)}
+.ttab button.wrong{background:var(--false-soft);border-color:var(--false)}
+.tablewrap{overflow-x:auto}
+.spec{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.spec ul{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.spec ul ul{margin-top:4px}
+.code .blank{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1.5px dashed var(--accent);border-radius:6px;padding:1px 6px;width:24ch;max-width:100%;min-width:8ch}
+.code .blank.right{border-style:solid;border-color:var(--true);background:var(--true-soft)}
+.code .blank.wrong{border-style:solid;border-color:var(--false);background:var(--false-soft)}
+.code .bn{font-family:var(--f-body);font-size:11px;font-weight:700;color:var(--accent);margin-right:3px;vertical-align:super}
+.code .ln{white-space:pre}
+.checks{display:flex;flex-direction:column;gap:8px}
+.ck{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
+.ck .mk{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap;border:1px solid var(--line);color:var(--muted)}
+.ck.p .mk{color:var(--true);border-color:var(--true);background:var(--true-soft)}
+.ck.f .mk{color:var(--false);border-color:var(--false);background:var(--false-soft)}
+.ck small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.ck pre{margin:6px 0 0;font-family:var(--f-code);font-size:13px;white-space:pre-wrap;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.editor{display:grid;grid-template-columns:auto minmax(0,1fr);background:var(--code-bg);border:1.5px solid var(--line);border-radius:12px;overflow:hidden;height:520px}
+.editor:focus-within{border-color:var(--accent)}
+.gutter{font-family:var(--f-code);font-size:14px;line-height:1.6;color:var(--code-com);text-align:right;padding:12px 8px 12px 12px;user-select:none;overflow:hidden;border-right:1px solid var(--line);white-space:pre}
+.gutter .bad{color:#fff;background:var(--false);border-radius:4px;padding:0 4px}
+.editor textarea{font-family:var(--f-code);font-size:14px;line-height:1.6;color:var(--ink);background:transparent;border:0;outline:0;resize:none;padding:12px 14px;white-space:pre;overflow:auto;tab-size:4;width:100%;height:100%}
+.out{background:#10141f;color:#d9f7e4;border-radius:10px;padding:10px 14px;font-family:var(--f-code);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:44px}
+.out .err{color:#ff9a8c}
+.out .lbl{display:block;font-family:var(--f-body);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#8b95ad;font-weight:700;margin-bottom:4px}
+.drive{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.drive label{display:flex;flex-direction:column;gap:4px;font-size:13.5px;font-weight:700;color:var(--muted)}
+.drive input{font:inherit;font-family:var(--f-code);font-size:15px;width:120px;padding:7px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.drive input.wide{width:170px}
+details.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+details.box summary{cursor:pointer;font-weight:700}
+details.box[open] summary{margin-bottom:10px}
+.mcq{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.mcq.good{border-color:var(--true)}
+.mcq .qn{font-family:var(--f-display);font-weight:800;font-size:20px}
+.optgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.optgrid{grid-template-columns:minmax(0,1fr)}}
+.opt.codeopt{flex-direction:column;align-items:stretch;gap:6px}
+.opt.codeopt pre{margin:0;font-family:var(--f-code);font-size:13.5px;line-height:1.5;white-space:pre;overflow-x:auto}
+.runtbl{border-collapse:collapse;font-size:14.5px;width:100%}
+.runtbl th,.runtbl td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.runtbl td code{background:none;border:0;padding:0}
+.score{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.score{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.score div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column}
+.score b{font-family:var(--f-display);font-size:28px;font-weight:800;color:var(--accent);line-height:1.1}
+.score span{font-size:13.5px;color:var(--muted)}
+.res{width:100%;font-family:var(--f-code);font-size:13.5px;border:1px solid var(--line);background:var(--code-bg);color:var(--ink);border-radius:10px;padding:10px 12px}
+.namef{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700;color:var(--muted)}
+.namef input{font:inherit;font-size:16px;padding:8px 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);width:280px;max-width:100%}
+.linkbtn{font:inherit;font-size:14.5px;background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;padding:0}
+.card > *, section.lesson > *, .item > *, .mcq > *{min-width:0;max-width:100%}
+
+/* ===== CP2 additions ===== */
+.mini{width:100%;font-family:var(--f-code);font-size:14px;line-height:1.55;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--code-bg);color:var(--ink);resize:vertical;tab-size:4;white-space:pre;overflow:auto}
+.mini.right{border-color:var(--true)}.mini.wrong{border-color:var(--false)}
+.target{font-family:var(--f-code);font-size:15px;background:#10141f;color:#d9f7e4;border-radius:8px;padding:6px 12px;display:inline-block;overflow-wrap:anywhere}
+.lp2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+@media (max-width:700px){.lp2{grid-template-columns:minmax(0,1fr)}}
+.kind{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.nums{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.nums label{display:flex;flex-direction:column;gap:4px;font-size:13.5px;font-weight:700;color:var(--muted)}
+.nums input{font:inherit;font-family:var(--f-code);font-size:16px;width:110px;padding:7px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.nums input.right{border-color:var(--true);background:var(--true-soft)}.nums input.wrong{border-color:var(--false);background:var(--false-soft)}
+details.review{border:2px solid var(--accent);border-radius:14px;background:var(--accent-soft);padding:0}
+details.review > summary{cursor:pointer;padding:12px 16px;font-weight:700;display:flex;gap:10px;align-items:center;list-style:none}
+details.review > summary::-webkit-details-marker{display:none}
+details.review > summary::before{content:"▸";transition:transform .2s;display:inline-block}
+details.review[open] > summary::before{transform:rotate(90deg)}
+details.review .rbody{padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+details.review .rbody > *{min-width:0;max-width:100%}
+.rtag{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:2px 9px}
+.rtag.need{background:var(--false);color:#fff}
+.keyidea{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.keyidea ul{margin:6px 0 0;padding-left:20px}
+.tt{border-collapse:collapse;font-family:var(--f-code);font-size:14px;background:var(--surface)}
+.tt th,.tt td{border:1px solid var(--line);padding:4px 10px;text-align:center}
+.tt th{background:var(--bg)}
+.extra{background:var(--surface);border:1.5px dashed var(--accent);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.extra > *{min-width:0;max-width:100%}
+.extra .xh{font-weight:700;font-size:14px;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.plan{display:flex;flex-direction:column;gap:8px}
+.plan div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.plan .need{border-left:4px solid var(--false)}.plan .ok{border-left:4px solid var(--true)}
+a.btn{display:inline-flex;align-items:center;font:inherit;font-size:15px;font-weight:700;border-radius:9px;padding:9px 16px;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink);text-decoration:none}
+a.btn.ghost{background:transparent;color:var(--accent)}
+</style>
+
+<div class="shell">
+  <nav class="rail" aria-label="Checkpoint parts">
+    <div class="unit">Unit 2 · Checkpoint Practice 2</div>
+    <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+    <div class="meter-label" id="meterLabel"></div>
+    <ol id="railList"></ol>
+  </nav>
+  <main id="main">
+    <header class="intro">
+      <p class="eyebrow">AP CSA · Unit 2 Selection and Iteration · Loops</p>
+      <h1>Checkpoint Practice 2</h1>
+      <p class="lede">While loops, for loops, tracing, and writing loops of your own. Check each part as you go. If a part gives you trouble, its <b>Review</b> box opens with a quick refresher and a fresh problem to try.</p>
+      <p class="how">Your answers save in this browser. When you finish, go to <b>Results</b> to see your review plan and send your score to your teacher.</p>
+    </header>
+    <div id="parts"></div>
+  </main>
+</div>
+
+<script>
+/* MiniJava: a small Java-subset interpreter for AP CSA Unit 2 programs.
+   Supports: class + main wrapper (or bare statements), int/double/boolean/String/Scanner locals,
+   if/else, while, for, blocks, = += -= *= /= %= ++ --, arithmetic with int division, % , comparisons,
+   && || ! (short-circuit), string concatenation, (int)/(double) casts, System.out.print/println,
+   Scanner nextInt/nextDouble/next/nextLine, Math.random/abs/pow/sqrt/max/min, String length/substring/equals/indexOf/charAt-free. */
+var MiniJava=(function(){
+  function JErr(kind,msg,line){this.kind=kind;this.msg=msg;this.line=line;}
+  function cerr(msg,line){throw new JErr("compile",msg,line);}
+  function rerr(msg,line){throw new JErr("runtime",msg,line);}
+
+  /* ---------- tokenizer ---------- */
+  var OPS=["<<=",">>=","==","!=","<=",">=","&&","||","++","--","+=","-=","*=","/=","%=","+","-","*","/","%","<",">","=","!","(",")","{","}","[","]",";",",",".","?",":","&","|"];
+  function tokenize(src){
+    var t=[],i=0,line=1,n=src.length;
+    while(i<n){
+      var c=src[i];
+      if(c==="\n"){line++;i++;continue;}
+      if(/\s/.test(c)){i++;continue;}
+      if(c==="/"&&src[i+1]==="/"){while(i<n&&src[i]!=="\n")i++;continue;}
+      if(c==="/"&&src[i+1]==="*"){i+=2;while(i<n&&!(src[i]==="*"&&src[i+1]==="/")){if(src[i]==="\n")line++;i++;}i+=2;continue;}
+      if(/[A-Za-z_$]/.test(c)){var s=i;while(i<n&&/[A-Za-z0-9_$]/.test(src[i]))i++;t.push({k:"id",v:src.slice(s,i),line:line});continue;}
+      if(/[0-9]/.test(c)||(c==="."&&/[0-9]/.test(src[i+1]))){var s2=i,dbl=false;while(i<n&&/[0-9]/.test(src[i]))i++;
+        if(src[i]==="."&&/[0-9]/.test(src[i+1]||"")){dbl=true;i++;while(i<n&&/[0-9]/.test(src[i]))i++;}
+        else if(src[i]==="."&&!/[A-Za-z]/.test(src[i+1]||"")){dbl=true;i++;}
+        if(/[eE]/.test(src[i]||"")){dbl=true;i++;if(/[+-]/.test(src[i]))i++;while(i<n&&/[0-9]/.test(src[i]))i++;}
+        var txt=src.slice(s2,i); if(/[dD]/.test(src[i]||"")){dbl=true;i++;} else if(/[fF]/.test(src[i]||"")){dbl=true;i++;} else if(/[lL]/.test(src[i]||"")){i++;}
+        t.push({k:"num",v:Number(txt),dbl:dbl,line:line});continue;}
+      if(c==='"'){var s3="";i++;while(i<n&&src[i]!=='"'){if(src[i]==="\n")cerr("unclosed string literal",line);
+          if(src[i]==="\\"){var e=src[i+1];s3+=e==="n"?"\n":e==="t"?"\t":e==='"'?'"':e==="\\"?"\\":e==="'"?"'":e;i+=2;}else{s3+=src[i];i++;}}
+        if(i>=n)cerr("unclosed string literal",line);i++;t.push({k:"str",v:s3,line:line});continue;}
+      if(c==="'"){var ch=src[i+1];if(ch==="\\"){ch=src[i+2]==="n"?"\n":src[i+2];i+=4;}else i+=3;t.push({k:"char",v:ch,line:line});continue;}
+      if(c==="“"||c==="”")cerr("illegal character: curly quote. Use a straight \" quote.",line);
+      var op=null;for(var k=0;k<OPS.length;k++){if(src.substr(i,OPS[k].length)===OPS[k]){op=OPS[k];break;}}
+      if(!op)cerr("illegal character: '"+c+"'",line);
+      t.push({k:"op",v:op,line:line});i+=op.length;
+    }
+    t.push({k:"eof",v:"<end of file>",line:line});
+    return t;
+  }
+
+  /* ---------- parser ---------- */
+  var TYPES={int:1,double:1,boolean:1,String:1,Scanner:1,char:1,long:1,float:1};
+  function Parser(toks){this.t=toks;this.p=0;}
+  Parser.prototype={
+    peek:function(o){return this.t[this.p+(o||0)];},
+    next:function(){return this.t[this.p++];},
+    is:function(v,o){var x=this.peek(o);return x&&(x.k==="op"||x.k==="id")&&x.v===v;},
+    eat:function(v){if(this.is(v))return this.next();var x=this.peek();var ln=x.line;
+      if(v===";"){var pr=this.t[this.p-1];ln=pr?pr.line:ln;}
+      cerr("'"+v+"' expected"+(x.k!=="eof"?" before "+(x.k==="str"?'"'+x.v+'"':"'"+x.v+"'"):""),ln);},
+    ident:function(){var x=this.next();if(x.k!=="id")cerr("<identifier> expected",x.line);return x;},
+    program:function(){
+      var hasClass=this.t.some(function(x){return x.k==="id"&&x.v==="class";});
+      while(this.is("import")){while(!this.is(";")&&this.peek().k!=="eof")this.next();this.eat(";");}
+      if(!hasClass){var body=[];while(this.peek().k!=="eof")body.push(this.stmt());return {k:"block",body:body,line:1};}
+      while(this.is("public")||this.is("final"))this.next();
+      this.eat("class");var cname=this.ident().v;this.ctypes={};this.ctypes[cname]=1;this.eat("{");
+      var main=null,fields=[],ctors=[],methods=[];
+      while(!this.is("}")){
+        if(this.peek().k==="eof")cerr("reached end of file while parsing (missing a closing } ?)",this.peek().line);
+        var mods=[];
+        while(this.is("public")||this.is("static")||this.is("private")||this.is("final")||this.is("protected"))mods.push(this.next().v);
+        var isStatic=mods.indexOf("static")>=0;
+        if(this.is(cname)&&this.is("(",1)){var cn=this.next();if(isStatic)cerr("modifier static not allowed here",cn.line);var cps=this.params();ctors.push({params:cps,body:this.block(),line:cn.line});continue;}
+        if(this.peek().k==="id"&&this.is("(",1)){var bad=this.next();cerr("invalid method declaration; return type required"+(bad.v.toLowerCase()===cname.toLowerCase()?" (a constructor's name must match the class name "+cname+" exactly)":""),bad.line);}
+        var ty=this.next();if(ty.k!=="id")cerr("<identifier> expected",ty.line);
+        var nm=this.ident();
+        if(nm.v==="main"&&this.is("(")){
+          this.eat("(");while(!this.is(")")){if(this.peek().k==="eof")cerr("')' expected",nm.line);this.next();}this.eat(")");
+          if(!isStatic)cerr("main must be declared as public static void main(String[] args)",nm.line);
+          main=this.block();continue;}
+        if(this.is("(")){if(ty.v!=="void"&&!TYPES[ty.v]&&!this.ctypes[ty.v])cerr("cannot find symbol: class "+ty.v,ty.line);
+          var ps=this.params();methods.push({name:nm.v,type:ty.v,params:ps,body:this.block(),line:nm.line,isStatic:isStatic});continue;}
+        if(ty.v==="void")cerr("'(' expected",nm.line);
+        if(!TYPES[ty.v]&&!this.ctypes[ty.v])cerr("cannot find symbol: class "+ty.v,ty.line);
+        var fn=nm;for(;;){var init=null;if(this.is("=")){this.next();init=this.expr();}fields.push({type:ty.v,name:fn.v,init:init,line:fn.line,isStatic:isStatic,isFinal:mods.indexOf("final")>=0,isPrivate:mods.indexOf("private")>=0});if(this.is(",")){this.next();fn=this.ident();}else break;}
+        this.eat(";");
+      }
+      this.eat("}");
+      if(this.peek().k!=="eof")cerr("class, interface, enum, or record expected (extra } ?)",this.peek().line);
+      if(!fields.length&&!ctors.length&&!methods.length){if(!main)cerr("no main method found. Add public static void main(String[] args) { ... }",1);return main;}
+      return {k:"class",name:cname,fields:fields,ctors:ctors,methods:methods,main:main,line:1};
+    },
+    params:function(){this.eat("(");var ps=[];if(!this.is(")")){do{var t=this.next();if(t.k!=="id"||(!TYPES[t.v]&&!this.ctypes[t.v]))cerr(t.k==="id"?"cannot find symbol: class "+t.v:"<identifier> expected",t.line);
+        if(this.is("["))cerr("Arrays aren't used here.",t.line);var n=this.ident();if(ps.some(function(p){return p.name===n.v;}))cerr("variable "+n.v+" is already defined",n.line);ps.push({type:t.v,name:n.v,line:n.line});}while(this.is(",")&&this.next());}this.eat(")");return ps;},
+    block:function(){var l=this.eat("{").line,body=[];while(!this.is("}")){if(this.peek().k==="eof")cerr("reached end of file while parsing (missing a closing } ?)",this.peek().line);body.push(this.stmt());}var en=this.eat("}");return {k:"block",body:body,line:l,endLine:en.line};},
+    isDecl:function(){var x=this.peek();if(x.k!=="id")return false;if(x.v==="final"){return true;}
+      var known=TYPES[x.v]||(this.ctypes&&this.ctypes[x.v]);
+      if(known&&this.peek(1).k==="id")return true; if(known&&this.is("[",1))return true; return false;},
+    decl:function(noSemi){if(this.is("final"))this.next();var ty=this.next();if(this.is("[")){cerr("Arrays aren't used in Unit 2. Use separate variables instead.",ty.line);}
+      if(ty.v==="long"||ty.v==="float")cerr("Use int or double for numbers in AP CSA.",ty.line);
+      var vars=[];do{var nm=this.ident();var init=null;if(this.is("=")){this.next();init=this.expr();}vars.push({name:nm.v,init:init,line:nm.line});}while(this.is(",")&&this.next());
+      if(!noSemi)this.eat(";");return {k:"decl",type:ty.v,vars:vars,line:ty.line};},
+    stmt:function(){
+      var x=this.peek();
+      if(this.is("{"))return this.block();
+      if(this.is(";")){this.next();return {k:"empty"};}
+      if(this.is("if")){this.next();this.eat("(");var c=this.expr();this.eat(")");
+        if(this.is(";"))return (this.next(),{k:"if",cond:c,then:{k:"empty",warn:"if"},els:null,line:x.line,emptyIf:true});
+        var th=this.stmt();var el=null;if(this.is("else")){this.next();el=this.stmt();}return {k:"if",cond:c,then:th,els:el,line:x.line};}
+      if(this.is("else"))cerr("'else' without 'if' (check your braces and semicolons above this line)",x.line);
+      if(this.is("do")){this.next();var db=this.stmt();if(!this.is("while"))cerr("'while' expected after the do { } block",this.peek().line);this.next();this.eat("(");var dc=this.expr();this.eat(")");this.eat(";");return {k:"dowhile",cond:dc,body:db,line:x.line};}
+      if(this.is("while")){this.next();this.eat("(");var c2=this.expr();this.eat(")");return {k:"while",cond:c2,body:this.stmt(),line:x.line};}
+      if(this.is("for")){this.next();this.eat("(");var init=null;if(!this.is(";")){init=this.isDecl()?this.decl(true):{k:"expr",e:this.expr()};}this.eat(";");
+        var cond=this.is(";")?null:this.expr();this.eat(";");var upd=this.is(")")?null:this.expr();this.eat(")");return {k:"for",init:init,cond:cond,upd:upd,body:this.stmt(),line:x.line};}
+      if(this.is("break")){this.next();this.eat(";");return {k:"break",line:x.line};}
+      if(this.is("continue")){this.next();this.eat(";");return {k:"continue",line:x.line};}
+      if(this.is("return")){this.next();var re=null;if(!this.is(";"))re=this.expr();this.eat(";");return {k:"return",e:re,line:x.line};}
+      if(this.isDecl())return this.decl();
+      if(x.k==="id"&&/^[A-Z]/.test(x.v)&&this.peek(1).k==="id"&&!TYPES[x.v])cerr("cannot find symbol: class "+x.v,x.line);
+      var e=this.expr();this.eat(";");
+      if(!(e.k==="assign"||e.k==="incdec"||e.k==="call"||e.k==="lcall"||e.k==="new"))cerr("not a statement",x.line);
+      return {k:"expr",e:e,line:x.line};
+    },
+    expr:function(){return this.assign();},
+    assign:function(){var l=this.ternary();var x=this.peek();
+      if(x.k==="op"&&["=","+=","-=","*=","/=","%="].indexOf(x.v)>=0){this.next();if(l.k!=="var")cerr("unexpected type: required variable, found value",x.line);var r=this.assign();return {k:"assign",op:x.v,name:l.name,thisField:l.thisField,rhs:r,line:x.line};}
+      return l;},
+    ternary:function(){var c=this.or();if(this.is("?")){var l=this.next().line;var a=this.expr();this.eat(":");var b=this.ternary();return {k:"tern",c:c,a:a,b:b,line:l};}return c;},
+    or:function(){var l=this.and();while(this.is("||")){var o=this.next();l={k:"bin",op:"||",l:l,r:this.and(),line:o.line};}return l;},
+    and:function(){var l=this.eq();while(this.is("&&")){var o=this.next();l={k:"bin",op:"&&",l:l,r:this.eq(),line:o.line};}return l;},
+    eq:function(){var l=this.rel();while(this.is("==")||this.is("!=")){var o=this.next();l={k:"bin",op:o.v,l:l,r:this.rel(),line:o.line};}return l;},
+    rel:function(){var l=this.add();while(this.is("<")||this.is(">")||this.is("<=")||this.is(">=")){var o=this.next();var r=this.add();
+        if(this.is("<")||this.is(">")||this.is("<=")||this.is(">="))cerr("bad operand types for binary operator '"+this.peek().v+"' (Java can't chain comparisons like 0 <= x <= 255; use && instead)",o.line);
+        l={k:"bin",op:o.v,l:l,r:r,line:o.line};}return l;},
+    add:function(){var l=this.mul();while(this.is("+")||this.is("-")){var o=this.next();l={k:"bin",op:o.v,l:l,r:this.mul(),line:o.line};}return l;},
+    mul:function(){var l=this.unary();while(this.is("*")||this.is("/")||this.is("%")){var o=this.next();l={k:"bin",op:o.v,l:l,r:this.unary(),line:o.line};}return l;},
+    unary:function(){var x=this.peek();
+      if(this.is("!")){this.next();return {k:"not",e:this.unary(),line:x.line};}
+      if(this.is("-")){this.next();return {k:"neg",e:this.unary(),line:x.line};}
+      if(this.is("+")){this.next();return this.unary();}
+      if(this.is("++")||this.is("--")){this.next();var v=this.unary();if(v.k!=="var")cerr("unexpected type",x.line);return {k:"incdec",op:x.v,name:v.name,thisField:v.thisField,pre:true,line:x.line};}
+      if(this.is("(")&&this.peek(1).k==="id"&&(this.peek(1).v==="int"||this.peek(1).v==="double")&&this.is(")",2)){this.next();var ty=this.next().v;this.next();return {k:"cast",type:ty,e:this.unary(),line:x.line};}
+      return this.postfix();},
+    postfix:function(){var e=this.primary();
+      for(;;){
+        if(this.is(".")){var dl=this.next().line;var m=this.ident();
+          if(this.is("(")){var args=this.args();e={k:"call",obj:e,name:m.v,args:args,line:m.line};}
+          else e={k:"field",obj:e,name:m.v,line:m.line};
+          continue;}
+        if(this.is("++")||this.is("--")){var o=this.next();if(e.k!=="var")cerr("unexpected type",o.line);e={k:"incdec",op:o.v,name:e.name,thisField:e.thisField,pre:false,line:o.line};continue;}
+        break;}
+      return e;},
+    args:function(){this.eat("(");var a=[];if(!this.is(")")){do{a.push(this.expr());}while(this.is(",")&&this.next());}this.eat(")");return a;},
+    primary:function(){var x=this.next();
+      if(x.k==="num")return {k:"lit",t:x.dbl?"double":"int",v:x.v,line:x.line};
+      if(x.k==="str")return {k:"lit",t:"String",v:x.v,line:x.line};
+      if(x.k==="char")return {k:"lit",t:"char",v:x.v,line:x.line};
+      if(x.k==="op"&&x.v==="("){var e=this.expr();this.eat(")");return e;}
+      if(x.k==="id"){
+        if(x.v==="true"||x.v==="false")return {k:"lit",t:"boolean",v:x.v==="true",line:x.line};
+        if(x.v==="new"){var cn=this.ident();var a=this.args();return {k:"new",cls:cn.v,args:a,line:x.line};}
+        if(x.v==="null")return {k:"lit",t:"null",v:null,line:x.line};
+        if(x.v==="this"){if(this.is(".")&&this.peek(1).k==="id"&&!this.is("(",2)){this.next();var fx=this.ident();return {k:"var",name:fx.v,thisField:true,line:x.line};}cerr("Use this.fieldName to refer to an instance variable.",x.line);}
+        if(this.is("("))return {k:"lcall",name:x.v,args:this.args(),line:x.line};
+        return {k:"var",name:x.v,line:x.line};}
+      if(x.k==="eof")cerr("reached end of file while parsing",x.line);
+      cerr("illegal start of expression: '"+x.v+"'",x.line);}
+  };
+
+  /* ---------- types & values ---------- */
+  function isNum(t){return t==="int"||t==="double"||t==="char";}
+  function jstr(t,v){if(t==="double"){if(!isFinite(v))return v>0?"Infinity":(v<0?"-Infinity":"NaN");var s=String(v);if(Number.isInteger(v)&&Math.abs(v)<1e7)return v.toFixed(1);if(/e/.test(s)){var m=s.split("e");var mant=m[0].indexOf(".")<0?m[0]+".0":m[0];return mant+"E"+(+m[1]);}return s;}
+    if(t==="boolean")return v?"true":"false"; if(t==="null")return "null"; if(t==="Scanner")return "java.util.Scanner@1b6d3586"; return String(v);}
+  function assignable(to,from){if(to===from)return true;if(to==="double"&&(from==="int"||from==="char"))return true;if(to==="int"&&from==="char")return true;if(to==="String"&&from==="null")return true;return false;}
+  function convErr(to,from,line){if(to==="int"&&from==="double")cerr("incompatible types: possible lossy conversion from double to int",line);cerr("incompatible types: "+from+" cannot be converted to "+to,line);}
+
+  /* ---------- static check + run ---------- */
+  function Env(parent){this.vars={};this.parent=parent;this.obj=parent?parent.obj:null;this.meth=parent?parent.meth:null;}
+  Env.prototype.lookup=function(n){var e=this;while(e){if(n in e.vars)return e.vars[n];e=e.parent;}return null;};
+  Env.prototype.has=function(n){var e=this;while(e){if(n in e.vars)return true;if(e.boundary)return false;e=e.parent;}return false;};
+  function findM(C,name,n){if(!C)return null;for(var i=0;i<C.methods.length;i++){var m=C.methods[i];if(m.name===name&&m.params.length===n)return m;}return null;}
+  function findCtor(C,ats){for(var i=0;i<C.ctors.length;i++){var c=C.ctors[i];if(c.params.length===ats.length&&c.params.every(function(p,j){return assignable(p.type,ats[j]);}))return c;}return null;}
+  function completes(s){if(!s)return true;switch(s.k){case "return":return false;case "block":for(var i=0;i<s.body.length;i++)if(!completes(s.body[i]))return false;return true;
+      case "if":return !s.els||completes(s.then)||completes(s.els);
+      case "while":return !(s.cond.k==="lit"&&s.cond.v===true);default:return true;}}
+
+  function check(prog){
+    var warns=[], C=prog.k==="class"?prog:null;
+    function slotT(e,env){if(e.thisField){if(!env.obj)cerr("non-static variable this cannot be referenced from a static context",e.line);var f=env.obj.vars[e.name];if(!f)cerr("cannot find symbol: variable "+e.name,e.line);return f;}
+      var v=env.lookup(e.name);
+      if(!v&&C&&!env.obj&&C.fields.some(function(f){return f.name===e.name&&!f.isStatic;}))cerr("non-static variable "+e.name+" cannot be referenced from a static context",e.line);
+      return v;}
+    function tArgs(args,env){return args.map(function(a){return tExpr(a,env);});}
+    function tExpr(e,env){
+      switch(e.k){
+        case "lit":return e.t;
+        case "lcall":{var ats=tArgs(e.args,env),m=findM(C,e.name,ats.length);if(!m)cerr("cannot find symbol: method "+e.name+"("+ats.join(", ")+")",e.line);
+          m.params.forEach(function(p,j){if(!assignable(p.type,ats[j]))cerr("incompatible types: "+ats[j]+" cannot be converted to "+p.type+" (argument "+(j+1)+" of "+e.name+")",e.line);});
+          if(!m.isStatic&&!env.obj)cerr("non-static method "+e.name+"() cannot be referenced from a static context",e.line);e.m=m;return m.type;}
+        case "var":{var v=slotT(e,env);if(!v){if(e.name==="System"||e.name==="Math"||e.name==="Integer")return "class:"+e.name;if(/^[A-Z]/.test(e.name))cerr("cannot find symbol: "+e.name+" (Java is case-sensitive)",e.line);cerr("cannot find symbol: variable "+e.name,e.line);}return v.type;}
+        case "field":{var ot=tExpr(e.obj,env);if(ot==="class:System"&&(e.name==="out"||e.name==="in"))return "sys:"+e.name;if(ot==="class:Integer"&&(e.name==="MAX_VALUE"||e.name==="MIN_VALUE"))return "int";cerr("cannot find symbol: "+e.name,e.line);}
+        case "assign":{var vt=slotT(e,env);if(!vt)cerr("cannot find symbol: variable "+e.name,e.line);if(vt.final)cerr("cannot assign a value to final variable "+e.name,e.line);var rt=tExpr(e.rhs,env);
+          if(e.op==="="){if(!assignable(vt.type,rt))convErr(vt.type,rt,e.line);}
+          else{if(vt.type==="String"&&e.op==="+=")return "String";if(!isNum(vt.type)||!isNum(rt))cerr("bad operand types for binary operator '"+e.op[0]+"'",e.line);}
+          vt.assigned=true;return vt.type;}
+        case "incdec":{var vi=slotT(e,env);if(!vi)cerr("cannot find symbol: variable "+e.name,e.line);if(!isNum(vi.type))cerr("bad operand type "+vi.type+" for unary operator '"+e.op+"'",e.line);return vi.type;}
+        case "not":{var nt=tExpr(e.e,env);if(nt!=="boolean")cerr("bad operand type "+nt+" for unary operator '!'",e.line);return "boolean";}
+        case "neg":{var gt=tExpr(e.e,env);if(!isNum(gt))cerr("bad operand type "+gt+" for unary operator '-'",e.line);return gt==="char"?"int":gt;}
+        case "cast":{var ct=tExpr(e.e,env);if(!isNum(ct))cerr("incompatible types: "+ct+" cannot be converted to "+e.type,e.line);return e.type;}
+        case "tern":{if(tExpr(e.c,env)!=="boolean")cerr("incompatible types: condition must be boolean",e.line);var a=tExpr(e.a,env),b=tExpr(e.b,env);if(a===b)return a;if(isNum(a)&&isNum(b))return (a==="double"||b==="double")?"double":"int";return "String";}
+        case "bin":{var l=tExpr(e.l,env),r=tExpr(e.r,env),op=e.op;
+          if(op==="&&"||op==="||"){if(l!=="boolean"||r!=="boolean")cerr("bad operand types for binary operator '"+op+"' ("+l+" and "+r+")",e.line);return "boolean";}
+          if(op==="+"&&(l==="String"||r==="String"))return "String";
+          if(op==="=="||op==="!="){if(isNum(l)&&isNum(r))return "boolean";if(l===r)return "boolean";if((l==="String"&&r==="null")||(r==="String"&&l==="null"))return "boolean";cerr("incomparable types: "+l+" and "+r,e.line);}
+          if(!isNum(l)||!isNum(r))cerr("bad operand types for binary operator '"+op+"' ("+l+" and "+r+")",e.line);
+          if(op==="<"||op===">"||op==="<="||op===">=")return "boolean";
+          return (l==="double"||r==="double")?"double":"int";}
+        case "new":{if(e.cls==="Scanner"){return "Scanner";}
+          if(C&&e.cls===C.name){var nats=tArgs(e.args,env);if(!(C.ctors.length===0&&!nats.length)){var ct=findCtor(C,nats);if(!ct)cerr("constructor "+C.name+" in class "+C.name+" cannot be applied to given types ("+(nats.join(", ")||"no arguments")+")",e.line);e.ctor=ct;}return C.name;}if(e.cls==="Random")cerr("Use Math.random() instead of the Random class in AP CSA.",e.line);cerr("cannot find symbol: class "+e.cls,e.line);}
+        case "call":{
+          var obj=e.obj, nm=e.name;
+          if(obj.k==="field"&&obj.obj.k==="var"&&obj.obj.name==="System"&&obj.name==="out"&&!env.lookup("System")){
+            if(nm!=="println"&&nm!=="print")cerr("cannot find symbol: method "+nm,e.line);
+            if(nm==="print"&&e.args.length!==1)cerr("no suitable method found for print("+e.args.length+" arguments)",e.line);
+            if(e.args.length>1)cerr("no suitable method found for println("+e.args.length+" arguments). Join values with +",e.line);
+            e.args.forEach(function(a){tExpr(a,env);});e.sys=nm;return "void";}
+          if(obj.k==="var"&&obj.name==="Math"&&!env.lookup("Math")){
+            var MATH={random:[0,"double"],abs:[1,null],pow:[2,"double"],sqrt:[1,"double"],max:[2,null],min:[2,null],round:[1,"long"],floor:[1,"double"],ceil:[1,"double"]};
+            if(!MATH[nm])cerr("cannot find symbol: method Math."+nm,e.line);
+            if(e.args.length!==MATH[nm][0])cerr("method Math."+nm+" needs "+MATH[nm][0]+" argument(s)",e.line);
+            var ats=e.args.map(function(a){var t=tExpr(a,env);if(!isNum(t))cerr("incompatible types: "+t+" cannot be converted to double",e.line);return t;});
+            e.math=nm; if(nm==="round")cerr("Math.round returns a long. Cast instead: (int) Math.round(x)",e.line);
+            if(MATH[nm][1])return MATH[nm][1]; return ats.some(function(t){return t==="double";})?"double":"int";}
+          if(obj.k==="var"&&obj.name==="Integer"&&!env.lookup("Integer")){if(nm==="parseInt"){e.parseInt=true;return "int";}cerr("cannot find symbol: Integer."+nm,e.line);}
+          var ot2=tExpr(obj,env);
+          if(C&&ot2===C.name){var oats=tArgs(e.args,env),om=findM(C,nm,oats.length);if(!om)cerr("cannot find symbol: method "+nm+"("+oats.join(", ")+") in class "+C.name,e.line);e.om=om;return om.type;}
+          if(ot2==="Scanner"){var SC={nextInt:"int",nextDouble:"double",next:"String",nextLine:"String",nextBoolean:"boolean"};if(!SC[nm])cerr("cannot find symbol: method "+nm+"() in Scanner",e.line);if(e.args.length)cerr("method "+nm+" takes no arguments",e.line);e.scan=nm;return SC[nm];}
+          if(ot2==="String"){var ST={length:[[0],"int"],substring:[[1,2],"String"],indexOf:[[1],"int"],equals:[[1],"boolean"],compareTo:[[1],"int"],toUpperCase:[[0],"String"],toLowerCase:[[0],"String"],equalsIgnoreCase:[[1],"boolean"],charAt:[[1],"char"],contains:[[1],"boolean"],trim:[[0],"String"]};
+            if(!ST[nm])cerr("cannot find symbol: method "+nm+" in String",e.line);if(ST[nm][0].indexOf(e.args.length)<0)cerr("wrong number of arguments for "+nm,e.line);e.args.forEach(function(a){tExpr(a,env);});e.str=nm;return ST[nm][1];}
+          cerr(ot2+" has no method "+nm,e.line);}
+      }
+      cerr("unsupported expression",e.line);
+    }
+    function cond(e,env,what){var t=tExpr(e,env);if(t!=="boolean"){if(e.k==="assign")cerr("incompatible types: "+t+" cannot be converted to boolean (did you mean == instead of = ?)",e.line);cerr("incompatible types: "+t+" cannot be converted to boolean",e.line);}}
+    function tStmt(s,env){
+      switch(s.k){
+        case "block":{var inner=new Env(env);s.body.forEach(function(x){tStmt(x,inner);});return;}
+        case "return":{var mt=env.meth?env.meth.type:"void";
+          if(mt==="void"){if(s.e)cerr("incompatible types: unexpected return value"+(env.meth&&env.meth.ctor?" (constructors don't return a value)":" (this method is void)"),s.line);return;}
+          if(!s.e)cerr("incompatible types: missing return value",s.line);var rt2=tExpr(s.e,env);if(!assignable(mt,rt2))convErr(mt,rt2,s.line);return;}
+        case "decl":s.vars.forEach(function(v){if(env.has(v.name))cerr("variable "+v.name+" is already defined in "+(env.meth&&env.meth.name?(env.meth.ctor?"constructor ":"method ")+env.meth.name:"method main"),v.line);
+            if(v.init){var it=tExpr(v.init,env);if(!assignable(s.type,it))convErr(s.type,it,v.line);}
+            env.vars[v.name]={type:s.type,assigned:!!v.init};});return;
+        case "if":cond(s.cond,env,"if");if(s.emptyIf)warns.push({line:s.line,msg:"Warning: there's a semicolon right after if(...). That ends the if, so the next line always runs."});tStmt(s.then,new Env(env));if(s.els)tStmt(s.els,new Env(env));return;
+        case "while":cond(s.cond,env);tStmt(s.body,new Env(env));return;
+        case "dowhile":tStmt(s.body,new Env(env));cond(s.cond,env);return;
+        case "for":{var fe=new Env(env);if(s.init){if(s.init.k==="decl")tStmt(s.init,fe);else tExpr(s.init.e,fe);}if(s.cond)cond(s.cond,fe);if(s.upd)tExpr(s.upd,fe);tStmt(s.body,new Env(fe));return;}
+        case "expr":tExpr(s.e,env);return;
+        default:return;
+      }
+    }
+    if(!C){tStmt(prog,new Env(null));return warns;}
+    var senv=new Env(null),oenv=new Env(senv);oenv.obj=oenv;
+    C.fields.forEach(function(f){var tgt=f.isStatic?senv:oenv;if(f.name in senv.vars||f.name in oenv.vars)cerr("variable "+f.name+" is already defined in class "+C.name,f.line);
+      if(f.init){var it=tExpr(f.init,f.isStatic?senv:oenv);if(!assignable(f.type,it))convErr(f.type,it,f.line);}tgt.vars[f.name]={type:f.type,assigned:true,final:f.isFinal&&!!f.init};});
+    var sigs={};C.methods.forEach(function(m){var k=m.name+"/"+m.params.map(function(p){return p.type;}).join(",");if(sigs[k])cerr("method "+m.name+" is already defined in class "+C.name,m.line);sigs[k]=1;});
+    var csig={};C.ctors.forEach(function(c){var k=c.params.map(function(p){return p.type;}).join(",");if(csig[k]!=null)cerr("constructor "+C.name+"("+k+") is already defined",c.line);csig[k]=1;});
+    function body(params,blk,isStatic,ret,name,isCtor){var pe=new Env(isStatic?senv:oenv);pe.obj=isStatic?null:oenv;pe.boundary=true;pe.meth={type:ret,name:name,ctor:isCtor,isStatic:isStatic};
+      params.forEach(function(p){pe.vars[p.name]={type:p.type,assigned:true};});tStmt(blk,pe);
+      if(ret!=="void"&&completes(blk))cerr("missing return statement in "+name+"()",blk.endLine||blk.line);}
+    C.ctors.forEach(function(c){body(c.params,c.body,false,"void",C.name,true);});
+    C.methods.forEach(function(m){body(m.params,m.body,m.isStatic,m.type,m.name,false);});
+    if(C.main)body([],C.main,true,"void","main",false);
+    return warns;
+  }
+
+  function BreakSig(){} function ContSig(){} function RetSig(v){this.v=v;}
+  function run(prog,opts){
+    var iters={};opts._iters=iters;opts._reads=0;function it(l){iters[l]=(iters[l]||0)+1;}
+    var out="", inputs=(opts.input||[]).slice(), steps=0, MAX=opts.maxSteps||200000, rnd=opts.random||Math.random, depth=0;
+    var C=prog.k==="class"?prog:null, senv=new Env(null);
+    function DEF(t){return t==="int"||t==="double"||t==="char"?(t==="char"?"\u0000":0):t==="boolean"?false:null;}
+    function slot(e,env){return e.thisField?env.obj.vars[e.name]:env.lookup(e.name);}
+    function invoke(m,objEnv,argv,line){if(++depth>400)throw new JErr("runtime","StackOverflowError (a method keeps calling itself)",line);
+      var pe=new Env(objEnv||senv);pe.obj=objEnv||null;pe.meth={type:m.type||"void"};
+      m.params.forEach(function(p,j){pe.vars[p.name]={type:p.type,v:conv(p.type,argv[j])};});
+      try{ex(m.body,pe);}catch(x){if(x instanceof RetSig){depth--;return x.v||{t:"void"};}depth--;throw x;}
+      depth--;return {t:"void"};}
+    function construct(ctor,argv,line){var o=new Env(senv);o.obj=o;
+      C.fields.forEach(function(f){if(!f.isStatic)o.vars[f.name]={type:f.type,v:DEF(f.type)};});
+      C.fields.forEach(function(f){if(!f.isStatic&&f.init)o.vars[f.name].v=conv(f.type,ev(f.init,o));});
+      if(ctor)invoke(ctor,o,argv,line);
+      return {t:C.name,v:o};}
+    function tick(line){if(++steps>MAX)throw new JErr("timeout","Your program ran for too long. Is there an infinite loop?",line);}
+    function ev(e,env){
+      switch(e.k){
+        case "lit":return {t:e.t,v:e.v};
+        case "lcall":{var av=e.args.map(function(a){return ev(a,env);});return invoke(e.m,e.m.isStatic?null:env.obj,av,e.line);}
+        case "var":{var v=slot(e,env);if(v.v===undefined)cerr("variable "+e.name+" might not have been initialized",e.line);return {t:v.type,v:v.v};}
+        case "field":{if(e.name==="MAX_VALUE")return {t:"int",v:2147483647};if(e.name==="MIN_VALUE")return {t:"int",v:-2147483648};return {t:"sys",v:e.name};}
+        case "assign":{var sl=slot(e,env),r=ev(e.rhs,env),val;
+          if(e.op==="=")val=conv(sl.type,r);
+          else{if(sl.v===undefined)cerr("variable "+e.name+" might not have been initialized",e.line);
+            if(sl.type==="String")val=sl.v+jstr(r.t,r.v);
+            else{var res=arith(e.op[0],{t:sl.type,v:sl.v},r,e.line);val=sl.type==="int"?toInt(res.v):res.v;}}
+          sl.v=val;return {t:sl.type,v:val};}
+        case "incdec":{var s2=slot(e,env);if(s2.v===undefined)cerr("variable "+e.name+" might not have been initialized",e.line);var old=s2.v;s2.v=s2.type==="int"?toInt(old+(e.op==="++"?1:-1)):old+(e.op==="++"?1:-1);return {t:s2.type,v:e.pre?s2.v:old};}
+        case "not":return {t:"boolean",v:!ev(e.e,env).v};
+        case "neg":{var n=ev(e.e,env);return {t:n.t==="char"?"int":n.t,v:n.t==="char"?-n.v.charCodeAt(0):-n.v};}
+        case "cast":{var c=ev(e.e,env);var cv=c.t==="char"?c.v.charCodeAt(0):c.v;return e.type==="int"?{t:"int",v:toInt(cv)}:{t:"double",v:cv};}
+        case "tern":return ev(e.c,env).v?ev(e.a,env):ev(e.b,env);
+        case "bin":{
+          if(e.op==="&&"){var a=ev(e.l,env);if(!a.v)return {t:"boolean",v:false};return {t:"boolean",v:!!ev(e.r,env).v};}
+          if(e.op==="||"){var b=ev(e.l,env);if(b.v)return {t:"boolean",v:true};return {t:"boolean",v:!!ev(e.r,env).v};}
+          var L=ev(e.l,env),R=ev(e.r,env);
+          if(e.op==="+"&&(L.t==="String"||R.t==="String"))return {t:"String",v:jstr(L.t,L.v)+jstr(R.t,R.v)};
+          var lv=L.t==="char"?L.v.charCodeAt(0):L.v, rv=R.t==="char"?R.v.charCodeAt(0):R.v;
+          switch(e.op){case "==":return {t:"boolean",v:lv===rv};case "!=":return {t:"boolean",v:lv!==rv};
+            case "<":return {t:"boolean",v:lv<rv};case ">":return {t:"boolean",v:lv>rv};case "<=":return {t:"boolean",v:lv<=rv};case ">=":return {t:"boolean",v:lv>=rv};}
+          return arith(e.op,{t:L.t==="char"?"int":L.t,v:lv},{t:R.t==="char"?"int":R.t,v:rv},e.line);}
+        case "new":{if(e.cls==="Scanner")return {t:"Scanner",v:{}};var nav=e.args.map(function(a){return ev(a,env);});return construct(e.ctor,nav,e.line);}
+        case "call":{
+          if(e.sys){var s="";if(e.args.length){var x=ev(e.args[0],env);s=jstr(x.t,x.v);}out+=s+(e.sys==="println"?"\n":"");if(out.length>20000)throw new JErr("timeout","Your program printed too much. Is there an infinite loop?",e.line);return {t:"void"};}
+          if(e.math){var A=e.args.map(function(a){var q=ev(a,env);return q.t==="char"?q.v.charCodeAt(0):q.v;}),ty=e.args.map(function(a){return ev(a,env).t;});
+            var dbl=ty.some(function(t){return t==="double";});
+            switch(e.math){case "random":return {t:"double",v:rnd()};case "abs":return {t:dbl?"double":"int",v:Math.abs(A[0])};case "pow":return {t:"double",v:Math.pow(A[0],A[1])};
+              case "sqrt":return {t:"double",v:Math.sqrt(A[0])};case "max":return {t:dbl?"double":"int",v:Math.max(A[0],A[1])};case "min":return {t:dbl?"double":"int",v:Math.min(A[0],A[1])};
+              case "floor":return {t:"double",v:Math.floor(A[0])};case "ceil":return {t:"double",v:Math.ceil(A[0])};}}
+          if(e.om){var ob=ev(e.obj,env);if(ob.v===null)rerr("NullPointerException",e.line);var oav=e.args.map(function(a){return ev(a,env);});return invoke(e.om,ob.v,oav,e.line);}
+          if(e.parseInt){var ps=ev(e.args[0],env).v;if(!/^\s*-?\d+\s*$/.test(ps))rerr("NumberFormatException: For input string: \""+ps+"\"",e.line);return {t:"int",v:parseInt(ps,10)};}
+          if(e.scan){
+            if(e.scan==="nextLine"){if(!inputs.length)rerr("NoSuchElementException: No line found (the program asked for more input than you gave it)",e.line);opts._reads++;var ln=String(inputs.shift()); if(opts.echo) out+=ln+"\n"; return {t:"String",v:ln};}
+            if(!inputs.length)rerr("NoSuchElementException (the program asked for more input than you gave it)",e.line);opts._reads++;
+            var tok=String(inputs.shift()).trim(); if(opts.echo) out+=tok+"\n";
+            if(e.scan==="nextInt"){if(!/^[+-]?\d+$/.test(tok))rerr("InputMismatchException: \""+tok+"\" is not an int",e.line);return {t:"int",v:parseInt(tok,10)};}
+            if(e.scan==="nextDouble"){if(isNaN(Number(tok))||tok==="")rerr("InputMismatchException: \""+tok+"\" is not a double",e.line);return {t:"double",v:Number(tok)};}
+            if(e.scan==="nextBoolean"){if(!/^(true|false)$/i.test(tok))rerr("InputMismatchException",e.line);return {t:"boolean",v:/^true$/i.test(tok)};}
+            return {t:"String",v:tok};}
+          if(e.str){var so=ev(e.obj,env).v;if(so===null)rerr("NullPointerException",e.line);var sa=e.args.map(function(a){return ev(a,env).v;});
+            switch(e.str){case "length":return {t:"int",v:so.length};
+              case "substring":{var b1=sa[0],b2=sa.length>1?sa[1]:so.length;if(b1<0||b2>so.length||b1>b2)rerr("StringIndexOutOfBoundsException: begin "+b1+", end "+b2+", length "+so.length,e.line);return {t:"String",v:so.substring(b1,b2)};}
+              case "indexOf":return {t:"int",v:so.indexOf(sa[0])};case "equals":return {t:"boolean",v:so===sa[0]};case "equalsIgnoreCase":return {t:"boolean",v:String(sa[0]).toLowerCase()===so.toLowerCase()};
+              case "compareTo":{var cmp=0,mn=Math.min(so.length,sa[0].length);for(var q2=0;q2<mn;q2++){if(so[q2]!==sa[0][q2]){cmp=so.charCodeAt(q2)-sa[0].charCodeAt(q2);break;}}if(!cmp&&q2===mn)cmp=so.length-sa[0].length;return {t:"int",v:cmp};}
+              case "toUpperCase":return {t:"String",v:so.toUpperCase()};case "toLowerCase":return {t:"String",v:so.toLowerCase()};
+              case "charAt":if(sa[0]<0||sa[0]>=so.length)rerr("StringIndexOutOfBoundsException: index "+sa[0]+", length "+so.length,e.line);return {t:"char",v:so[sa[0]]};
+              case "contains":return {t:"boolean",v:so.indexOf(sa[0])>=0};case "trim":return {t:"String",v:so.trim()};}}
+          return {t:"void"};}
+      }
+    }
+    function toInt(x){x=Math.trunc(x);if(x>2147483647||x<-2147483648){x=((x+2147483648)%4294967296+4294967296)%4294967296-2147483648;}return x;}
+    function arith(op,L,R,line){var dbl=L.t==="double"||R.t==="double",a=L.v,b=R.v,v;
+      switch(op){case "+":v=a+b;break;case "-":v=a-b;break;case "*":v=a*b;break;
+        case "/":if(!dbl&&b===0)rerr("ArithmeticException: / by zero",line);v=dbl?a/b:Math.trunc(a/b);break;
+        case "%":if(!dbl&&b===0)rerr("ArithmeticException: / by zero",line);v=a%b;break;}
+      return {t:dbl?"double":"int",v:dbl?v:toInt(v)};}
+    function conv(to,r){if(to==="double"&&r.t==="char")return r.v.charCodeAt(0);if(to==="int"&&r.t==="char")return r.v.charCodeAt(0);return r.v;}
+    function ex(s,env){
+      tick(s.line);
+      switch(s.k){
+        case "block":{var inner=new Env(env);for(var i=0;i<s.body.length;i++)ex(s.body[i],inner);return;}
+        case "decl":s.vars.forEach(function(v){env.vars[v.name]={type:s.type,v:v.init?conv(s.type,ev(v.init,env)):undefined};});return;
+        case "if":if(ev(s.cond,env).v)ex(s.then,new Env(env));else if(s.els)ex(s.els,new Env(env));return;
+        case "dowhile":do{tick(s.line);it(s.line);try{ex(s.body,new Env(env));}catch(x){if(x instanceof BreakSig)break;if(x instanceof ContSig)continue;throw x;}}while(ev(s.cond,env).v);return;
+        case "while":while(ev(s.cond,env).v){tick(s.line);it(s.line);try{ex(s.body,new Env(env));}catch(x){if(x instanceof BreakSig)break;if(x instanceof ContSig)continue;throw x;}}return;
+        case "for":{var fe=new Env(env);if(s.init){if(s.init.k==="decl")ex(s.init,fe);else ev(s.init.e,fe);}
+          for(;!s.cond||ev(s.cond,fe).v;){tick(s.line);it(s.line);try{ex(s.body,new Env(fe));}catch(x2){if(x2 instanceof BreakSig)break;if(!(x2 instanceof ContSig))throw x2;}if(s.upd)ev(s.upd,fe);}return;}
+        case "expr":ev(s.e,env);return;
+        case "break":throw new BreakSig();case "continue":throw new ContSig();
+        case "return":{var rv=null;if(s.e){var rr=ev(s.e,env),mt=env.meth?env.meth.type:rr.t;rv={t:mt,v:mt==="int"&&rr.t==="char"?rr.v.charCodeAt(0):conv(mt,rr)};if(mt==="int")rv.v=toInt(rv.v);}throw new RetSig(rv);}
+        default:return;
+      }
+    }
+    if(C){C.fields.forEach(function(f){if(f.isStatic)senv.vars[f.name]={type:f.type,v:f.init?conv(f.type,ev(f.init,senv)):DEF(f.type)};});}
+    if(opts.driver){return opts.driver({
+      construct:function(argv){var ats=argv.map(function(a){return a.t;});if(!C.ctors.length&&!argv.length)return construct(null,[],0);var c=findCtor(C,ats);if(!c)throw new JErr("compile","No constructor "+C.name+"("+(ats.join(", "))+") found. Check the constructor's parameters and their order.",0);return construct(c,argv,c.line);},
+      call:function(obj,name,argv){var m=findM(C,name,argv.length);if(!m)throw new JErr("compile","No method "+name+"() with "+argv.length+" parameter(s) found in "+C.name+".",0);return invoke(m,m.isStatic?null:obj.v,argv,m.line);},
+      hasMethod:function(name,n){return findM(C,name,n);},
+      fields:function(obj){var r={};for(var k in obj.v.vars)r[k]={t:obj.v.vars[k].type,v:obj.v.vars[k].v};return r;},
+      out:function(){return out;},resetOut:function(){out="";}});}
+    if(C&&!C.main)throw new JErr("compile","no main method found",1);
+    try{ex(C?C.main:prog,C?(function(){var me=new Env(senv);me.meth={type:"void"};return me;})():new Env(null));}catch(x){if(x instanceof RetSig){}else if(x instanceof JErr){x.out=out;throw x;}else throw x;}
+    return out;
+  }
+
+  function compile(src){var toks=tokenize(src);var prog=new Parser(toks).program();var warns=check(prog);return {prog:prog,warnings:warns};}
+  function loadClass(src,opts){opts=opts||{};
+    try{var c=compile(src);}catch(e){if(e instanceof JErr){if(/^no main method/.test(e.msg))return {ok:false,kind:"compile",error:"Your class is empty. Add the instance variables, constructors and methods.",line:0};return {ok:false,kind:"compile",error:e.msg,line:e.line};}return {ok:false,kind:"compile",error:"Could not read this code ("+e.message+")",line:0};}
+    if(c.prog.k!=="class")return {ok:false,kind:"compile",error:"Write a class with instance variables, constructors and methods.",line:1};
+    return {ok:true,name:c.prog.name,prog:c.prog,warnings:c.warnings,
+      session:function(fn,o2){o2=o2||{};try{var res=run(c.prog,{maxSteps:o2.maxSteps||100000,driver:fn,random:o2.random,input:o2.input});return {ok:true,value:res};}
+        catch(e){if(e instanceof JErr)return {ok:false,kind:e.kind,error:e.msg,line:e.line};if(e instanceof RetSig||e instanceof BreakSig)return {ok:false,kind:"runtime",error:"unexpected control flow",line:0};return {ok:false,kind:"runtime",error:"Error: "+e.message,line:0};}}};}
+  function execute(src,opts){
+    opts=opts||{};
+    try{var c=compile(src);}catch(e){if(e instanceof JErr)return {ok:false,kind:"compile",error:e.msg,line:e.line,out:""};return {ok:false,kind:"compile",error:"Could not read this code ("+e.message+")",line:0,out:""};}
+    try{var out=run(c.prog,opts);return {ok:true,out:out,warnings:c.warnings,iters:opts._iters,reads:opts._reads};}
+    catch(e){if(e instanceof JErr)return {ok:false,kind:e.kind,error:e.msg,line:e.line,out:e.out||"",warnings:c.warnings,iters:opts._iters||{},reads:opts._reads||0,needInput:/NoSuchElementException/.test(e.msg)};return {ok:false,kind:"runtime",error:"Error: "+e.message,line:0,out:""};}
+  }
+  return {execute:execute,compile:compile,loadClass:loadClass};
+})();
+
+
+(function(){
+"use strict";
+var TEACHER="meyerjo@delawarecityschools.net";
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+var KW=/^(if|else|int|double|boolean|String|public|private|class|static|void|return|new|for|while|do|true|false|import|Scanner|break)$/;
+function hlLine(s){var out="",i=0,m;while(i<s.length){var r=s.slice(i);
+    if((m=r.match(/^\/\/.*/))){out+='<span class="cm">'+esc(m[0])+'</span>';i+=m[0].length;continue;}
+    if((m=r.match(/^"(?:[^"\\]|\\.)*"/))){out+='<span class="s">'+esc(m[0])+'</span>';i+=m[0].length;continue;}
+    if((m=r.match(/^[A-Za-z_]\w*/))){out+=KW.test(m[0])?'<span class="k">'+m[0]+'</span>':esc(m[0]);i+=m[0].length;continue;}
+    if((m=r.match(/^\d+(\.\d+)?/))){out+='<span class="nu">'+m[0]+'</span>';i+=m[0].length;continue;}
+    out+=esc(s[i]);i++;}return out;}
+function codeBlock(src){return '<pre class="code">'+String(src).replace(/\n$/,"").split("\n").map(function(l,i){return '<span class="ln" data-n="'+(i+1)+'"><span class="lc">'+(hlLine(l)||" ")+'</span></span>';}).join("")+'</pre>';}
+function errText(r){return (r.kind==="compile"?"Compile error":r.kind==="timeout"?"Stopped":"Exception")+(r.line?" (line "+r.line+")":"")+": "+r.error;}
+function run(src,o){o=o||{};o.maxSteps=o.maxSteps||300000;return MiniJava.execute(src,o);}
+function toks(s){return String(s).trim().split(/\s+/).filter(Boolean);}
+function R0(){return Math.random();}function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function tabKeys(ta){ta.addEventListener("keydown",function(e){if(e.key==="Tab"){e.preventDefault();ta.setRangeText("    ",ta.selectionStart,ta.selectionEnd,"end");ta.dispatchEvent(new Event("input"));}
+  else if(e.key==="Enter"){var pos=ta.selectionStart,bf=ta.value.slice(0,pos),ls=bf.lastIndexOf("\n")+1,cur=bf.slice(ls),ind=cur.match(/^\s*/)[0];if(/\{\s*$/.test(cur))ind+="    ";e.preventDefault();ta.setRangeText("\n"+ind,pos,ta.selectionEnd,"end");ta.dispatchEvent(new Event("input"));}
+  else if(e.key==="}"){var p2=ta.selectionStart,b2=ta.value.slice(0,p2),l2=b2.lastIndexOf("\n")+1,c2=b2.slice(l2);if(/^\s+$/.test(c2)&&c2.length>=4){e.preventDefault();ta.setRangeText(c2.slice(4)+"}",l2,p2,"end");ta.dispatchEvent(new Event("input"));}}});}
+function mini(val,rows,label){var ta=el("textarea","mini");ta.value=val;ta.rows=rows||5;ta.spellcheck=false;ta.setAttribute("autocapitalize","off");ta.setAttribute("autocomplete","off");ta.setAttribute("aria-label",label||"Java code");tabKeys(ta);return ta;}
+function mkEditor(val,h,label){var ed=el("div","editor");ed.style.height=(h||340)+"px";var gut=el("div","gutter");var ta=el("textarea");ta.spellcheck=false;ta.setAttribute("autocapitalize","off");ta.setAttribute("autocomplete","off");ta.setAttribute("aria-label",label||"Java code editor");ta.value=val;ed.appendChild(gut);ed.appendChild(ta);
+  var bad=0;function rg(){var n=ta.value.split("\n").length,s="";for(var i=1;i<=n;i++)s+=(i===bad?'<span class="bad">'+i+'</span>':i)+"\n";gut.innerHTML=s;gut.scrollTop=ta.scrollTop;}
+  ta.addEventListener("scroll",function(){gut.scrollTop=ta.scrollTop;});ta.addEventListener("input",function(){bad=0;rg();});tabKeys(ta);rg();ed.setBad=function(n){bad=n;rg();};ed.ta=ta;return ed;}
+
+/* ---------------- state ---------------- */
+var SK="csa-u2-checkpoint2-v1";
+var st={name:"",tf:{},tfFirst:{},p2:{},p2ok:{},p3:{},p4:{},p4chk:false,mc:{},mcFirst:{},p8:"",p8res:[],p9:"",p9res:[],p10:"",p10res:[],extraOk:{}};
+try{var raw=localStorage.getItem(SK);if(raw){var pp=JSON.parse(raw);if(pp&&typeof pp==="object")for(var k in st)if(k in pp)st[k]=pp[k];}}catch(e){}
+function save(){try{localStorage.setItem(SK,JSON.stringify(st));}catch(e){}refresh();}
+function quiet(){try{localStorage.setItem(SK,JSON.stringify(st));}catch(e){}}
+
+/* ---------------- content ---------------- */
+var TF=[
+ ["a","A for loop must always run a fixed number of times.","T","In this course, yes: a for loop's header sets up a counter that runs a set number of times. (Technically Java lets you leave the condition out or change the counter inside the loop, but that's beyond this course.)"],
+ ["b","A while loop always runs at least once.","F","False. The condition is checked first, so if it's false at the start, the body never runs at all. (A do-while loop is the one that always runs at least once.)"],
+ ["c","The condition in a while loop is checked before the loop body executes.","T","True. Every pass starts by checking the condition. That's why a while loop can run zero times."],
+ ["d","A for loop can always be rewritten as a while loop.","T","True. Move the initialization above the loop, keep the condition, and put the update at the end of the body."]
+];
+var P2=[
+ {id:"w1",kind:"while",out:"1 4 7 10 13 16 19",starter:"int a = 1;\nwhile ( ) {\n    \n}",key:"int a = 1;\nwhile(a <= 20){\n    System.out.print(a + \" \");\n    a += 3;\n}"},
+ {id:"w2",kind:"while",out:"91 73 55 37 19 1",starter:"int b = 100;\nwhile ( ) {\n    \n}",key:"int b = 100;\nwhile(b > 0){\n    b -= 9;\n    System.out.print(b + \" \");\n    b -= 9;\n}"},
+ {id:"w3",kind:"while",out:"2 4 8 16 32",starter:"int c = 2;\nwhile ( ) {\n    \n}",key:"int c = 2;\nwhile(c <= 32){\n    System.out.print(c + \" \");\n    c = c * 2;\n}"},
+ {id:"f1",kind:"for",out:"123456789",starter:"for ( ; ; ) {\n    \n}",key:"for(int i = 1; i < 10; i++)\n{\n    System.out.print(i);\n}"},
+ {id:"f2",kind:"for",out:"100 50 25 12 6 3 1",starter:"for ( ; ; ) {\n    \n}",key:"for(int i = 100; i > 0; i /= 2)\n{\n    System.out.print(i + \" \");\n}"},
+ {id:"f3",kind:"for",out:"20 19 18 17 16 15 14 13 12 11",starter:"for ( ; ; ) {\n    \n}",key:"for(int i = 20; i > 10; i--)\n{\n    System.out.print(i + \" \");\n}"}];
+var P3=[
+ {id:"a",code:"int answer = 1;\nfor(int i = 1; i <= 5; i++) {\n    answer *= i;\n}\nSystem.out.println(answer);",opts:["It calculates 5! (1 × 2 × 3 × 4 × 5).","It adds the numbers 1 through 5.","It calculates 5 to the 5th power.","It multiplies 5 by itself 5 times."],ans:0,val:120,
+  why:"answer starts at 1 (not 0, or every product would be 0) and gets multiplied by 1, 2, 3, 4 and 5. That's 5 factorial: 120."},
+ {id:"b",code:"int answer = 0;\nfor(int i = 1; i <= 50; i++) {\n    if(i % 2 != 0) {\n        answer += i;\n    }\n}\nSystem.out.println(answer);",opts:["It adds all the odd numbers from 1 to 50.","It adds all the even numbers from 1 to 50.","It counts how many odd numbers are between 1 and 50.","It adds every number from 1 to 50."],ans:0,val:625,
+  why:"i % 2 != 0 is true for odd numbers, and answer += i adds each one: 1 + 3 + … + 49 = 625."},
+ {id:"c",code:"int num = 23456;\nint answer = 0;\nwhile(num > 0) {\n    int digit = num % 10;\n    if(digit % 2 == 0) {\n        answer += digit;\n    }\n    num /= 10;\n}\nSystem.out.println(answer);",opts:["It adds up the even digits of num.","It counts the even digits of num.","It adds up all the digits of num.","It reverses the digits of num."],ans:0,val:12,
+  why:"num % 10 pulls off the last digit and num /= 10 chops it off, so the loop visits 6, 5, 4, 3, 2. Only the even digits are added: 6 + 4 + 2 = 12."}];
+var P4=[
+ {code:"int n = 5;\nwhile(n < 32) {\n    n += 5;\n    System.out.print(n + \" \");\n}",first:10,last:35,why:"The update happens before the print, so the first value printed is 10. When n is 30 the condition is still true, so n becomes 35 and prints before the loop checks again."},
+ {code:"int n = 200;\nwhile(n > 0) {\n    n /= 5;\n    System.out.print(n + \" \");\n}",first:40,last:0,why:"200 / 5 = 40 prints first, then 8, then 1. 1 / 5 is 0 in int division, and 0 prints before the condition stops the loop."},
+ {code:"int n = 100;\nwhile(n != 45 && n > 10) {\n    n -= 11;\n    System.out.print(n + \" \");\n}",first:89,last:45,why:"n goes 89, 78, 67, 56, 45. Once n is 45, n != 45 is false, so the && condition is false and the loop stops."}];
+var MC=[
+ {n:5,q:"Given that <code>n</code> and <code>count</code> are both type <code>int</code>, which statement is true about the following code segments?",
+  code:"// I.\nfor(int count = 1; count <= n; count++){\n    System.out.println(count);\n}\n\n// II.\nint count = 1;\nwhile(count <= n){\n    System.out.println(count);\n    count++;\n}",
+  opts:["I and II are exactly equivalent for all input values n.","I and II are exactly equivalent for all input values n >= 1, but differ when n <= 0.","I and II are exactly equivalent only when n = 0.","I and II are exactly equivalent only when n is even."],ans:"A",
+  why:"Both start count at 1, check count <= n before each pass, and add 1 after printing. When n <= 0, both check the condition first and print nothing, so they match for every n.",trace:null},
+ {n:6,q:"What is printed as a result of the following code?",code:"int m = 30, n = 80;\nwhile((m < 200) && (n > 20)){\n    m += 15;\n    n -= 10;\n}\nSystem.out.println(m + \" and \" + n);",
+  opts:["120 and 20","30 and 80","60 and 20","60 and 10"],ans:"A",
+  why:"The loop stops as soon as either condition is false. n reaches 20 first, after 6 passes, when m is 120.",trace:{head:["pass","m","n","m < 200 && n > 20"],rows:[["start","30","80","true"],["1","45","70","true"],["2","60","60","true"],["3","75","50","true"],["4","90","40","true"],["5","105","30","true"],["6","120","20","false: stop"]]}},
+ {n:7,q:"Consider the following code segment. What is printed when the code segment executes?",code:"int x = 10;\nint y = 3;\nboolean b = true;\nfor(int i = 0; i <= 10; i += 5){\n    x = x + y;\n    b = (x % y == 2);\n    if(!b){\n        y++;\n        i += 5;\n    }\n}\nSystem.out.println(x);",
+  opts:["17","13","16","19"],ans:"A",
+  why:"Watch i: it goes up by 5 inside the if and by 5 again in the header, so it jumps 0 → 10 → 20. The body runs only twice: x = 13, then x = 17.",trace:{head:["i at start","x","y","x % y == 2","i after"],rows:[["0","13","3 → 4","13 % 3 = 1: false","5 → 10"],["10","17","4 → 5","17 % 4 = 1: false","15 → 20"],["20","","","loop ends (20 > 10)",""]]}}];
+var FIB=[0,1,1,2,3,5,8,13,21,34,55,89,144,233,377];
+var P8_START="// Print the first 15 Fibonacci numbers:\n// 0 1 1 2 3 5 8 13 21 34 55 89 144 233 377\n\n";
+var P8_KEY="int a = 0, b = 1;\nfor (int i = 1; i <= 15; i++) {\n    System.out.print(a + \" \");\n    int next = a + b;\n    a = b;\n    b = next;\n}";
+var P9_START="int num = 28; // the tests change this value\nint sum = 0;\n\n// Find the sum of num's divisors (not counting num itself)\n\n// Then print either:\n//   28 is a perfect number.\n//   28 is NOT a perfect number.\n";
+var P9_KEY="int num = 28;\nint sum = 0;\nint i = 1;\nwhile(i < num) {\n    if(num % i == 0) {\n        sum += i;\n    }\n    i++;\n}\n\nif (sum == num) {\n    System.out.println(num + \" is a perfect number.\");\n}\nelse {\n    System.out.println(num + \" is NOT a perfect number.\");\n}";
+var P10_START="public class DiceGame\n{\n    // instance variable\n\n\n    // default constructor\n\n\n    // rollSnakeEyes()\n\n\n    // playGame()\n\n}\n";
+var P10_KEY="public class DiceGame {\n    private int rollCount;\n\n    public DiceGame() {\n        rollCount = 0;\n    }\n\n    public void rollSnakeEyes() {\n        rollCount = 0;\n        int die1 = 0;\n        int die2 = 0;\n        while (die1 != 1 || die2 != 1) {\n            die1 = (int) (Math.random() * 6) + 1;\n            die2 = (int) (Math.random() * 6) + 1;\n            rollCount++;\n        }\n    }\n\n    public void playGame() {\n        rollSnakeEyes();\n        System.out.println(\"It took \" + rollCount + \" rolls to get snake eyes.\");\n    }\n}";
+
+/* ---------------- review content ---------------- */
+var REVIEW={
+ p1:{title:"How loops check their conditions",body:'<div class="keyidea"><b>Key ideas</b><ul><li><b>while</b> checks its condition <i>before</i> every pass. If it\'s false at the start, the body runs 0 times.</li><li><b>do-while</b> checks <i>after</i> the body, so it always runs at least once.</li><li><b>for</b> puts three jobs in one line: initialize once, check before each pass, update after each pass.</li><li>Any for loop can be rewritten as a while loop (and the other way around).</li></ul></div>'+
+   '<div class="lp2"><div><div class="kind">for</div>'+codeBlock("for (int i = 0; i < 3; i++) {\n    System.out.print(i);\n}")+'</div><div><div class="kind">same thing as a while</div>'+codeBlock("int i = 0;\nwhile (i < 3) {\n    System.out.print(i);\n    i++;\n}")+'</div></div>',extra:"tf"},
+ p2:{title:"Building a loop from its output",body:'<div class="keyidea"><b>Ask three questions</b><ul><li><b>Start:</b> what is the first value? Is it printed before or after the first update?</li><li><b>Step:</b> how does each value change: + 3, × 2, ÷ 2, − 1?</li><li><b>Stop:</b> what is the last value printed, and what condition keeps the next one from printing?</li></ul></div>'+
+   '<p>Example: <span class="target">5 10 15 20</span></p>'+codeBlock("int x = 5;\nwhile (x <= 20) {        // stop after 20\n    System.out.print(x + \" \");\n    x += 5;                // step\n}")+'<p class="how">Tricky one: for <span class="target">91 73 55</span> starting at <code>b = 100</code>, the update comes <i>before</i> the print (100 − 9 = 91), and there\'s a second −9 after it, since the values jump by 18.</p>',extra:"build"},
+ p3:{title:"Accumulator patterns",body:'<div class="keyidea"><b>Recognize the pattern</b><ul><li><b>Sum:</b> start at 0, <code>total += x</code>.</li><li><b>Product:</b> start at 1, <code>answer *= x</code>. Starting at 0 would make everything 0.</li><li><b>Count:</b> start at 0, <code>count++</code> when something is true.</li><li><b>Digits:</b> <code>num % 10</code> is the last digit and <code>num /= 10</code> removes it. Loop while <code>num > 0</code>.</li></ul></div>',extra:"describe"},
+ p4:{title:"First and last values printed",body:'<div class="keyidea"><b>Watch the order inside the body</b><ul><li>If the update comes <i>before</i> the print, the first value printed has already changed once.</li><li>The condition is only checked at the top, so the last value printed can go <i>past</i> the condition: <code>while (n &lt; 32)</code> can still print 35.</li><li>Integer division rounds toward 0: <code>1 / 5</code> is <code>0</code>.</li></ul></div>',extra:"firstlast"},
+ p5:{title:"Tracing loops with a table",body:'<div class="keyidea"><b>How to trace</b><ul><li>Make a column for every variable, plus one for the condition.</li><li>Write a new row for each pass. Check the condition at the top of each pass.</li><li>A compound <code>&amp;&amp;</code> condition stops as soon as <i>either</i> part is false.</li><li>In a for loop, any change to the counter inside the body happens <i>in addition to</i> the update in the header.</li></ul></div>',extra:"trace"},
+ p8:{title:"Writing loops that remember earlier values",body:'<div class="keyidea"><b>Fibonacci pattern</b><ul><li>Keep two variables for the last two numbers: <code>a = 0</code>, <code>b = 1</code>.</li><li>Each pass: print <code>a</code>, compute <code>next = a + b</code>, then shift: <code>a = b</code>, <code>b = next</code>.</li><li>A for loop that runs 15 times prints exactly 15 numbers.</li></ul></div><table class="tt"><thead><tr><th>pass</th><th>prints a</th><th>next</th><th>new a</th><th>new b</th></tr></thead><tbody><tr><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td></tr><tr><td>2</td><td>1</td><td>2</td><td>1</td><td>2</td></tr><tr><td>3</td><td>1</td><td>3</td><td>2</td><td>3</td></tr><tr><td>4</td><td>2</td><td>5</td><td>3</td><td>5</td></tr></tbody></table>'},
+ p9:{title:"Divisor loops",body:'<div class="keyidea"><b>Checking every possible divisor</b><ul><li>Loop <code>i</code> from 1 up to <code>num - 1</code> (the number itself doesn\'t count).</li><li><code>num % i == 0</code> means <code>i</code> divides <code>num</code> evenly, so add it to the sum.</li><li><b>After</b> the loop ends, compare <code>sum</code> to <code>num</code> and print once. Printing inside the loop prints many times.</li></ul></div>'+codeBlock("// divisors of 12: 1 2 3 4 6\nfor (int i = 1; i < 12; i++) {\n    if (12 % i == 0) {\n        System.out.print(i + \" \");\n    }\n}")},
+ p10:{title:"Loops inside methods (and a De Morgan trap)",body:'<div class="keyidea"><b>Roll until snake eyes</b><ul><li>You want to <b>stop</b> when <code>die1 == 1 &amp;&amp; die2 == 1</code>.</li><li>So you keep going while that\'s <b>not</b> true: <code>!(die1 == 1 &amp;&amp; die2 == 1)</code>, which by De Morgan\'s law is <code>die1 != 1 || die2 != 1</code>.</li><li>A common bug is <code>die1 != 1 &amp;&amp; die2 != 1</code>, which stops as soon as <i>either</i> die is a 1.</li><li>Reset <code>rollCount = 0</code> at the start of <code>rollSnakeEyes()</code>, and add 1 for every roll.</li><li>A method declared <code>int</code> must return a value. If it only changes <code>rollCount</code>, make it <code>void</code>.</li></ul></div>'}
+};
+
+/* ---------------- parts & scoring ---------------- */
+var PARTS=[
+ {id:"p1",title:"True or false",max:4,score:function(){return TF.filter(function(t){return st.tf[t[0]]===t[2];}).length;},rv:"p1"},
+ {id:"p2",title:"Build the loop",max:6,score:function(){return P2.filter(function(r){return st.p2ok[r.id];}).length;},rv:"p2"},
+ {id:"p3",title:"What does it do?",max:6,score:function(){var s=0;P3.forEach(function(q){var a=st.p3[q.id]||{};if(a.desc===q.ans&&a.chk)s++;if(a.chk&&+a.val===q.val)s++;});return s;},rv:"p3"},
+ {id:"p4",title:"First and last",max:6,score:function(){if(!st.p4chk)return 0;var s=0;P4.forEach(function(q,i){var a=st.p4[i]||{};if(+a.f===q.first&&a.f!=="")s++;if(+a.l===q.last&&a.l!=="")s++;});return s;},rv:"p4"},
+ {id:"p5",title:"Multiple choice",max:3,score:function(){return MC.filter(function(m){return st.mc[m.n]===m.ans;}).length;},rv:"p5"},
+ {id:"p8",title:"Fibonacci",max:2,score:function(){return (st.p8res||[]).filter(Boolean).length;},rv:"p8"},
+ {id:"p9",title:"Perfect numbers",max:3,score:function(){return (st.p9res||[]).filter(Boolean).length;},rv:"p9"},
+ {id:"p10",title:"DiceGame class",max:5,score:function(){return (st.p10res||[]).filter(Boolean).length;},rv:"p10"}];
+var TOTAL=PARTS.reduce(function(a,p){return a+p.max;},0);
+function refresh(){var got=0;PARTS.forEach(function(p){var s=p.score();got+=s;var a=document.querySelector('#railList a[href="#'+p.id+'"]');if(a){a.querySelector(".c").textContent=s+"/"+p.max;a.classList.toggle("done",s===p.max);}var t=document.getElementById("pt_"+p.id);if(t)t.innerHTML="<b>"+s+"</b> / "+p.max+" points";});
+  document.getElementById("meter").style.width=(100*got/TOTAL)+"%";document.getElementById("meterLabel").textContent=got+" of "+TOTAL+" points";if(window.__results)window.__results();}
+var railL=document.getElementById("railList");
+PARTS.concat([{id:"results",title:"Results & review plan",max:null}]).forEach(function(p,i){var li=el("li");var a=el("a",null,'<span class="n">'+(p.max==null?"✓":(i+1))+'</span><span>'+p.title+'</span><span class="c"></span>');a.href="#"+p.id;li.appendChild(a);railL.appendChild(li);});
+var parts=document.getElementById("parts");
+function section(p,num,lede,qnums){var s=el("section","lesson");s.id=p.id;var h=el("div","shead");h.innerHTML='<p class="eyebrow">Part '+num+(qnums?' · Question '+qnums:'')+'</p><h2>'+p.title+'</h2>'+(lede?'<p class="prose">'+lede+'</p>':'')+'<span class="ptag" id="pt_'+p.id+'"></span>';s.appendChild(h);parts.appendChild(s);return s;}
+var RVBOX={};
+function reviewBox(s,key){var R=REVIEW[key];var d=el("details","review");d.id="rv_"+key;d.innerHTML='<summary><span class="rtag">Review</span><span>'+esc(R.title)+'</span></summary>';var b=el("div","rbody",R.body);d.appendChild(b);
+  if(R.extra){var x=el("div","extra");b.appendChild(x);EXTRA[R.extra](x);}s.appendChild(d);RVBOX[key]=d;return d;}
+function needReview(key,need){var d=RVBOX[key];if(!d)return;var t=d.querySelector(".rtag");if(need){d.open=true;t.className="rtag need";t.textContent="Review suggested";}else{t.className="rtag";t.textContent="Review";}}
+
+/* ---------------- extra practice generators ---------------- */
+var EXTRA={
+ tf:function(box){var POOL=[["A do-while loop always runs its body at least once.","T","The condition is checked after the body."],["while (false) { … } runs its body once.","F","The condition is false at the first check, so the body never runs."],["If a while loop's body never changes the variables in its condition, the loop could run forever.","T","That's an infinite loop: the condition never becomes false."],["In for (int i = 0; i < 5; i++), the update i++ runs before the first pass.","F","The update runs after each pass. The first pass uses i = 0."],["for (int i = 10; i > 0; i -= 3) runs 4 times.","T","i is 10, 7, 4, 1, then -2 stops it."],["The variable i declared in a for loop header can be used after the loop ends.","F","Its scope is only the loop."]];
+   function go(){var q=pick(POOL);box.innerHTML='<div class="xh">Try another</div><p>'+esc(q[0])+'</p>';var r=el("div","tfb");var fb=el("div","why");fb.hidden=true;["T","F"].forEach(function(v){var b=el("button",null,v==="T"?"True":"False");b.type="button";b.addEventListener("click",function(){[].forEach.call(r.children,function(x){x.className="";});b.className=v===q[1]?"right":"wrong";fb.hidden=false;fb.className="why "+(v===q[1]?"yes":"no");fb.innerHTML="<b>"+(v===q[1]?"Right.":"Not quite.")+"</b> "+esc(q[2]);});r.appendChild(b);});box.appendChild(r);box.appendChild(fb);var nx=el("button","linkbtn","Another one");nx.type="button";nx.addEventListener("click",go);box.appendChild(nx);}go();},
+ build:function(box){function go(){var kind=pick(["while","for"]),s=ri(1,12),d=ri(2,7),n=ri(5,7),down=Math.random()<0.35;if(down)s=s+d*(n+1);var vals=[];for(var i=0;i<n;i++)vals.push(down?s-d*i:s+d*i);var target=vals.join(" ");
+   box.innerHTML='<div class="xh">Try another</div><p>Write a <b>'+kind+'</b> loop that prints: <span class="target">'+target+'</span></p>';var ta=mini(kind==="while"?"int x = ;\nwhile ( ) {\n    \n}":"for ( ; ; ) {\n    \n}",5,"Practice loop");box.appendChild(ta);var row=el("div","row");var b=el("button","btn","Check");b.type="button";var nx=el("button","linkbtn","New problem");nx.type="button";row.appendChild(b);row.appendChild(nx);box.appendChild(row);var fb=el("div","why");fb.hidden=true;box.appendChild(fb);
+   b.addEventListener("click",function(){var r=checkLoop(ta.value,kind,target);ta.className="mini "+(r.ok?"right":"wrong");fb.hidden=false;fb.className="why "+(r.ok?"yes":"no");fb.innerHTML=r.msg;});nx.addEventListener("click",go);}go();},
+ describe:function(box){var POOL=[function(){var n=ri(1000,99999);return {code:"int num = "+n+";\nint answer = 0;\nwhile (num > 0) {\n    answer += num % 10;\n    num /= 10;\n}\nSystem.out.println(answer);",opts:["It adds up all the digits of num.","It counts the digits of num.","It adds up only the odd digits.","It prints the last digit of num."],ans:0};},
+   function(){var k=ri(3,7),n=ri(20,60);return {code:"int answer = 0;\nfor (int i = 1; i <= "+n+"; i++) {\n    if (i % "+k+" == 0) {\n        answer++;\n    }\n}\nSystem.out.println(answer);",opts:["It counts the multiples of "+k+" from 1 to "+n+".","It adds the multiples of "+k+" from 1 to "+n+".","It counts the numbers that are not multiples of "+k+".","It adds every number from 1 to "+n+"."],ans:0};},
+   function(){var n=ri(4,9);return {code:"int answer = 1;\nfor (int i = 1; i <= "+n+"; i++) {\n    answer = answer * 2;\n}\nSystem.out.println(answer);",opts:["It calculates 2 to the power of "+n+".","It calculates "+n+" × 2.","It calculates "+n+"!.","It adds 2 to answer "+n+" times."],ans:0};},
+   function(){var n=ri(5,15);return {code:"int answer = 0;\nint i = 1;\nwhile (i <= "+n+") {\n    answer += i;\n    i++;\n}\nSystem.out.println(answer);",opts:["It adds the numbers 1 through "+n+".","It calculates "+n+"!.","It counts from 1 to "+n+".","It adds the odd numbers up to "+n+"."],ans:0};}];
+   function go(){var q=pick(POOL)(),order=[0,1,2,3].sort(function(){return Math.random()-0.5;}),val=run(q.code).out.trim();box.innerHTML='<div class="xh">Try another</div>'+codeBlock(q.code)+'<p>What does it do, and what does it print?</p>';var og=el("div","opts");var fb=el("div","why");fb.hidden=true;var chosen=null;
+     order.forEach(function(oi){var b=el("button","opt",'<span>'+esc(q.opts[oi])+'</span>');b.type="button";b.addEventListener("click",function(){[].forEach.call(og.children,function(x){x.classList.remove("sel");});b.classList.add("sel");chosen=oi;});og.appendChild(b);});box.appendChild(og);
+     var nm=el("div","nums",'<label>Printed value<input inputmode="numeric"></label>');box.appendChild(nm);var row=el("div","row");var b=el("button","btn","Check");b.type="button";var nx=el("button","linkbtn","New problem");nx.type="button";row.appendChild(b);row.appendChild(nx);box.appendChild(row);box.appendChild(fb);
+     b.addEventListener("click",function(){var v=nm.querySelector("input").value.trim(),ok1=chosen===q.ans,ok2=v===val;fb.hidden=false;fb.className="why "+(ok1&&ok2?"yes":"no");fb.innerHTML=(ok1?"✓ Description right. ":"✗ The description is: <b>"+esc(q.opts[q.ans])+"</b> ")+(ok2?"✓ It prints "+esc(val)+".":"✗ It prints <b>"+esc(val)+"</b>.");});nx.addEventListener("click",go);}go();},
+ firstlast:function(box){function go(){var t=pick([0,1,2]),code;
+     if(t===0){var s=ri(1,9),d=ri(3,8),lim=s+d*ri(3,6)+ri(1,d-1);code="int n = "+s+";\nwhile (n < "+lim+") {\n    n += "+d+";\n    System.out.print(n + \" \");\n}";}
+     else if(t===1){var dv=pick([2,3,4]),s1=pick([48,81,64,90,120,250]);code="int n = "+s1+";\nwhile (n > 0) {\n    n /= "+dv+";\n    System.out.print(n + \" \");\n}";}
+     else{var s2=ri(60,99),d2=ri(6,13),stop=s2-d2*ri(3,5);code="int n = "+s2+";\nwhile (n != "+stop+" && n > 5) {\n    n -= "+d2+";\n    System.out.print(n + \" \");\n}";}
+     var out=toks(run(code).out);box.innerHTML='<div class="xh">Try another</div>'+codeBlock(code);var nm=el("div","nums",'<label>First<input inputmode="numeric"></label><label>Last<input inputmode="numeric"></label>');box.appendChild(nm);
+     var row=el("div","row");var b=el("button","btn","Check");b.type="button";var nx=el("button","linkbtn","New problem");nx.type="button";row.appendChild(b);row.appendChild(nx);box.appendChild(row);var fb=el("div","why");fb.hidden=true;box.appendChild(fb);
+     b.addEventListener("click",function(){var ins=nm.querySelectorAll("input"),f=ins[0].value.trim(),l=ins[1].value.trim(),ok=f===out[0]&&l===out[out.length-1];ins[0].className=f===out[0]?"right":"wrong";ins[1].className=l===out[out.length-1]?"right":"wrong";fb.hidden=false;fb.className="why "+(ok?"yes":"no");fb.innerHTML=(ok?"<b>Right!</b> ":"<b>Not quite.</b> ")+"It prints: <code>"+esc(out.join(" "))+"</code>";});nx.addEventListener("click",go);}go();},
+ trace:function(box){function go(){var m0=ri(1,6)*5,n0=ri(6,12)*10,dm=pick([5,10,15]),dn=pick([5,10]),lm=m0+dm*ri(3,9),ln=ri(1,4)*10;
+     var code="int m = "+m0+", n = "+n0+";\nwhile ((m < "+lm+") && (n > "+ln+")) {\n    m += "+dm+";\n    n -= "+dn+";\n}\nSystem.out.println(m + \" and \" + n);";var out=run(code).out.trim();var nums=out.match(/-?\d+/g);
+     box.innerHTML='<div class="xh">Try another</div>'+codeBlock(code)+'<p>What is printed? Make a trace table on scratch paper.</p>';var nm=el("div","nums",'<label>m<input inputmode="numeric"></label><label>n<input inputmode="numeric"></label>');box.appendChild(nm);
+     var row=el("div","row");var b=el("button","btn","Check");b.type="button";var nx=el("button","linkbtn","New problem");nx.type="button";row.appendChild(b);row.appendChild(nx);box.appendChild(row);var fb=el("div","why");fb.hidden=true;box.appendChild(fb);
+     b.addEventListener("click",function(){var ins=nm.querySelectorAll("input");var a=ins[0].value.trim(),c=ins[1].value.trim(),ok=a===nums[0]&&c===nums[1];ins[0].className=a===nums[0]?"right":"wrong";ins[1].className=c===nums[1]?"right":"wrong";
+       var rows=[],m=m0,n=n0;rows.push([m,n]);while(m<lm&&n>ln){m+=dm;n-=dn;rows.push([m,n]);}fb.hidden=false;fb.className="why "+(ok?"yes":"no");
+       fb.innerHTML=(ok?"<b>Right!</b> ":"<b>Not quite.</b> ")+"It prints <code>"+esc(out)+"</code>.<div class='tablewrap' style='margin-top:8px'><table class='tt'><thead><tr><th>m</th><th>n</th></tr></thead><tbody>"+rows.map(function(r){return "<tr><td>"+r[0]+"</td><td>"+r[1]+"</td></tr>";}).join("")+"</tbody></table></div>";});nx.addEventListener("click",go);}go();}
+};
+function checkLoop(code,kind,target){if(kind==="while"&&!/\bwhile\s*\(/.test(code))return {ok:false,msg:"Use a <b>while</b> loop for this one."};if(kind==="while"&&/\bfor\s*\(/.test(code))return {ok:false,msg:"Use a <b>while</b> loop here, not a for loop."};
+  if(kind==="for"&&!/\bfor\s*\(/.test(code))return {ok:false,msg:"Use a <b>for</b> loop for this one."};
+  var r=run(code,{maxSteps:100000});if(!r.ok)return {ok:false,msg:"<b>"+esc(errText(r))+"</b>"+(r.kind==="timeout"?" Does your loop's update move toward the stop condition?":"")};
+  var got=toks(r.out),want=toks(target),ok=got.join(" ")===want.join(" ")||(want.length===1&&r.out.replace(/\s/g,"")===target);
+  if(ok)return {ok:true,msg:"<b>Correct!</b> Your loop prints <code>"+esc(r.out.trim())+"</code>"};
+  var i=0;while(i<got.length&&got[i]===want[i])i++;
+  return {ok:false,msg:"<b>Not quite.</b> Yours prints <code>"+esc(r.out.trim()||"(nothing)")+"</code>"+(i<want.length?(got[i]===undefined?" and stops too early.":". Value #"+(i+1)+" should be <b>"+esc(want[i])+"</b>."):" and keeps going too long.")};}
+
+/* ---------------- Part 1 ---------------- */
+(function(){var s=section(PARTS[0],1,"Decide whether each statement is true or false.","1");var list=el("div","list");
+ TF.forEach(function(t){var it=el("div","item");var hd=el("div","ihead");hd.appendChild(el("span","lt",t[0]+")"));hd.appendChild(el("div",null,esc(t[1])));var bt=el("div","tfb");var why=el("div","why");why.hidden=true;
+  ["T","F"].forEach(function(v){var b=el("button",null,v==="T"?"True":"False");b.type="button";b.addEventListener("click",function(){if(!(t[0] in st.tfFirst))st.tfFirst[t[0]]=(v===t[2]);st.tf[t[0]]=v;save();paint();check1();});bt.appendChild(b);});
+  hd.appendChild(bt);it.appendChild(hd);it.appendChild(why);list.appendChild(it);
+  function paint(){var v=st.tf[t[0]];[].forEach.call(bt.children,function(b,i){var bv=i?"F":"T";b.className=v===bv?(v===t[2]?"right":"wrong"):"";});if(v){var ok=v===t[2];why.hidden=false;why.className="why "+(ok?"yes":"no");why.innerHTML="<b>"+(ok?"Right. ":"Not quite. ")+"</b>"+esc(t[3]);it.classList.toggle("good",ok);}}paint();});
+ s.appendChild(list);reviewBox(s,"p1");
+ function check1(){var ans=TF.filter(function(t){return st.tf[t[0]];}).length;if(ans===4)needReview("p1",TF.some(function(t){return st.tfFirst[t[0]]===false;}));}})();
+
+/* ---------------- Part 2 ---------------- */
+(function(){var s=section(PARTS[1],2,"Write the loop that prints exactly what's in the console. Use the kind of loop each one asks for. There's more than one correct answer.","2");var list=el("div","list");var fails=0;
+ P2.forEach(function(row){var it=el("div","item");it.innerHTML='<div class="kind">'+row.kind+' loop</div><div>Console: <span class="target">'+esc(row.out)+'</span></div>';var ta=mini(st.p2[row.id]||row.starter,5,row.kind+" loop for "+row.out);it.appendChild(ta);
+  var r=el("div","row");var b=el("button","btn","Check");b.type="button";r.appendChild(b);it.appendChild(r);var fb=el("div","why");fb.hidden=true;it.appendChild(fb);
+  ta.addEventListener("input",function(){st.p2[row.id]=ta.value;quiet();});
+  b.addEventListener("click",function(){st.p2[row.id]=ta.value;var res=checkLoop(ta.value,row.kind,row.out);if(!res.ok)fails++;st.p2ok[row.id]=res.ok;save();ta.className="mini "+(res.ok?"right":"wrong");fb.hidden=false;fb.className="why "+(res.ok?"yes":"no");fb.innerHTML=res.msg;it.classList.toggle("good",res.ok);
+    if(fails>=2||(!res.ok&&P2.filter(function(x){return st.p2[x.id]!=null;}).length>=3))needReview("p2",true);if(P2.every(function(x){return st.p2ok[x.id];}))needReview("p2",false);});
+  if(st.p2ok[row.id]){ta.className="mini right";it.classList.add("good");}list.appendChild(it);});
+ s.appendChild(list);var kd=el("details","box");kd.innerHTML="<summary>Show the key's answers</summary>"+P2.map(function(r){return '<p class="how" style="margin-top:8px">'+esc(r.out)+'</p>'+codeBlock(r.key);}).join("");s.appendChild(kd);reviewBox(s,"p2");})();
+
+/* ---------------- Part 3 ---------------- */
+(function(){var s=section(PARTS[2],3,"For each code segment, pick the best description and type what it prints.","3");var list=el("div","list");
+ P3.forEach(function(q){var a=st.p3[q.id]=st.p3[q.id]||{};var it=el("div","item");it.insertAdjacentHTML("beforeend",'<div class="lt">'+q.id+')</div>'+codeBlock(q.code));
+  var og=el("div","opts");q.opts.forEach(function(o,i){var b=el("button","opt",'<span class="l">('+"ABCD"[i]+')</span><span>'+esc(o)+'</span>');b.type="button";b.addEventListener("click",function(){a.desc=i;a.chk=false;quiet();paint();});og.appendChild(b);});it.appendChild(og);
+  var nm=el("div","nums");var lb=el("label",null,"It prints");var inp=el("input");inp.inputMode="numeric";inp.value=a.val||"";lb.appendChild(inp);nm.appendChild(lb);var b=el("button","btn","Check");b.type="button";nm.appendChild(b);it.appendChild(nm);
+  inp.addEventListener("input",function(){a.val=inp.value.trim();a.chk=false;quiet();});var fb=el("div","why");fb.hidden=true;it.appendChild(fb);
+  b.addEventListener("click",function(){a.val=inp.value.trim();a.chk=true;save();paint();var bad=P3.some(function(x){var y=st.p3[x.id];return y&&y.chk&&(y.desc!==x.ans||+y.val!==x.val);});if(bad)needReview("p3",true);});
+  function paint(){[].forEach.call(og.children,function(x,i){x.className="opt"+(a.desc===i?(a.chk?(i===q.ans?" right":" wrong"):" sel"):"");});inp.className=a.chk?(+a.val===q.val?"right":"wrong"):"";
+    if(a.chk){var ok=a.desc===q.ans&&+a.val===q.val;fb.hidden=false;fb.className="why "+(ok?"yes":"no");fb.innerHTML=(ok?"<b>Correct.</b> ":"<b>"+(a.desc===q.ans?"Description right":"Description: ("+"ABCD"[q.ans]+")")+(+a.val===q.val?", value right.":", and it prints "+q.val+".")+"</b> ")+esc(q.why);it.classList.toggle("good",ok);}else fb.hidden=true;}
+  paint();list.appendChild(it);});
+ s.appendChild(list);reviewBox(s,"p3");})();
+
+/* ---------------- Part 4 ---------------- */
+(function(){var s=section(PARTS[3],4,"For each loop, find the first value printed and the last value printed.","4");var list=el("div","list");var rows=[];
+ P4.forEach(function(q,i){var a=st.p4[i]=st.p4[i]||{f:"",l:""};var it=el("div","item");it.insertAdjacentHTML("beforeend",codeBlock(q.code));var nm=el("div","nums",'<label>First<input inputmode="numeric"></label><label>Last<input inputmode="numeric"></label>');it.appendChild(nm);
+  var ins=nm.querySelectorAll("input");ins[0].value=a.f;ins[1].value=a.l;ins[0].addEventListener("input",function(){a.f=ins[0].value.trim();st.p4chk=false;quiet();});ins[1].addEventListener("input",function(){a.l=ins[1].value.trim();st.p4chk=false;quiet();});
+  var fb=el("div","why");fb.hidden=true;it.appendChild(fb);rows.push({q:q,a:a,ins:ins,fb:fb,it:it});list.appendChild(it);});
+ s.appendChild(list);var r=el("div","row");var b=el("button","btn","Check my answers");b.type="button";r.appendChild(b);s.appendChild(r);
+ function paint(){rows.forEach(function(x){if(!st.p4chk){x.ins[0].className=x.ins[1].className="";x.fb.hidden=true;return;}var okf=+x.a.f===x.q.first&&x.a.f!=="",okl=+x.a.l===x.q.last&&x.a.l!=="";x.ins[0].className=okf?"right":"wrong";x.ins[1].className=okl?"right":"wrong";
+   x.fb.hidden=false;x.fb.className="why "+(okf&&okl?"yes":"no");x.fb.innerHTML=(okf&&okl?"<b>Correct.</b> ":"<b>First "+x.q.first+", last "+x.q.last+".</b> ")+esc(x.q.why);x.it.classList.toggle("good",okf&&okl);});}
+ b.addEventListener("click",function(){st.p4chk=true;save();paint();needReview("p4",PARTS[3].score()<6);});paint();reviewBox(s,"p4");})();
+
+/* ---------------- Part 5 (MC) ---------------- */
+(function(){var s=section(PARTS[4],5,"AP-style questions. Pick an answer. If it's wrong, try again.","5–7");var list=el("div","list");list.style.gap="18px";var L4=["A","B","C","D"];
+ MC.forEach(function(q){var c=el("div","mcq");c.appendChild(el("div","qn","Question "+q.n));c.appendChild(el("p",null,q.q));c.insertAdjacentHTML("beforeend",codeBlock(q.code));
+  var og=el("div","opts");var btns=[];q.opts.forEach(function(o,i){var b=el("button","opt",'<span class="l">('+L4[i]+')</span><span>'+esc(o)+'</span>');b.type="button";b.addEventListener("click",function(){if(st.mc[q.n]===q.ans)return;if(!(q.n in st.mcFirst))st.mcFirst[q.n]=(L4[i]===q.ans);st.mc[q.n]=L4[i];save();paint();if(L4[i]!==q.ans)needReview("p5",true);});btns.push(b);og.appendChild(b);});
+  c.appendChild(og);var fb=el("div","why");fb.hidden=true;c.appendChild(fb);var ex=el("div");c.appendChild(ex);
+  function paint(){var v=st.mc[q.n],ok=v===q.ans;btns.forEach(function(b,i){b.className="opt"+(v===L4[i]?(ok?" right":" wrong"):"");b.disabled=ok;});c.classList.toggle("good",ok);if(!v){fb.hidden=true;return;}fb.hidden=false;fb.className="why "+(ok?"yes":"no");
+    fb.innerHTML=ok?"<b>Correct: ("+q.ans+").</b> "+esc(q.why):"<b>Not ("+v+").</b> Trace it with a table and try again.";
+    ex.innerHTML="";if(ok&&q.trace){ex.innerHTML='<div class="tablewrap"><table class="tt"><thead><tr>'+q.trace.head.map(function(h){return "<th>"+esc(h)+"</th>";}).join("")+'</tr></thead><tbody>'+q.trace.rows.map(function(r){return "<tr>"+r.map(function(x){return "<td>"+esc(x)+"</td>";}).join("")+"</tr>";}).join("")+'</tbody></table></div>';}}
+  paint();list.appendChild(c);});
+ s.appendChild(list);reviewBox(s,"p5");})();
+
+/* ---------------- big code parts ---------------- */
+function codePart(p,num,qn,lede,starter,stKey,resKey,labels,grader,keySrc,h,specHTML){var s=section(p,num,lede,qn);if(specHTML)s.appendChild(el("div","spec",specHTML));
+  var ed=mkEditor(st[stKey]||starter,h,p.title+" code");s.appendChild(ed);ed.ta.addEventListener("input",function(){st[stKey]=ed.ta.value;quiet();});
+  var r=el("div","row");var tb=el("button","btn","Test my code");tb.type="button";var rb=el("button","btn ghost","Run it");rb.type="button";var rs=el("button","linkbtn","Reset to starter");rs.type="button";r.appendChild(tb);r.appendChild(rb);r.appendChild(rs);s.appendChild(r);
+  var out=el("div","out");out.hidden=true;s.appendChild(out);var res=el("div","checks");s.appendChild(res);
+  var kd=el("details","box");kd.innerHTML="<summary>Show a sample solution</summary>"+codeBlock(keySrc);s.appendChild(kd);reviewBox(s,p.rv);
+  rb.addEventListener("click",function(){st[stKey]=ed.ta.value;quiet();var o=grader.run(ed.ta.value);out.hidden=false;out.innerHTML='<span class="lbl">Output</span>'+o;});
+  tb.addEventListener("click",function(){st[stKey]=ed.ta.value;var rr=grader.test(ed.ta.value);st[resKey]=rr.map(function(x){return x.pass;});save();res.innerHTML="";
+    rr.forEach(function(x,i){var d=el("div","ck "+(x.pass?"p":"f"));d.innerHTML='<span class="mk">'+(x.pass?"+1":"0")+'</span><div>'+esc(labels[i])+(x.msg?'<small>'+esc(x.msg)+'</small>':'')+(x.pre?'<pre>'+esc(x.pre)+'</pre>':'')+'</div>';res.appendChild(d);});
+    var ln=rr.filter(function(x){return x.line;})[0];if(ln)ed.setBad(ln.line);needReview(p.rv,rr.some(function(x){return !x.pass;}));});
+  var armed=false;rs.addEventListener("click",function(){if(!armed){armed=true;rs.textContent="Click again to erase your code";setTimeout(function(){armed=false;rs.textContent="Reset to starter";},4000);return;}ed.ta.value=starter;st[stKey]=starter;quiet();armed=false;rs.textContent="Reset to starter";});}
+function fail(m,pre,line){return {pass:false,msg:m,pre:pre,line:line};}
+/* 8 Fibonacci */
+codePart(PARTS[5],6,"8","Write a loop that prints the first 15 numbers in the Fibonacci sequence. Each number is the sum of the two before it.",P8_START,"p8","p8res",["Prints exactly the first 15 Fibonacci numbers","Uses a loop (the numbers aren't typed in)"],
+ {run:function(c){var r=run(c);return esc(r.out)+(r.ok?"":'<span class="err">'+esc(errText(r))+'</span>');},
+  test:function(c){var r=run(c);if(!r.ok){var m=fail(errText(r),null,r.line);return [m,m];}var nums=(r.out.match(/-?\d+/g)||[]).map(Number);var a;
+   if(nums.join(",")===FIB.join(","))a={pass:true};else{var i=0;while(i<nums.length&&nums[i]===FIB[i])i++;a=fail(i<15?(nums[i]===undefined?"Only "+nums.length+" numbers printed. You need 15.":"Number #"+(i+1)+" should be "+FIB[i]+", but yours is "+nums[i]+"."):"You printed "+nums.length+" numbers. Stop after 15.",r.out.trim());}
+   var b=!/\b(for|while)\s*\(/.test(c)?fail("Use a loop to build the sequence."):/\b(377|233|144)\b/.test(c)?fail("It looks like Fibonacci numbers are typed into the code. Let the loop compute them."):{pass:true};return [a,b];}},P8_KEY,260,null);
+/* 9 Perfect */
+var PERF=[6,28,496,8128],NOTP=[30,12,27,100],EDGE=[1,2,3];
+function withNum(c,v){if(/int\s+num\s*=\s*[^;]*;/.test(c))return c.replace(/int\s+num\s*=\s*[^;]*;/,"int num = "+v+";");return "int num = "+v+";\n"+c;}
+function perfTest(c,list,want){for(var i=0;i<list.length;i++){var v=list[i],r=run(withNum(c,v),{maxSteps:400000});if(!r.ok)return fail("num = "+v+": "+errText(r),null,r.line);var o=r.out.trim();
+  var lines=o.split("\n").filter(function(x){return x.trim();});if(lines.length!==1)return fail("num = "+v+": your code printed "+lines.length+" lines. Print one message, after the loop finishes.",o);
+  var says=/perfect/i.test(o)?(/\bnot\b/i.test(o)?false:true):null;if(says===null)return fail("num = "+v+": print whether it's a perfect number.",o);
+  if(says!==want)return fail("num = "+v+" is "+(want?"":"NOT ")+"a perfect number, but your code said it "+(want?"isn't":"is")+".",o);}return {pass:true};}
+codePart(PARTS[6],7,"9","Write a code segment that decides whether the integer in <code>num</code> is a perfect number: a number that equals the sum of its divisors, not counting itself.",P9_START,"p9","p9res",["Recognizes perfect numbers (6, 28, 496, 8128)","Rejects numbers that aren't perfect (30, 12, 27, 100)","Handles small cases (1, 2, 3 are not perfect)"],
+ {run:function(c){var r=run(c,{maxSteps:400000});return esc(r.out)+(r.ok?"":'<span class="err">'+esc(errText(r))+'</span>');},
+  test:function(c){return [perfTest(c,PERF,true),perfTest(c,NOTP,false),perfTest(c,EDGE,false)];}},P9_KEY,300,
+ '<ul class="points"><li>6 → 1 + 2 + 3 = 6, so 6 <b>is</b> a perfect number.</li><li>28 → 1 + 2 + 4 + 7 + 14 = 28, so 28 <b>is</b> a perfect number.</li><li>30 → 1 + 2 + 3 + 5 + 6 + 10 + 15 = 42, so 30 is <b>NOT</b> a perfect number.</li></ul><p class="how" style="margin-top:6px">Keep the first line <code>int num = …;</code>. The tests swap in different values.</p>');
+/* 10 DiceGame */
+function dice(pairs){var vals=[];pairs.forEach(function(p){vals.push((p[0]-1)/6+0.01,(p[1]-1)/6+0.01);});var i=0;return function(){var v=vals[i%vals.length];i++;return v;};}
+function intField(f,name){return f[name]&&f[name].t==="int"?f[name].v:undefined;}
+codePart(PARTS[7],8,"10","Write a <code>DiceGame</code> class that simulates rolling a pair of dice until both dice show a 1 (snake eyes).",P10_START,"p10","p10res",
+ ["private int rollCount, set to 0 by the default constructor","rollSnakeEyes() keeps rolling until BOTH dice are 1","Counts a snake-eyes first roll as 1 roll","rollSnakeEyes() resets rollCount each time it's called","playGame() prints the number of rolls"],
+ {run:function(c){var L=MiniJava.loadClass(c);if(!L.ok)return '<span class="err">'+esc(errText(L))+'</span>';var r=L.session(function(rt){if(!rt.hasMethod("playGame",0))return "(no playGame() method yet)";var o=rt.construct([]);rt.call(o,"playGame",[]);return rt.out();});return r.ok?esc(r.value):'<span class="err">'+esc(errText(r))+'</span>';},
+  test:function(c){var L=MiniJava.loadClass(c);if(!L.ok){var m=fail(errText(L),null,L.line);return [m,m,m,m,m];}var P=L.prog,out=[];
+   var f=P.fields.filter(function(x){return x.name==="rollCount";})[0];
+   if(!f)out.push(fail("Add an instance variable named rollCount."));else if(f.type!=="int"||!f.isPrivate)out.push(fail("rollCount should be a private int."));
+   else{var r0=L.session(function(rt){if(P.ctors.length&&!P.ctors.some(function(x){return !x.params.length;}))return "noctor";return intField(rt.fields(rt.construct([])),"rollCount");});out.push(!r0.ok?fail(errText(r0)):r0.value==="noctor"?fail("Add a default constructor: public DiceGame()"):r0.value===0?{pass:true}:fail("A new DiceGame should start with rollCount = 0."));}
+   if(!P.methods.some(function(m){return m.name==="rollSnakeEyes"&&!m.params.length;})){var mm=fail("Add a method rollSnakeEyes() with no parameters.");out.push(mm,mm,mm);}
+   else{function rolls(pairs,times){var r=L.session(function(rt){var o=rt.construct([]),res=[];for(var t=0;t<times;t++){rt.call(o,"rollSnakeEyes",[]);res.push(intField(rt.fields(o),"rollCount"));}return res;},{random:dice(pairs),maxSteps:200000});return r;}
+     var a=rolls([[3,1],[1,4],[2,2],[6,6],[1,1]],1);out.push(!a.ok?fail(errText(a)):a.value[0]===5?{pass:true}:fail("The dice rolled (3,1), (1,4), (2,2), (6,6), then (1,1), so rollCount should be 5, but yours was "+a.value[0]+"."+(a.value[0]===1?" Your loop stopped when just one die was a 1. Keep rolling while die1 != 1 || die2 != 1.":"")));
+     var b=rolls([[1,1]],1);out.push(!b.ok?fail(errText(b)):b.value[0]===1?{pass:true}:fail("The first roll was (1,1), so rollCount should be 1, but yours was "+b.value[0]+"."));
+     var d=rolls([[2,3],[1,1],[4,4],[5,1],[1,1]],2);out.push(!d.ok?fail(errText(d)):(d.value[0]===2&&d.value[1]===3)?{pass:true}:fail("Called twice: the first game took 2 rolls and the second took 3, but rollCount was "+d.value.join(" then ")+". Reset rollCount = 0 at the start of rollSnakeEyes()."));}
+   if(!P.methods.some(function(m){return m.name==="playGame"&&!m.params.length;}))out.push(fail("Add a method playGame() that calls rollSnakeEyes() and prints the result."));
+   else{var g=L.session(function(rt){var o=rt.construct([]);rt.resetOut();rt.call(o,"playGame",[]);return rt.out();},{random:dice([[2,5],[3,3],[1,6],[1,1]])});
+     out.push(!g.ok?fail(errText(g)):/\b4\b/.test(g.value)&&/roll/i.test(g.value)?{pass:true}:fail("With 4 rolls, playGame() should print something like: It took 4 rolls to get snake eyes.",g.value.trim()||"(nothing printed)"));}
+   return out;}},P10_KEY,460,
+ '<ul class="points"><li>An instance variable <code>rollCount</code> that stores the number of rolls it took to get snake eyes.</li><li>A default constructor that sets <code>rollCount</code> to 0.</li><li>A method <code>rollSnakeEyes()</code> that rolls two dice repeatedly until both land on 1 and stores the number of rolls in <code>rollCount</code>. It resets <code>rollCount</code> to 0 every time it\'s called.</li><li>A method <code>playGame()</code> that calls <code>rollSnakeEyes()</code> and prints the number of rolls, like: <code>It took 47 rolls to get snake eyes.</code></li></ul><p class="how" style="margin-top:6px">Roll one die with <code>(int) (Math.random() * 6) + 1</code>. The tests control the dice so they can check your counting.</p>');
+
+/* ---------------- Results ---------------- */
+(function(){var s=el("section","lesson");s.id="results";s.innerHTML='<div class="shead"><p class="eyebrow">Finish</p><h2>Results &amp; review plan</h2><p class="prose">Parts below 80% are on your review plan. Each one has a Review box with a refresher and new practice problems.</p></div>';parts.appendChild(s);
+ var nf=el("label","namef","Your name");var ni=el("input");ni.value=st.name||"";ni.autocomplete="off";ni.placeholder="First and last name";nf.appendChild(ni);s.appendChild(nf);ni.addEventListener("input",function(){st.name=ni.value;quiet();render();});
+ var sc=el("div","score");s.appendChild(sc);var plan=el("div","plan");s.appendChild(plan);
+ var send=el("div","row");s.appendChild(send);var ta=el("textarea","res");ta.rows=7;ta.readOnly=true;s.appendChild(ta);var msg=el("p","how");s.appendChild(msg);
+ var rs=el("button","linkbtn","Start over");rs.type="button";s.appendChild(rs);
+ function render(){var got=0;PARTS.forEach(function(p){got+=p.score();});var pct=Math.round(100*got/TOTAL);var tfF=TF.filter(function(t){return st.tfFirst[t[0]]===true;}).length,mcF=MC.filter(function(m){return st.mcFirst[m.n]===true;}).length;
+   sc.innerHTML='<div><b>'+got+'/'+TOTAL+'</b><span>Points</span></div><div><b>'+pct+'%</b><span>Score</span></div><div><b>'+tfF+'/4</b><span>True/false right first try</span></div><div><b>'+mcF+'/3</b><span>Multiple choice right first try</span></div>';
+   plan.innerHTML="";var needs=[];PARTS.forEach(function(p,i){var v=p.score(),need=v<0.8*p.max;if(need)needs.push(p.title);var d=el("div",need?"need":"ok",'<span><b>'+(i+1)+'. '+esc(p.title)+'</b> · '+v+'/'+p.max+(need?' · <span style="color:var(--false)">review suggested</span>':' ✓')+'</span>');
+     if(need){var b=el("button","btn ghost","Review");b.type="button";b.addEventListener("click",function(){var r=RVBOX[p.rv];if(r){needReview(p.rv,true);r.scrollIntoView({behavior:"smooth",block:"start"});}});d.appendChild(b);}plan.appendChild(d);});
+   var txt=(st.name||"(no name)")+" | Unit 2 Checkpoint Practice 2 | "+got+"/"+TOTAL+" ("+pct+"%)\n"+PARTS.map(function(p,i){return (i+1)+". "+p.title+": "+p.score()+"/"+p.max;}).join("\n")+"\nFirst try: true/false "+tfF+"/4, multiple choice "+mcF+"/3\nReview plan: "+(needs.length?needs.join(", "):"nothing, all parts at 80% or higher");ta.value=txt;
+   send.innerHTML="";var sub="Checkpoint Practice 2: "+(st.name||"student")+" ("+got+"/"+TOTAL+")";var a1=el("a","btn","✉ Send to my teacher (Gmail)");a1.href="https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(TEACHER)+"&su="+encodeURIComponent(sub)+"&body="+encodeURIComponent(txt);a1.target="_blank";a1.rel="noopener";
+   var a2=el("a","btn ghost","Other email app");a2.href="mailto:"+TEACHER+"?subject="+encodeURIComponent(sub)+"&body="+encodeURIComponent(txt);a2.target="_blank";a2.rel="noopener";var cp=el("button","btn ghost","Copy my results");cp.type="button";
+   cp.addEventListener("click",function(){try{navigator.clipboard.writeText(ta.value).then(function(){msg.textContent="Copied.";},function(){ta.select();});}catch(e){ta.select();}});send.appendChild(a1);send.appendChild(a2);send.appendChild(cp);}
+ window.__results=render;
+ var armed=false;rs.addEventListener("click",function(){if(!armed){armed=true;rs.textContent="Click again to erase all your answers";setTimeout(function(){armed=false;rs.textContent="Start over";},4000);return;}try{localStorage.removeItem(SK);}catch(e){}location.reload();});})();
+refresh();
+})();
+</script>
+
+</body></html>

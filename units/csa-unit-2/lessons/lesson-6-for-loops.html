@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 6 for Loops</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: lesson rail on the left (progress per section), one reading column on the right; code blocks look like a notebook trace page */
+:root{
+  --bg:#eef1f6; --surface:#ffffff; --ink:#17203a; --muted:#56607b; --line:#d3d9e6;
+  --accent:#2f4fd0; --accent-ink:#ffffff; --accent-soft:#e3e8fb;
+  --hl:#fff0a0; --hl-ink:#17203a;
+  --true:#1d7f54; --true-soft:#dcf2e6; --false:#b93a34; --false-soft:#fbe2df;
+  --code-bg:#f7f8fc; --code-kw:#7a2fc4; --code-str:#a3530e; --code-num:#1d6fb0; --code-com:#7b849c;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-code:"JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0f1422; --surface:#171d2e; --ink:#e6e9f2; --muted:#9ba4bc; --line:#2b3349;
+  --accent:#8fa3ff; --accent-ink:#0f1422; --accent-soft:#232c4d;
+  --hl:#5b4e10; --hl-ink:#fff6cf;
+  --true:#53c993; --true-soft:#13301f; --false:#ff8077; --false-soft:#3a1b19;
+  --code-bg:#121829; --code-kw:#c79bff; --code-str:#f0a56a; --code-num:#7cc0ff; --code-com:#7f89a3;
+  color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0f1422; --surface:#171d2e; --ink:#e6e9f2; --muted:#9ba4bc; --line:#2b3349;
+  --accent:#8fa3ff; --accent-ink:#0f1422; --accent-soft:#232c4d;
+  --hl:#5b4e10; --hl-ink:#fff6cf;
+  --true:#53c993; --true-soft:#13301f; --false:#ff8077; --false-soft:#3a1b19;
+  --code-bg:#121829; --code-kw:#c79bff; --code-str:#f0a56a; --code-num:#7cc0ff; --code-com:#7f89a3;
+  color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;padding-block:40px 80px}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:20px;padding-block:20px 60px}}
+
+/* rail */
+.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:start;display:flex;flex-direction:column;gap:18px}
+.rail .unit{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+.meter-label{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rail ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;counter-reset:s}
+.rail a{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.3}
+.rail a:hover{background:var(--surface)}
+.rail a .n{font-family:var(--f-code);font-size:12px;color:var(--muted)}
+.rail a .c{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rail a.done .c{color:var(--true);font-weight:700}
+@media (max-width:900px){
+  .rail{position:static}
+  .rail ol{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:4px}
+  .rail a{grid-template-columns:auto auto;white-space:nowrap;background:var(--surface);border:1px solid var(--line)}
+  .rail a .c{display:none}
+}
+
+/* main column */
+main{min-width:0;max-width:760px}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:30px;font-weight:800;letter-spacing:-.01em}
+h3{font-size:20px;font-weight:600}
+p{margin:0}
+.eyebrow{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.intro{display:flex;flex-direction:column;gap:16px;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.lede{font-size:19px;color:var(--muted);max-width:62ch}
+section.lesson{display:flex;flex-direction:column;gap:20px;padding-block:44px;border-bottom:1px solid var(--line);scroll-margin-top:20px}
+section.lesson > p, .prose{max-width:65ch}
+ul.points{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;max-width:65ch}
+code, .mono{font-family:var(--f-code);font-size:.88em}
+p code, li code, td code{background:var(--code-bg);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+
+.objectives{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:600px){.objectives{grid-template-columns:1fr}}
+.objectives div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px}
+.video{display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+.player{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video:hover{border-color:var(--accent)}
+.video .play{flex:none;width:48px;height:48px;border-radius:50%;background:var(--accent);display:grid;place-items:center}
+.video .play svg{fill:var(--accent-ink)}
+.video small{display:block;color:var(--muted);font-size:14px}
+.how{font-size:15px;color:var(--muted)}
+
+/* callouts */
+.note{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 10px 10px 0;max-width:65ch}
+.note.warn{border-color:var(--false);background:var(--false-soft)}
+.note b{display:block;margin-bottom:2px}
+
+/* code */
+.code{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;font-family:var(--f-code);font-size:14.5px;line-height:1.65;padding:12px 0;overflow-x:auto;margin:0}
+.code .ln{display:grid;grid-template-columns:38px 1fr;padding-right:16px;white-space:pre;min-height:1.65em;transition:background .15s}
+.code .ln::before{content:attr(data-n);color:var(--code-com);text-align:right;padding-right:12px;font-size:12px;user-select:none}
+.code .ln.cur{background:var(--hl);color:var(--hl-ink)}
+.code .ln.skip{opacity:.38}
+.code .ln.ran{box-shadow:inset 3px 0 0 var(--true)}
+.k{color:var(--code-kw);font-weight:600}.s{color:var(--code-str)}.nu{color:var(--code-num)}.cm{color:var(--code-com);font-style:italic}.fn{color:var(--accent)}
+.code .ln .lc{min-width:0}
+.ln.cur .k,.ln.cur .s,.ln.cur .nu,.ln.cur .fn{color:inherit}
+
+/* activity cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.card .tag{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.card .tag .dot{width:9px;height:9px;border-radius:50%;border:2px solid var(--muted)}
+.card.complete .tag{color:var(--true)}
+.card.complete .tag .dot{background:var(--true);border-color:var(--true)}
+.card .q{font-weight:700;font-size:17px}
+.opts{display:grid;gap:8px}
+.opt{font:inherit;font-size:16px;text-align:left;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;display:flex;gap:10px;align-items:baseline}
+.opt:hover{border-color:var(--accent)}
+.opt .l{font-family:var(--f-code);font-size:13px;color:var(--muted);font-weight:600}
+.opt.right{border-color:var(--true);background:var(--true-soft)}
+.opt.wrong{border-color:var(--false);background:var(--false-soft)}
+.opt:disabled{cursor:default}
+.fb{border-radius:10px;padding:10px 14px;font-size:15.5px}
+.fb.ok{background:var(--true-soft);border:1px solid var(--true)}
+.fb.no{background:var(--false-soft);border:1px solid var(--false)}
+.fb.hint{background:var(--accent-soft);border:1px solid var(--accent)}
+.fb b{margin-right:4px}
+
+button.btn{font:inherit;font-size:15px;font-weight:700;border-radius:9px;padding:9px 16px;cursor:pointer;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink)}
+button.btn.ghost{background:transparent;color:var(--accent)}
+button.btn:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* true/false quick fire */
+.tf{display:grid;gap:8px}
+.tf-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.tf-row code{font-size:15px;background:none;border:0;padding:0}
+.tf-row .why{grid-column:1 / -1;font-size:14.5px;color:var(--muted)}
+.tf-btns{display:flex;gap:6px}
+.tf-btns button{font:inherit;font-size:14px;font-weight:700;padding:5px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.tf-btns button.right{border-color:var(--true);background:var(--true-soft);color:var(--true)}
+.tf-btns button.wrong{border-color:var(--false);background:var(--false-soft);color:var(--false)}
+
+/* operators table */
+.ops{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media (max-width:600px){.ops{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ops div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 6px;text-align:center}
+.ops b{display:block;font-family:var(--f-code);font-size:24px;color:var(--accent)}
+.ops span{font-size:13px;color:var(--muted);line-height:1.25;display:block}
+
+/* tracer */
+.tracer{display:flex;flex-direction:column;gap:12px}
+.tr-grid{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:12px}
+@media (max-width:640px){.tr-grid{grid-template-columns:minmax(0,1fr)}}
+.ttable{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);align-self:start}
+.ttable .th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line)}
+.ttable .cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.ttable .col{border-right:1px solid var(--line);min-height:90px}
+.ttable .col:last-child{border-right:0}
+.ttable .vn{font-family:var(--f-code);font-weight:600;text-align:center;padding:6px 4px;border-bottom:2px solid var(--ink);font-size:14px;overflow:hidden;text-overflow:ellipsis}
+.ttable .vv{font-family:var(--f-code);text-align:center;padding:3px 4px;font-size:14px;overflow-wrap:anywhere}
+.ttable .vv.old{text-decoration:line-through;color:var(--muted)}
+.ttable .vv.new{font-weight:600}
+.ttable .empty{padding:14px 10px;font-size:13.5px;color:var(--muted)}
+.tr-say{min-height:64px;border-radius:10px;background:var(--bg);border:1px solid var(--line);padding:10px 14px;display:flex;flex-direction:column;gap:6px;font-size:15.5px}
+.chip{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;font-family:var(--f-code);font-size:14px;padding:4px 10px;border-radius:8px;align-self:flex-start}
+.chip.t{background:var(--true-soft);color:var(--true);border:1px solid var(--true)}
+.chip.f{background:var(--false-soft);color:var(--false);border:1px solid var(--false)}
+.chip strong{font-family:var(--f-body);letter-spacing:.06em}
+.final{font-family:var(--f-code);font-weight:600;font-size:16px}
+.tr-ctrl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tr-ctrl .count{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto}
+
+/* predict inputs */
+.fields{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.fields label{display:flex;flex-direction:column;gap:4px;font-family:var(--f-code);font-size:14px;font-weight:600}
+.fields input{font:inherit;font-family:var(--f-code);font-size:16px;width:110px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.fields input.right{border-color:var(--true)}
+.fields input.wrong{border-color:var(--false)}
+
+/* simulators */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:640px){.sim{grid-template-columns:minmax(0,1fr)}}
+.slider{display:flex;flex-direction:column;gap:6px;font-size:15px}
+.slider input{width:100%;accent-color:var(--accent)}
+.slider output{font-family:var(--f-code);font-weight:600;font-size:18px}
+.console{background:#10141f;color:#d9f7e4;border-radius:10px;font-family:var(--f-code);font-size:14px;padding:12px 14px;min-height:84px}
+.console .lbl{color:#8b93a8;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;font-family:var(--f-body);font-weight:700}
+.console div{white-space:pre-wrap}
+
+/* flowchart */
+.flow{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto}
+.flow svg{display:block;margin:0 auto;max-width:100%;height:auto}
+.flow text{font-family:var(--f-body);font-size:13px;fill:var(--ink)}
+.flow .mono{font-family:var(--f-code)}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.figs{grid-template-columns:minmax(0,1fr)}}
+.figs figcaption{font-size:14px;color:var(--muted);text-align:center;margin-top:6px}
+figure{margin:0}
+
+/* writer */
+.writer .blank{display:inline-flex;align-items:center;gap:0}
+.wline{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-family:var(--f-code);font-size:14.5px}
+.wline input{font:inherit;font-family:var(--f-code);font-size:14.5px;padding:5px 8px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:180px;max-width:100%}
+.wline input.right{border-color:var(--true);background:var(--true-soft)}
+.wline input.wrong{border-color:var(--false)}
+.wgrid{display:grid;gap:10px}
+.witem{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.witem .msg{font-size:14px;color:var(--muted)}
+.witem .msg.ok{color:var(--true);font-weight:700}
+.witem .msg.no{color:var(--false)}
+.witem .print{font-family:var(--f-code);font-size:13.5px;color:var(--muted)}
+
+/* final */
+.score{display:flex;align-items:center;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.score .big{font-family:var(--f-display);font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent);line-height:1}
+.selfcheck{display:grid;gap:8px}
+.selfcheck label{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}
+.selfcheck input{margin-top:5px;accent-color:var(--true);width:18px;height:18px;flex:none}
+.reset{font:inherit;font-size:13px;color:var(--muted);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0;align-self:flex-start}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+.q2{font-size:15.5px;color:var(--muted)}
+.tr-side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.console .dim,.dim{color:#8b93a8}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.wlabel{font-size:14.5px;font-weight:700}
+.codeopt{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start}
+.codeopt .oc{min-width:0}
+.codeopt .code{font-size:13px;padding:6px 0;background:var(--surface)}
+.parsons{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:640px){.parsons{grid-template-columns:minmax(0,1fr)}}
+.pp{border:1px solid var(--line);border-radius:10px;background:var(--bg);display:flex;flex-direction:column;min-width:0}
+.pp-h{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line)}
+.pp-list{display:flex;flex-direction:column;gap:6px;padding:10px;min-height:80px}
+.pp-list .empty{font-size:14px;color:var(--muted)}
+.blk{font:inherit;font-family:var(--f-code);font-size:13.5px;text-align:left;background:var(--code-bg);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;white-space:pre;overflow-x:auto}
+.blk:hover{border-color:var(--accent)}
+.sol .blk{background:var(--surface)}
+table.io{border-collapse:collapse;font-size:15px}
+table.io td,table.io th{border:1px solid var(--line);padding:6px 12px;text-align:left}
+table.io th{background:var(--surface);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tablewrap{overflow-x:auto}
+.toggle{display:flex;gap:8px;align-items:center;font-family:var(--f-code);font-size:14px;cursor:pointer}
+.toggle input{width:18px;height:18px;accent-color:var(--accent)}
+.tr-grid.solo{grid-template-columns:minmax(0,1fr)}
+table.tt td{text-align:center;font-family:var(--f-code);padding:4px 8px}
+table.tt td.given{font-weight:600;color:var(--muted)}
+.ttc{font:inherit;font-family:var(--f-code);font-weight:700;width:44px;height:34px;border-radius:7px;border:1.5px dashed var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.ttc.right{border:1.5px solid var(--true);background:var(--true-soft)}
+.ttc.wrong{border:1.5px solid var(--false);background:var(--false-soft)}
+.ops.ops3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ops.ops2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ops.ops2 b{font-size:19px}
+@media (max-width:600px){.ops.ops3,.ops.ops2{grid-template-columns:minmax(0,1fr)}}
+.chips.big .chip{font-size:15px;padding:6px 12px}
+.card > *, section.lesson > *{min-width:0;max-width:100%}
+.tf-row code{min-width:0;overflow-wrap:anywhere}
+.wcode{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;overflow-x:auto}
+.wcode .wline{flex-wrap:nowrap;white-space:pre}
+.witem .console{min-height:0;font-size:13.5px}
+.hdr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.hdr{grid-template-columns:minmax(0,1fr)}}
+.hdr div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.hdr b{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.hdr code{font-size:15px;align-self:flex-start}
+.fieldlbl{display:flex;align-items:center;gap:8px;font-family:var(--f-code);font-size:14px;font-weight:600}
+.fieldlbl input,.fieldlbl select{font:inherit;font-family:var(--f-code);font-size:15px;padding:7px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.fieldlbl input{width:220px;max-width:60vw}
+.sbox{display:flex;flex-wrap:wrap;gap:4px}
+.sc{display:flex;flex-direction:column;align-items:center;width:34px;border:1.5px solid var(--line);border-radius:7px;background:var(--bg);padding:4px 0}
+.sc .ch{font-family:var(--f-code);font-size:16px;font-weight:600}
+.sc .ix{font-family:var(--f-code);font-size:11px;color:var(--muted)}
+.sc.on{background:var(--hl);border-color:var(--accent);color:var(--hl-ink)}
+.sc.on .ix{color:var(--hl-ink)}
+.sc.out{border-style:dashed;border-color:var(--false);background:var(--false-soft)}
+.console .lbl.codey{text-transform:none;letter-spacing:0;font-family:var(--f-code);font-size:13px}
+.fields label.multi{flex-basis:100%}
+.fields textarea{font:inherit;font-family:var(--f-code);font-size:15px;width:100%;max-width:320px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.fields textarea.right{border-color:var(--true)}
+.fields textarea.wrong{border-color:var(--false)}
+.nestitem{grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:640px){.nestitem{grid-template-columns:minmax(0,1fr)}}
+.nr{display:flex;flex-direction:column;gap:8px;min-width:0}
+pre.goal{margin:0;font-family:var(--f-code);font-size:15px;line-height:1.3;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="rail" aria-label="Lesson sections">
+    <div class="unit">Unit 2 · Lesson 6</div>
+    <div><div class="meter" aria-hidden="true"><i id="meterFill"></i></div><div class="meter-label" id="meterLabel">0 of 0 activities done</div></div>
+    <ol id="railList"></ol>
+    <button class="reset" id="resetAll" type="button">Start over</button>
+  </nav>
+  <main>
+    <header class="intro">
+      <div class="eyebrow">AP CSA · Unit 2 Selection and Iteration</div>
+      <h1>for Loops</h1>
+      <p class="lede">A <code>while</code> loop is great when you don't know how many times to repeat. When you <em>do</em> know, a <code>for</code> loop packs the setup, the condition and the update into one line. In this lesson you'll read, trace and write <code>for</code> loops.</p>
+      <div class="objectives" aria-label="Learning goals"><div><b>I can</b> recognize when to use a <code>for</code> loop instead of a <code>while</code> loop.</div><div><b>I can</b> write a <code>for</code> loop with correct syntax (initialization, condition, update).</div><div><b>I can</b> trace a <code>for</code> loop and predict its output.</div><div><b>I can</b> find and fix an out-of-bounds error.</div></div>
+      <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/1DPouDHkn10" title="for Loops lesson video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+      <p class="how">Video: Goldie's Math Emporium, for Loops (Unit 2, Lesson 6, 36:01). If it doesn't play here, <a href="https://youtu.be/1DPouDHkn10" target="_blank" rel="noopener">watch it on YouTube</a>.</p>
+      <p class="how">How this works: read each part, then try the activities. Every activity gives you feedback, and you can retry as many times as you need. Your progress is saved in this browser.</p>
+    </header>
+
+    <section class="lesson" id="s1" data-title="The for loop">
+      <div class="eyebrow">Part 1</div>
+      <h2>The <code>for</code> loop</h2>
+      <p>A <code>while</code> loop works well when you <b>don't</b> know how many times it needs to run. A <code>for</code> loop works well when you <b>do</b> know the exact number of times.</p>
+      <div class="w" data-w="code_for"></div>
+      <div class="hdr" aria-label="The three parts of a for loop header">
+        <div><b>initialization</b><code>int i = 1</code><span>Creates the loop variable. Runs only <b>once</b>, at the very start.</span></div>
+        <div><b>condition</b><code>i &lt;= 5</code><span>Checked before every pass. True: run the body. False: the loop ends.</span></div>
+        <div><b>update</b><code>i++</code><span>Runs after each pass through the body. Then the condition is checked again.</span></div>
+      </div>
+      <figure class="flow" aria-label="Order a for loop runs in">
+        <svg viewBox="0 0 560 150" width="560" role="img" aria-label="Initialization runs once, then condition. If true, run the statements, then the update, then back to the condition. If false, exit.">
+          <defs><marker id="ar6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" style="fill:var(--muted)"/></marker></defs>
+          <rect x="10" y="20" width="110" height="40" rx="8" style="fill:var(--surface);stroke:var(--muted);stroke-width:2"/><text x="65" y="45" text-anchor="middle">initialization</text>
+          <line x1="120" y1="40" x2="158" y2="40" style="stroke:var(--muted);stroke-width:2" marker-end="url(#ar6)"/>
+          <rect x="160" y="20" width="110" height="40" rx="8" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/><text x="215" y="45" text-anchor="middle">condition</text>
+          <line x1="270" y1="40" x2="308" y2="40" style="stroke:var(--true);stroke-width:2" marker-end="url(#ar6)"/><text x="276" y="32" style="fill:var(--true);font-weight:700">true</text>
+          <rect x="310" y="20" width="110" height="40" rx="8" style="fill:var(--true-soft);stroke:var(--true);stroke-width:2"/><text x="365" y="45" text-anchor="middle">statements</text>
+          <line x1="420" y1="40" x2="438" y2="40" style="stroke:var(--muted);stroke-width:2" marker-end="url(#ar6)"/>
+          <rect x="440" y="20" width="100" height="40" rx="8" style="fill:var(--surface);stroke:var(--muted);stroke-width:2"/><text x="490" y="45" text-anchor="middle">update</text>
+          <polyline points="490,60 490,100 215,100 215,62" style="fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:5 4" marker-end="url(#ar6)"/>
+          <text x="352" y="94" text-anchor="middle" style="fill:var(--muted)">check again</text>
+          <polyline points="180,60 180,130 120,130" style="fill:none;stroke:var(--false);stroke-width:2" marker-end="url(#ar6)"/>
+          <text x="186" y="124" style="fill:var(--false);font-weight:700">false: exit the loop</text>
+        </svg>
+      </figure>
+      <div class="w" data-w="s1_mc"></div>
+    </section>
+
+    <section class="lesson" id="s2" data-title="Tracing for loops">
+      <div class="eyebrow">Part 2</div>
+      <h2>Tracing <code>for</code> loops</h2>
+      <p>Follow the arrows: initialization once, then condition, body, update, condition, body, update, and so on. Drawing those arrows on paper really helps when you're starting out.</p>
+      <div class="w" data-w="t1"></div>
+      <h3>Your turn</h3>
+      <div class="w" data-w="p_out1"></div>
+      <div class="w" data-w="p_out2"></div>
+      <div class="w" data-w="p_count1"></div>
+      <div class="w" data-w="p_count2"></div>
+    </section>
+
+    <section class="lesson" id="s3" data-title="Write for loops">
+      <div class="eyebrow">Part 3</div>
+      <h2>Writing <code>for</code> loops</h2>
+      <p>Fill in all three parts of each header, then press <b>Run</b>. Several different headers can produce the same output.</p>
+      <div class="w" data-w="fw1"></div>
+      <div class="w" data-w="o_fact"></div>
+      <div class="w" data-w="o_sum"></div>
+      <div class="w" data-w="o_factors"></div>
+    </section>
+
+    <section class="lesson" id="s4" data-title="Out of bounds">
+      <div class="eyebrow">Part 4</div>
+      <h2>Out-of-bounds errors</h2>
+      <p>This code tries to print each letter of <code>str</code> on its own line, but it crashes.</p>
+      <div class="w" data-w="code_oob"></div>
+      <p>"HOWDY" has 5 letters, at indexes 0 to 4. When <code>i</code> is 5, <code>str.substring(5, 6)</code> asks for a character that doesn't exist, and Java throws an out-of-bounds error. You'll see more of these in the next lesson on String algorithms.</p>
+      <div class="w" data-w="m_oob"></div>
+    </section>
+
+    <section class="lesson" id="s5" data-title="while vs. for">
+      <div class="eyebrow">Part 5</div>
+      <h2><code>while</code> loops vs. <code>for</code> loops</h2>
+      <p>Whenever you know the number of repeats ahead of time, a <code>while</code> loop and a <code>for</code> loop can do the same job. The <code>for</code> loop just moves the initialization and the update into the header.</p>
+      <div class="figs">
+        <figure><div class="w" data-w="code_w"></div><figcaption>while</figcaption></figure>
+        <figure><div class="w" data-w="code_f"></div><figcaption>for</figcaption></figure>
+      </div>
+      <div class="note"><b>Which one should I use?</b>The free-response questions never require a specific kind of loop, but some loops fit some jobs better. <code>for</code> loops work well with Strings (and later arrays and lists), because those have a length you can use. <code>while</code> loops work best when you don't know how many repeats you'll need.</div>
+      <div class="w" data-w="m_when"></div>
+      <div class="w" data-w="o_conv"></div>
+      <div class="w" data-w="m_three"></div>
+      <div class="w" data-w="m_2005"></div>
+    </section>
+
+    <section class="lesson" id="s6" data-title="Final check">
+      <div class="eyebrow">Part 6</div>
+      <h2>Check for understanding</h2>
+      <p>Your first try counts toward the score below, but you can keep trying until you get it.</p>
+      <div class="w" data-w="f1"></div>
+      <div class="w" data-w="f2"></div>
+      <div class="w" data-w="f3"></div>
+      <div class="w" data-w="f4"></div>
+      <div class="score" aria-live="polite"><div class="big" id="scoreNum">0/4</div><div id="scoreMsg">Answer all four questions to see your first-try score.</div></div>
+    </section>
+
+    <section class="lesson" id="s7" data-title="Wrap-up" data-wrap style="border-bottom:0">
+      <div class="eyebrow">Wrap-up</div>
+      <h2>What you learned</h2>
+      <ul class="points">
+        <li>Use a <code>for</code> loop when you know how many times to repeat.</li>
+        <li>The header is <code>for(initialization; condition; update)</code>. The initialization runs once, the condition is checked before each pass, and the update runs after each pass.</li>
+        <li>Trace in order: init, then condition, body, update, condition, body, update...</li>
+        <li>Indexes in a String go from 0 to <code>length() - 1</code>. Going one past the end causes an out-of-bounds error.</li>
+        <li>Any <code>for</code> loop can be written as a <code>while</code> loop, and the other way around.</li>
+      </ul>
+      <h3>Rate yourself</h3>
+      <div class="selfcheck" id="selfcheck"></div>
+      <p class="how">Any you can't check yet? Go back to that part, or rewatch the lesson video at the top.</p>
+    </section>
+
+  </main>
+</div>
+<script>
+(function(){
+"use strict";
+var LESSON={"key": "csa-u2l6-v1", "goals": ["I can recognize when to use a for loop instead of a while loop.", "I can write a for loop using correct syntax (initialization, condition, update).", "I can trace the behavior of a for loop and predict its output.", "I can find and fix an out-of-bounds error."], "scoreHigh": null, "scoreMid": null, "scoreLow": null};
+/* ===== shared lesson engine (Unit 2) ===== */
+var KEY=LESSON.key;
+var state={done:{},first:{},self:{},inputs:{}};
+try{var raw=localStorage.getItem(KEY); if(raw){var p=JSON.parse(raw); if(p&&p.done) state=Object.assign(state,p);}}catch(e){}
+state.inputs=state.inputs||{};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function hl(src){
+  var re=/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)')|(\/\/.*$|\/\*.*?\*\/)|(System\.out\.println|System\.out\.print|Math\.\w+|\.length|\.indexOf|\.compareTo|\.substring|\.equals|\.nextInt|\.charAt)|\b(if|else|int|double|String|boolean|true|false|while|for|return|char|new|break)\b|\b(\d+(?:\.\d+)?)\b/g;
+  var out="",last=0,m;
+  while((m=re.exec(src))){
+    out+=esc(src.slice(last,m.index));
+    var cls=m[1]?"s":m[2]?"cm":m[3]?"fn":m[4]?"k":"nu";
+    out+='<span class="'+cls+'">'+esc(m[0])+'</span>';
+    last=re.lastIndex;
+  }
+  return out+esc(src.slice(last));
+}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e;}
+function codeBlock(lines){
+  var pre=el("div","code"); pre.setAttribute("role","group"); pre.setAttribute("aria-label","Java code");
+  lines.forEach(function(l,i){var d=el("div","ln",'<span class="lc">'+(hl(l)||" ")+'</span>'); d.setAttribute("data-n",i+1); pre.appendChild(d);});
+  return pre;
+}
+function setLine(code,i,src){code.children[i].innerHTML='<span class="lc">'+(hl(src)||" ")+'</span>';}
+function norm(s){return String(s).trim().replace(/^"|"$/g,"").replace(/\s+/g," ");}
+function sameAns(a,b){
+  a=norm(a); if(a==="") return false;
+  if(Array.isArray(b)) return b.some(function(x){return sameAns(a,x);});
+  if(typeof b==="number"){var n=Number(a); return !isNaN(n)&&Math.abs(n-b)<1e-9;}
+  if(typeof b==="boolean") return a.toLowerCase()===String(b);
+  return a.toLowerCase()===norm(b).toLowerCase();
+}
+
+/* progress registry */
+var registry={};
+function register(id,card){var sec=card.closest("section.lesson"); registry[id]={section:sec?sec.id:"",card:card}; if(state.done[id]) card.classList.add("complete");}
+function complete(id){ if(registry[id]) registry[id].card.classList.add("complete"); if(!state.done[id]){state.done[id]=1; save(); updateProgress();} }
+function card(tagText){var c=el("div","card"); c.appendChild(el("div","tag",'<span class="dot"></span>'+esc(tagText))); return c;}
+var finals=[];
+
+/* multiple choice */
+function mc(host,id,cfg){
+  var c=card(cfg.tag||"Check for understanding");
+  c.appendChild(el("div","q",cfg.q));
+  if(cfg.code) c.appendChild(codeBlock(cfg.code));
+  if(cfg.after) c.appendChild(el("div","q2",cfg.after));
+  var opts=el("div","opts"); var fb=el("div","fb"); fb.hidden=true; fb.setAttribute("aria-live","polite");
+  var tried=false, solved=false;
+  if(cfg.final) finals.push(id);
+  function lockRight(b){solved=true; b.classList.add("right"); Array.prototype.forEach.call(opts.children,function(x){x.disabled=true;}); fb.className="fb ok"; fb.innerHTML="<b>Correct.</b> "+cfg.explain; fb.hidden=false;}
+  cfg.options.forEach(function(o,i){
+    var b=el("button","opt"+(cfg.codeOpts?" codeopt":""),'<span class="l">'+"ABCDEF"[i]+'</span>'+(cfg.codeOpts?'<span class="oc"></span>':'<span>'+o+'</span>')); b.type="button";
+    if(cfg.codeOpts) b.querySelector(".oc").appendChild(codeBlock(o));
+    b.addEventListener("click",function(){
+      if(solved) return;
+      var right=i===cfg.answer;
+      if(!tried){tried=true; if(cfg.final && state.first[id]==null){state.first[id]=right?1:0; save(); updateScore();}}
+      if(right){lockRight(b); complete(id);}
+      else{b.classList.add("wrong"); b.disabled=true; fb.className="fb no"; fb.innerHTML="<b>Not quite.</b> "+((cfg.why&&cfg.why[i])||"Try again.")+(cfg.hint?" <br><i>Hint:</i> "+cfg.hint:""); fb.hidden=false;}
+    });
+    opts.appendChild(b);
+  });
+  c.appendChild(opts); c.appendChild(fb); host.appendChild(c); register(id,c);
+  if(state.done[id]){tried=true; lockRight(opts.children[cfg.answer]);}
+}
+
+/* true/false quick fire */
+function tf(host,id,cfg){
+  var c=card(cfg.tag||"Practice · quick fire");
+  c.appendChild(el("div","q",cfg.q));
+  if(cfg.setup) c.appendChild(codeBlock(cfg.setup));
+  var list=el("div","tf"); var got={};
+  cfg.items.forEach(function(it,k){
+    var r=el("div","tf-row"); r.appendChild(el("code",null,hl(it.e)));
+    var bs=el("div","tf-btns"); var why=el("div","why"); why.hidden=true;
+    var labels=cfg.labels||["true","false"];
+    [true,false].forEach(function(v,vi){
+      var b=el("button",null,labels[vi]); b.type="button";
+      b.addEventListener("click",function(){
+        if(got[k]) return;
+        if(v===it.a){got[k]=1; b.classList.add("right"); Array.prototype.forEach.call(bs.children,function(x){x.disabled=true;}); why.innerHTML=it.w; why.hidden=false; if(Object.keys(got).length===cfg.items.length) complete(id);}
+        else{b.classList.add("wrong"); b.disabled=true; why.innerHTML=cfg.wrongMsg||"Not quite. Work out each side first, then compare."; why.hidden=false;}
+      });
+      bs.appendChild(b);
+    });
+    r.appendChild(bs); r.appendChild(why); list.appendChild(r);
+    if(state.done[id]){got[k]=1; bs.children[it.a?0:1].classList.add("right"); Array.prototype.forEach.call(bs.children,function(x){x.disabled=true;}); why.innerHTML=it.w; why.hidden=false;}
+  });
+  c.appendChild(list); host.appendChild(c); register(id,c);
+}
+
+/* tracer: steps {l, set:{v:val}, expr, res, say, skip:[lines], out:"text"} */
+function buildTracer(cfg,onDone){
+  var wrap=el("div","tracer");
+  var grid=el("div","tr-grid"); var code=codeBlock(cfg.code); grid.appendChild(code);
+  var side=el("div","tr-side"); var tt=el("div","ttable"); side.appendChild(tt);
+  var hasOut=cfg.steps.some(function(s){return s.out!=null;});
+  var con=null; if(hasOut){con=el("div","console"); side.appendChild(con);}
+  if(cfg.noVars){tt.hidden=true; if(!hasOut) grid.classList.add("solo");}
+  grid.appendChild(side); wrap.appendChild(grid);
+  var say=el("div","tr-say"); say.setAttribute("aria-live","polite"); wrap.appendChild(say);
+  var ctrl=el("div","tr-ctrl");
+  var back=el("button","btn ghost","Back"); back.type="button";
+  var next=el("button","btn","Next step"); next.type="button";
+  var count=el("span","count");
+  ctrl.appendChild(back); ctrl.appendChild(next); ctrl.appendChild(count); wrap.appendChild(ctrl);
+  var steps=cfg.steps, i=-1, N=steps.length;
+  function render(){
+    var lines=code.children, k;
+    for(k=0;k<lines.length;k++) lines[k].classList.remove("cur","skip","ran");
+    var hist={},order=[],out="";
+    var upto=Math.min(i,N-1);
+    for(var s=0;s<=upto;s++){var st=steps[s];
+      if(st.set) Object.keys(st.set).forEach(function(v){if(!hist[v]){hist[v]=[];order.push(v);} hist[v].push(st.set[v]);});
+      if(st.out!=null) out+=st.out;
+      if(cfg.loop){ /* in loops, only show current-pass skips */ if(s===upto && st.skip && i>=N) st.skip.forEach(function(L){lines[L].classList.add("skip");}); }
+      else{ if((s<i||i>=N) && st.skip) st.skip.forEach(function(L){lines[L].classList.add("skip");});
+        if((s<i||i>=N) && (st.set||st.out!=null)) lines[st.l].classList.add("ran"); }
+    }
+    var h='<div class="th">Trace table</div>';
+    if(!order.length) h+='<div class="empty">Variables appear here as the code runs.</div>';
+    else{h+='<div class="cols">'; order.forEach(function(v){h+='<div class="col"><div class="vn">'+esc(v)+'</div>'; hist[v].forEach(function(val,j){h+='<div class="vv '+(j<hist[v].length-1?"old":"new")+'">'+esc(val)+'</div>';}); h+='</div>';}); h+='</div>';}
+    tt.innerHTML=h;
+    if(con) con.innerHTML='<div class="lbl">Output</div><div>'+(out?esc(out):'<span class="dim">Nothing printed yet.</span>')+'</div>';
+    if(i<0) say.innerHTML="Press <b>Next step</b> to start tracing.";
+    else if(i<N){
+      var st=steps[i]; lines[st.l].classList.add("cur");
+      if(cfg.loop && st.skip) st.skip.forEach(function(L){lines[L].classList.add("skip");});
+      var html="";
+      if(st.expr) html+='<span class="chip '+(st.res?"t":"f")+'">'+esc(st.expr)+' <strong>'+(st.res?"TRUE":"FALSE")+'</strong></span>';
+      html+="<div>"+st.say+"</div>"; say.innerHTML=html;
+    } else {
+      say.innerHTML='<div class="final">'+esc(cfg.final)+'</div><div>'+(cfg.wrap||"Done. Compare this with your own trace table.")+'</div>';
+      if(onDone) onDone();
+    }
+    back.disabled=i<0; next.textContent=i>=N?"Restart":(i===N-1?"Show result":"Next step");
+    count.textContent=i<0?"Ready":(i<N?"Step "+(i+1)+" of "+N:"Finished");
+  }
+  next.addEventListener("click",function(){ if(i>=N) i=-1; else i++; render(); });
+  back.addEventListener("click",function(){ if(i>-1){i--; render();} });
+  render();
+  return wrap;
+}
+function tracer(host,id,cfg){
+  var c=card(cfg.tag||"Worked example");
+  c.appendChild(el("div","q",cfg.q||"Trace the code to find the final value."));
+  c.appendChild(buildTracer(cfg,function(){complete(id);}));
+  host.appendChild(c); register(id,c);
+}
+
+/* predict: fields [{name, a}] ; optional steps for walkthrough */
+function predict(host,id,cfg){
+  var c=card(cfg.tag||"Practice · your turn");
+  c.appendChild(el("div","q",cfg.q||"Trace the code. What are the final values?"));
+  if(cfg.code) c.appendChild(codeBlock(cfg.code));
+  if(cfg.after) c.appendChild(el("div","q2",cfg.after));
+  var f=el("div","fields"); var inputs=[];
+  cfg.fields.forEach(function(fd,k){
+    var lab=el("label",fd.multi?"multi":null,esc(fd.name)+(fd.noEq||fd.multi?"":" =")); var inp=el(fd.multi?"textarea":"input"); inp.id=id+"_"+k; if(fd.multi){inp.rows=fd.multi; inp.placeholder="Type each line on its own row";}
+    inp.inputMode=(typeof fd.a==="number")?"decimal":"text"; inp.autocomplete="off"; inp.spellcheck=false; inp.setAttribute("aria-label",fd.name);
+    if(fd.wide) inp.style.width=fd.wide;
+    lab.appendChild(inp); f.appendChild(lab); inputs.push(inp);
+    if(!fd.multi) inp.addEventListener("keydown",function(e){if(e.key==="Enter") check();});
+  });
+  var chk=el("button","btn","Check"); chk.type="button"; f.appendChild(chk);
+  c.appendChild(f);
+  var fb=el("div","fb"); fb.hidden=true; fb.setAttribute("aria-live","polite"); c.appendChild(fb);
+  var walkBtn=null, walkHost=null, built=false;
+  if(cfg.steps){
+    walkBtn=el("button","btn ghost","Walk me through it step by step"); walkBtn.type="button"; walkBtn.hidden=true;
+    walkHost=el("div"); walkHost.hidden=true; c.appendChild(walkBtn); c.appendChild(walkHost);
+    walkBtn.addEventListener("click",function(){
+      if(!built){walkHost.appendChild(buildTracer({code:cfg.traceCode||cfg.code,steps:cfg.steps,final:cfg.final,wrap:cfg.wrap,loop:cfg.loop,noVars:cfg.noVars})); built=true;}
+      walkHost.hidden=!walkHost.hidden; walkBtn.textContent=walkHost.hidden?"Walk me through it step by step":"Hide walkthrough";
+    });
+  }
+  var tries=0;
+  function check(){
+    var all=true;
+    inputs.forEach(function(inp,k){var fd=cfg.fields[k]; var ok=fd.loose?(inp.value.replace(/\s+/g,"")===String(fd.a).replace(/\s+/g,"")):sameAns(inp.value,fd.a); inp.classList.toggle("right",ok); inp.classList.toggle("wrong",!ok); if(!ok) all=false;});
+    tries++;
+    if(all){fb.className="fb ok"; fb.innerHTML="<b>Correct.</b> "+cfg.explain; complete(id);}
+    else{fb.className="fb "+(tries>=2?"hint":"no"); fb.innerHTML=tries>=2?"<b>Hint:</b> "+cfg.hint:"<b>Not yet.</b> Answers with a red border don't match. Check your work and try again.";}
+    fb.hidden=false; if(walkBtn) walkBtn.hidden=false;
+  }
+  chk.addEventListener("click",check);
+  host.appendChild(c); register(id,c);
+  if(state.done[id]){inputs.forEach(function(inp,k){var a=cfg.fields[k].a; inp.value=Array.isArray(a)?a[0]:a; inp.classList.add("right");}); fb.className="fb ok"; fb.innerHTML="<b>Correct.</b> "+cfg.explain; fb.hidden=false; if(walkBtn) walkBtn.hidden=false;}
+}
+
+/* condition writer: student types a boolean expression, tested against cases */
+function compileCond(src,vars,opts){
+  opts=opts||{};
+  var s=src.trim();
+  if(!s) return {err:""};
+  if(/=>|=</.test(s)) return {err:"Java writes these as >= and <= (the = always goes second)."};
+  if(/(^|[^=!<>])=(?!=)/.test(s)) return {err:"That single = assigns a value. To compare, use ==."};
+  if(/(^|[^&])&(?!&)/.test(s)||/(^|[^|])\|(?!\|)/.test(s)) return {err:"In Java, AND is && and OR is || (two symbols each)."};
+  if(/\band\b|\bor\b|\bnot\b/i.test(s)) return {err:"Use the symbols && (and), || (or) and ! (not)."};
+  if(/\//.test(s)&&!opts.allowDiv) return {err:"Try writing this one without division."};
+  var stripped=s; vars.forEach(function(v){stripped=stripped.replace(new RegExp("\\b"+v+"\\b","g")," ");});
+  stripped=stripped.replace(/\btrue\b|\bfalse\b/g," ");
+  if(/[A-Za-z_]/.test(stripped)) return {err:"Use only "+vars.join(", ")+", numbers and operators here."};
+  if(!/^[\d\s+\-*%<>=!()&|.\/]*$/.test(stripped)) return {err:"There's a symbol Java won't recognize here."};
+  var body=s;
+  if(opts.allowDiv) body=body.replace(/([A-Za-z_]\w*|\d+)\s*\/\s*([A-Za-z_]\w*|\d+)/g,"Math.trunc($1/$2)");
+  try{var fn=new Function(vars.join(","),'"use strict";return ('+body+");");}catch(e){return {err:"Java can't read that yet. Check your parentheses and operators."};}
+  return {fn:fn};
+}
+function testCond(fn,ref,cases){
+  for(var k=0;k<cases.length;k++){var args=cases[k], got;
+    try{got=fn.apply(null,args);}catch(e){return {err:"Java can't read that yet."};}
+    if(typeof got!=="boolean") return {err:"This needs to be a true/false expression, like num > 10."};
+    if(got!==ref.apply(null,args)) return {fail:args,got:got};
+  }
+  return {ok:true};
+}
+function range(a,b,step){var r=[];for(var n=a;n<=b;n+=(step||1)) r.push([n]); return r;}
+function grid2(as,bs){var r=[];as.forEach(function(a){bs.forEach(function(b){r.push([a,b]);});});return r;}
+/* items: [{label (html shown above input), pre:"if(", post:")", tail:[lines], ref, cases, show(args)->string}] */
+function writer(host,id,cfg){
+  var c=card(cfg.tag||"Practice · write the condition");
+  c.appendChild(el("div","q",cfg.q));
+  if(cfg.setup) c.appendChild(codeBlock(cfg.setup));
+  var g=el("div","wgrid"); var okCount={};
+  cfg.items.forEach(function(it,k){
+    var w=el("div","witem");
+    if(it.label) w.appendChild(el("div","wlabel",it.label));
+    var line=el("div","wline"); line.appendChild(el("span",null,hl(it.pre==null?"if(":it.pre)));
+    var inp=el("input"); inp.id=id+"_"+k; inp.autocomplete="off"; inp.spellcheck=false; inp.placeholder=it.ph||"condition"; inp.setAttribute("aria-label","condition "+(k+1));
+    if(it.width) inp.style.width=it.width;
+    line.appendChild(inp); line.appendChild(el("span",null,hl(it.post==null?")":it.post))); w.appendChild(line);
+    (it.tail||[]).forEach(function(t){w.appendChild(el("div","print",hl(t).replace(/^ +/,function(m){return m.replace(/ /g,"&nbsp;");})));});
+    var defMsg="Type your answer, then press Enter to test it.";
+    var msg=el("div","msg",defMsg); w.appendChild(msg);
+    function run(){
+      var vars=it.vars||cfg.vars;
+      if((it.banNot!==undefined?it.banNot:cfg.banNot) && /!\s*\(|!\s*[A-Za-z]/.test(inp.value)){inp.classList.add("wrong"); inp.classList.remove("right"); msg.className="msg no"; msg.textContent="Write it without using ! in front. Flip the operators instead."; delete okCount[k]; return;}
+      var r=compileCond(inp.value,vars,cfg);
+      if(r.err!==undefined){inp.classList.toggle("wrong",!!r.err); inp.classList.remove("right"); msg.className="msg"+(r.err?" no":""); msg.textContent=r.err||defMsg; delete okCount[k]; return;}
+      var t=testCond(r.fn,it.ref,it.cases);
+      if(t.ok){inp.classList.add("right"); inp.classList.remove("wrong"); msg.className="msg ok"; msg.textContent=it.okMsg||"Works for every value we tested."; okCount[k]=1; state.inputs[id+"_"+k]=inp.value; save();
+        if(Object.keys(okCount).length===cfg.items.length) complete(id);}
+      else if(t.err){inp.classList.add("wrong"); msg.className="msg no"; msg.textContent=t.err; delete okCount[k];}
+      else{inp.classList.add("wrong"); inp.classList.remove("right"); msg.className="msg no";
+        var where=vars.map(function(v,j){return v+" = "+t.fail[j];}).join(", ");
+        msg.textContent="Close. When "+where+", your condition is "+t.got+", but it should be "+(!t.got)+"."+(it.failTip?" "+it.failTip:""); delete okCount[k];}
+    }
+    inp.addEventListener("change",run); inp.addEventListener("keydown",function(e){if(e.key==="Enter") run();});
+    if(state.inputs[id+"_"+k]!=null){inp.value=state.inputs[id+"_"+k]; setTimeout(run,0);}
+    g.appendChild(w);
+  });
+  c.appendChild(g); host.appendChild(c); register(id,c);
+}
+
+/* order (Parsons): build code from shuffled blocks. answer: array of lines (correct order). alts: other acceptable orders. distractors: extra lines */
+function order(host,id,cfg){
+  var c=card(cfg.tag||"Practice · build the code");
+  c.appendChild(el("div","q",cfg.q));
+  if(cfg.setup) c.appendChild(codeBlock(cfg.setup));
+  var blocks=cfg.answer.map(function(t,i){return {t:t,k:"a"+i};}).concat((cfg.distractors||[]).map(function(t,i){return {t:t,k:"d"+i};}));
+  // deterministic shuffle
+  var seed=0; for(var z=0;z<id.length;z++) seed=(seed*31+id.charCodeAt(z))%9973;
+  function rnd(){seed=(seed*16807+11)%2147483647; return seed/2147483647;}
+  seed=seed+1;
+  for(var q=0;q<6;q++){ for(var y=blocks.length-1;y>0;y--){var j=Math.floor(rnd()*(y+1)); var tmp=blocks[y]; blocks[y]=blocks[j]; blocks[j]=tmp;}
+    if(!blocks.every(function(b,i){return b.k==="a"+i;})) break; }
+  var wrap=el("div","parsons");
+  var poolBox=el("div","pp"); poolBox.appendChild(el("div","pp-h","Blocks · tap to add"));
+  var pool=el("div","pp-list"); poolBox.appendChild(pool);
+  var solBox=el("div","pp"); solBox.appendChild(el("div","pp-h","Your code · tap a line to remove it"));
+  var sol=el("div","pp-list sol"); solBox.appendChild(sol);
+  wrap.appendChild(poolBox); wrap.appendChild(solBox); c.appendChild(wrap);
+  var row=el("div","row"); var chk=el("button","btn","Check"); chk.type="button"; var clr=el("button","btn ghost","Clear"); clr.type="button"; row.appendChild(chk); row.appendChild(clr); c.appendChild(row);
+  var fb=el("div","fb"); fb.hidden=true; c.appendChild(fb);
+  var chosen=[];
+  function render(){
+    pool.innerHTML=""; sol.innerHTML="";
+    blocks.forEach(function(b){ if(chosen.indexOf(b)>=0) return;
+      var x=el("button","blk",'<span class="lc">'+hl(b.t.trim())+'</span>'); x.type="button";
+      x.addEventListener("click",function(){chosen.push(b); fb.hidden=true; render();}); pool.appendChild(x);});
+    if(!chosen.length) sol.appendChild(el("div","empty","Tap blocks in the order they should run."));
+    chosen.forEach(function(b,i){
+      var ind=(b.t.match(/^ */)[0].length);
+      var x=el("button","blk",'<span class="lc" style="padding-left:'+(ind*0.6)+'em">'+hl(b.t.trim())+'</span>'); x.type="button";
+      x.addEventListener("click",function(){chosen.splice(i,1); fb.hidden=true; render();}); sol.appendChild(x);});
+  }
+  chk.addEventListener("click",function(){
+    var got=chosen.map(function(b){return b.t;});
+    var sets=[cfg.answer].concat(cfg.alts||[]);
+    var ok=sets.some(function(s){return s.length===got.length && s.every(function(t,i){return t===got[i];});});
+    if(ok){fb.className="fb ok"; fb.innerHTML="<b>Correct.</b> "+cfg.explain; complete(id);}
+    else{
+      var used=chosen.some(function(b){return b.k[0]==="d";});
+      fb.className="fb no";
+      fb.innerHTML="<b>Not yet.</b> "+(used?"At least one block you used doesn't belong in this program. ":"")+(got.length<cfg.answer.length?"You still need more blocks. ":"")+(cfg.hint?"<i>Hint:</i> "+cfg.hint:"Check the order of your lines.");
+    }
+    fb.hidden=false;
+  });
+  clr.addEventListener("click",function(){chosen=[]; fb.hidden=true; render();});
+  render();
+  if(state.done[id]){chosen=cfg.answer.map(function(t){return blocks.filter(function(b){return b.t===t&&b.k[0]==="a";})[0];}); render(); fb.className="fb ok"; fb.innerHTML="<b>Correct.</b> "+cfg.explain; fb.hidden=false;}
+  host.appendChild(c); register(id,c);
+}
+
+/* slider simulator: cfg {q, label, min,max,step,value, code(v)->lines, run(v)->{out:[...], ran:[lineIdx], skip:[lineIdx], chip:{e,res}}} */
+function slider(host,cfg){
+  var c=card(cfg.tag||"Try it · move the slider");
+  c.appendChild(el("div","q",cfg.q));
+  var s=el("div","sim");
+  var left=el("div","slider"); var sid="sl"+Math.random().toString(36).slice(2,7);
+  left.appendChild(el("label",null,esc(cfg.label))); left.firstChild.setAttribute("for",sid);
+  var r=el("input"); r.type="range"; r.min=cfg.min; r.max=cfg.max; r.step=cfg.step||1; r.value=cfg.value; r.id=sid; left.appendChild(r);
+  var outv=el("output"); left.appendChild(outv);
+  var tg=null; if(cfg.toggle){var tl=el("label","toggle"); tg=el("input"); tg.type="checkbox"; tg.checked=!!cfg.toggle.value; tg.id=sid+"t"; tl.appendChild(tg); tl.appendChild(el("span",null,esc(cfg.toggle.label))); left.appendChild(tl); tg.addEventListener("change",function(){upd();});}
+  var chips=el("div","chips"); left.appendChild(chips);
+  var right=el("div"); var code=codeBlock(cfg.code(+r.value,tg?tg.checked:undefined)); right.appendChild(code);
+  s.appendChild(left); s.appendChild(right); c.appendChild(s);
+  var con=el("div","console"); c.appendChild(con);
+  function upd(){var v=+r.value; outv.textContent=cfg.fmt?cfg.fmt(v):v;
+    var t=tg?tg.checked:undefined;
+    var lines=cfg.code(v,t); lines.forEach(function(l,i){setLine(code,i,l);});
+    var res=cfg.run(v,t);
+    for(var k=0;k<code.children.length;k++) code.children[k].classList.remove("skip","ran");
+    (res.ran||[]).forEach(function(i){code.children[i].classList.add("ran");});
+    (res.skip||[]).forEach(function(i){code.children[i].classList.add("skip");});
+    chips.innerHTML=(res.chips||[]).map(function(ch){return '<span class="chip '+(ch.res?"t":"f")+'">'+esc(ch.e)+' <strong>'+(ch.res?"TRUE":"FALSE")+'</strong></span>';}).join("");
+    con.innerHTML='<div class="lbl">Output</div>'+(res.out.length?res.out.map(function(o){return "<div>"+esc(o)+"</div>";}).join(""):'<div class="dim">Nothing printed.</div>');}
+  r.addEventListener("input",upd); upd(); host.appendChild(c);
+}
+function C(lines){return function(h){h.appendChild(codeBlock(lines));};}
+
+/* truth table: cfg {vars:["A","B"], cols:[{h:"A && B", f:function(A,B){}}], given:[colIdx...]} */
+function truth(host,id,cfg){
+  var c=card(cfg.tag||"Practice · truth table");
+  c.appendChild(el("div","q",cfg.q));
+  var nv=cfg.vars.length, rows=[];
+  for(var r=0;r<(1<<nv);r++){var row=[]; for(var v=0;v<nv;v++) row.push(!((r>>(nv-1-v))&1)); rows.push(row);}
+  var wrap=el("div","tablewrap"); var t=el("table","io tt"); var th="<thead><tr>"+cfg.vars.map(function(v){return "<th>"+esc(v)+"</th>";}).join("")+cfg.cols.map(function(cl){return "<th><code>"+esc(cl.h)+"</code></th>";}).join("")+"</tr></thead>";
+  t.innerHTML=th; var tb=el("tbody"); var cells=[];
+  rows.forEach(function(row,ri){var tr=el("tr"); row.forEach(function(x){tr.appendChild(el("td","given",x?"T":"F"));});
+    cfg.cols.forEach(function(cl,ci){var td=el("td"); var b=el("button","ttc",""); b.type="button"; b.setAttribute("aria-label",cl.h+" row "+(ri+1)); b.dataset.v="";
+      b.addEventListener("click",function(){b.dataset.v=b.dataset.v===""?"T":(b.dataset.v==="T"?"F":""); b.textContent=b.dataset.v; b.classList.remove("right","wrong"); fb.hidden=true;});
+      var ans=cl.f.apply(null,row)?"T":"F"; cells.push({b:b,a:ans}); td.appendChild(b); tr.appendChild(td);});
+    tb.appendChild(tr);});
+  t.appendChild(tb); wrap.appendChild(t); c.appendChild(wrap);
+  c.appendChild(el("div","q2","Tap a cell to cycle through T, F and blank."));
+  var row=el("div","row"); var chk=el("button","btn","Check"); chk.type="button"; row.appendChild(chk); c.appendChild(row);
+  var fb=el("div","fb"); fb.hidden=true; c.appendChild(fb);
+  function fill(){cells.forEach(function(x){x.b.dataset.v=x.a; x.b.textContent=x.a; x.b.classList.add("right");});}
+  chk.addEventListener("click",function(){var wrong=0,blank=0; cells.forEach(function(x){ if(!x.b.dataset.v){blank++; return;} var ok=x.b.dataset.v===x.a; x.b.classList.toggle("right",ok); x.b.classList.toggle("wrong",!ok); if(!ok) wrong++;});
+    if(!wrong&&!blank){fb.className="fb ok"; fb.innerHTML="<b>Correct.</b> "+cfg.explain; complete(id);}
+    else{fb.className="fb no"; fb.innerHTML="<b>Not yet.</b> "+(wrong?wrong+" cell"+(wrong>1?"s are":" is")+" wrong (red). ":"")+(blank?blank+" still blank. ":"")+(cfg.hint?"<i>Hint:</i> "+cfg.hint:"");}
+    fb.hidden=false;});
+  host.appendChild(c); register(id,c);
+  if(state.done[id]){fill(); fb.className="fb ok"; fb.innerHTML="<b>Correct.</b> "+cfg.explain; fb.hidden=false;}
+}
+
+/* loop writer: student writes a loop condition (or other blank); the loop is simulated.
+   items: [{label, code:[lines with ___ as blank marker], vars:[names], init:{}, body:function(s,out){}, expect:"output", maxIter}] */
+function loopw(host,id,cfg){
+  var c=card(cfg.tag||"Practice · write the loop condition");
+  c.appendChild(el("div","q",cfg.q));
+  var g=el("div","wgrid"); var okCount={};
+  cfg.items.forEach(function(it,k){
+    var w=el("div","witem");
+    if(it.label) w.appendChild(el("div","wlabel",it.label));
+    var inp=el("input"); inp.id=id+"_"+k; inp.autocomplete="off"; inp.spellcheck=false; inp.placeholder="condition"; inp.setAttribute("aria-label","loop condition "+(k+1));
+    if(it.width) inp.style.width=it.width;
+    var code=el("div","wcode");
+    it.code.forEach(function(L){var d=el("div","wline"); var ind=L.match(/^ */)[0].length; d.style.paddingLeft=(ind*0.6)+"em";
+      if(L.indexOf("___")>=0){var parts=L.trim().split("___"); d.appendChild(el("span",null,hl(parts[0]))); d.appendChild(inp); d.appendChild(el("span",null,hl(parts[1])));}
+      else d.appendChild(el("span",null,hl(L.trim())||"&nbsp;"));
+      code.appendChild(d);});
+    w.appendChild(code);
+    var con=el("div","console",'<div class="lbl">Output</div><div class="dim">Run your loop to see what it prints.</div>');
+    var msg=el("div","msg","Type a condition, then press Enter to run the loop."); w.appendChild(msg); w.appendChild(con);
+    function show(out,extra){con.innerHTML='<div class="lbl">Output'+(extra?" · "+extra:"")+'</div><div>'+(out?esc(out):'<span class="dim">Nothing printed.</span>')+'</div>';}
+    function run(){
+      var vars=it.vars;
+      var r=compileCond(inp.value,vars,{allowDiv:true});
+      if(r.err!==undefined){inp.classList.toggle("wrong",!!r.err); inp.classList.remove("right"); msg.className="msg"+(r.err?" no":""); msg.textContent=r.err||"Type a condition, then press Enter to run the loop."; delete okCount[k]; return;}
+      var s=JSON.parse(JSON.stringify(it.init)), out={t:""}, n=0, max=it.maxIter||300, inf=false, bad=false;
+      try{
+        while(true){var v=r.fn.apply(null,vars.map(function(x){return s[x];})); if(typeof v!=="boolean"){bad=true;break;} if(!v) break; it.body(s,out); n++; if(n>max){inf=true;break;}}
+      }catch(e){bad=true;}
+      if(bad){inp.classList.add("wrong"); msg.className="msg no"; msg.textContent="This needs to be a true/false condition."; delete okCount[k]; return;}
+      if(inf){show(out.t.slice(0,160)+" …","stopped after "+max+" repeats"); inp.classList.add("wrong"); inp.classList.remove("right"); msg.className="msg no"; msg.textContent="Infinite loop! The condition never becomes false, so the loop never stops."; delete okCount[k]; return;}
+      show(out.t,"the loop ran "+n+" time"+(n===1?"":"s"));
+      if(out.t.trim()===it.expect.trim()){inp.classList.add("right"); inp.classList.remove("wrong"); msg.className="msg ok"; msg.textContent="Correct. That prints exactly what it should."; okCount[k]=1; state.inputs[id+"_"+k]=inp.value; save(); if(Object.keys(okCount).length===cfg.items.length) complete(id);}
+      else{inp.classList.add("wrong"); inp.classList.remove("right"); msg.className="msg no"; msg.textContent=(n===0?"The loop never ran. Is your condition true at the start? ":"Not quite. Compare your output with the goal: "+it.expect.trim()+". ")+(it.tip||"");}
+    }
+    inp.addEventListener("change",run); inp.addEventListener("keydown",function(e){if(e.key==="Enter") run();});
+    if(state.inputs[id+"_"+k]!=null){inp.value=state.inputs[id+"_"+k]; setTimeout(run,0);}
+    g.appendChild(w);
+  });
+  c.appendChild(g); host.appendChild(c); register(id,c);
+}
+/* helper: build loop trace steps from a JS simulation */
+function T(l,o){o=o||{}; o.l=l; return o;}
+
+/* for-header writer: three blanks (init; cond; update); body prints var + " " */
+function parseInit(s){var m=s.trim().match(/^(?:int\s+)?([A-Za-z_]\w*)\s*=\s*(-?\d+)$/); if(!m) return null; return {v:m[1],n:+m[2],typed:/^int\s/.test(s.trim())};}
+function parseUpd(s,v){s=s.trim().replace(/\s+/g," ");
+  var e=v.replace(/[$]/g,"");
+  var m;
+  if(s===v+"++"||s==="++"+v) return function(x){return x+1;};
+  if(s===v+"--"||s==="--"+v) return function(x){return x-1;};
+  if((m=s.match(new RegExp("^"+e+" ?([+\\-*/])= ?(-?\\d+)$")))) return mk(m[1],+m[2]);
+  if((m=s.match(new RegExp("^"+e+" ?= ?"+e+" ?([+\\-*/]) ?(-?\\d+)$")))) return mk(m[1],+m[2]);
+  return null;
+  function mk(op,k){return function(x){return op==="+"?x+k:op==="-"?x-k:op==="*"?x*k:(k===0?NaN:Math.trunc(x/k));};}
+}
+function forw(host,id,cfg){
+  var c=card(cfg.tag||"Practice · write the loop header");
+  c.appendChild(el("div","q",cfg.q));
+  var g=el("div","wgrid"); var okCount={};
+  cfg.items.forEach(function(it,k){
+    var w=el("div","witem"); if(it.label) w.appendChild(el("div","wlabel",it.label));
+    var code=el("div","wcode"); var l1=el("div","wline");
+    var ins=["init","condition","update"].map(function(p,j){var x=el("input"); x.id=id+"_"+k+"_"+j; x.placeholder=p; x.autocomplete="off"; x.spellcheck=false; x.style.width=j===1?"130px":"110px"; x.setAttribute("aria-label",p); return x;});
+    l1.appendChild(el("span",null,hl("for("))); l1.appendChild(ins[0]); l1.appendChild(el("span",null,";")); l1.appendChild(ins[1]); l1.appendChild(el("span",null,";")); l1.appendChild(ins[2]); l1.appendChild(el("span",null,")"));
+    code.appendChild(l1); var bodyLines=it.body||["{",'    System.out.print(i + " ");',"}"];
+    bodyLines.forEach(function(L){var d=el("div","wline"); d.style.paddingLeft=(L.match(/^ */)[0].length*0.6)+"em"; d.appendChild(el("span",null,hl(L.trim()))); code.appendChild(d);});
+    w.appendChild(code);
+    var row=el("div","row"); var run=el("button","btn ghost","Run"); run.type="button"; row.appendChild(run); w.appendChild(row);
+    var msg=el("div","msg","Fill in all three parts, then press Run."); w.appendChild(msg);
+    var con=el("div","console",'<div class="lbl">Output</div><div class="dim">Run your loop to see what it prints.</div>'); w.appendChild(con);
+    function fail(t){msg.className="msg no"; msg.textContent=t; ins.forEach(function(x){x.classList.remove("right");}); delete okCount[k];}
+    function go(){
+      con.innerHTML='<div class="lbl">Output</div><div class="dim">Run your loop to see what it prints.</div>';
+      var a=parseInit(ins[0].value); if(!a) return fail("The initialization should look like int i = 5");
+      var want=it.v||"i"; if(a.v!==want) return fail("Use "+want+" as the loop variable, since the body uses "+want+".");
+      if(!a.typed) return fail("Declare the loop variable in the header: int "+a.v+" = "+a.n);
+      var r=compileCond(ins[1].value,[a.v],{allowDiv:true}); if(r.err!==undefined) return fail(r.err||"Fill in the condition.");
+      var u=parseUpd(ins[2].value,a.v); if(!u) return fail("The update should change "+a.v+", like "+a.v+"++ or "+a.v+" += 2");
+      var x=a.n,n=0,out="",inf=false;
+      try{while(r.fn(x)){out+=(it.printFn?it.printFn(x):x+" "); x=u(x); n++; if(n>300||isNaN(x)){inf=true;break;}}}catch(e){return fail("Java can't read that yet.");}
+      con.innerHTML='<div class="lbl">Output'+(inf?" · stopped after 300 repeats":" · the loop ran "+n+" time"+(n===1?"":"s"))+'</div><div>'+(out?esc(inf?out.slice(0,160)+" …":out):'<span class="dim">Nothing printed.</span>')+'</div>';
+      if(inf) return fail("Infinite loop! The update never makes the condition false.");
+      if(out.trim()===it.expect.trim()){ins.forEach(function(x){x.classList.add("right");}); msg.className="msg ok"; msg.textContent="Correct. That prints exactly what it should."; okCount[k]=1; state.inputs[id+"_"+k]=ins.map(function(x){return x.value;}); save(); if(Object.keys(okCount).length===cfg.items.length) complete(id);}
+      else fail(n===0?"The loop never ran. Is the condition true for the starting value?":"Not quite. The goal is: "+it.expect);
+    }
+    run.addEventListener("click",go); ins.forEach(function(x){x.addEventListener("keydown",function(e){if(e.key==="Enter") go();});});
+    if(state.inputs[id+"_"+k]){state.inputs[id+"_"+k].forEach(function(v,j){ins[j].value=v;}); setTimeout(go,0);}
+    g.appendChild(w);
+  });
+  c.appendChild(g); host.appendChild(c); register(id,c);
+}
+
+/* nested pattern writer: outer header (i) and inner header (k); body prints "*" ; println after inner loop */
+function parseInit2(s,allowed){var m=s.trim().match(/^int\s+([A-Za-z_]\w*)\s*=\s*(.+)$/); if(!m) return null; var rhs=m[2].trim();
+  if(/^-?\d+$/.test(rhs)) return {v:m[1],f:function(){return +rhs;}};
+  var r=compileCond("("+rhs+") == ("+rhs+")",allowed,{allowDiv:true}); if(r.err!==undefined) return null;
+  var g=new Function(allowed.join(","),'"use strict";return ('+rhs.replace(/([A-Za-z_]\w*|\d+)\s*\/\s*([A-Za-z_]\w*|\d+)/g,"Math.trunc($1/$2)")+");");
+  return {v:m[1],f:g};}
+function nestw(host,id,cfg){
+  var c=card(cfg.tag||"Practice · build the pattern");
+  c.appendChild(el("div","q",cfg.q));
+  var g=el("div","wgrid"); var okCount={};
+  cfg.items.forEach(function(it,k){
+    var w=el("div","witem nestitem");
+    var left=el("div","nl"); left.appendChild(el("div","wlabel","Goal")); left.appendChild(el("pre","goal",esc(it.expect)));
+    var right=el("div","nr");
+    var code=el("div","wcode");
+    function hdr(prefix,v,ind){var d=el("div","wline"); d.style.paddingLeft=ind+"em"; var xs=["init","condition","update"].map(function(p,j){var x=el("input"); x.id=id+"_"+k+"_"+v+j; x.placeholder=p; x.autocomplete="off"; x.spellcheck=false; x.style.width=j===1?"110px":"92px"; x.setAttribute("aria-label",(v==="o"?"outer ":"inner ")+p); return x;});
+      d.appendChild(el("span",null,hl("for("))); d.appendChild(xs[0]); d.appendChild(el("span",null,";")); d.appendChild(xs[1]); d.appendChild(el("span",null,";")); d.appendChild(xs[2]); d.appendChild(el("span",null,"){")); code.appendChild(d); return xs;}
+    var o=hdr("for(","o",0); var inn=hdr("for(","i",1.2);
+    [["    "+(it.print||'System.out.print("*");'),2.4],["}",1.2],["System.out.println();",1.2],["}",0]].forEach(function(L){var d=el("div","wline"); d.style.paddingLeft=L[1]+"em"; d.appendChild(el("span",null,hl(L[0].trim()))); code.appendChild(d);});
+    right.appendChild(code);
+    var row=el("div","row"); var run=el("button","btn ghost","Run"); run.type="button"; row.appendChild(run); right.appendChild(row);
+    var msg=el("div","msg","Use i for the outer loop and k for the inner loop. Then press Run."); right.appendChild(msg);
+    var con=el("div","console",'<div class="lbl">Output</div><div class="dim">Run to see the pattern.</div>'); right.appendChild(con);
+    w.appendChild(left); w.appendChild(right);
+    var all=o.concat(inn);
+    function fail(t){msg.className="msg no"; msg.textContent=t; all.forEach(function(x){x.classList.remove("right");}); delete okCount[k];}
+    function go(){
+      con.innerHTML='<div class="lbl">Output</div><div class="dim">Run to see the pattern.</div>';
+      var oi=parseInit2(o[0].value,[]); if(!oi||oi.v!=="i") return fail("Outer initialization should look like int i = 0");
+      var oc=compileCond(o[1].value,["i"],{allowDiv:true}); if(oc.err!==undefined) return fail(oc.err||"Fill in the outer condition.");
+      var ou=parseUpd(o[2].value,"i"); if(!ou) return fail("The outer update should change i, like i++");
+      var ii=parseInit2(inn[0].value,["i"]); if(!ii||ii.v!=="k") return fail("Inner initialization should look like int k = 0 (it may use i, like int k = i)");
+      var ic=compileCond(inn[1].value,["i","k"],{allowDiv:true}); if(ic.err!==undefined) return fail(ic.err||"Fill in the inner condition.");
+      var iu=parseUpd(inn[2].value,"k"); if(!iu) return fail("The inner update should change k, like k++");
+      var out="",n=0,inf=false;
+      try{for(var i=oi.f();oc.fn(i);i=ou(i)){ for(var kk=ii.f(i);ic.fn(i,kk);kk=iu(kk)){out+=it.printFn?it.printFn(i,kk):"*"; if(++n>400){inf=true;break;}} if(inf) break; out+="\n"; if(++n>400){inf=true;break;}}}catch(e){return fail("Java can't read that yet.");}
+      con.innerHTML='<div class="lbl">Output'+(inf?" · stopped: too many repeats":"")+'</div><div>'+(out?esc(out.slice(0,400)):'<span class="dim">Nothing printed.</span>')+'</div>';
+      if(inf) return fail("That runs forever (or way too long). Check your conditions and updates.");
+      var norm=function(t){return t.replace(/[ \t]+$/gm,"").replace(/\n+$/,"");};
+      if(norm(out)===norm(it.expect)){all.forEach(function(x){x.classList.add("right");}); msg.className="msg ok"; msg.textContent="Correct. That's the pattern."; okCount[k]=1; state.inputs[id+"_"+k]=all.map(function(x){return x.value;}); save(); if(Object.keys(okCount).length===cfg.items.length) complete(id);}
+      else fail("Not quite. Compare your output with the goal. The outer loop controls the rows, and the inner loop controls how many characters are in each row.");
+    }
+    run.addEventListener("click",go); all.forEach(function(x){x.addEventListener("keydown",function(e){if(e.key==="Enter") go();});});
+    if(state.inputs[id+"_"+k]){state.inputs[id+"_"+k].forEach(function(v,j){all[j].value=v;}); setTimeout(go,0);}
+    g.appendChild(w);
+  });
+  c.appendChild(g); host.appendChild(c); register(id,c);
+}
+
+var W={};
+
+W.code_for=C(["for(initialization; condition; update)","{","    // statements","}"]);
+W.code_oob=C(['String str = "HOWDY";',"for(int i = 0; i <= str.length(); i++)","{","    System.out.println(str.substring(i, i + 1));","}"]);
+W.code_w=C(["int x = 1;","while(x < 10)","{",'    System.out.println("A");',"    x += 2;","}"]);
+W.code_f=C(["for(int x = 1; x < 10; x += 2)","{",'    System.out.println("A");',"}"]);
+
+W.s1_mc=function(h){mc(h,"s1_mc",{q:"In <code>for(int i = 0; i &lt; 4; i++)</code>, how many times does <code>int i = 0</code> run?",
+  options:["Once","4 times","5 times","Every time the condition is checked"],answer:0,
+  why:[null,"The body runs 4 times, but the initialization runs only at the start.","The condition is checked 5 times (4 true, 1 false). The initialization runs once.","The initialization isn't repeated. Only the condition, body and update repeat."],
+  explain:"The initialization runs exactly once, before anything else. After that, Java cycles through condition, body, update."});};
+
+W.t1=function(h){var st=[T(0,{set:{i:1},say:"Initialization: i starts at 1. This happens only once."})];
+  for(var i=1;i<=5;i++){st.push(T(0,{expr:i+" <= 5",res:true,say:"Condition: check it."}));st.push(T(2,{out:i+" ",say:"Body: print i."}));st.push(T(0,{set:{i:i+1},say:"Update: i++ makes i "+(i+1)+". Back to the condition."}));}
+  st.push(T(0,{expr:"6 <= 5",res:false,skip:[2],say:"False, so the loop ends."}));
+  tracer(h,"t1",{loop:true,q:"What is printed?",code:["for(int i = 1; i <= 5; i++)","{",'    System.out.print(i + " ");',"}"],steps:st,final:"Output: 1 2 3 4 5",wrap:"Notice how the header line lights up for three different jobs: initialization, condition and update."});};
+
+W.p_out1=function(h){predict(h,"p_out1",{q:"What does each loop print?",code:["// loop 1","for(int i = -5; i < 0; i = i + 2)",'    System.out.print(i + " ");',"","// loop 2","for(int i = 100; i >= 95; i--)",'    System.out.print(i + " ");'],
+  fields:[{name:"loop 1",a:"-5 -3 -1",wide:"160px"},{name:"loop 2",a:"100 99 98 97 96 95",wide:"200px"}],
+  hint:"Loop 1 counts up by 2 from -5 and stops before 0. Loop 2 counts down, and 95 is included because of &gt;=.",
+  explain:"Loop 1: -5, -3, -1, then 1 fails <code>i &lt; 0</code>. Loop 2: 100 down to 95. 94 fails <code>i &gt;= 95</code>."});};
+W.p_out2=function(h){predict(h,"p_out2",{q:"What does each loop print? (Integer division!)",code:["// loop 1","for(int i = 1000; i > 0; i = i / 20)",'    System.out.print(i + " ");',"","// loop 2","for(int i = 12; i >= 5; i -= 3)",'    System.out.print(i + " ");',"","// loop 3","for(int i = 1000; i > 0; i /= 10)",'    System.out.print(i + " ");'],
+  fields:[{name:"loop 1",a:"1000 50 2",wide:"150px"},{name:"loop 2",a:"12 9 6",wide:"150px"},{name:"loop 3",a:"1000 100 10 1",wide:"150px"}],
+  hint:"Loop 1: 1000 / 20 is 50, 50 / 20 is 2, and 2 / 20 is 0. Loop 2: 12, 9, 6, then 3 fails i &gt;= 5.",
+  explain:"Loop 1: 1000, 50, 2, then 0 fails <code>i &gt; 0</code>. Loop 2: 12, 9, 6. Loop 3: 1000, 100, 10, 1, then 1 / 10 is 0."});};
+W.p_count1=function(h){var st=[T(0,{set:{count:0},say:"count starts at 0."}),T(1,{set:{i:1},say:"i starts at 1."})],c=0;
+  for(var i=1;i<=20;i++){var r=i%2===0&&i%3===0;st.push(T(3,{expr:i+" % 2 == 0 && "+i+" % 3 == 0",res:r,skip:r?[]:[5],say:r?i+" is even and divisible by 3.":"Not both."}));if(r){c++;st.push(T(5,{set:{count:c},say:"count is "+c+"."}));}}
+  st.push(T(1,{expr:"21 <= 20",res:false,say:"The loop ends."}));st.push(T(8,{out:"3",say:"Print count."}));
+  predict(h,"p_count1",{loop:true,q:"What is printed?",code:["int count = 0;","for(int i = 1; i <= 20; i++)","{","    if(i % 2 == 0 && i % 3 == 0)","    {","        count++;","    }","}","System.out.print(count);"],fields:[{name:"output",a:3}],
+    hint:"Which numbers from 1 to 20 are even AND divisible by 3?",explain:"6, 12 and 18 are the only numbers from 1 to 20 that are even and divisible by 3.",steps:st,final:"Output: 3"});};
+W.p_count2=function(h){predict(h,"p_count2",{q:"What is printed?",code:["int count = 0;","for(int i = 10; i <= 100; i += 10)","{","    if(i % 4 == 0 || i / 50 == 0)","    {","        count++;","    }","}","System.out.print(count);"],fields:[{name:"output",a:7}],
+  hint:"i is 10, 20, ..., 100. i / 50 == 0 means i is less than 50. Count the values where either part is true.",
+  explain:"Divisible by 4: 20, 40, 60, 80, 100. Less than 50: 10, 20, 30, 40. Together that's 10, 20, 30, 40, 60, 80, 100, which is 7 values."});};
+
+W.fw1=function(h){forw(h,"fw1",{q:"Fill in the three parts of each header so the loop prints the goal output. Use <code>i</code> as the loop variable.",items:[
+  {label:"Goal: 5 6 7 8 9 10 11 12",expect:"5 6 7 8 9 10 11 12"},
+  {label:"Goal: 2 4 6 8 10",expect:"2 4 6 8 10"},
+  {label:"Goal: 10 7 4 1 -2",expect:"10 7 4 1 -2"},
+  {label:"Goal: 2 6 18 54",expect:"2 6 18 54"},
+  {label:"Goal: every odd number from 50 to 100",expect:(function(){var r=[];for(var x=51;x<=99;x+=2)r.push(x);return r.join(" ");})()}]});};
+
+W.o_fact=function(h){order(h,"o_fact",{q:"Build a <code>for</code> loop that calculates 10! (10 factorial).",
+  answer:["int factorial = 1;","for(int i = 1; i <= 10; i++)","{","    factorial *= i;","}"],
+  alts:[["int factorial = 1;","for(int i = 10; i > 0; i--)","{","    factorial *= i;","}"]],
+  distractors:["int factorial = 0;","for(int i = 0; i <= 10; i++)","for(int i = 10; i > 0; i--)"],hint:"Start factorial at 1, and multiply by every number from 1 to 10. Starting i at 0 would multiply by 0.",
+  explain:"factorial starts at 1 and gets multiplied by 1, 2, 3, ..., 10. Counting down from 10 to 1 works too."});};
+W.o_sum=function(h){order(h,"o_sum",{q:"Write <code>sumOfNumbers</code>, which returns the sum of the first n natural numbers (1 + 2 + ... + n).",
+  answer:["public int sumOfNumbers(int n) {","    int sum = 0;","    for (int i = 1; i <= n; i++) {","        sum += i;","    }","    return sum;","}"],
+  distractors:["    for (int i = 1; i < n; i++) {","        return sum;"],hint:"Use &lt;= so that n itself gets added. Return after the loop is done, not inside it.",
+  explain:"The loop adds 1 through n (inclusive, because of &lt;=). The return comes after the loop so every number gets added first."});};
+W.o_factors=function(h){order(h,"o_factors",{q:"Write <code>displayFactors</code>, which displays every number that <code>value</code> is evenly divisible by. For example, <code>displayFactors(12)</code> displays <code>1 2 3 4 6 12</code>.",
+  answer:["public void displayFactors(int value) {","    for(int i = 1; i <= value; i++) {","        if(value % i == 0) {",'            System.out.print(i + " ");',"        }","    }","}"],
+  distractors:["    for(int i = 0; i <= value; i++) {","        if(i % value == 0) {"],hint:"Start at 1 (dividing by 0 crashes), and check value % i, meaning value divided by i.",
+  explain:"Try every i from 1 to value. If <code>value % i == 0</code>, i is a factor. Starting at 0 would crash with a divide-by-zero error."});};
+
+W.m_oob=function(h){mc(h,"m_oob",{q:"Which change fixes the HOWDY loop?",
+  options:["Change <code>i &lt;= str.length()</code> to <code>i &lt; str.length()</code>","Change <code>int i = 0</code> to <code>int i = 1</code>","Change <code>substring(i, i + 1)</code> to <code>substring(i, i)</code>","Change <code>i++</code> to <code>i += 2</code>"],answer:0,
+  why:[null,"Then the H at index 0 is skipped, and it still crashes at the end.","substring(i, i) is an empty String, so nothing useful prints.","That skips letters, and it can still go out of bounds."],
+  explain:"The last index is <code>length() - 1</code>, which is 4. Using <code>i &lt; str.length()</code> stops the loop after i = 4."});};
+
+W.m_when=function(h){mc(h,"m_when",{q:"When might it be more helpful to use a <code>for</code> loop instead of a <code>while</code> loop?",
+  options:["Whenever you need to do repeated calculation with a variable.","When the loop is going to run a set number of times.","When you do not know how many times a loop will repeat.","When you are working with String variables."],answer:1,
+  why:["Both loops can do repeated calculations.",null,"That's when a while loop is the better fit.","Strings often go with for loops because they have a length, but that's not the main reason."],
+  explain:"A for loop fits when you know the number of repeats ahead of time."});};
+
+W.o_conv=function(h){order(h,"o_conv",{q:"Rewrite this <code>while</code> loop as a <code>for</code> loop.",setup:["int sum = 0;","int y = 3;","while(y > -4)","{","    sum += y;","    y = y - 1;","}"],
+  answer:["int sum = 0;","for(int y = 3; y > -4; y = y - 1)","{","    sum += y;","}"],
+  distractors:["for(int y = 3; y > -4; y++)","    y = y - 1;"],hint:"The starting value, the condition and the update all move into the header.",
+  explain:"<code>int y = 3</code> becomes the initialization, <code>y &gt; -4</code> the condition, and <code>y = y - 1</code> the update. Only <code>sum += y;</code> stays in the body."});};
+
+W.m_three=function(h){mc(h,"m_three",{tag:"Practice",q:"Which segments print <code>32 54 76 98</code>?",code:["// I","for(int t = 32; t <= 100; t += 22)",'    System.out.print(t + " ");',"","// II","int t = 10;","while(t < 90)","{","    t += 22;",'    System.out.print(t + " ");',"}","","// III","int t = 32;","while(t < 100)","{",'    System.out.print(t + " ");',"    t += 22;","}"],
+  options:["I only","III only","II and III only","I, II and III"],answer:3,
+  why:["Trace II: t goes 10 → 32 (print), 54, 76, 98. Then 98 &lt; 90 is false.","Trace I and II too.","Trace I: 32, 54, 76, 98, and then 120 fails t &lt;= 100.",null],
+  explain:"All three print 32 54 76 98. II starts at 10 but adds 22 before printing, so its first print is 32. It stops when t = 98 fails <code>t &lt; 90</code>."});};
+W.m_2005=function(h){mc(h,"m_2005",{tag:"Practice",q:"What is the value of n after this code runs?",code:["int n = 2005;","for(int i = 0; i < 50; i++){","    n = (n + 3) / 2;","}"],
+  options:["1","2","3","65"],answer:2,
+  why:["Trace a few passes: 2005 → 1004 → 503 → ... Where does it settle?","Trace a few passes: 2005 → 1004 → 503 → ... Where does it settle?",null,"65 shows up along the way, but the loop keeps going for 50 passes."],
+  hint:"You don't need all 50 passes. Look for a value that stays the same.",
+  explain:"n goes 1004, 503, 253, 128, 65, 34, 18, 10, 6, 4, 3, and then (3 + 3) / 2 = 3 forever. After 50 passes, n is 3."});};
+
+W.f1=function(h){mc(h,"f1",{final:true,tag:"Question 1",q:"What is the output of the following code?",code:["for(int i = 1; i < 3; i++) {",'    System.out.print(i + " ");',"}"],
+  options:["1 2 3","1 2","0 1 2","0 1 2 3"],answer:1,
+  why:["When i is 3, 3 &lt; 3 is false.",null,"i starts at 1, not 0.","i starts at 1 and stops before 3."],explain:"i is 1, then 2. When it becomes 3, <code>3 &lt; 3</code> is false and the loop ends."});};
+W.f2=function(h){mc(h,"f2",{final:true,tag:"Question 2",q:"How many times will this loop run?",code:["for(int i = 5; i > 0; i--) {",'    System.out.println("Looping!");',"}"],
+  options:["6","5","4","3"],answer:1,
+  why:["0 &gt; 0 is false, so i = 0 doesn't count.",null,"Count them: i = 5, 4, 3, 2, 1.","Count them: i = 5, 4, 3, 2, 1."],explain:"i takes the values 5, 4, 3, 2, 1. That's 5 times."});};
+W.f3=function(h){mc(h,"f3",{final:true,codeOpts:true,tag:"Question 3",q:"Which for loop will correctly print all even numbers from 2 to 10, inclusive?",
+  options:[["for(int i = 2; i < 10; i++) {","    if(i % 2 == 0)",'        System.out.print(i + " ");',"}"],["for(int i = 0; i <= 10; i += 2)",'    System.out.print(i + " ");'],["for(int i = 2; i <= 10; i += 2)",'    System.out.print(i + " ");'],["for(int i = 0; i < 12; i++) {","    if(i % 2 == 0)",'        System.out.print(i + " ");',"}"]],answer:2,
+  why:["i &lt; 10 leaves out 10.","This starts at 0, so it prints 0 too.",null,"This starts at 0, so it prints 0 too."],explain:"Start at 2, count by 2, and use &lt;= so 10 is included."});};
+W.f4=function(h){mc(h,"f4",{final:true,codeOpts:true,tag:"Question 4",q:"Which for loop correctly calculates the factorial of 5?",
+  options:[["int factorial = 1;","for(int i = 5; i > 0; i--) {","    factorial *= i;","}"],["int factorial = 1;","for(int i = 0; i <= 5; i++) {","    factorial *= i;","}"],["int factorial = 5;","for(int i = 1; i <= 5; i++) {","    factorial += i;","}"],["int factorial = 1;","for(int i = 1; i < 5; i++) {","    factorial *= i;","}"]],answer:0,
+  why:[null,"i starts at 0, so the first multiply makes factorial 0.","Factorial multiplies. This adds.","i &lt; 5 leaves out the 5, so you get 4! = 24."],explain:"5 × 4 × 3 × 2 × 1 = 120. Counting down from 5 to 1 and multiplying gets there."});};
+
+/* ===== mount ===== */
+document.querySelectorAll(".w").forEach(function(h){var f=W[h.getAttribute("data-w")]; if(f) f(h,h.getAttribute("data-w")); else console.error("missing widget",h.getAttribute("data-w"));});
+var sections=[].slice.call(document.querySelectorAll("section.lesson"));
+var rail=document.getElementById("railList"); var railLinks={}; var num=0;
+sections.forEach(function(s){
+  var li=el("li"); var a=el("a"); a.href="#"+s.id; var wrapUp=s.hasAttribute("data-wrap");
+  if(!wrapUp) num++;
+  a.innerHTML='<span class="n">'+(wrapUp?"✓":(num<10?"0":"")+num)+'</span><span>'+esc(s.getAttribute("data-title"))+'</span><span class="c"></span>';
+  li.appendChild(a); rail.appendChild(li); railLinks[s.id]=a;
+});
+function updateProgress(){
+  var ids=Object.keys(registry), tot=ids.length, d=0, per={};
+  ids.forEach(function(id){var s=registry[id].section; per[s]=per[s]||[0,0]; per[s][1]++; if(state.done[id]){d++; per[s][0]++;}});
+  document.getElementById("meterFill").style.width=(tot?d/tot*100:0)+"%";
+  document.getElementById("meterLabel").textContent=d+" of "+tot+" activities done";
+  Object.keys(railLinks).forEach(function(sid){var p=per[sid]; var a=railLinks[sid]; var c=a.querySelector(".c");
+    if(p){c.textContent=p[0]+"/"+p[1]; a.classList.toggle("done",p[0]===p[1]);} else c.textContent="";});
+}
+function updateScore(){
+  var T=finals.length, n=0, ans=0;
+  finals.forEach(function(i){if(state.first[i]!=null){ans++; n+=state.first[i];}});
+  var sn=document.getElementById("scoreNum"); if(!sn) return;
+  sn.textContent=n+"/"+T;
+  var m=document.getElementById("scoreMsg");
+  if(ans<T) m.textContent="First-try correct so far. Answer all "+T+" to see your result ("+ans+" of "+T+" answered).";
+  else if(n>=T-1) m.textContent=LESSON.scoreHigh||"Nice work. You're ready for the homework.";
+  else if(n>=Math.ceil(T/2)) m.textContent=LESSON.scoreMid||"Getting there. Read the explanations on the ones you missed, then redo the practice in the parts they came from.";
+  else m.textContent=LESSON.scoreLow||"Go back through the lesson and use the step-by-step walkthroughs, then try these questions again.";
+}
+updateProgress(); updateScore();
+var sc=document.getElementById("selfcheck");
+LESSON.goals.forEach(function(g,k){var l=el("label"); var c=el("input"); c.type="checkbox"; c.id="goal"+k; c.checked=!!state.self[k];
+  c.addEventListener("change",function(){state.self[k]=c.checked?1:0; save();});
+  l.appendChild(c); l.appendChild(el("span",null,esc(g))); sc.appendChild(l);});
+var rb=document.getElementById("resetAll"), armed=false, tmr;
+rb.addEventListener("click",function(){
+  if(!armed){armed=true; rb.textContent="Click again to erase your progress"; tmr=setTimeout(function(){armed=false; rb.textContent="Start over";},4000); return;}
+  clearTimeout(tmr); try{localStorage.removeItem(KEY);}catch(e){} location.reload();
+});
+
+})();
+</script>
+</body>
+</html>

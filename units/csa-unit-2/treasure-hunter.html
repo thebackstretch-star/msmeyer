@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 2 Coding Project: Treasure Hunter</title>
+<link rel="canonical" href="https://msmeyercs.com/units/csa-unit-2/treasure-hunter.html">
+<link rel="stylesheet" href="../../style.css?v=5">
+<style>
+.doc{max-width:960px}
+.doc h2{margin-top:36px;padding-top:8px;border-top:1px solid var(--line)}
+.doc h3{margin:22px 0 6px}
+.doc table{border-collapse:collapse;width:100%;margin:10px 0 18px;font-size:.95rem;background:var(--card)}
+.doc th,.doc td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.doc th{background:#f3f1ea}
+.doc pre{background:#11161c;color:#d8f3e3;border-radius:10px;padding:14px 16px;overflow:auto;font-size:.88rem;line-height:1.45}
+.doc code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}
+.doc p code,.doc li code,.doc td code{background:#f1efe8;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.jump{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 20px}
+.jump a{font-weight:700;color:var(--accent)}
+.rubric{overflow-x:auto}
+.rubric table{min-width:900px;font-size:.88rem}
+@media print{header,footer,.jump{display:none}.doc pre{white-space:pre-wrap}}
+</style>
+</head>
+<body class="theme-csa">
+  <header>
+    <div class="header-inner">
+      <h1 class="site-title"><a href="../../index.html">Ms. Meyer</a></h1>
+      <p class="tagline">Computer Science &amp; Math</p>
+      <nav class="tabs">
+        <a href="../../index.html">Home</a>
+        <a href="../../cs-foundations.html">CS Foundations</a>
+        <a href="../../ap-csp.html">AP CSP</a>
+        <a href="../../cs-languages.html">CS Languages</a>
+        <a href="../../ap-csa.html" class="active">AP CSA</a>
+        <a href="../../houk.html">Houk</a>
+      </nav>
+    </div>
+  </header>
+  <main class="doc">
+    <p><a href="index.html">&larr; Unit 2: Selection and Iteration</a></p>
+    <h2 style="border:0;margin-top:0">Unit 2 Coding Project: Treasure Hunter</h2>
+    <div class="jump"><a href="#instructions">Instructions</a><a href="#rubric">Rubric (100 points)</a></div>
+    <section class="card" id="instructions"><p>You're the captain of a treasure-hunting crew. Somewhere on a 5 × 5 island map, a chest of gold is buried. Bet from your bank, pick spots to dig, follow the clues, and get rich before your digs run out.</p>
+<h2>The game</h2>
+<p>Your program hides treasure on a random square of a 5 × 5 map. Rows are lettered <strong>A–E</strong> and columns are numbered <strong>1–5</strong>, so every square has a name like <strong>B3</strong> or <strong>E5</strong>. The player bets money from their bank, then gets <strong>4 digs</strong> to find the treasure.</p>
+<p>After each dig, your program:</p>
+<ul>
+<li>tells the player whether they're <strong>Scorching</strong>, <strong>Warm</strong> or <strong>Cold</strong></li>
+<li>redraws the map, marking every square they've already dug</li>
+</ul>
+<p>The sooner the player finds the treasure, the bigger the payout. The game keeps going until the player quits or runs out of money.</p>
+<h2>Rules</h2>
+<h3>Bank and menu</h3>
+<p>The bank starts at <strong>$0.0</strong>. At the start of every turn, show the bank and this menu:</p>
+<ol>
+<li>Deposit money into the bank</li>
+<li>Hunt for treasure!</li>
+<li>Quit the game.</li>
+</ol>
+<p>If the player picks <strong>Hunt for treasure!</strong> with $0 in the bank, tell them to make a deposit first.</p>
+<h3>Betting</h3>
+<p>Ask for a bet. The bet must be <strong>more than 0</strong> and <strong>no more than the bank</strong>. Keep asking until the player enters a valid bet. The bank can never go below zero.</p>
+<h3>Digging</h3>
+<ul>
+<li>Bury the treasure on a random row (A–E) and a random column (1–5) at the start of each round.</li>
+<li>The player gets <strong>4 digs</strong>. They type a square such as <code>B3</code>. Lowercase like <code>b3</code> must work too.</li>
+<li>If the square isn't on the map (like <code>F2</code>, <code>A7</code> or <code>B33</code>), say so and ask again. It does <strong>not</strong> use up a dig.</li>
+<li>If they already dug that square this round, say so and ask again. It does <strong>not</strong> use up a dig.</li>
+<li>The round ends as soon as they find the treasure or use all 4 digs.</li>
+</ul>
+<h3>Clues</h3>
+<p>After every dig that misses, give one clue based on how far the dig was from the treasure:</p>
+<table>
+<thead>
+<tr>
+<th>Clue</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scorching! The treasure is right next to you.</td>
+<td>The dig is within 1 row <strong>and</strong> within 1 column of the treasure (diagonals count)</td>
+</tr>
+<tr>
+<td>Warm. You're getting close.</td>
+<td>Otherwise, within 2 rows <strong>and</strong> within 2 columns</td>
+</tr>
+<tr>
+<td>Cold. Not even close.</td>
+<td>Anything farther away</td>
+</tr>
+</tbody>
+</table>
+<h3>The map</h3>
+<p>After every dig, print the map. Use <code>X</code> for squares already dug, <code>~</code> for squares not dug yet, and <code>$</code> for the treasure once it's found.</p>
+<pre><code>  1 2 3 4 5
+A ~ ~ ~ ~ $
+B ~ ~ ~ X ~
+C ~ X ~ ~ ~
+D ~ ~ ~ ~ ~
+E ~ ~ ~ ~ ~
+</code></pre>
+<h3>Payouts</h3>
+<table>
+<thead>
+<tr>
+<th>Treasure found on</th>
+<th>Added to the bank</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dig 1</td>
+<td>4 × the bet</td>
+</tr>
+<tr>
+<td>Dig 2</td>
+<td>2 × the bet</td>
+</tr>
+<tr>
+<td>Dig 3</td>
+<td>the bet</td>
+</tr>
+<tr>
+<td>Dig 4</td>
+<td>half the bet</td>
+</tr>
+<tr>
+<td>Not found</td>
+<td>the player <strong>loses</strong> the bet</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Corner bonus:</strong> if the treasure was in a corner (A1, A5, E1 or E5) and the player finds it, add an extra <strong>$10</strong>.</p>
+<p>After each round, tell the player where the treasure was (if they missed it), how much they won or lost, and the new bank total.</p>
+<h3>Game over</h3>
+<ul>
+<li>If the bank hits $0 after a round, print <strong>You're out of money! Game over.</strong> and end the game.</li>
+<li>When the game ends, either way, print how many rounds they played, how many treasures they found, and how much money they're leaving with.</li>
+<li>You may assume numbers are typed correctly (menu choices, deposits and bets are always numbers). Squares are typed as text, so those <strong>must</strong> be checked.</li>
+</ul>
+<h2>Unit 2 skills you'll use</h2>
+<p>Every lesson in Unit 2 shows up somewhere in this game. Your program must use each of these.</p>
+<table>
+<thead>
+<tr>
+<th>Lesson</th>
+<th>Skill</th>
+<th>Where it shows up in Treasure Hunter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Conditional statements</td>
+<td><code>if</code> / <code>else if</code> / <code>else</code></td>
+<td>Menu choices; payouts based on which dig found the treasure</td>
+</tr>
+<tr>
+<td>2. Nested selection</td>
+<td>an <code>if</code> inside an <code>if</code></td>
+<td>Only check for a corner bonus when the treasure was found; only start a round when the bank has money</td>
+</tr>
+<tr>
+<td>3. Compound Boolean expressions</td>
+<td><code>&amp;&amp;</code>, <code>&#124;&#124;</code>, <code>!</code></td>
+<td>A square is on the map only if its letter <strong>and</strong> its number are valid; Scorching means row <strong>and</strong> column are close; corner = (row A <strong>or</strong> E) <strong>and</strong> (column 1 <strong>or</strong> 5)</td>
+</tr>
+<tr>
+<td>4. while loops</td>
+<td>a loop that runs until something happens</td>
+<td>The menu loop; re-asking for a valid bet; the digging loop (<code>digs &lt; 4 &amp;&amp; !found</code>)</td>
+</tr>
+<tr>
+<td>5. Loop algorithms</td>
+<td>counters and running totals</td>
+<td>Counting digs, rounds played and treasures found; updating the bank</td>
+</tr>
+<tr>
+<td>6. for loops</td>
+<td>a loop that runs a set number of times</td>
+<td>Printing the 5 columns of each map row</td>
+</tr>
+<tr>
+<td>7. String algorithms</td>
+<td><code>substring</code>, <code>indexOf</code>, <code>equals</code>, <code>toUpperCase</code>, <code>length</code></td>
+<td>Reading a square like <code>b3</code>; checking it against <code>"ABCDE"</code> and <code>"12345"</code>; remembering dug squares in a String such as <code>"A1 C4 "</code></td>
+</tr>
+<tr>
+<td>8. Nested iteration</td>
+<td>a loop inside a loop</td>
+<td>Drawing the 5 × 5 map: an outer loop for rows, an inner loop for columns</td>
+</tr>
+</tbody>
+</table>
+<p>Use only Unit 1 and Unit 2 tools: no arrays, no <code>ArrayList</code>, and no <code>char</code> math. The hints below show how to do everything with Strings.</p>
+<h2>Sample runs</h2>
+<p>Your wording can differ, but your program must do everything these runs show. Each line right after a question is what the player typed.</p>
+<h3>Sample Run #1: a corner treasure, found on dig 3</h3>
+<pre><code>*****WELCOME TO TREASURE HUNTER*****
+You have $0.0 in your bank
+Please choose one of the following options:
+(1) Deposit money into the bank
+(2) Hunt for treasure!
+(3) Quit the game.
+2
+You need money in the bank to play. Make a deposit first.
+
+You have $0.0 in your bank
+Please choose one of the following options:
+(1) Deposit money into the bank
+(2) Hunt for treasure!
+(3) Quit the game.
+1
+How much would you like to deposit?
+200
+
+You have $200.0 in your bank
+Please choose one of the following options:
+(1) Deposit money into the bank
+(2) Hunt for treasure!
+(3) Quit the game.
+2
+How much would you like to bet?
+50
+
+The treasure is buried somewhere on this map. You have 4 digs.
+Dig #1: Enter a spot (like B3):
+C2
+Cold. Not even close.
+  1 2 3 4 5
+A ~ ~ ~ ~ ~
+B ~ ~ ~ ~ ~
+C ~ X ~ ~ ~
+D ~ ~ ~ ~ ~
+E ~ ~ ~ ~ ~
+Dig #2: Enter a spot (like B3):
+b4
+Scorching! The treasure is right next to you.
+  1 2 3 4 5
+A ~ ~ ~ ~ ~
+B ~ ~ ~ X ~
+C ~ X ~ ~ ~
+D ~ ~ ~ ~ ~
+E ~ ~ ~ ~ ~
+Dig #3: Enter a spot (like B3):
+A5
+  1 2 3 4 5
+A ~ ~ ~ ~ $
+B ~ ~ ~ X ~
+C ~ X ~ ~ ~
+D ~ ~ ~ ~ ~
+E ~ ~ ~ ~ ~
+
+You found the treasure on dig #3!
+Corner bonus! +$10
+You won $60.0.
+
+You have $260.0 in your bank
+Please choose one of the following options:
+(1) Deposit money into the bank
+(2) Hunt for treasure!
+(3) Quit the game.
+3
+Thanks for playing!
+You played 1 round(s) and found 1 treasure(s).
+You are leaving with $260.0
+</code></pre>
+<h3>Sample Run #2: invalid bets and squares, then game over</h3>
+<pre><code>*****WELCOME TO TREASURE HUNTER*****
+You have $0.0 in your bank
+Please choose one of the following options:
+(1) Deposit money into the bank
+(2) Hunt for treasure!
+(3) Quit the game.
+1
+How much would you like to deposit?
+100
+
+You have $100.0 in your bank
+Please choose one of the following options:
+(1) Deposit money into the bank
+(2) Hunt for treasure!
+(3) Quit the game.
+2
+How much would you like to bet?
+300
+Please enter an amount greater than 0 and no more than 100.0
+0
+Please enter an amount greater than 0 and no more than 100.0
+100
+
+The treasure is buried somewhere on this map. You have 4 digs.
+Dig #1: Enter a spot (like B3):
+Z9
+That spot isn't on the map. Try again.
+Dig #1: Enter a spot (like B3):
+A1
+Cold. Not even close.
+  1 2 3 4 5
+A X ~ ~ ~ ~
+B ~ ~ ~ ~ ~
+C ~ ~ ~ ~ ~
+D ~ ~ ~ ~ ~
+E ~ ~ ~ ~ ~
+Dig #2: Enter a spot (like B3):
+B3
+Warm. You're getting close.
+  1 2 3 4 5
+A X ~ ~ ~ ~
+B ~ ~ X ~ ~
+C ~ ~ ~ ~ ~
+D ~ ~ ~ ~ ~
+E ~ ~ ~ ~ ~
+Dig #3: Enter a spot (like B3):
+B3
+You already dug there. Try again.
+Dig #3: Enter a spot (like B3):
+C2
+Scorching! The treasure is right next to you.
+  1 2 3 4 5
+A X ~ ~ ~ ~
+B ~ ~ X ~ ~
+C ~ X ~ ~ ~
+D ~ ~ ~ ~ ~
+E ~ ~ ~ ~ ~
+Dig #4: Enter a spot (like B3):
+E1
+Scorching! The treasure is right next to you.
+  1 2 3 4 5
+A X ~ ~ ~ ~
+B ~ ~ X ~ ~
+C ~ X ~ ~ ~
+D ~ ~ ~ ~ ~
+E X ~ ~ ~ ~
+
+Out of digs! The treasure was buried at D2.
+You lost $100.0.
+
+You're out of money! Game over.
+Thanks for playing!
+You played 1 round(s) and found 0 treasure(s).
+You are leaving with $0.0
+</code></pre>
+<h2>Steps to get started</h2>
+<p>Build and test one piece at a time. Run your program after every step.</p>
+<ol>
+<li>Welcome the player and set the bank to 0.</li>
+<li>Write the menu loop: show the bank and the 3 options, then deposit, quit or start a round. Keep looping until the player quits.</li>
+<li>Inside <strong>Hunt for treasure!</strong>, make sure the bank isn't $0, then ask for a bet. Keep asking until the bet is more than 0 and no more than the bank.</li>
+<li>Bury the treasure: pick a random row and a random column.</li>
+<li>Write the digging loop. It keeps going while the player has digs left and hasn't found the treasure.</li>
+<li>Read a square. Convert it to uppercase and check that it's on the map and hasn't been dug yet. Only a good square uses up a dig.</li>
+<li>If the dig missed, work out how far it was from the treasure and print the clue.</li>
+<li>Print the map with nested loops.</li>
+<li>After the digging loop, work out the payout (and the corner bonus) and update the bank.</li>
+<li>End the game when the bank hits $0, and print the final summary when the game ends.</li>
+</ol>
+<h2>Hints</h2>
+<p><strong>Random square:</strong> <code>(int) (Math.random() * 5)</code> gives 0 to 4. Use it once for the row and once for the column.</p>
+<p><strong>Turning a letter into a row number, without <code>char</code>:</strong> keep the letters in a String and use <code>indexOf</code>. It returns -1 when the letter isn't there, which is how you can tell the square is off the map.</p>
+<pre><code>String rows = &quot;ABCDE&quot;;
+String cols = &quot;12345&quot;;
+int row = rows.indexOf(spot.substring(0, 1));  // &quot;C&quot; -&gt; 2, &quot;F&quot; -&gt; -1
+int col = cols.indexOf(spot.substring(1));     // &quot;4&quot; -&gt; 3, &quot;9&quot; -&gt; -1
+</code></pre>
+<p><strong>Remembering dug squares, without arrays:</strong> add each square to a String, then search it.</p>
+<pre><code>String dug = &quot;&quot;;
+dug += spot + &quot; &quot;;            // dug is now &quot;C2 &quot;
+if (dug.indexOf(spot) &gt;= 0)   // true if spot was already dug
+</code></pre>
+<p><strong>Distance from the treasure:</strong> <code>Math.abs(row - treasureRow)</code> is how many rows away the dig was. Do the same for columns.</p>
+<p><strong>Drawing the map:</strong> the outer loop runs once per row (A to E) and the inner loop once per column (1 to 5). For each square, build its name (like <code>"C4"</code>), then decide which symbol to print.</p>
+<p><strong>Payouts with decimals:</strong> store the bank and the bet as <code>double</code> so that half of a $25 bet is $12.5.</p>
+<h2>Reflection questions</h2>
+<p>After your program works, answer these in a Google Doc. Use examples from your own code.</p>
+<ol>
+<li><strong>Payouts:</strong> Walk through how your program decides how much the player wins or loses. Include the dig number, the corner bonus and losing the bet.</li>
+<li><strong>Compound conditions:</strong> Your digging loop keeps going while two things are true. What are they, and what would happen if you removed one of them? Then explain your Scorching / Warm / Cold logic: why does Scorching use <code>&amp;&amp;</code> instead of <code>||</code>?</li>
+<li><strong>Strings:</strong> How does your program check that a square like <code>b3</code> is on the map and hasn't been dug yet? Name the String methods you used and say what each one does.</li>
+<li><strong>Nested loops:</strong> How do your nested loops draw the map? How many times does the inner loop's body run every time the map prints, and how does your code decide whether to print <code>~</code>, <code>X</code> or <code>$</code>?</li>
+<li><strong>Testing and next steps:</strong> Describe one edge case you tested on purpose (for example, betting exactly your whole bank, typing <code>F7</code> or <code>a1</code>, or finding the treasure on dig 4). What did you expect, and what happened? Then describe one feature you would add to the game and what you would change in your code to add it.</li>
+</ol>
+<h2>Extra challenges (optional)</h2>
+<p>These can earn credit in the Creativity row of the rubric:</p>
+<ul>
+<li>a difficulty menu (for example, Easy = 6 digs, Hard = 3 digs with bigger payouts)</li>
+<li>a direction hint ("The treasure is north and east of you")</li>
+<li>a winning or losing streak counter, or a high score for the most money held</li>
+<li>showing the treasure's spot on the map after a missed round</li>
+</ul>
+<h2>What to turn in</h2>
+<ul>
+<li>Your <code>.java</code> file, with comments explaining each major section</li>
+<li>Your Google Doc with answers to the 5 reflection questions</li>
+</ul>
+<p>Your project is graded with the rubric below.</p></section>
+    <section class="card rubric" id="rubric"><h2 style="border:0;margin-top:0">Rubric (100 points)</h2><p>Name: <strong><em>_</em></strong><strong><em>_</em></strong><strong><em>_</em></strong><strong><em>_</em></strong><strong><em>_ Total: </em></strong>____ / 100</p>
+<p>11 criteria, 100 points. Ten-point rows score 10 / 8 / 6 / 4 / 0–2 from Excellent to Incomplete. Five-point rows score 5 / 4 / 3 / 2 / 0–1.</p>
+<table>
+<thead>
+<tr>
+<th>Criteria</th>
+<th>Excellent</th>
+<th>Proficient</th>
+<th>Satisfactory</th>
+<th>Needs Improvement</th>
+<th>Incomplete</th>
+<th>Points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Code Organization &amp; Comments</strong></td>
+<td>Code is neatly structured, with consistent indentation and meaningful variable names. Comments explain each major section (menu, betting, digging, map, payout).</td>
+<td>Code is structured well, with minor formatting or naming issues. Most sections are commented.</td>
+<td>Code works but is somewhat messy or inconsistent, making it hard to follow. Few comments.</td>
+<td>Code is disorganized and difficult to follow, with multiple formatting issues and almost no comments.</td>
+<td>Code lacks structure and is almost impossible to understand.</td>
+<td>____ / 10</td>
+</tr>
+<tr>
+<td><strong>Menu &amp; Bank</strong> (selection + iteration)</td>
+<td>A loop shows the bank and all 3 options every turn. Deposits update the bank, Quit ends the game, and a round can't start with $0.</td>
+<td>Menu loop works, but one option is handled incorrectly (for example, a round starts with $0).</td>
+<td>The menu works once or twice, but the loop or an option has a major problem.</td>
+<td>Only part of the menu works; the bank is often wrong.</td>
+<td>Little to no attempt at a menu or bank.</td>
+<td>____ / 10</td>
+</tr>
+<tr>
+<td><strong>Bet Validation</strong> (selection + iteration)</td>
+<td>Rejects bets of 0 or less and bets above the bank, and keeps asking with a loop until the bet is valid. The bank never goes below zero.</td>
+<td>Validation works, but one case is missed (for example, a 0 or negative bet is accepted).</td>
+<td>Checks the bet only once instead of looping, so a second bad bet gets through.</td>
+<td>Validation is attempted but mostly incorrect.</td>
+<td>No bet validation.</td>
+<td>____ / 10</td>
+</tr>
+<tr>
+<td><strong>Square Input &amp; Validation</strong> (String algorithms + compound conditions)</td>
+<td>Reads squares with String methods, accepts upper- and lowercase, and rejects off-map squares (bad letter, number or length) and squares already dug, without using up a dig.</td>
+<td>Works, but one kind of bad input is missed or uses up a dig.</td>
+<td>Accepts good squares, but several kinds of bad input are missed.</td>
+<td>Square input often crashes or is read incorrectly.</td>
+<td>Little to no attempt to read or check squares.</td>
+<td>____ / 10</td>
+</tr>
+<tr>
+<td><strong>Digging Loop</strong> (iteration)</td>
+<td>A while loop with a compound condition ends after 4 digs or when the treasure is found. Only valid digs are counted.</td>
+<td>Loop mostly works, but one stopping condition is missing or the count is off by one.</td>
+<td>Loop runs but has multiple issues (keeps going after a find, or allows extra digs).</td>
+<td>Loop logic is badly flawed, so the round runs incorrectly or endlessly.</td>
+<td>No digging loop; the player gets only one dig or none.</td>
+<td>____ / 10</td>
+</tr>
+<tr>
+<td><strong>Clues</strong> (selection + compound Booleans)</td>
+<td>A chained if / else if / else uses <code>&amp;&amp;</code> and <code>Math.abs</code> to give the correct Scorching, Warm or Cold clue every time, diagonals included.</td>
+<td>Clues are mostly correct, but one boundary case is wrong (for example, diagonals or a distance of exactly 2).</td>
+<td>Some clues are correct, but the logic uses the wrong operator (OR instead of AND) or misses a level.</td>
+<td>Clues are given but rarely correct.</td>
+<td>No clues.</td>
+<td>____ / 10</td>
+</tr>
+<tr>
+<td><strong>Map Display</strong> (nested iteration)</td>
+<td>Nested loops print the 5 × 5 map with row letters and column numbers, showing <code>X</code> for dug squares, <code>~</code> for undug and <code>$</code> once found, after every dig.</td>
+<td>Map prints with nested loops, with one minor problem (missing labels, or <code>$</code> never shown).</td>
+<td>Map prints, but dug squares are marked incorrectly, or the map is hard-coded instead of built with loops.</td>
+<td>Map is attempted but prints the wrong size or shape.</td>
+<td>No map.</td>
+<td>____ / 10</td>
+</tr>
+<tr>
+<td><strong>Payouts &amp; Bank Updates</strong> (selection)</td>
+<td>All five payout rules and the corner bonus are correct. The bank is updated and reported after every round, including half-dollar amounts.</td>
+<td>One payout rule or the corner bonus is wrong or missing.</td>
+<td>Several payout rules are missing or miscalculated.</td>
+<td>Few payouts are correct; the bank is largely inaccurate.</td>
+<td>Little to no attempt to pay out or update the bank.</td>
+<td>____ / 10</td>
+</tr>
+<tr>
+<td><strong>Game Flow &amp; Testing</strong></td>
+<td>The game runs start to finish with no errors, ends with a message when the bank hits $0, and prints rounds, treasures and money left. It behaves like the sample runs.</td>
+<td>Runs with one minor issue (slightly off output or one missing summary line).</td>
+<td>Runs, but with multiple minor issues or one error that disrupts play.</td>
+<td>Runs only partway; frequent errors make it hard to play.</td>
+<td>Does not run.</td>
+<td>____ / 5</td>
+</tr>
+<tr>
+<td><strong>Creativity &amp; Problem-Solving</strong></td>
+<td>Adds at least one working feature beyond the requirements (an extra challenge or your own idea) or notably efficient code.</td>
+<td>Includes a small enhancement beyond the requirements.</td>
+<td>Meets the requirements, but not with the most efficient solutions.</td>
+<td>Meets the minimum requirements with little problem-solving effort.</td>
+<td>Does not meet the minimum requirements.</td>
+<td>____ / 5</td>
+</tr>
+<tr>
+<td><strong>Reflection Questions</strong></td>
+<td>Answers all 5 questions in depth, with specific examples from the student's own code.</td>
+<td>Answers all 5 with mostly complete responses that lack some depth.</td>
+<td>Answers all 5, but responses are short or missing key details.</td>
+<td>Answers only some questions, or responses are unclear.</td>
+<td>Reflection is missing or incomplete.</td>
+<td>____ / 10</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><strong>____ / 100</strong></td>
+</tr>
+</tbody>
+</table></section>
+  </main>
+  <footer>Ms. Meyer &middot; Computer Science &amp; Math</footer>
+</body>
+</html>

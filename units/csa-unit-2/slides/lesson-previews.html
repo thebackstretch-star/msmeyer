@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 2 Lesson Previews</title>
+<link rel="canonical" href="https://msmeyercs.com/units/csa-unit-2/slides/lesson-previews.html">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0d1220;color:#e8ecf5;font-family:"Nunito Sans",Arial,sans-serif;overflow:hidden}
+.bar{position:fixed;left:0;right:0;top:0;height:52px;display:flex;align-items:center;gap:12px;padding:0 16px;background:#141a2b;border-bottom:1px solid #26304a;z-index:5}
+.bar a{color:#9fb4ff;text-decoration:none;font-weight:700}
+.bar .t{font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar button{font:inherit;font-weight:700;background:#2f4fd0;color:#fff;border:0;border-radius:8px;padding:6px 14px;cursor:pointer}
+.bar button:disabled{opacity:.4;cursor:default}
+.bar .n{font-variant-numeric:tabular-nums;color:#b9c3dc;min-width:64px;text-align:center}
+.stage{position:fixed;left:0;right:0;top:52px;bottom:0;overflow:hidden}
+.frame{width:1920px;height:1080px;position:absolute;left:50%;top:50%;transform-origin:center center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.frame>section{position:absolute;inset:0;width:1920px;height:1080px;display:none}
+.frame>section.on{display:flex}
+.frame section *{margin:0}
+.frame section ul,.frame section ol{padding-left:1.2em}
+.frame section[style*="display:grid"].on{display:grid}
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">&larr; Unit 2</a><span class="t">Unit 2 Lesson Previews</span><button id="prev" type="button" aria-label="Previous slide">&lsaquo;</button><span class="n" id="n"></span><button id="next" type="button" aria-label="Next slide">&rsaquo;</button></div>
+<div class="stage"><div class="frame" id="frame">
+<section id="p1" data-transition="fade" style="background:#F3F5FA;color:#17203A;font-family:'Nunito Sans', Arial, sans-serif;padding:112px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:10px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#2F4FD0">Unit 2 · Lesson 1 preview</p>
+<h2 style="font-family:'Rubik', Arial, sans-serif;font-size:72px;font-weight:700;line-height:1.1;letter-spacing:-1px">Conditionals: three big ideas</h2>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px">
+<div style="display:flex;flex-direction:column;gap:16px;background:#FCFDFF;border:1px solid #D7DDEA;border-radius:20px;padding:36px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;color:#2F4FD0;letter-spacing:2px;text-transform:uppercase">1 · if</p>
+<h3 style="font-family:'Rubik', Arial, sans-serif;font-size:36px;font-weight:600;line-height:1.2">Runs only when true</h3>
+<p style="font-size:26px;line-height:1.4;color:#4A5568">If the condition is false, Java skips the body and moves on.</p>
+<div style="display:flex;flex-direction:column;background:#17203A;border-radius:14px;padding:22px 24px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap"><span style="color:#F2B759">if</span>(battery &lt; 10)</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">&#160;&#160;&#160;&#160;plugIn();</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#8E9AC0;white-space:nowrap">// skipped when false</p>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px;background:#FCFDFF;border:1px solid #D7DDEA;border-radius:20px;padding:36px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;color:#2F4FD0;letter-spacing:2px;text-transform:uppercase">2 · == vs. =</p>
+<h3 style="font-family:'Rubik', Arial, sans-serif;font-size:36px;font-weight:600;line-height:1.2">Compare with ==</h3>
+<p style="font-size:26px;line-height:1.4;color:#4A5568">One = stores a value. Two == compare values. Conditions use ==.</p>
+<div style="display:flex;flex-direction:column;background:#17203A;border-radius:14px;padding:22px 24px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">x = 5;&#160;&#160;&#160;<span style="color:#8E9AC0">// stores 5</span></p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">x == 5&#160;&#160;&#160;<span style="color:#8E9AC0">// true or false</span></p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">&lt; &lt;= &gt; &gt;= == !=</p>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px;background:#FCFDFF;border:1px solid #D7DDEA;border-radius:20px;padding:36px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;color:#2F4FD0;letter-spacing:2px;text-transform:uppercase">3 · if-else</p>
+<h3 style="font-family:'Rubik', Arial, sans-serif;font-size:36px;font-weight:600;line-height:1.2">Exactly one branch runs</h3>
+<p style="font-size:26px;line-height:1.4;color:#4A5568">The else has no condition. It runs when the if is false.</p>
+<div style="display:flex;flex-direction:column;background:#17203A;border-radius:14px;padding:22px 24px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap"><span style="color:#F2B759">if</span>(grade &gt;= 50) pass();</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap"><span style="color:#F2B759">else</span> fail();</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#8E9AC0;white-space:nowrap">// one or the other</p>
+</div>
+</div>
+</div>
+<div style="display:flex;gap:24px;align-items:center;background:#2F4FD0;border-radius:16px;padding:24px 32px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#FFE4AE;white-space:nowrap">Think about it</p>
+<p style="font-size:28px;line-height:1.35;color:#F3F5FA">When did you last make a decision based on a condition?</p>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:900px;font-size:24px;color:#56607B">AP CSA · Unit 2 Selection and Iteration</p>
+
+</section>
+
+<section id="preview" data-transition="fade" style="background:#F3F5FA;color:#17203A;font-family:'Nunito Sans', Arial, sans-serif;padding:112px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:10px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#2F4FD0">Unit 2 · Lesson 2 preview</p>
+<h2 style="font-family:'Rubik', Arial, sans-serif;font-size:72px;font-weight:700;line-height:1.1;letter-spacing:-1px">Nested Selection: three big ideas</h2>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px">
+<div style="display:flex;flex-direction:column;gap:16px;background:#FCFDFF;border:1px solid #D7DDEA;border-radius:20px;padding:36px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;color:#2F4FD0;letter-spacing:2px;text-transform:uppercase">1 · else if</p>
+<h3 style="font-family:'Rubik', Arial, sans-serif;font-size:36px;font-weight:600;line-height:1.2">The first true branch wins</h3>
+<p style="font-size:26px;line-height:1.4;color:#4A5568">Java checks top to bottom, runs the first true block, and skips the rest of the chain.</p>
+<div style="display:flex;flex-direction:column;background:#17203A;border-radius:14px;padding:22px 24px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap"><span style="color:#F2B759">if</span>(grade &gt;= 90)&#160;&#160;&#160;&#160;&#160;<span style="color:#8E9AC0">// A</span></p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap"><span style="color:#F2B759">else if</span>(grade &gt;= 80)<span style="color:#8E9AC0">// B</span></p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap"><span style="color:#F2B759">else</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span style="color:#8E9AC0">// F</span></p>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px;background:#FCFDFF;border:1px solid #D7DDEA;border-radius:20px;padding:36px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;color:#2F4FD0;letter-spacing:2px;text-transform:uppercase">2 · Order</p>
+<h3 style="font-family:'Rubik', Arial, sans-serif;font-size:36px;font-weight:600;line-height:1.2">Most specific condition first</h3>
+<p style="font-size:26px;line-height:1.4;color:#4A5568">Start with the condition that’s true for the fewest values.</p>
+<div style="display:flex;flex-direction:column;background:#17203A;border-radius:14px;padding:22px 24px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap"><span style="color:#F2B759">if</span>(grade &gt;= 0)&#160;&#160;<span style="color:#FF9A8C">// F, always!</span></p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap"><span style="color:#F2B759">else if</span>(grade &gt;= 60)</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#8E9AC0;white-space:nowrap">// never reached</p>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px;background:#FCFDFF;border:1px solid #D7DDEA;border-radius:20px;padding:36px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;color:#2F4FD0;letter-spacing:2px;text-transform:uppercase">3 · Nesting</p>
+<h3 style="font-family:'Rubik', Arial, sans-serif;font-size:36px;font-weight:600;line-height:1.2">An if inside an if</h3>
+<p style="font-size:26px;line-height:1.4;color:#4A5568">The inner if is only checked when the outer condition lets Java inside.</p>
+<div style="display:flex;flex-direction:column;background:#17203A;border-radius:14px;padding:22px 24px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap"><span style="color:#F2B759">if</span>(temp &gt; 50) {</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">&#160;&#160;&#160;&#160;<span style="color:#F2B759">if</span>(raining) {...}</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">}</p>
+</div>
+</div>
+</div>
+<div style="display:flex;gap:24px;align-items:center;background:#2F4FD0;border-radius:16px;padding:24px 32px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#FFE4AE;white-space:nowrap">Think about it</p>
+<p style="font-size:28px;line-height:1.35;color:#F3F5FA">When have you made a decision with more than two options?</p>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:900px;font-size:24px;color:#56607B">AP CSA · Unit 2 Selection and Iteration</p>
+
+</section>
+
+<section id="p3" data-transition="fade" style="background:#F3F5FA;color:#17203A;font-family:'Nunito Sans', Arial, sans-serif;padding:112px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:10px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#2F4FD0">Unit 2 · Lesson 3 preview</p>
+<h2 style="font-family:'Rubik', Arial, sans-serif;font-size:72px;font-weight:700;line-height:1.1;letter-spacing:-1px">Compound Booleans: three big ideas</h2>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px">
+<div style="display:flex;flex-direction:column;gap:16px;background:#FCFDFF;border:1px solid #D7DDEA;border-radius:20px;padding:36px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;color:#2F4FD0;letter-spacing:2px;text-transform:uppercase">1 · &amp;&amp; || !</p>
+<h3 style="font-family:'Rubik', Arial, sans-serif;font-size:36px;font-weight:600;line-height:1.2">Combine conditions</h3>
+<p style="font-size:26px;line-height:1.4;color:#4A5568">&amp;&amp; needs both sides true. || needs at least one. ! flips the value.</p>
+<div style="display:flex;flex-direction:column;background:#17203A;border-radius:14px;padding:22px 24px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">x &gt; 20 &amp;&amp; x &lt; 30</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">age &lt; 13 || age &gt; 64</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">!done</p>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px;background:#FCFDFF;border:1px solid #D7DDEA;border-radius:20px;padding:36px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;color:#2F4FD0;letter-spacing:2px;text-transform:uppercase">2 · Precedence</p>
+<h3 style="font-family:'Rubik', Arial, sans-serif;font-size:36px;font-weight:600;line-height:1.2">&amp;&amp; comes before ||</h3>
+<p style="font-size:26px;line-height:1.4;color:#4A5568">Like multiplying before adding. Parentheses override everything.</p>
+<div style="display:flex;flex-direction:column;background:#17203A;border-radius:14px;padding:22px 24px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">a || b &amp;&amp; c</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#8E9AC0;white-space:nowrap">// means</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">a || (b &amp;&amp; c)</p>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px;background:#FCFDFF;border:1px solid #D7DDEA;border-radius:20px;padding:36px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;color:#2F4FD0;letter-spacing:2px;text-transform:uppercase">3 · DeMorgan’s</p>
+<h3 style="font-family:'Rubik', Arial, sans-serif;font-size:36px;font-weight:600;line-height:1.2">Move the ! inside</h3>
+<p style="font-size:26px;line-height:1.4;color:#4A5568">Give the ! to each piece, and flip &amp;&amp; to || (or || to &amp;&amp;).</p>
+<div style="display:flex;flex-direction:column;background:#17203A;border-radius:14px;padding:22px 24px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">!(a &amp;&amp; b)</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#8E9AC0;white-space:nowrap">// is the same as</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">!a || !b</p>
+</div>
+</div>
+</div>
+<div style="display:flex;gap:24px;align-items:center;background:#2F4FD0;border-radius:16px;padding:24px 32px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#FFE4AE;white-space:nowrap">Think about it</p>
+<p style="font-size:28px;line-height:1.35;color:#F3F5FA">Why won’t Java accept if(20 &lt; x &lt; 30)?</p>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:900px;font-size:24px;color:#56607B">AP CSA · Unit 2 Selection and Iteration</p>
+
+</section>
+
+<section id="p4" data-transition="fade" style="background:#F3F5FA;color:#17203A;font-family:'Nunito Sans', Arial, sans-serif;padding:112px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:10px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#2F4FD0">Unit 2 · Lesson 4 preview</p>
+<h2 style="font-family:'Rubik', Arial, sans-serif;font-size:72px;font-weight:700;line-height:1.1;letter-spacing:-1px">while Loops: three big ideas</h2>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px">
+<div style="display:flex;flex-direction:column;gap:16px;background:#FCFDFF;border:1px solid #D7DDEA;border-radius:20px;padding:36px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;color:#2F4FD0;letter-spacing:2px;text-transform:uppercase">1 · while</p>
+<h3 style="font-family:'Rubik', Arial, sans-serif;font-size:36px;font-weight:600;line-height:1.2">Repeat while true</h3>
+<p style="font-size:26px;line-height:1.4;color:#4A5568">The condition is checked before every pass. False ends the loop.</p>
+<div style="display:flex;flex-direction:column;background:#17203A;border-radius:14px;padding:22px 24px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap"><span style="color:#F2B759">while</span>(x &lt;= 5) {</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">&#160;&#160;&#160;&#160;x++;</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">}</p>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px;background:#FCFDFF;border:1px solid #D7DDEA;border-radius:20px;padding:36px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;color:#2F4FD0;letter-spacing:2px;text-transform:uppercase">2 · Infinite loops</p>
+<h3 style="font-family:'Rubik', Arial, sans-serif;font-size:36px;font-weight:600;line-height:1.2">Make sure it stops</h3>
+<p style="font-size:26px;line-height:1.4;color:#4A5568">Something in the body has to move the condition toward false.</p>
+<div style="display:flex;flex-direction:column;background:#17203A;border-radius:14px;padding:22px 24px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap"><span style="color:#F2B759">while</span>(x &lt; 5) {</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">&#160;&#160;&#160;&#160;print(x);</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">} <span style="color:#FF9A8C">// no x++: forever!</span></p>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px;background:#FCFDFF;border:1px solid #D7DDEA;border-radius:20px;padding:36px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;color:#2F4FD0;letter-spacing:2px;text-transform:uppercase">3 · Scope</p>
+<h3 style="font-family:'Rubik', Arial, sans-serif;font-size:36px;font-weight:600;line-height:1.2">Declare it outside</h3>
+<p style="font-size:26px;line-height:1.4;color:#4A5568">A variable made inside a loop disappears when the loop ends.</p>
+<div style="display:flex;flex-direction:column;background:#17203A;border-radius:14px;padding:22px 24px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">int count = 0;</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap"><span style="color:#F2B759">while</span>(...) { count++; }</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">print(count); <span style="color:#8E9AC0">// ok</span></p>
+</div>
+</div>
+</div>
+<div style="display:flex;gap:24px;align-items:center;background:#2F4FD0;border-radius:16px;padding:24px 32px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#FFE4AE;white-space:nowrap">Think about it</p>
+<p style="font-size:28px;line-height:1.35;color:#F3F5FA">When should a video game character stop moving?</p>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:900px;font-size:24px;color:#56607B">AP CSA · Unit 2 Selection and Iteration</p>
+
+</section>
+
+<section id="p5" data-transition="fade" style="background:#F3F5FA;color:#17203A;font-family:'Nunito Sans', Arial, sans-serif;padding:112px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:10px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#2F4FD0">Unit 2 · Lesson 5 preview</p>
+<h2 style="font-family:'Rubik', Arial, sans-serif;font-size:72px;font-weight:700;line-height:1.1;letter-spacing:-1px">Loop Algorithms: three big ideas</h2>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px">
+<div style="display:flex;flex-direction:column;gap:16px;background:#FCFDFF;border:1px solid #D7DDEA;border-radius:20px;padding:36px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;color:#2F4FD0;letter-spacing:2px;text-transform:uppercase">1 · Digits</p>
+<h3 style="font-family:'Rubik', Arial, sans-serif;font-size:36px;font-weight:600;line-height:1.2">Take a number apart</h3>
+<p style="font-size:26px;line-height:1.4;color:#4A5568">% 10 gets the last digit. / 10 removes it. Repeat until the number is 0.</p>
+<div style="display:flex;flex-direction:column;background:#17203A;border-radius:14px;padding:22px 24px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">digit = n % 10;</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">n = n / 10;</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#8E9AC0;white-space:nowrap">// 4732: 2, 3, 7, 4</p>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px;background:#FCFDFF;border:1px solid #D7DDEA;border-radius:20px;padding:36px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;color:#2F4FD0;letter-spacing:2px;text-transform:uppercase">2 · Count and sum</p>
+<h3 style="font-family:'Rubik', Arial, sans-serif;font-size:36px;font-weight:600;line-height:1.2">Keep a running total</h3>
+<p style="font-size:26px;line-height:1.4;color:#4A5568">A counter adds 1 when an if is true. A sum adds each value.</p>
+<div style="display:flex;flex-direction:column;background:#17203A;border-radius:14px;padding:22px 24px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap"><span style="color:#F2B759">if</span>(n % 3 == 0)</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">&#160;&#160;&#160;&#160;count++;</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">sum += n;</p>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px;background:#FCFDFF;border:1px solid #D7DDEA;border-radius:20px;padding:36px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;color:#2F4FD0;letter-spacing:2px;text-transform:uppercase">3 · Max and average</p>
+<h3 style="font-family:'Rubik', Arial, sans-serif;font-size:36px;font-weight:600;line-height:1.2">Best so far, then divide</h3>
+<p style="font-size:26px;line-height:1.4;color:#4A5568">Start max at Integer.MIN_VALUE. Use 1.0 to avoid integer division.</p>
+<div style="display:flex;flex-direction:column;background:#17203A;border-radius:14px;padding:22px 24px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap"><span style="color:#F2B759">if</span>(n &gt; max) max = n;</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">avg = 1.0 * sum / count;</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#8E9AC0;white-space:nowrap">// not sum / count</p>
+</div>
+</div>
+</div>
+<div style="display:flex;gap:24px;align-items:center;background:#2F4FD0;border-radius:16px;padding:24px 32px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#FFE4AE;white-space:nowrap">Think about it</p>
+<p style="font-size:28px;line-height:1.35;color:#F3F5FA">What are 12345 % 10 and 12345 / 10 in Java?</p>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:900px;font-size:24px;color:#56607B">AP CSA · Unit 2 Selection and Iteration</p>
+
+</section>
+
+<section id="p6" data-transition="fade" style="background:#F3F5FA;color:#17203A;font-family:'Nunito Sans', Arial, sans-serif;padding:112px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:10px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#2F4FD0">Unit 2 · Lesson 6 preview</p>
+<h2 style="font-family:'Rubik', Arial, sans-serif;font-size:72px;font-weight:700;line-height:1.1;letter-spacing:-1px">for Loops: three big ideas</h2>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px">
+<div style="display:flex;flex-direction:column;gap:16px;background:#FCFDFF;border:1px solid #D7DDEA;border-radius:20px;padding:36px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;color:#2F4FD0;letter-spacing:2px;text-transform:uppercase">1 · The header</p>
+<h3 style="font-family:'Rubik', Arial, sans-serif;font-size:36px;font-weight:600;line-height:1.2">Three jobs, one line</h3>
+<p style="font-size:26px;line-height:1.4;color:#4A5568">Initialization runs once. Then condition, body, update, and repeat.</p>
+<div style="display:flex;flex-direction:column;background:#17203A;border-radius:14px;padding:22px 24px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap"><span style="color:#F2B759">for</span>(int i = 1;</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">&#160;&#160;&#160;&#160;i &lt;= 5;</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">&#160;&#160;&#160;&#160;i++)</p>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px;background:#FCFDFF;border:1px solid #D7DDEA;border-radius:20px;padding:36px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;color:#2F4FD0;letter-spacing:2px;text-transform:uppercase">2 · Choosing a loop</p>
+<h3 style="font-family:'Rubik', Arial, sans-serif;font-size:36px;font-weight:600;line-height:1.2">for or while?</h3>
+<p style="font-size:26px;line-height:1.4;color:#4A5568">Know how many times? Use for. Don’t know? Use while.</p>
+<div style="display:flex;flex-direction:column;background:#17203A;border-radius:14px;padding:22px 24px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#8E9AC0;white-space:nowrap">// print 10 times</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">&#160;&#160;&#160;&#160;→ <span style="color:#F2B759">for</span></p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#8E9AC0;white-space:nowrap">// until user types 0</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">&#160;&#160;&#160;&#160;→ <span style="color:#F2B759">while</span></p>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px;background:#FCFDFF;border:1px solid #D7DDEA;border-radius:20px;padding:36px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;color:#2F4FD0;letter-spacing:2px;text-transform:uppercase">3 · Bounds</p>
+<h3 style="font-family:'Rubik', Arial, sans-serif;font-size:36px;font-weight:600;line-height:1.2">Stay in bounds</h3>
+<p style="font-size:26px;line-height:1.4;color:#4A5568">String indexes run from 0 to length() - 1.</p>
+<div style="display:flex;flex-direction:column;background:#17203A;border-radius:14px;padding:22px 24px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">i &lt; s.length()&#160;&#160;<span style="color:#7DF0B4">// ok</span></p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">i &lt;= s.length() <span style="color:#FF9A8C">// crash</span></p>
+</div>
+</div>
+</div>
+<div style="display:flex;gap:24px;align-items:center;background:#2F4FD0;border-radius:16px;padding:24px 32px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#FFE4AE;white-space:nowrap">Think about it</p>
+<p style="font-size:28px;line-height:1.35;color:#F3F5FA">Which three lines control a counting while loop?</p>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:900px;font-size:24px;color:#56607B">AP CSA · Unit 2 Selection and Iteration</p>
+
+</section>
+
+<section id="p7" data-transition="fade" style="background:#F3F5FA;color:#17203A;font-family:'Nunito Sans', Arial, sans-serif;padding:112px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:10px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#2F4FD0">Unit 2 · Lesson 7 preview</p>
+<h2 style="font-family:'Rubik', Arial, sans-serif;font-size:72px;font-weight:700;line-height:1.1;letter-spacing:-1px">String Algorithms: three big ideas</h2>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px">
+<div style="display:flex;flex-direction:column;gap:16px;background:#FCFDFF;border:1px solid #D7DDEA;border-radius:20px;padding:36px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;color:#2F4FD0;letter-spacing:2px;text-transform:uppercase">1 · Each letter</p>
+<h3 style="font-family:'Rubik', Arial, sans-serif;font-size:36px;font-weight:600;line-height:1.2">Check every character</h3>
+<p style="font-size:26px;line-height:1.4;color:#4A5568">Loop through, get the letter, check it, and count it.</p>
+<div style="display:flex;flex-direction:column;background:#17203A;border-radius:14px;padding:22px 24px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">s.substring(i, i + 1)</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">&#160;.equals("e")</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#8E9AC0;white-space:nowrap">// never ==</p>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px;background:#FCFDFF;border:1px solid #D7DDEA;border-radius:20px;padding:36px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;color:#2F4FD0;letter-spacing:2px;text-transform:uppercase">2 · Substrings</p>
+<h3 style="font-family:'Rubik', Arial, sans-serif;font-size:36px;font-weight:600;line-height:1.2">Offset the boundary</h3>
+<p style="font-size:26px;line-height:1.4;color:#4A5568">Looking for an n-letter word? Stop the loop n − 1 early.</p>
+<div style="display:flex;flex-direction:column;background:#17203A;border-radius:14px;padding:22px 24px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#8E9AC0;white-space:nowrap">// find "the"</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">i &lt; s.length() - 2</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">s.substring(i, i + 3)</p>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px;background:#FCFDFF;border:1px solid #D7DDEA;border-radius:20px;padding:36px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;color:#2F4FD0;letter-spacing:2px;text-transform:uppercase">3 · Reverse</p>
+<h3 style="font-family:'Rubik', Arial, sans-serif;font-size:36px;font-weight:600;line-height:1.2">Build a new String</h3>
+<p style="font-size:26px;line-height:1.4;color:#4A5568">Start at the end, and add each letter to a String that starts as "".</p>
+<div style="display:flex;flex-direction:column;background:#17203A;border-radius:14px;padding:22px 24px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">String rev = "";</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">rev += s.substring(i,i+1);</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#8E9AC0;white-space:nowrap">// i counts down</p>
+</div>
+</div>
+</div>
+<div style="display:flex;gap:24px;align-items:center;background:#2F4FD0;border-radius:16px;padding:24px 32px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#FFE4AE;white-space:nowrap">Think about it</p>
+<p style="font-size:28px;line-height:1.35;color:#F3F5FA">How does a computer find a word in a long document?</p>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:900px;font-size:24px;color:#56607B">AP CSA · Unit 2 Selection and Iteration</p>
+
+</section>
+
+<section id="p8" data-transition="fade" style="background:#F3F5FA;color:#17203A;font-family:'Nunito Sans', Arial, sans-serif;padding:112px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:10px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#2F4FD0">Unit 2 · Lesson 8 preview</p>
+<h2 style="font-family:'Rubik', Arial, sans-serif;font-size:72px;font-weight:700;line-height:1.1;letter-spacing:-1px">Nested Iteration: three big ideas</h2>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px">
+<div style="display:flex;flex-direction:column;gap:16px;background:#FCFDFF;border:1px solid #D7DDEA;border-radius:20px;padding:36px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;color:#2F4FD0;letter-spacing:2px;text-transform:uppercase">1 · Inner runs fully</p>
+<h3 style="font-family:'Rubik', Arial, sans-serif;font-size:36px;font-weight:600;line-height:1.2">A loop inside a loop</h3>
+<p style="font-size:26px;line-height:1.4;color:#4A5568">For every outer pass, the inner loop starts over and runs all the way through.</p>
+<div style="display:flex;flex-direction:column;background:#17203A;border-radius:14px;padding:22px 24px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap"><span style="color:#F2B759">for</span>(int i=1; i&lt;=3; i++)</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">&#160;&#160;<span style="color:#F2B759">for</span>(int j=1; j&lt;=4; j++)</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">&#160;&#160;&#160;&#160;knock();</p>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px;background:#FCFDFF;border:1px solid #D7DDEA;border-radius:20px;padding:36px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;color:#2F4FD0;letter-spacing:2px;text-transform:uppercase">2 · Patterns</p>
+<h3 style="font-family:'Rubik', Arial, sans-serif;font-size:36px;font-weight:600;line-height:1.2">Rows and what’s in them</h3>
+<p style="font-size:26px;line-height:1.4;color:#4A5568">The outer loop makes the rows. The inner loop fills each row.</p>
+<div style="display:flex;flex-direction:column;background:#17203A;border-radius:14px;padding:22px 24px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#F2B759;white-space:nowrap">*</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#F2B759;white-space:nowrap">**</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#F2B759;white-space:nowrap">*** <span style="color:#8E9AC0">// k &lt;= i</span></p>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px;background:#FCFDFF;border:1px solid #D7DDEA;border-radius:20px;padding:36px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;color:#2F4FD0;letter-spacing:2px;text-transform:uppercase">3 · Counting</p>
+<h3 style="font-family:'Rubik', Arial, sans-serif;font-size:36px;font-weight:600;line-height:1.2">Multiply or add</h3>
+<p style="font-size:26px;line-height:1.4;color:#4A5568">Fixed bounds multiply. Rows that grow with the outer loop add up.</p>
+<div style="display:flex;flex-direction:column;background:#17203A;border-radius:14px;padding:22px 24px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">3 × 4 = 12 <span style="color:#8E9AC0">// knocks</span></p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace;font-size:24px;line-height:1.45;color:#E6EAF5;white-space:nowrap">1 + 2 + 3 = 6 <span style="color:#8E9AC0">// stars</span></p>
+</div>
+</div>
+</div>
+<div style="display:flex;gap:24px;align-items:center;background:#2F4FD0;border-radius:16px;padding:24px 32px">
+<p style="font-family:'Rubik', Arial, sans-serif;font-size:24px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#FFE4AE;white-space:nowrap">Think about it</p>
+<p style="font-size:28px;line-height:1.35;color:#F3F5FA">How would you tell a robot to draw a 3-by-4 grid of dots?</p>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:900px;font-size:24px;color:#56607B">AP CSA · Unit 2 Selection and Iteration</p>
+
+</section>
+
+</div></div>
+<script>
+(function(){var S=[].slice.call(document.querySelectorAll('#frame>section')),i=0,F=document.getElementById('frame');
+S.forEach(function(s){var d=s.style.display;if(d&&d!=='none'){s.dataset.d=d;s.style.display='';}});
+function fit(){var st=F.parentNode,k=Math.min(st.clientWidth/1920,st.clientHeight/1080)*0.98;F.style.transform='translate(-50%,-50%) scale('+k+')';}
+function show(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach(function(s,j){s.classList.toggle('on',j===i);s.style.display=j===i?(s.dataset.d||'flex'):'none';});
+document.getElementById('n').textContent=(i+1)+' / '+S.length;document.getElementById('prev').disabled=i===0;document.getElementById('next').disabled=i===S.length-1;try{history.replaceState(null,'','#'+(i+1));}catch(e){}}
+document.getElementById('prev').onclick=function(){show(i-1)};document.getElementById('next').onclick=function(){show(i+1)};
+document.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();show(i+1)}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();show(i-1)}});
+F.addEventListener('click',function(e){var r=F.getBoundingClientRect();show(e.clientX>r.left+r.width/2?i+1:i-1)});
+window.addEventListener('resize',fit);fit();show((parseInt(location.hash.slice(1),10)||1)-1);})();
+</script>
+</body>
+</html>

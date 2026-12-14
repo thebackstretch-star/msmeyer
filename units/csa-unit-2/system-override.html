@@ -1,0 +1,966 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>System Override</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+
+/* Layout: one room at a time under a row of five brass padlocks; clue cards on the left, the combination dials on the right. Single after-hours dark look by choice. */
+:root{
+  --bg:#0f141b; --panel:#171f29; --panel2:#1d2733; --line:#2b3746; --ink:#e9eef3; --muted:#9aa8b8;
+  --brass:#d9a441; --brass-dk:#8a6420; --ok:#5cc98a; --ok-soft:#173326; --bad:#ff8070; --bad-soft:#3a1c19; --code:#0b1016;
+  --f-display:"Bungee","Arial Black",Impact,sans-serif;
+  --f-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --f-code:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.55;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:28px 60px;
+  background-image:radial-gradient(ellipse at 50% -10%, #1d2a3a 0%, transparent 60%);background-attachment:fixed}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1,h2{font-family:var(--f-display);font-weight:400;margin:0;line-height:1.1;letter-spacing:.01em;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,60px);color:var(--brass)}
+h2{font-size:clamp(22px,3.4vw,30px)}
+p{margin:0}
+code{font-family:var(--f-code);font-size:.9em;background:var(--code);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+
+/* top bar */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.tag{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.clock{font-family:var(--f-code);font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums;border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+
+/* padlock row */
+.locks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.lk{display:flex;flex-direction:column;align-items:center;gap:6px;background:transparent;border:0;color:var(--muted);padding:6px 2px;border-radius:12px}
+.lk svg{width:54px;height:64px}
+.lk .nm{font-size:12.5px;text-align:center;line-height:1.25}
+.lk.cur{color:var(--ink)}
+.lk.cur .body{fill:var(--brass)}
+.lk.open .body{fill:var(--ok)}
+.lk .body{fill:#3a4757;transition:fill .3s}
+.lk .shackle{fill:none;stroke:#6f7f92;stroke-width:7;stroke-linecap:round;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.lk.cur .shackle{stroke:var(--brass)}
+.lk.open .shackle{stroke:var(--ok);transform:translateY(-9px) rotate(-14deg);transform-origin:40px 30px}
+.lk .kh{fill:var(--bg)}
+
+/* panels */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px}
+.intro{display:flex;flex-direction:column;gap:16px}
+.intro .story{font-size:19px;max-width:62ch;color:#d3dbe4}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:720px){.rules{grid-template-columns:minmax(0,1fr)}}
+.rules div{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:15.5px}
+.rules b{display:block;color:var(--brass);font-size:13px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted);font-weight:700}
+.field input{font:inherit;font-size:17px;color:var(--ink);background:var(--code);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;width:260px;max-width:100%}
+.btn{background:var(--brass);color:#1a1205;border:0;border-radius:12px;padding:12px 22px;font-weight:700;font-size:17px;box-shadow:0 4px 0 var(--brass-dk)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--brass-dk)}
+.btn.ghost{background:transparent;color:var(--brass);border:1.5px solid var(--brass);box-shadow:none}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;padding:0;font-size:14px}
+
+/* room */
+.room{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:820px){.room{grid-template-columns:minmax(0,1fr)}}
+.roomhead{display:flex;flex-direction:column;gap:8px;grid-column:1 / -1}
+.skill{align-self:flex-start;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--bg);background:var(--brass);border-radius:999px;padding:3px 10px}
+.roomhead .story{color:#c8d2dd;max-width:66ch}
+.clues{display:flex;flex-direction:column;gap:12px;min-width:0}
+.clue{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.clue .pos{font-family:var(--f-display);font-size:20px;width:38px;height:38px;border-radius:10px;background:var(--code);border:1px solid var(--brass-dk);color:var(--brass);display:grid;place-items:center}
+.clue pre{margin:0;font-family:var(--f-code);font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;color:#dfe7ef}
+.clue .k{color:#e6b45c}.clue .s{color:#9fd39a}.clue .c{color:#7d8ea3}
+.clue .ask{font-size:14.5px;color:var(--muted);margin-top:4px}
+.hintbtn{background:none;border:1px dashed var(--line);color:var(--muted);border-radius:8px;padding:3px 10px;font-size:13.5px;margin-top:8px}
+.hintbtn:hover{border-color:var(--brass);color:var(--brass)}
+.hint{margin-top:8px;font-size:14.5px;background:#2a2415;border:1px solid var(--brass-dk);border-radius:8px;padding:8px 10px;color:#f0dfb8}
+
+/* the lock */
+.vault{background:linear-gradient(180deg,#232e3b,#19222d);border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:16px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px)}
+@media (max-width:820px){.vault{position:static}}
+.dials{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.dial{display:flex;flex-direction:column;align-items:center;gap:4px}
+.dial button{width:52px;height:30px;border-radius:8px;background:var(--code);border:1px solid var(--line);color:var(--muted);font-size:14px}
+.dial button:hover{color:var(--brass);border-color:var(--brass)}
+.dial input{width:58px;height:72px;text-align:center;font-family:var(--f-display);font-size:38px;color:var(--brass);background:#0a0e13;border:2px solid var(--brass-dk);border-radius:12px;caret-color:transparent;text-transform:uppercase}
+.dial input:focus{border-color:var(--brass)}
+.dial .lab{font-family:var(--f-display);font-size:13px;color:var(--muted)}
+.vault.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.fb{width:100%;border-radius:12px;padding:10px 14px;font-size:15.5px;text-align:center}
+.fb.no{background:var(--bad-soft);border:1px solid var(--bad);color:#ffd2cb}
+.fb.ok{background:var(--ok-soft);border:1px solid var(--ok);color:#c9f3d9}
+.pips{display:flex;gap:6px}
+.pips i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--muted)}
+.pips i.on{background:var(--ok);border-color:var(--ok)}
+.tries{font-size:13.5px;color:var(--muted)}
+
+/* finish */
+.done{display:flex;flex-direction:column;gap:18px}
+.stats{display:flex;gap:12px;flex-wrap:wrap}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 16px;min-width:140px}
+.stat b{display:block;font-family:var(--f-display);font-size:30px;color:var(--brass);font-variant-numeric:tabular-nums;font-weight:400}
+.stat span{font-size:13.5px;color:var(--muted)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px;min-width:560px}
+th{text-align:left;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1.5px solid var(--line);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}
+td.n{font-variant-numeric:tabular-nums}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.chip.g{background:var(--ok-soft);color:var(--ok);border:1px solid var(--ok)}
+.chip.y{background:#2e2614;color:var(--brass);border:1px solid var(--brass-dk)}
+.chip.r{background:var(--bad-soft);color:var(--bad);border:1px solid var(--bad)}
+textarea{width:100%;font-family:var(--f-code);font-size:13.5px;background:var(--code);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
+.small{font-size:14px;color:var(--muted)}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== art + effects ===== */
+.heroWrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 18px 40px -18px #000}
+.heroWrap::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 2px,transparent 2px 4px);pointer-events:none}
+.hero{display:block;width:100%;height:auto}
+.twinkle{animation:tw 4s ease-in-out infinite}
+@keyframes tw{50%{opacity:.15}}
+.glow{animation:gl 3.2s ease-in-out infinite}
+@keyframes gl{50%{opacity:.55}}
+.flick{animation:fl 6s steps(1) infinite}
+@keyframes fl{0%,92%,100%{opacity:.85}94%{opacity:.2}96%{opacity:.7}}
+.beam{transform-box:view-box;transform-origin:600px 205px;animation:sweep 5s ease-in-out infinite}
+@keyframes sweep{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+.blink{transform-box:fill-box;transform-origin:center;animation:bl 5s infinite}
+@keyframes bl{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.beacon{animation:gl 1.6s ease-in-out infinite}
+.swing{transform-box:fill-box;transform-origin:50% 0;animation:sw 3s ease-in-out infinite}
+@keyframes sw{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.exit{animation:gl 2.4s ease-in-out infinite}
+.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+.snd{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:4px 12px;font-size:13.5px}
+.snd[aria-pressed="true"]{color:var(--brass);border-color:var(--brass-dk)}
+.barR{display:flex;gap:8px;align-items:center}
+.roomhead.scene{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}
+.htext{display:flex;flex-direction:column;gap:8px;min-width:0}
+.sceneart{width:150px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.sceneart svg{width:130px;height:auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
+.sceneart.pop svg{animation:pop .6s cubic-bezier(.3,1.8,.5,1)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.18) rotate(-4deg)}100%{transform:scale(1)}}
+.sceneart.wobble svg{animation:wob .45s}
+@keyframes wob{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+.robot{width:120px;height:auto}
+.bubble{position:relative;background:#e9eef3;color:#141b24;font-family:var(--f-code);font-size:12.5px;font-weight:600;border-radius:10px;padding:6px 10px;text-align:center;max-width:150px;line-height:1.35}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);border:7px solid transparent;border-top-color:#e9eef3;border-bottom:0}
+.bubble.bad{background:#ffd8d2}.bubble.bad::after{border-top-color:#ffd8d2}
+.bubble.ok{background:#c9f3d9}.bubble.ok::after{border-top-color:#c9f3d9}
+@media (max-width:560px){.roomhead.scene{grid-template-columns:minmax(0,1fr)}.sceneart{width:auto;flex-direction:row;justify-content:flex-start}.sceneart svg{width:90px}}
+.avatar{width:42px;height:42px;flex:none;border-radius:50%}
+.person .who{justify-content:flex-start}
+.person .who .pose{margin-left:auto}
+.ico{width:18px;height:18px;vertical-align:-3px;margin-right:4px;color:var(--brass)}
+.teaser{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) auto;gap:16px;align-items:center}
+.teaser .heroWrap{border-radius:10px}
+@media (max-width:700px){.teaser{grid-template-columns:minmax(0,1fr)}}
+.finale{display:flex;justify-content:center}
+.finale svg{width:min(260px,60vw);height:auto;animation:pop .8s cubic-bezier(.3,1.8,.5,1)}
+@media (prefers-reduced-motion: reduce){.twinkle,.glow,.flick,.beam,.blink,.beacon,.swing,.exit{animation:none!important}}
+
+.barR{display:inline-flex;gap:10px;align-items:center}
+.console{background:#05080c;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-family:var(--f-code);font-size:13.5px;line-height:1.55;color:#cfe8d8;white-space:pre-wrap;overflow-wrap:anywhere}
+.console .lbl{font-family:var(--f-body,inherit);font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;white-space:normal}
+.console .dim{color:var(--muted);white-space:normal}
+.panel > *, .col > *{min-width:0;max-width:100%}
+
+/* ===== System Override: hub, terminals, editor ===== */
+.wrap{max-width:1240px}
+.hub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:980px){.hub{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.hub{grid-template-columns:minmax(0,1fr)}}
+.term{background:var(--panel2);border:1.5px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;color:var(--ink);text-align:left;transition:transform .15s,border-color .15s}
+.term:hover{transform:translateY(-3px);border-color:var(--brass)}
+.term .tic{width:56px;height:56px;border-radius:14px;background:var(--code);border:1px solid var(--line);display:grid;place-items:center}
+.term .tic svg{width:36px;height:36px}
+.term .tn{font-family:var(--f-display);font-size:16px;color:var(--brass)}
+.term .tp{font-weight:700;font-size:17px}
+.term .ts{font-size:14px;color:var(--muted)}
+.term.solved{border-color:#3d7a57;background:#132019}
+.term.solved .tn{color:var(--ok)}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 10px;border:1px solid var(--line);color:var(--muted);align-self:flex-start}
+.status.ok{color:var(--ok);border-color:var(--ok)}
+.status.work{color:var(--brass);border-color:var(--brass-dk)}
+.pw{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pw span{font-family:var(--f-display);font-size:18px;letter-spacing:.06em;min-width:96px;text-align:center;padding:8px 12px;border-radius:10px;border:1.5px dashed var(--line);color:var(--muted)}
+.pw span.got{border-style:solid;border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+
+.tview{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:18px;align-items:start}
+@media (max-width:1000px){.tview{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.brief p,.brief li{color:#d3dbe4}
+.brief ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+@media (max-width:560px){.scale{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.scale div{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-family:var(--f-code);font-size:13px;display:flex;flex-direction:column}
+.scale b{color:var(--brass);font-size:14px}
+.samples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.samples{grid-template-columns:minmax(0,1fr)}}
+.sample{background:#0a0e13;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:var(--f-code);font-size:13px;line-height:1.55;white-space:pre-wrap;color:#cfe8d8;overflow-x:auto}
+.sample .in{color:var(--brass);font-weight:600}
+.h3{font-family:var(--f-display);font-weight:400;font-size:16px;margin:0;color:var(--ink)}
+
+.editor{display:grid;grid-template-columns:auto minmax(0,1fr);background:#0a0e13;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;height:440px}
+.editor:focus-within{border-color:var(--brass-dk)}
+.gutter{font-family:var(--f-code);font-size:14px;line-height:1.6;color:#4f5d6e;text-align:right;padding:12px 8px 12px 12px;user-select:none;overflow:hidden;background:#0c1118;border-right:1px solid var(--line);white-space:pre}
+.gutter .bad{color:#fff;background:var(--bad);border-radius:4px;padding:0 4px}
+.editor textarea{font-family:var(--f-code);font-size:14px;line-height:1.6;color:#e3eaf1;background:transparent;border:0;outline:0;resize:none;padding:12px 14px;white-space:pre;overflow:auto;tab-size:4;width:100%;height:100%;caret-color:var(--brass)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn.sm{padding:9px 16px;font-size:15px}
+.btn.run{background:#2a3a4d;color:var(--ink);box-shadow:0 4px 0 #18222e}
+.btn.run:active{box-shadow:0 1px 0 #18222e}
+.inbox{display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--muted);font-weight:700}
+.inbox textarea{font-family:var(--f-code);font-size:14px;background:var(--code);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;resize:vertical;min-height:64px}
+.console.big{min-height:120px;max-height:300px;overflow:auto;font-size:13.5px}
+.console .err{color:#ff9a8c}
+.console .warn{color:#f2c46e}
+.results{display:flex;flex-direction:column;gap:8px}
+.tc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14.5px}
+.tc .mk{font-weight:700;font-size:12.5px;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.tc.p .mk{background:var(--ok-soft);color:var(--ok);border:1px solid var(--ok)}
+.tc.f .mk{background:var(--bad-soft);color:var(--bad);border:1px solid var(--bad)}
+.tc pre{margin:6px 0 0;font-family:var(--f-code);font-size:12.5px;white-space:pre-wrap;color:#cfd8e2;background:#0a0e13;border-radius:8px;padding:8px 10px;overflow-x:auto}
+.unlock{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--ok-soft);border:1px solid var(--ok);border-radius:14px;padding:16px 18px}
+.unlock b{font-family:var(--f-display);font-weight:400;color:var(--ok);font-size:22px}
+.topnav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+</style>
+
+<div class="wrap">
+  <div class="bar">
+    <span class="tag">AP CSA · Unit 2 · PA 1 Conditionals and Booleans</span>
+    <span class="barR"><span id="sndslot"></span><span class="clock" id="clock" aria-label="Time elapsed">00:00</span></span>
+  </div>
+  <div id="stage"></div>
+</div>
+
+<script>
+/* MiniJava: a small Java-subset interpreter for AP CSA Unit 2 programs.
+   Supports: class + main wrapper (or bare statements), int/double/boolean/String/Scanner locals,
+   if/else, while, for, blocks, = += -= *= /= %= ++ --, arithmetic with int division, % , comparisons,
+   && || ! (short-circuit), string concatenation, (int)/(double) casts, System.out.print/println,
+   Scanner nextInt/nextDouble/next/nextLine, Math.random/abs/pow/sqrt/max/min, String length/substring/equals/indexOf/charAt-free. */
+var MiniJava=(function(){
+  function JErr(kind,msg,line){this.kind=kind;this.msg=msg;this.line=line;}
+  function cerr(msg,line){throw new JErr("compile",msg,line);}
+  function rerr(msg,line){throw new JErr("runtime",msg,line);}
+
+  /* ---------- tokenizer ---------- */
+  var OPS=["<<=",">>=","==","!=","<=",">=","&&","||","++","--","+=","-=","*=","/=","%=","+","-","*","/","%","<",">","=","!","(",")","{","}","[","]",";",",",".","?",":","&","|"];
+  function tokenize(src){
+    var t=[],i=0,line=1,n=src.length;
+    while(i<n){
+      var c=src[i];
+      if(c==="\n"){line++;i++;continue;}
+      if(/\s/.test(c)){i++;continue;}
+      if(c==="/"&&src[i+1]==="/"){while(i<n&&src[i]!=="\n")i++;continue;}
+      if(c==="/"&&src[i+1]==="*"){i+=2;while(i<n&&!(src[i]==="*"&&src[i+1]==="/")){if(src[i]==="\n")line++;i++;}i+=2;continue;}
+      if(/[A-Za-z_$]/.test(c)){var s=i;while(i<n&&/[A-Za-z0-9_$]/.test(src[i]))i++;t.push({k:"id",v:src.slice(s,i),line:line});continue;}
+      if(/[0-9]/.test(c)||(c==="."&&/[0-9]/.test(src[i+1]))){var s2=i,dbl=false;while(i<n&&/[0-9]/.test(src[i]))i++;
+        if(src[i]==="."&&/[0-9]/.test(src[i+1]||"")){dbl=true;i++;while(i<n&&/[0-9]/.test(src[i]))i++;}
+        else if(src[i]==="."&&!/[A-Za-z]/.test(src[i+1]||"")){dbl=true;i++;}
+        if(/[eE]/.test(src[i]||"")){dbl=true;i++;if(/[+-]/.test(src[i]))i++;while(i<n&&/[0-9]/.test(src[i]))i++;}
+        var txt=src.slice(s2,i); if(/[dD]/.test(src[i]||"")){dbl=true;i++;} else if(/[fF]/.test(src[i]||"")){dbl=true;i++;} else if(/[lL]/.test(src[i]||"")){i++;}
+        t.push({k:"num",v:Number(txt),dbl:dbl,line:line});continue;}
+      if(c==='"'){var s3="";i++;while(i<n&&src[i]!=='"'){if(src[i]==="\n")cerr("unclosed string literal",line);
+          if(src[i]==="\\"){var e=src[i+1];s3+=e==="n"?"\n":e==="t"?"\t":e==='"'?'"':e==="\\"?"\\":e==="'"?"'":e;i+=2;}else{s3+=src[i];i++;}}
+        if(i>=n)cerr("unclosed string literal",line);i++;t.push({k:"str",v:s3,line:line});continue;}
+      if(c==="'"){var ch=src[i+1];if(ch==="\\"){ch=src[i+2]==="n"?"\n":src[i+2];i+=4;}else i+=3;t.push({k:"char",v:ch,line:line});continue;}
+      if(c==="“"||c==="”")cerr("illegal character: curly quote. Use a straight \" quote.",line);
+      var op=null;for(var k=0;k<OPS.length;k++){if(src.substr(i,OPS[k].length)===OPS[k]){op=OPS[k];break;}}
+      if(!op)cerr("illegal character: '"+c+"'",line);
+      t.push({k:"op",v:op,line:line});i+=op.length;
+    }
+    t.push({k:"eof",v:"<end of file>",line:line});
+    return t;
+  }
+
+  /* ---------- parser ---------- */
+  var TYPES={int:1,double:1,boolean:1,String:1,Scanner:1,char:1,long:1,float:1};
+  function Parser(toks){this.t=toks;this.p=0;}
+  Parser.prototype={
+    peek:function(o){return this.t[this.p+(o||0)];},
+    next:function(){return this.t[this.p++];},
+    is:function(v,o){var x=this.peek(o);return x&&(x.k==="op"||x.k==="id")&&x.v===v;},
+    eat:function(v){if(this.is(v))return this.next();var x=this.peek();var ln=x.line;
+      if(v===";"){var pr=this.t[this.p-1];ln=pr?pr.line:ln;}
+      cerr("'"+v+"' expected"+(x.k!=="eof"?" before "+(x.k==="str"?'"'+x.v+'"':"'"+x.v+"'"):""),ln);},
+    ident:function(){var x=this.next();if(x.k!=="id")cerr("<identifier> expected",x.line);return x;},
+    program:function(){
+      var hasClass=this.t.some(function(x){return x.k==="id"&&x.v==="class";});
+      while(this.is("import")){while(!this.is(";")&&this.peek().k!=="eof")this.next();this.eat(";");}
+      if(!hasClass){var body=[];while(this.peek().k!=="eof")body.push(this.stmt());return {k:"block",body:body,line:1};}
+      while(this.is("public")||this.is("final"))this.next();
+      this.eat("class");this.ident();this.eat("{");
+      var main=null;
+      while(!this.is("}")){
+        if(this.peek().k==="eof")cerr("reached end of file while parsing (missing a closing } ?)",this.peek().line);
+        var start=this.p, mods=[];
+        while(this.is("public")||this.is("static")||this.is("private")||this.is("final"))mods.push(this.next().v);
+        var ty=this.next(); var nm=this.next();
+        if(nm&&nm.v==="main"&&this.is("(")){
+          this.eat("(");while(!this.is(")")){if(this.peek().k==="eof")cerr("')' expected",nm.line);this.next();}this.eat(")");
+          if(mods.indexOf("static")<0)cerr("main must be declared as public static void main(String[] args)",nm.line);
+          main=this.block();
+        } else cerr("This escape room only runs code inside main. Move your code into public static void main(String[] args).",ty.line);
+      }
+      this.eat("}");
+      if(this.peek().k!=="eof")cerr("class, interface, enum, or record expected (extra } ?)",this.peek().line);
+      if(!main)cerr("no main method found. Add public static void main(String[] args) { ... }",1);
+      return main;
+    },
+    block:function(){var l=this.eat("{").line,body=[];while(!this.is("}")){if(this.peek().k==="eof")cerr("reached end of file while parsing (missing a closing } ?)",this.peek().line);body.push(this.stmt());}this.eat("}");return {k:"block",body:body,line:l};},
+    isDecl:function(){var x=this.peek();if(x.k!=="id")return false;if(x.v==="final"){return true;}
+      if(TYPES[x.v]&&this.peek(1).k==="id")return true; if(TYPES[x.v]&&this.is("[",1))return true; return false;},
+    decl:function(noSemi){if(this.is("final"))this.next();var ty=this.next();if(this.is("[")){cerr("Arrays aren't used in Unit 2. Use separate variables instead.",ty.line);}
+      if(ty.v==="long"||ty.v==="float")cerr("Use int or double for numbers in AP CSA.",ty.line);
+      var vars=[];do{var nm=this.ident();var init=null;if(this.is("=")){this.next();init=this.expr();}vars.push({name:nm.v,init:init,line:nm.line});}while(this.is(",")&&this.next());
+      if(!noSemi)this.eat(";");return {k:"decl",type:ty.v,vars:vars,line:ty.line};},
+    stmt:function(){
+      var x=this.peek();
+      if(this.is("{"))return this.block();
+      if(this.is(";")){this.next();return {k:"empty"};}
+      if(this.is("if")){this.next();this.eat("(");var c=this.expr();this.eat(")");
+        if(this.is(";"))return (this.next(),{k:"if",cond:c,then:{k:"empty",warn:"if"},els:null,line:x.line,emptyIf:true});
+        var th=this.stmt();var el=null;if(this.is("else")){this.next();el=this.stmt();}return {k:"if",cond:c,then:th,els:el,line:x.line};}
+      if(this.is("else"))cerr("'else' without 'if' (check your braces and semicolons above this line)",x.line);
+      if(this.is("while")){this.next();this.eat("(");var c2=this.expr();this.eat(")");return {k:"while",cond:c2,body:this.stmt(),line:x.line};}
+      if(this.is("for")){this.next();this.eat("(");var init=null;if(!this.is(";")){init=this.isDecl()?this.decl(true):{k:"expr",e:this.expr()};}this.eat(";");
+        var cond=this.is(";")?null:this.expr();this.eat(";");var upd=this.is(")")?null:this.expr();this.eat(")");return {k:"for",init:init,cond:cond,upd:upd,body:this.stmt(),line:x.line};}
+      if(this.is("break")){this.next();this.eat(";");return {k:"break",line:x.line};}
+      if(this.is("continue")){this.next();this.eat(";");return {k:"continue",line:x.line};}
+      if(this.is("return")){this.next();if(!this.is(";"))this.expr();this.eat(";");return {k:"return",line:x.line};}
+      if(this.isDecl())return this.decl();
+      if(x.k==="id"&&/^[A-Z]/.test(x.v)&&this.peek(1).k==="id"&&!TYPES[x.v])cerr("cannot find symbol: class "+x.v,x.line);
+      var e=this.expr();this.eat(";");
+      if(!(e.k==="assign"||e.k==="incdec"||e.k==="call"))cerr("not a statement",x.line);
+      return {k:"expr",e:e,line:x.line};
+    },
+    expr:function(){return this.assign();},
+    assign:function(){var l=this.ternary();var x=this.peek();
+      if(x.k==="op"&&["=","+=","-=","*=","/=","%="].indexOf(x.v)>=0){this.next();if(l.k!=="var")cerr("unexpected type: required variable, found value",x.line);var r=this.assign();return {k:"assign",op:x.v,name:l.name,rhs:r,line:x.line};}
+      return l;},
+    ternary:function(){var c=this.or();if(this.is("?")){var l=this.next().line;var a=this.expr();this.eat(":");var b=this.ternary();return {k:"tern",c:c,a:a,b:b,line:l};}return c;},
+    or:function(){var l=this.and();while(this.is("||")){var o=this.next();l={k:"bin",op:"||",l:l,r:this.and(),line:o.line};}return l;},
+    and:function(){var l=this.eq();while(this.is("&&")){var o=this.next();l={k:"bin",op:"&&",l:l,r:this.eq(),line:o.line};}return l;},
+    eq:function(){var l=this.rel();while(this.is("==")||this.is("!=")){var o=this.next();l={k:"bin",op:o.v,l:l,r:this.rel(),line:o.line};}return l;},
+    rel:function(){var l=this.add();while(this.is("<")||this.is(">")||this.is("<=")||this.is(">=")){var o=this.next();var r=this.add();
+        if(this.is("<")||this.is(">")||this.is("<=")||this.is(">="))cerr("bad operand types for binary operator '"+this.peek().v+"' (Java can't chain comparisons like 0 <= x <= 255; use && instead)",o.line);
+        l={k:"bin",op:o.v,l:l,r:r,line:o.line};}return l;},
+    add:function(){var l=this.mul();while(this.is("+")||this.is("-")){var o=this.next();l={k:"bin",op:o.v,l:l,r:this.mul(),line:o.line};}return l;},
+    mul:function(){var l=this.unary();while(this.is("*")||this.is("/")||this.is("%")){var o=this.next();l={k:"bin",op:o.v,l:l,r:this.unary(),line:o.line};}return l;},
+    unary:function(){var x=this.peek();
+      if(this.is("!")){this.next();return {k:"not",e:this.unary(),line:x.line};}
+      if(this.is("-")){this.next();return {k:"neg",e:this.unary(),line:x.line};}
+      if(this.is("+")){this.next();return this.unary();}
+      if(this.is("++")||this.is("--")){this.next();var v=this.unary();if(v.k!=="var")cerr("unexpected type",x.line);return {k:"incdec",op:x.v,name:v.name,pre:true,line:x.line};}
+      if(this.is("(")&&this.peek(1).k==="id"&&(this.peek(1).v==="int"||this.peek(1).v==="double")&&this.is(")",2)){this.next();var ty=this.next().v;this.next();return {k:"cast",type:ty,e:this.unary(),line:x.line};}
+      return this.postfix();},
+    postfix:function(){var e=this.primary();
+      for(;;){
+        if(this.is(".")){var dl=this.next().line;var m=this.ident();
+          if(this.is("(")){var args=this.args();e={k:"call",obj:e,name:m.v,args:args,line:m.line};}
+          else e={k:"field",obj:e,name:m.v,line:m.line};
+          continue;}
+        if(this.is("++")||this.is("--")){var o=this.next();if(e.k!=="var")cerr("unexpected type",o.line);e={k:"incdec",op:o.v,name:e.name,pre:false,line:o.line};continue;}
+        break;}
+      return e;},
+    args:function(){this.eat("(");var a=[];if(!this.is(")")){do{a.push(this.expr());}while(this.is(",")&&this.next());}this.eat(")");return a;},
+    primary:function(){var x=this.next();
+      if(x.k==="num")return {k:"lit",t:x.dbl?"double":"int",v:x.v,line:x.line};
+      if(x.k==="str")return {k:"lit",t:"String",v:x.v,line:x.line};
+      if(x.k==="char")return {k:"lit",t:"char",v:x.v,line:x.line};
+      if(x.k==="op"&&x.v==="("){var e=this.expr();this.eat(")");return e;}
+      if(x.k==="id"){
+        if(x.v==="true"||x.v==="false")return {k:"lit",t:"boolean",v:x.v==="true",line:x.line};
+        if(x.v==="new"){var cn=this.ident();var a=this.args();return {k:"new",cls:cn.v,args:a,line:x.line};}
+        if(x.v==="null")return {k:"lit",t:"null",v:null,line:x.line};
+        if(this.is("("))cerr("cannot find symbol: method "+x.v+"(). Only main runs in this room.",x.line);
+        return {k:"var",name:x.v,line:x.line};}
+      if(x.k==="eof")cerr("reached end of file while parsing",x.line);
+      cerr("illegal start of expression: '"+x.v+"'",x.line);}
+  };
+
+  /* ---------- types & values ---------- */
+  function isNum(t){return t==="int"||t==="double"||t==="char";}
+  function jstr(t,v){if(t==="double"){if(!isFinite(v))return v>0?"Infinity":(v<0?"-Infinity":"NaN");var s=String(v);if(Number.isInteger(v)&&Math.abs(v)<1e7)return v.toFixed(1);if(/e/.test(s)){var m=s.split("e");var mant=m[0].indexOf(".")<0?m[0]+".0":m[0];return mant+"E"+(+m[1]);}return s;}
+    if(t==="boolean")return v?"true":"false"; if(t==="null")return "null"; if(t==="Scanner")return "java.util.Scanner@1b6d3586"; return String(v);}
+  function assignable(to,from){if(to===from)return true;if(to==="double"&&(from==="int"||from==="char"))return true;if(to==="int"&&from==="char")return true;if(to==="String"&&from==="null")return true;return false;}
+  function convErr(to,from,line){if(to==="int"&&from==="double")cerr("incompatible types: possible lossy conversion from double to int",line);cerr("incompatible types: "+from+" cannot be converted to "+to,line);}
+
+  /* ---------- static check + run ---------- */
+  function Env(parent){this.vars={};this.parent=parent;}
+  Env.prototype.lookup=function(n){var e=this;while(e){if(n in e.vars)return e.vars[n];e=e.parent;}return null;};
+  Env.prototype.has=function(n){return !!this.lookup(n);};
+
+  function check(prog){
+    var warns=[];
+    function tExpr(e,env){
+      switch(e.k){
+        case "lit":return e.t;
+        case "var":{var v=env.lookup(e.name);if(!v){if(e.name==="System"||e.name==="Math"||e.name==="Integer")return "class:"+e.name;if(/^[A-Z]/.test(e.name))cerr("cannot find symbol: "+e.name+" (Java is case-sensitive)",e.line);cerr("cannot find symbol: variable "+e.name,e.line);}return v.type;}
+        case "field":{var ot=tExpr(e.obj,env);if(ot==="class:System"&&(e.name==="out"||e.name==="in"))return "sys:"+e.name;if(ot==="class:Integer"&&(e.name==="MAX_VALUE"||e.name==="MIN_VALUE"))return "int";cerr("cannot find symbol: "+e.name,e.line);}
+        case "assign":{var vt=env.lookup(e.name);if(!vt)cerr("cannot find symbol: variable "+e.name,e.line);if(vt.final)cerr("cannot assign a value to final variable "+e.name,e.line);var rt=tExpr(e.rhs,env);
+          if(e.op==="="){if(!assignable(vt.type,rt))convErr(vt.type,rt,e.line);}
+          else{if(vt.type==="String"&&e.op==="+=")return "String";if(!isNum(vt.type)||!isNum(rt))cerr("bad operand types for binary operator '"+e.op[0]+"'",e.line);}
+          vt.assigned=true;return vt.type;}
+        case "incdec":{var vi=env.lookup(e.name);if(!vi)cerr("cannot find symbol: variable "+e.name,e.line);if(!isNum(vi.type))cerr("bad operand type "+vi.type+" for unary operator '"+e.op+"'",e.line);return vi.type;}
+        case "not":{var nt=tExpr(e.e,env);if(nt!=="boolean")cerr("bad operand type "+nt+" for unary operator '!'",e.line);return "boolean";}
+        case "neg":{var gt=tExpr(e.e,env);if(!isNum(gt))cerr("bad operand type "+gt+" for unary operator '-'",e.line);return gt==="char"?"int":gt;}
+        case "cast":{var ct=tExpr(e.e,env);if(!isNum(ct))cerr("incompatible types: "+ct+" cannot be converted to "+e.type,e.line);return e.type;}
+        case "tern":{if(tExpr(e.c,env)!=="boolean")cerr("incompatible types: condition must be boolean",e.line);var a=tExpr(e.a,env),b=tExpr(e.b,env);if(a===b)return a;if(isNum(a)&&isNum(b))return (a==="double"||b==="double")?"double":"int";return "String";}
+        case "bin":{var l=tExpr(e.l,env),r=tExpr(e.r,env),op=e.op;
+          if(op==="&&"||op==="||"){if(l!=="boolean"||r!=="boolean")cerr("bad operand types for binary operator '"+op+"' ("+l+" and "+r+")",e.line);return "boolean";}
+          if(op==="+"&&(l==="String"||r==="String"))return "String";
+          if(op==="=="||op==="!="){if(isNum(l)&&isNum(r))return "boolean";if(l===r)return "boolean";if((l==="String"&&r==="null")||(r==="String"&&l==="null"))return "boolean";cerr("incomparable types: "+l+" and "+r,e.line);}
+          if(!isNum(l)||!isNum(r))cerr("bad operand types for binary operator '"+op+"' ("+l+" and "+r+")",e.line);
+          if(op==="<"||op===">"||op==="<="||op===">=")return "boolean";
+          return (l==="double"||r==="double")?"double":"int";}
+        case "new":{if(e.cls==="Scanner"){return "Scanner";}if(e.cls==="Random")cerr("Use Math.random() instead of the Random class in AP CSA.",e.line);cerr("cannot find symbol: class "+e.cls,e.line);}
+        case "call":{
+          var obj=e.obj, nm=e.name;
+          if(obj.k==="field"&&obj.obj.k==="var"&&obj.obj.name==="System"&&obj.name==="out"&&!env.lookup("System")){
+            if(nm!=="println"&&nm!=="print")cerr("cannot find symbol: method "+nm,e.line);
+            if(nm==="print"&&e.args.length!==1)cerr("no suitable method found for print("+e.args.length+" arguments)",e.line);
+            if(e.args.length>1)cerr("no suitable method found for println("+e.args.length+" arguments). Join values with +",e.line);
+            e.args.forEach(function(a){tExpr(a,env);});e.sys=nm;return "void";}
+          if(obj.k==="var"&&obj.name==="Math"&&!env.lookup("Math")){
+            var MATH={random:[0,"double"],abs:[1,null],pow:[2,"double"],sqrt:[1,"double"],max:[2,null],min:[2,null],round:[1,"long"],floor:[1,"double"],ceil:[1,"double"]};
+            if(!MATH[nm])cerr("cannot find symbol: method Math."+nm,e.line);
+            if(e.args.length!==MATH[nm][0])cerr("method Math."+nm+" needs "+MATH[nm][0]+" argument(s)",e.line);
+            var ats=e.args.map(function(a){var t=tExpr(a,env);if(!isNum(t))cerr("incompatible types: "+t+" cannot be converted to double",e.line);return t;});
+            e.math=nm; if(nm==="round")cerr("Math.round returns a long. Cast instead: (int) Math.round(x)",e.line);
+            if(MATH[nm][1])return MATH[nm][1]; return ats.some(function(t){return t==="double";})?"double":"int";}
+          if(obj.k==="var"&&obj.name==="Integer"&&!env.lookup("Integer")){if(nm==="parseInt"){e.parseInt=true;return "int";}cerr("cannot find symbol: Integer."+nm,e.line);}
+          var ot2=tExpr(obj,env);
+          if(ot2==="Scanner"){var SC={nextInt:"int",nextDouble:"double",next:"String",nextLine:"String",nextBoolean:"boolean"};if(!SC[nm])cerr("cannot find symbol: method "+nm+"() in Scanner",e.line);if(e.args.length)cerr("method "+nm+" takes no arguments",e.line);e.scan=nm;return SC[nm];}
+          if(ot2==="String"){var ST={length:[[0],"int"],substring:[[1,2],"String"],indexOf:[[1],"int"],equals:[[1],"boolean"],compareTo:[[1],"int"],toUpperCase:[[0],"String"],toLowerCase:[[0],"String"],equalsIgnoreCase:[[1],"boolean"],charAt:[[1],"char"],contains:[[1],"boolean"],trim:[[0],"String"]};
+            if(!ST[nm])cerr("cannot find symbol: method "+nm+" in String",e.line);if(ST[nm][0].indexOf(e.args.length)<0)cerr("wrong number of arguments for "+nm,e.line);e.args.forEach(function(a){tExpr(a,env);});e.str=nm;return ST[nm][1];}
+          cerr(ot2+" has no method "+nm,e.line);}
+      }
+      cerr("unsupported expression",e.line);
+    }
+    function cond(e,env,what){var t=tExpr(e,env);if(t!=="boolean"){if(e.k==="assign")cerr("incompatible types: "+t+" cannot be converted to boolean (did you mean == instead of = ?)",e.line);cerr("incompatible types: "+t+" cannot be converted to boolean",e.line);}}
+    function tStmt(s,env){
+      switch(s.k){
+        case "block":{var inner=new Env(env);s.body.forEach(function(x){tStmt(x,inner);});return;}
+        case "decl":s.vars.forEach(function(v){if(env.has(v.name))cerr("variable "+v.name+" is already defined in method main",v.line);
+            if(v.init){var it=tExpr(v.init,env);if(!assignable(s.type,it))convErr(s.type,it,v.line);}
+            env.vars[v.name]={type:s.type,assigned:!!v.init};});return;
+        case "if":cond(s.cond,env,"if");if(s.emptyIf)warns.push({line:s.line,msg:"Warning: there's a semicolon right after if(...). That ends the if, so the next line always runs."});tStmt(s.then,new Env(env));if(s.els)tStmt(s.els,new Env(env));return;
+        case "while":cond(s.cond,env);tStmt(s.body,new Env(env));return;
+        case "for":{var fe=new Env(env);if(s.init){if(s.init.k==="decl")tStmt(s.init,fe);else tExpr(s.init.e,fe);}if(s.cond)cond(s.cond,fe);if(s.upd)tExpr(s.upd,fe);tStmt(s.body,new Env(fe));return;}
+        case "expr":tExpr(s.e,env);return;
+        default:return;
+      }
+    }
+    tStmt(prog,new Env(null));
+    return warns;
+  }
+
+  function BreakSig(){} function ContSig(){} function RetSig(){}
+  function run(prog,opts){
+    var out="", inputs=(opts.input||[]).slice(), steps=0, MAX=opts.maxSteps||200000, rnd=opts.random||Math.random;
+    function tick(line){if(++steps>MAX)throw new JErr("timeout","Your program ran for too long. Is there an infinite loop?",line);}
+    function ev(e,env){
+      switch(e.k){
+        case "lit":return {t:e.t,v:e.v};
+        case "var":{var v=env.lookup(e.name);if(v.v===undefined)cerr("variable "+e.name+" might not have been initialized",e.line);return {t:v.type,v:v.v};}
+        case "field":{if(e.name==="MAX_VALUE")return {t:"int",v:2147483647};if(e.name==="MIN_VALUE")return {t:"int",v:-2147483648};return {t:"sys",v:e.name};}
+        case "assign":{var slot=env.lookup(e.name),r=ev(e.rhs,env),val;
+          if(e.op==="=")val=conv(slot.type,r);
+          else{if(slot.v===undefined)cerr("variable "+e.name+" might not have been initialized",e.line);
+            if(slot.type==="String")val=slot.v+jstr(r.t,r.v);
+            else{var res=arith(e.op[0],{t:slot.type,v:slot.v},r,e.line);val=slot.type==="int"?toInt(res.v):res.v;}}
+          slot.v=val;return {t:slot.type,v:val};}
+        case "incdec":{var s2=env.lookup(e.name);if(s2.v===undefined)cerr("variable "+e.name+" might not have been initialized",e.line);var old=s2.v;s2.v=s2.type==="int"?toInt(old+(e.op==="++"?1:-1)):old+(e.op==="++"?1:-1);return {t:s2.type,v:e.pre?s2.v:old};}
+        case "not":return {t:"boolean",v:!ev(e.e,env).v};
+        case "neg":{var n=ev(e.e,env);return {t:n.t==="char"?"int":n.t,v:n.t==="char"?-n.v.charCodeAt(0):-n.v};}
+        case "cast":{var c=ev(e.e,env);var cv=c.t==="char"?c.v.charCodeAt(0):c.v;return e.type==="int"?{t:"int",v:toInt(cv)}:{t:"double",v:cv};}
+        case "tern":return ev(e.c,env).v?ev(e.a,env):ev(e.b,env);
+        case "bin":{
+          if(e.op==="&&"){var a=ev(e.l,env);if(!a.v)return {t:"boolean",v:false};return {t:"boolean",v:!!ev(e.r,env).v};}
+          if(e.op==="||"){var b=ev(e.l,env);if(b.v)return {t:"boolean",v:true};return {t:"boolean",v:!!ev(e.r,env).v};}
+          var L=ev(e.l,env),R=ev(e.r,env);
+          if(e.op==="+"&&(L.t==="String"||R.t==="String"))return {t:"String",v:jstr(L.t,L.v)+jstr(R.t,R.v)};
+          var lv=L.t==="char"?L.v.charCodeAt(0):L.v, rv=R.t==="char"?R.v.charCodeAt(0):R.v;
+          switch(e.op){case "==":return {t:"boolean",v:lv===rv};case "!=":return {t:"boolean",v:lv!==rv};
+            case "<":return {t:"boolean",v:lv<rv};case ">":return {t:"boolean",v:lv>rv};case "<=":return {t:"boolean",v:lv<=rv};case ">=":return {t:"boolean",v:lv>=rv};}
+          return arith(e.op,{t:L.t==="char"?"int":L.t,v:lv},{t:R.t==="char"?"int":R.t,v:rv},e.line);}
+        case "new":return {t:"Scanner",v:{}};
+        case "call":{
+          if(e.sys){var s="";if(e.args.length){var x=ev(e.args[0],env);s=jstr(x.t,x.v);}out+=s+(e.sys==="println"?"\n":"");if(out.length>20000)throw new JErr("timeout","Your program printed too much. Is there an infinite loop?",e.line);return {t:"void"};}
+          if(e.math){var A=e.args.map(function(a){var q=ev(a,env);return q.t==="char"?q.v.charCodeAt(0):q.v;}),ty=e.args.map(function(a){return ev(a,env).t;});
+            var dbl=ty.some(function(t){return t==="double";});
+            switch(e.math){case "random":return {t:"double",v:rnd()};case "abs":return {t:dbl?"double":"int",v:Math.abs(A[0])};case "pow":return {t:"double",v:Math.pow(A[0],A[1])};
+              case "sqrt":return {t:"double",v:Math.sqrt(A[0])};case "max":return {t:dbl?"double":"int",v:Math.max(A[0],A[1])};case "min":return {t:dbl?"double":"int",v:Math.min(A[0],A[1])};
+              case "floor":return {t:"double",v:Math.floor(A[0])};case "ceil":return {t:"double",v:Math.ceil(A[0])};}}
+          if(e.parseInt){var ps=ev(e.args[0],env).v;if(!/^\s*-?\d+\s*$/.test(ps))rerr("NumberFormatException: For input string: \""+ps+"\"",e.line);return {t:"int",v:parseInt(ps,10)};}
+          if(e.scan){
+            if(e.scan==="nextLine"){if(!inputs.length)rerr("NoSuchElementException: No line found (the program asked for more input than you gave it)",e.line);var ln=String(inputs.shift()); if(opts.echo) out+=ln+"\n"; return {t:"String",v:ln};}
+            if(!inputs.length)rerr("NoSuchElementException (the program asked for more input than you gave it)",e.line);
+            var tok=String(inputs.shift()).trim(); if(opts.echo) out+=tok+"\n";
+            if(e.scan==="nextInt"){if(!/^[+-]?\d+$/.test(tok))rerr("InputMismatchException: \""+tok+"\" is not an int",e.line);return {t:"int",v:parseInt(tok,10)};}
+            if(e.scan==="nextDouble"){if(isNaN(Number(tok))||tok==="")rerr("InputMismatchException: \""+tok+"\" is not a double",e.line);return {t:"double",v:Number(tok)};}
+            if(e.scan==="nextBoolean"){if(!/^(true|false)$/i.test(tok))rerr("InputMismatchException",e.line);return {t:"boolean",v:/^true$/i.test(tok)};}
+            return {t:"String",v:tok};}
+          if(e.str){var so=ev(e.obj,env).v;if(so===null)rerr("NullPointerException",e.line);var sa=e.args.map(function(a){return ev(a,env).v;});
+            switch(e.str){case "length":return {t:"int",v:so.length};
+              case "substring":{var b1=sa[0],b2=sa.length>1?sa[1]:so.length;if(b1<0||b2>so.length||b1>b2)rerr("StringIndexOutOfBoundsException: begin "+b1+", end "+b2+", length "+so.length,e.line);return {t:"String",v:so.substring(b1,b2)};}
+              case "indexOf":return {t:"int",v:so.indexOf(sa[0])};case "equals":return {t:"boolean",v:so===sa[0]};case "equalsIgnoreCase":return {t:"boolean",v:String(sa[0]).toLowerCase()===so.toLowerCase()};
+              case "compareTo":{var cmp=0,mn=Math.min(so.length,sa[0].length);for(var q2=0;q2<mn;q2++){if(so[q2]!==sa[0][q2]){cmp=so.charCodeAt(q2)-sa[0].charCodeAt(q2);break;}}if(!cmp&&q2===mn)cmp=so.length-sa[0].length;return {t:"int",v:cmp};}
+              case "toUpperCase":return {t:"String",v:so.toUpperCase()};case "toLowerCase":return {t:"String",v:so.toLowerCase()};
+              case "charAt":if(sa[0]<0||sa[0]>=so.length)rerr("StringIndexOutOfBoundsException: index "+sa[0]+", length "+so.length,e.line);return {t:"char",v:so[sa[0]]};
+              case "contains":return {t:"boolean",v:so.indexOf(sa[0])>=0};case "trim":return {t:"String",v:so.trim()};}}
+          return {t:"void"};}
+      }
+    }
+    function toInt(x){x=Math.trunc(x);if(x>2147483647||x<-2147483648){x=((x+2147483648)%4294967296+4294967296)%4294967296-2147483648;}return x;}
+    function arith(op,L,R,line){var dbl=L.t==="double"||R.t==="double",a=L.v,b=R.v,v;
+      switch(op){case "+":v=a+b;break;case "-":v=a-b;break;case "*":v=a*b;break;
+        case "/":if(!dbl&&b===0)rerr("ArithmeticException: / by zero",line);v=dbl?a/b:Math.trunc(a/b);break;
+        case "%":if(!dbl&&b===0)rerr("ArithmeticException: / by zero",line);v=a%b;break;}
+      return {t:dbl?"double":"int",v:dbl?v:toInt(v)};}
+    function conv(to,r){if(to==="double"&&r.t==="char")return r.v.charCodeAt(0);if(to==="int"&&r.t==="char")return r.v.charCodeAt(0);return r.v;}
+    function ex(s,env){
+      tick(s.line);
+      switch(s.k){
+        case "block":{var inner=new Env(env);for(var i=0;i<s.body.length;i++)ex(s.body[i],inner);return;}
+        case "decl":s.vars.forEach(function(v){env.vars[v.name]={type:s.type,v:v.init?conv(s.type,ev(v.init,env)):undefined};});return;
+        case "if":if(ev(s.cond,env).v)ex(s.then,new Env(env));else if(s.els)ex(s.els,new Env(env));return;
+        case "while":while(ev(s.cond,env).v){tick(s.line);try{ex(s.body,new Env(env));}catch(x){if(x instanceof BreakSig)break;if(x instanceof ContSig)continue;throw x;}}return;
+        case "for":{var fe=new Env(env);if(s.init){if(s.init.k==="decl")ex(s.init,fe);else ev(s.init.e,fe);}
+          for(;!s.cond||ev(s.cond,fe).v;){tick(s.line);try{ex(s.body,new Env(fe));}catch(x2){if(x2 instanceof BreakSig)break;if(!(x2 instanceof ContSig))throw x2;}if(s.upd)ev(s.upd,fe);}return;}
+        case "expr":ev(s.e,env);return;
+        case "break":throw new BreakSig();case "continue":throw new ContSig();case "return":throw new RetSig();
+        default:return;
+      }
+    }
+    try{ex(prog,new Env(null));}catch(x){if(x instanceof RetSig){}else if(x instanceof JErr){x.out=out;throw x;}else throw x;}
+    return out;
+  }
+
+  function compile(src){var toks=tokenize(src);var prog=new Parser(toks).program();var warns=check(prog);return {prog:prog,warnings:warns};}
+  function execute(src,opts){
+    opts=opts||{};
+    try{var c=compile(src);}catch(e){if(e instanceof JErr)return {ok:false,kind:"compile",error:e.msg,line:e.line,out:""};return {ok:false,kind:"compile",error:"Could not read this code ("+e.message+")",line:0,out:""};}
+    try{var out=run(c.prog,opts);return {ok:true,out:out,warnings:c.warnings};}
+    catch(e){if(e instanceof JErr)return {ok:false,kind:e.kind,error:e.msg,line:e.line,out:e.out||"",warnings:c.warnings};return {ok:false,kind:"runtime",error:"Error: "+e.message,line:0,out:""};}
+  }
+  return {execute:execute,compile:compile};
+})();
+
+
+(function(){
+"use strict";
+/* ===== shared art, effects and sound for the escape rooms ===== */
+var ART=(function(){
+  function stars(n,w,h,seed){var s="",x=seed||7;function r(){x=(x*9301+49297)%233280;return x/233280;}
+    for(var i=0;i<n;i++){var cx=(r()*w).toFixed(0),cy=(r()*h).toFixed(0),rr=(r()*1.6+0.4).toFixed(1);s+='<circle class="twinkle" style="animation-delay:'+(r()*4).toFixed(2)+'s" cx="'+cx+'" cy="'+cy+'" r="'+rr+'" fill="#e9eef3" opacity="'+(r()*0.6+0.3).toFixed(2)+'"/>';}return s;}
+
+  function robot(mood){
+    mood=mood||"idle";
+    var eye;
+    if(mood==="happy") eye='<path d="M70 92 q10 -12 20 0" stroke="#7df0b4" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M110 92 q10 -12 20 0" stroke="#7df0b4" stroke-width="6" fill="none" stroke-linecap="round"/>';
+    else if(mood==="angry") eye='<path d="M68 82 l22 8" stroke="#ff6b5b" stroke-width="6" stroke-linecap="round"/><path d="M132 82 l-22 8" stroke="#ff6b5b" stroke-width="6" stroke-linecap="round"/><circle cx="80" cy="96" r="6" fill="#ff6b5b"/><circle cx="120" cy="96" r="6" fill="#ff6b5b"/>';
+    else if(mood==="off") eye='<path d="M70 94 h20 M110 94 h20" stroke="#55616f" stroke-width="6" stroke-linecap="round"/>';
+    else eye='<g class="blink"><circle cx="80" cy="92" r="9" fill="#7fd8ff"/><circle cx="120" cy="92" r="9" fill="#7fd8ff"/><circle cx="83" cy="89" r="3" fill="#e9fbff"/><circle cx="123" cy="89" r="3" fill="#e9fbff"/></g>';
+    var light=mood==="angry"?"#ff6b5b":mood==="happy"?"#7df0b4":mood==="off"?"#3a4552":"#ffd166";
+    return '<svg class="robot r-'+mood+'" viewBox="0 0 200 240" role="img" aria-label="Security robot, '+mood+'">'+
+      '<line x1="100" y1="22" x2="100" y2="50" stroke="#9aa8b8" stroke-width="5"/>'+
+      '<circle class="beacon" cx="100" cy="18" r="9" fill="'+light+'"/>'+
+      '<rect x="44" y="50" width="112" height="84" rx="26" fill="#c9d3dd"/>'+
+      '<rect x="56" y="66" width="88" height="50" rx="16" fill="#0f1a26"/>'+eye+
+      '<rect x="88" y="122" width="24" height="6" rx="3" fill="#8592a1"/>'+
+      '<rect x="78" y="134" width="44" height="10" fill="#8592a1"/>'+
+      '<rect x="40" y="144" width="120" height="66" rx="18" fill="#aab6c3"/>'+
+      '<rect x="60" y="158" width="80" height="34" rx="8" fill="#26323f"/>'+
+      '<circle cx="76" cy="175" r="6" fill="'+(mood==="off"?"#3a4552":"#d9a441")+'"/><circle cx="96" cy="175" r="6" fill="'+(mood==="off"?"#3a4552":"#5cc98a")+'"/><rect x="108" y="170" width="22" height="10" rx="3" fill="#3d4b5a"/>'+
+      '<rect x="18" y="150" width="20" height="46" rx="10" fill="#9aa8b8"/><rect x="162" y="150" width="20" height="46" rx="10" fill="#9aa8b8"/>'+
+      '<rect x="46" y="210" width="108" height="20" rx="10" fill="#3d4b5a"/><circle cx="66" cy="220" r="7" fill="#1f2935"/><circle cx="100" cy="220" r="7" fill="#1f2935"/><circle cx="134" cy="220" r="7" fill="#1f2935"/>'+
+      '</svg>';
+  }
+
+  function lab(){
+    var mons="";
+    for(var row=0;row<2;row++){var y=row?250:205,sc=row?1:0.82,dx=row?0:30;
+      for(var i=0;i<6;i++){var x=(row?150:190)+i*(row?120:100)+dx; var w=70*sc,h=46*sc;
+        mons+='<g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="5" fill="#0a1320" stroke="#33465c" stroke-width="3"/>'+
+          '<rect class="glow" style="animation-delay:'+(i*0.37+row).toFixed(2)+'s" x="'+(x+5)+'" y="'+(y+5)+'" width="'+(w-10)+'" height="'+(h-10)+'" rx="3" fill="#163b4d"/>'+
+          '<rect x="'+(x+10)+'" y="'+(y+11)+'" width="'+(w*0.45)+'" height="3" fill="#5ee3c8" opacity=".8"/><rect x="'+(x+14)+'" y="'+(y+19)+'" width="'+(w*0.55)+'" height="3" fill="#e6b45c" opacity=".7"/><rect x="'+(x+14)+'" y="'+(y+27)+'" width="'+(w*0.3)+'" height="3" fill="#5ee3c8" opacity=".6"/>'+
+          '<rect x="'+(x+w/2-4)+'" y="'+(y+h)+'" width="8" height="'+(10*sc)+'" fill="#33465c"/></g>';}
+      mons+='<rect x="'+(row?120:170)+'" y="'+(y+46*sc+10*sc)+'" width="'+(row?760:640)+'" height="'+(10*sc)+'" rx="3" fill="#3b2f22"/>';}
+    return '<svg class="hero" viewBox="0 0 1200 380" role="img" aria-label="A computer lab at night with glowing monitors and a padlocked door">'+
+      '<defs><linearGradient id="lw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14233a"/><stop offset="1" stop-color="#0e1826"/></linearGradient>'+
+      '<radialGradient id="lm" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6d8"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient></defs>'+
+      '<rect width="1200" height="380" fill="url(#lw)"/>'+
+      '<rect x="40" y="40" width="200" height="150" rx="6" fill="#0a1424" stroke="#2c3c52" stroke-width="8"/>'+stars(26,190,140,3).replace(/cx="(\d+)" cy="(\d+)"/g,function(m,a,b){return 'cx="'+(+a+45)+'" cy="'+(+b+45)+'"';})+
+      '<circle cx="180" cy="90" r="40" fill="url(#lm)"/><circle cx="180" cy="90" r="18" fill="#fff3c4"/><circle cx="187" cy="85" r="15" fill="#0a1424"/>'+
+      '<line x1="140" y1="40" x2="140" y2="190" stroke="#2c3c52" stroke-width="6"/><line x1="40" y1="115" x2="240" y2="115" stroke="#2c3c52" stroke-width="6"/>'+
+      '<rect x="0" y="300" width="1200" height="80" fill="#0b121c"/><rect x="0" y="298" width="1200" height="4" fill="#223247"/>'+mons+
+      '<rect x="1000" y="70" width="140" height="232" rx="6" fill="#1d2a3a" stroke="#3a4b60" stroke-width="5"/>'+
+      '<rect x="1030" y="95" width="80" height="60" rx="4" fill="#0a1424" stroke="#3a4b60" stroke-width="3"/>'+
+      '<rect x="1032" y="40" width="76" height="22" rx="4" fill="#2a1414"/><text x="1070" y="57" text-anchor="middle" font-family="Bungee, Arial Black, sans-serif" font-size="15" fill="#ff6b5b" class="exit">EXIT</text>'+
+      '<g class="swing"><path d="M1012 200 v-14 a12 12 0 0 1 24 0 v14" fill="none" stroke="#d9a441" stroke-width="6"/><rect x="1004" y="198" width="40" height="34" rx="7" fill="#d9a441"/><circle cx="1024" cy="212" r="4" fill="#1d2a3a"/><rect x="1022" y="214" width="4" height="10" fill="#1d2a3a"/></g>'+
+      '</svg>';
+  }
+
+  function hallway(){
+    var vpY=170, L=440, R=760, T=110, B=250, s="";
+    var wallL='<polygon points="0,0 '+L+','+T+' '+L+','+B+' 0,380" fill="#172434"/>';
+    var wallR='<polygon points="1200,0 '+R+','+T+' '+R+','+B+' 1200,380" fill="#172434"/>';
+    for(var i=0;i<9;i++){var t=i/9,t2=(i+0.82)/9; function lx(tt){return tt*L;} function ty(tt,top){return top?tt*T:380-tt*(380-B);}
+      s+='<polygon points="'+lx(t)+','+(ty(t,1)+40*(1-t))+' '+lx(t2)+','+(ty(t2,1)+40*(1-t2))+' '+lx(t2)+','+(ty(t2,0)-30*(1-t2))+' '+lx(t)+','+(ty(t,0)-30*(1-t))+'" fill="'+(i%2?"#2b4a6a":"#335a80")+'" stroke="#1b2d42" stroke-width="2"/>';
+      var rx=1200-lx(t), rx2=1200-lx(t2);
+      s+='<polygon points="'+rx+','+(ty(t,1)+40*(1-t))+' '+rx2+','+(ty(t2,1)+40*(1-t2))+' '+rx2+','+(ty(t2,0)-30*(1-t2))+' '+rx+','+(ty(t,0)-30*(1-t))+'" fill="'+(i%2?"#5a3d2b":"#6b4a33")+'" stroke="#2d1f16" stroke-width="2"/>';}
+    var lights="";for(var j=0;j<4;j++){var tt=j/4+0.08, cy=tt*T*0.9+6, w=(1-tt)*260+40;lights+='<rect class="flick" style="animation-delay:'+(j*0.9)+'s" x="'+(600-w/2)+'" y="'+cy+'" width="'+w+'" height="'+(10*(1-tt)+3)+'" rx="3" fill="#e9f3ff" opacity=".85"/>';}
+    return '<svg class="hero" viewBox="0 0 1200 380" role="img" aria-label="A dark school hallway with lockers, guarded by a security robot sweeping a scanning beam">'+
+      '<rect width="1200" height="380" fill="#101b28"/>'+
+      '<polygon points="0,0 1200,0 '+R+','+T+' '+L+','+T+'" fill="#0d1622"/>'+lights+
+      '<polygon points="0,380 1200,380 '+R+','+B+' '+L+','+B+'" fill="#1a2533"/>'+
+      '<polygon points="560,380 640,380 606,'+B+' 594,'+B+'" fill="#24364a" opacity=".6"/>'+
+      wallL+wallR+s+
+      '<rect x="'+L+'" y="'+T+'" width="'+(R-L)+'" height="'+(B-T)+'" fill="#0f1a27"/>'+
+      '<rect x="560" y="150" width="80" height="100" fill="#1f2d3d" stroke="#33465c" stroke-width="3"/><rect x="578" y="128" width="44" height="14" rx="3" fill="#123020"/><text x="600" y="139" text-anchor="middle" font-family="Bungee, Arial Black, sans-serif" font-size="9" fill="#5cc98a">EXIT</text>'+
+      '<polygon class="beam" points="600,205 360,380 840,380" fill="#ffd166" opacity=".10"/>'+
+      '<g transform="translate(540,190) scale(0.6)">'+robot("idle").replace(/<svg[^>]*>/,"").replace("</svg>","")+'</g>'+
+      '</svg>';
+  }
+
+  function lot(){
+    var win="";for(var r=0;r<3;r++)for(var c=0;c<12;c++){var lit=((r*7+c*3)%5)===0;win+='<rect x="'+(150+c*62)+'" y="'+(120+r*38)+'" width="34" height="20" rx="2" fill="'+(lit?"#f2d48a":"#1c2a3a")+'"'+(lit?' class="glow"':'')+'/>';}
+    var lines="";for(var k=-5;k<=5;k++){lines+='<line x1="'+(600+k*40)+'" y1="285" x2="'+(600+k*170)+'" y2="380" stroke="#c9d3dd" stroke-width="4" opacity=".45"/>';}
+    return '<svg class="hero" viewBox="0 0 1200 380" role="img" aria-label="A school parking lot at night under a street lamp, with the security robot holding its rulebook">'+
+      '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1630"/><stop offset="1" stop-color="#243a5c"/></linearGradient>'+
+      '<radialGradient id="lampg" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#ffe2a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/></radialGradient></defs>'+
+      '<rect width="1200" height="380" fill="url(#sky)"/>'+stars(60,1200,110,11)+
+      '<circle cx="1040" cy="60" r="26" fill="#fff3c4"/><circle cx="1050" cy="54" r="22" fill="#0e1a34"/>'+
+      '<rect x="120" y="90" width="780" height="195" fill="#121d2b"/><polygon points="120,90 510,40 900,90" fill="#0f1824"/>'+win+
+      '<rect x="470" y="225" width="80" height="60" fill="#0b131d"/><rect x="505" y="225" width="3" height="60" fill="#2b3b50"/>'+
+      '<rect x="0" y="285" width="1200" height="95" fill="#1b2430"/>'+lines+
+      '<rect x="980" y="110" width="10" height="200" fill="#3a4757"/><path d="M985 112 q0 -20 -40 -20 h-20" stroke="#3a4757" stroke-width="8" fill="none"/><rect x="900" y="86" width="44" height="12" rx="4" fill="#ffe2a0" class="glow"/>'+
+      '<polygon points="900,98 944,98 1060,380 780,380" fill="url(#lampg)"/>'+
+      '<g transform="translate(860,200) scale(0.62)">'+robot("idle").replace(/<svg[^>]*>/,"").replace("</svg>","")+'<rect x="140" y="140" width="54" height="66" rx="4" fill="#efe6cf" transform="rotate(8 167 173)"/><path d="M150 156 h34 M150 168 h30 M150 180 h34 M150 192 h22" stroke="#8a3d12" stroke-width="3" transform="rotate(8 167 173)"/></g>'+
+      '</svg>';
+  }
+
+  var OBJ={
+    closet:'<svg viewBox="0 0 120 100" aria-hidden="true"><rect x="22" y="6" width="76" height="90" rx="5" fill="#33465c"/><rect x="28" y="12" width="64" height="78" rx="3" fill="#1d2a3a"/><line x1="60" y1="12" x2="60" y2="90" stroke="#33465c" stroke-width="3"/><circle cx="54" cy="52" r="3" fill="#d9a441"/><circle cx="66" cy="52" r="3" fill="#d9a441"/><path d="M52 64 v-8 a8 8 0 0 1 16 0 v8" stroke="#d9a441" stroke-width="4" fill="none"/><rect x="48" y="62" width="24" height="18" rx="4" fill="#d9a441"/></svg>',
+    lockbox:'<svg viewBox="0 0 120 100" aria-hidden="true"><rect x="14" y="26" width="92" height="62" rx="8" fill="#5a6b7e"/><rect x="14" y="26" width="92" height="14" rx="6" fill="#71839a"/><circle cx="60" cy="64" r="16" fill="#1d2a3a" stroke="#d9a441" stroke-width="4"/><path d="M60 52 v8" stroke="#d9a441" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="64" r="3" fill="#d9a441"/></svg>',
+    laptop:'<svg viewBox="0 0 120 100" aria-hidden="true"><rect x="22" y="14" width="76" height="52" rx="5" fill="#33465c"/><rect x="28" y="20" width="64" height="40" rx="3" fill="#0f2a3a"/><rect x="36" y="34" width="48" height="12" rx="3" fill="#163b4d"/><circle cx="44" cy="40" r="2.6" fill="#5ee3c8"/><circle cx="54" cy="40" r="2.6" fill="#5ee3c8"/><circle cx="64" cy="40" r="2.6" fill="#5ee3c8"/><circle cx="74" cy="40" r="2.6" fill="#5ee3c8"/><path d="M10 72 h100 l-8 12 h-84 z" fill="#5a6b7e"/></svg>',
+    cabinet:'<svg viewBox="0 0 120 100" aria-hidden="true"><rect x="28" y="4" width="64" height="92" rx="4" fill="#5a6b7e"/><rect x="34" y="10" width="52" height="24" rx="3" fill="#71839a"/><rect x="34" y="38" width="52" height="24" rx="3" fill="#71839a"/><rect x="34" y="66" width="52" height="24" rx="3" fill="#71839a"/><rect x="50" y="20" width="20" height="5" rx="2" fill="#33465c"/><rect x="50" y="48" width="20" height="5" rx="2" fill="#33465c"/><rect x="50" y="76" width="20" height="5" rx="2" fill="#33465c"/><rect x="88" y="40" width="26" height="20" rx="3" fill="#d9a441"/><text x="101" y="54" text-anchor="middle" font-family="Bungee, Arial Black, sans-serif" font-size="10" fill="#1a1205">ABC</text></svg>',
+    keybox:'<svg viewBox="0 0 120 100" aria-hidden="true"><rect x="18" y="18" width="84" height="70" rx="8" fill="#33465c"/><rect x="26" y="26" width="68" height="54" rx="5" fill="#1d2a3a"/><circle cx="48" cy="50" r="11" fill="none" stroke="#d9a441" stroke-width="5"/><path d="M59 50 h26 v8 M77 50 v6" stroke="#d9a441" stroke-width="5" fill="none" stroke-linecap="round"/></svg>'
+  };
+
+  var SKIN=["#f1c7a5","#c68a60","#e8b48c","#8d5a3b","#f6d2b8","#a8714c"];
+  var HAIR=["#2b1d14","#141414","#7a3b1a","#1d1410","#c9a25a","#3a2418"];
+  function avatar(i,name){
+    var sk=SKIN[i%6],hr=HAIR[i%6],bgc=["#2f4fd0","#1d7f54","#8a3d12","#6a3fa0","#b0531e","#1b6f8a"][i%6];
+    var hair=[
+      '<path d="M16 30 q0 -18 16 -18 q16 0 16 18 q-4 -8 -16 -9 q-12 1 -16 9z" fill="'+hr+'"/>',
+      '<path d="M18 28 q2 -15 14 -15 q12 0 14 15 l-2 -6 h-24z" fill="'+hr+'"/>',
+      '<path d="M15 34 q-1 -22 17 -22 q18 0 17 22 v12 h-5 v-18 q-4 -6 -12 -6 q-8 0 -12 6 v18 h-5z" fill="'+hr+'"/>',
+      '<g fill="'+hr+'"><circle cx="20" cy="22" r="6"/><circle cx="28" cy="16" r="7"/><circle cx="37" cy="16" r="7"/><circle cx="44" cy="22" r="6"/></g>',
+      '<path d="M18 28 q0 -14 14 -14 q14 0 14 14 q-6 -6 -14 -6 q-8 0 -14 6z" fill="'+hr+'"/><circle cx="32" cy="11" r="6" fill="'+hr+'"/>',
+      '<path d="M14 36 q-2 -24 18 -24 q20 0 18 24 q-2 -10 -6 -12 q-6 6 -24 4 q-4 2 -6 8z" fill="'+hr+'"/>'][i%6];
+    return '<svg class="avatar" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="'+bgc+'"/><rect x="22" y="44" width="20" height="20" rx="8" fill="'+sk+'"/><path d="M10 64 q22 -20 44 0z" fill="#e9eef3" opacity=".9"/><circle cx="32" cy="32" r="14" fill="'+sk+'"/>'+hair+'<circle cx="27" cy="33" r="1.8" fill="#1a1a1a"/><circle cx="37" cy="33" r="1.8" fill="#1a1a1a"/><path d="M27 39 q5 4 10 0" stroke="#1a1a1a" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
+  }
+
+  var ICON={
+    plug:'<path d="M9 2 v6 M15 2 v6" /><path d="M6 8 h12 v4 a6 6 0 0 1 -12 0z"/><path d="M12 18 v4"/>',
+    door:'<rect x="5" y="2" width="14" height="20" rx="1"/><circle cx="15" cy="12" r="1.2" fill="currentColor"/>',
+    bell:'<path d="M6 16 v-5 a6 6 0 0 1 12 0 v5 l2 2 h-16z"/><path d="M10 21 a2 2 0 0 0 4 0"/>',
+    trash:'<path d="M4 6 h16 M9 6 v-2 h6 v2"/><path d="M6 6 l1 15 h10 l1 -15"/>',
+    broom:'<path d="M14 3 l-4 9"/><path d="M6 12 h8 l2 9 h-12z"/>',
+    patrol:'<circle cx="12" cy="12" r="9"/><path d="M12 7 v5 l3 3"/>',
+    light:'<path d="M9 18 h6 M10 21 h4"/><path d="M12 3 a6 6 0 0 0 -4 10.5 V16 h8 v-2.5 A6 6 0 0 0 12 3z"/>',
+    quiet:'<path d="M20 14 a8 8 0 1 1 -10 -10 a6 6 0 0 0 10 10z"/>',
+    charge:'<path d="M13 2 l-7 12 h6 l-1 8 l7 -12 h-6z"/>'
+  };
+  function icon(name){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(ICON[name]||"")+'</svg>';}
+
+  /* confetti */
+  function confetti(){
+    try{ if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; }catch(e){}
+    var c=document.createElement("canvas"); c.className="confetti"; document.body.appendChild(c);
+    var x=c.getContext("2d"), W=c.width=window.innerWidth, H=c.height=window.innerHeight, P=[], cols=["#d9a441","#5cc98a","#7fd8ff","#ff8070","#e9eef3","#f2c46e"];
+    for(var i=0;i<140;i++) P.push({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*12,vy:-Math.random()*13-4,s:Math.random()*7+4,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[i%cols.length]});
+    var t0=performance.now();
+    (function f(t){var dt=t-t0; x.clearRect(0,0,W,H);
+      P.forEach(function(p){p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.globalAlpha=Math.max(0,1-dt/2600);x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore();});
+      if(dt<2600) requestAnimationFrame(f); else c.remove();})(t0);
+  }
+
+  /* sound (off until the student turns it on) */
+  var AC=null, on=false;
+  try{on=localStorage.getItem("csa-escape-sound")==="1";}catch(e){}
+  function tone(f,d,type,when,vol){if(!AC) return; var o=AC.createOscillator(),g=AC.createGain(); o.type=type||"sine"; o.frequency.value=f; g.gain.setValueAtTime(vol||.12,AC.currentTime+when); g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+when+d); o.connect(g); g.connect(AC.destination); o.start(AC.currentTime+when); o.stop(AC.currentTime+when+d+.02);}
+  function sfx(kind){if(!on) return; try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
+    if(kind==="ok"){tone(523,.14,"triangle",0);tone(659,.14,"triangle",.1);tone(784,.22,"triangle",.2);}
+    else if(kind==="bad"){tone(140,.28,"square",0,.07);tone(110,.3,"square",.12,.06);}
+    else if(kind==="win"){[523,659,784,1047,784,1047].forEach(function(f,i){tone(f,.18,"triangle",i*.12);});}
+    else tone(880,.04,"square",0,.03);}
+  function soundButton(){var b=document.createElement("button"); b.type="button"; b.className="snd";
+    function lab(){b.textContent=on?"Sound: on":"Sound: off"; b.setAttribute("aria-pressed",String(on));}
+    b.addEventListener("click",function(){on=!on; try{localStorage.setItem("csa-escape-sound",on?"1":"0");}catch(e){} lab(); if(on) sfx("ok");}); lab(); return b;}
+
+  return {robot:robot,lab:lab,hallway:hallway,lot:lot,obj:OBJ,avatar:avatar,icon:icon,confetti:confetti,sfx:sfx,soundButton:soundButton};
+})();
+
+document.getElementById("sndslot").appendChild(ART.soundButton());
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+function run(code,input,r,echo){return MiniJava.execute(code,{input:input.map(String),random:r==null?undefined:function(){return r;},echo:!!echo});}
+function lines(out){return out.split("\n").map(function(x){return x.trim();}).filter(Boolean);}
+
+/* ---------------- the four terminals ---------------- */
+var HEAD='import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n';
+var TAIL='    }\n}\n';
+var T=[
+ {id:"grades",name:"Report Card Server",prog:"Program 1: Grade Output",word:"IF",
+  icon:'<svg viewBox="0 0 36 36" aria-hidden="true"><rect x="7" y="4" width="22" height="28" rx="3" fill="#e9eef3"/><path d="M11 11h14M11 16h10M11 21h12" stroke="#9aa8b8" stroke-width="2"/><circle cx="25" cy="26" r="7" fill="#d9a441"/><path d="M22 26.5l2 2 4-4.5" stroke="#1a1205" stroke-width="2" fill="none"/></svg>',
+  story:"The report card server is printing nonsense. Write a program that reads a numerical grade and prints the correct letter grade.",
+  brief:'<p>Ask the user for their grade as an integer, then print the letter grade using this scale:</p><div class="scale">'+
+    [["A+","100–98"],["A","97–93"],["A-","92–90"],["B+","89–88"],["B","87–83"],["B-","82–80"],["C+","79–78"],["C","77–73"],["C-","72–70"],["D+","69–68"],["D","67–63"],["D-","62–60"],["F","59–0"]].map(function(x){return "<div><b>"+x[0]+"</b>"+x[1]+"</div>";}).join("")+'</div>',
+  samples:[["Enter in your grade as an integer: ","88","B+"],["Enter in your grade as an integer: ","74","C"]],
+  starter:HEAD+'        Scanner keyboard = new Scanner(System.in);\n        System.out.print("Enter in your grade as an integer: ");\n        int grade = keyboard.nextInt();\n\n        // Print the letter grade using if / else if / else\n\n'+TAIL,
+  defInput:"88",
+  hint:"Start at the top of the scale and work down: if(grade >= 98) prints A+, else if(grade >= 93) prints A, and so on, ending with a plain else for F. With else if, only the first true branch runs, so you don't need upper limits."},
+ {id:"rps",name:"Arcade Cabinet",prog:"Program 2: Rock, Paper, Scissors",word:"ELSE",
+  icon:'<svg viewBox="0 0 36 36" aria-hidden="true"><rect x="8" y="3" width="20" height="30" rx="4" fill="#2f4fd0"/><rect x="11" y="6" width="14" height="10" rx="2" fill="#7fd8ff"/><circle cx="14" cy="23" r="3" fill="#ff8070"/><circle cx="22" cy="23" r="3" fill="#d9a441"/><rect x="12" y="28" width="12" height="2" rx="1" fill="#e9eef3"/></svg>',
+  story:"The arcade's rock, paper, scissors game is stuck. Program it to play against the user.",
+  brief:'<p>Ask the user for <code>0</code> (rock), <code>1</code> (paper) or <code>2</code> (scissors). The computer picks randomly. Print what each player played, then who won.</p><ul><li>Rock beats scissors, scissors beats paper, and paper beats rock.</li><li>The same choice is a draw.</li><li>End with a line that says <b>It is a draw!</b>, <b>…you win!</b> or <b>…the computer wins!</b></li></ul>',
+  samples:[["Rock (0), Paper (1), Scissors (2): ","0","You played rock. The computer played rock.\nIt is a draw!"],["Rock (0), Paper (1), Scissors (2): ","1","You played paper. The computer played rock.\nPaper beats rock, you win!"]],
+  starter:HEAD+'        Scanner keyboard = new Scanner(System.in);\n        System.out.print("Rock (0), Paper (1), Scissors (2): ");\n        int player = keyboard.nextInt();\n        int computer = 0; // replace 0 with a random choice: 0, 1 or 2\n\n        // Print what each player played, then who won\n\n'+TAIL,
+  defInput:"1",
+  hint:"Make the computer's choice with (int)(Math.random() * 3). Print both choices. Then: if computer == player it's a draw; the user wins when (player == 0 && computer == 2) || (player == 1 && computer == 0) || (player == 2 && computer == 1); otherwise the computer wins."},
+ {id:"ip",name:"Network Router",prog:"Program 3: IP Addresses",word:"AND",
+  icon:'<svg viewBox="0 0 36 36" aria-hidden="true"><rect x="5" y="18" width="26" height="12" rx="3" fill="#5a6b7e"/><circle cx="11" cy="24" r="2" fill="#5cc98a"/><circle cx="17" cy="24" r="2" fill="#5cc98a"/><circle cx="23" cy="24" r="2" fill="#d9a441"/><path d="M10 18V8M26 18V8" stroke="#9aa8b8" stroke-width="2.5" stroke-linecap="round"/><path d="M14 10q4-4 8 0" stroke="#7fd8ff" stroke-width="2" fill="none"/></svg>',
+  story:"The router is letting broken addresses through. Write a program that checks whether four numbers make a valid IP address.",
+  brief:'<p>An IP address is four numbers (octets), each between <b>0 and 255, inclusive</b>, separated by periods, like <code>128.253.21.58</code>.</p><ul><li>Read four integers.</li><li>For every octet that is out of range, print <b>Octet # is incorrect</b>, where # is 1 to 4.</li><li>If all four are valid, print <b>IP Address: </b> followed by the four octets joined with periods.</li></ul>',
+  samples:[["Please enter the first octet:\n","898","Please enter the second octet:\n34\nPlease enter the third octet:\n712\nPlease enter the fourth octet:\n45\nOctet 1 is incorrect\nOctet 3 is incorrect"],["Please enter the first octet:\n","112","Please enter the second octet:\n200\nPlease enter the third octet:\n0\nPlease enter the fourth octet:\n254\nIP Address: 112.200.0.254"]],
+  starter:HEAD+'        Scanner scan = new Scanner(System.in);\n        System.out.println("Please enter the first octet:");\n        int oct1 = scan.nextInt();\n        System.out.println("Please enter the second octet:");\n        int oct2 = scan.nextInt();\n        System.out.println("Please enter the third octet:");\n        int oct3 = scan.nextInt();\n        System.out.println("Please enter the fourth octet:");\n        int oct4 = scan.nextInt();\n\n        // Check each octet, then print the IP address if all are valid\n\n'+TAIL,
+  defInput:"112\n200\n0\n254",
+  hint:"An octet is wrong when it is < 0 OR > 255 (0 and 255 are allowed). Use four separate if statements so every bad octet gets reported. Keep a boolean like valid = true, set it to false whenever you print an error, and print the IP address only if valid is still true."},
+ {id:"lotto",name:"Prize Machine",prog:"Program 4: Lottery",word:"OR",
+  icon:'<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="12" cy="14" r="7" fill="#d9a441"/><circle cx="24" cy="14" r="7" fill="#ff8070"/><circle cx="18" cy="24" r="7" fill="#5cc98a"/><text x="12" y="17" font-size="8" text-anchor="middle" font-family="Arial" font-weight="700" fill="#1a1205">3</text><text x="24" y="17" font-size="8" text-anchor="middle" font-family="Arial" font-weight="700" fill="#1a1205">4</text><text x="18" y="27" font-size="8" text-anchor="middle" font-family="Arial" font-weight="700" fill="#1a1205">7</text></svg>',
+  story:"The prize machine in the lobby keeps paying out the wrong amounts. Program the lottery correctly.",
+  brief:'<p>Ask for a two-digit number. Draw a random two-digit number (10 to 99) and print it. Then pay out:</p><ul><li><b>Exact match:</b> YOU GOT IT!!! You win the Jackpot of $10,000</li><li><b>Both digits, flipped order:</b> You win $2,000</li><li><b>One digit matches</b> (in either position): You win $500</li><li><b>No digits match:</b> You did not win anything :(</li></ul>',
+  samples:[["Enter in a two digit number: ","85","The lotto number is : 58\nYou got both digits correct.\nYou win $2,000"],["Enter in a two digit number: ","67","The lotto number is : 66\nYou got one digit correct.\nYou win $500"]],
+  starter:HEAD+'        Scanner keyboard = new Scanner(System.in);\n        System.out.print("Enter in a two digit number: ");\n        int userGuess = keyboard.nextInt();\n        int lottoNum = 0; // replace 0 with a random two-digit number (10 to 99)\n        System.out.println("The lotto number is : " + lottoNum);\n\n        // Split both numbers into digits, then check exact, flipped, one digit, none\n\n'+TAIL,
+  defInput:"34",
+  hint:"A random two-digit number is (int)(Math.random() * 90) + 10. Get digits with / 10 (tens) and % 10 (ones). Check in this order with else if: exact match, then flipped (guess tens == lotto ones && guess ones == lotto tens), then one digit (four comparisons joined with ||), then else."}
+];
+
+/* ---------------- graders ---------------- */
+function fail(msg,detail){return {pass:false,msg:msg,detail:detail};}
+function errResult(r){return fail((r.kind==="compile"?"Compile error":r.kind==="timeout"?"Time limit":"Runtime error")+(r.line?" on line "+r.line:"")+": "+r.error);}
+var GRADE=[[100,"A+"],[98,"A+"],[97,"A"],[93,"A"],[92,"A-"],[90,"A-"],[89,"B+"],[88,"B+"],[87,"B"],[83,"B"],[82,"B-"],[80,"B-"],[79,"C+"],[78,"C+"],[77,"C"],[74,"C"],[73,"C"],[72,"C-"],[70,"C-"],[69,"D+"],[68,"D+"],[67,"D"],[63,"D"],[62,"D-"],[60,"D-"],[59,"F"],[12,"F"],[0,"F"]];
+function gradeTests(code){var res=[],passN=0;
+  for(var i=0;i<GRADE.length;i++){var g=GRADE[i][0],want=GRADE[i][1];var r=run(code,[g]);
+    if(!r.ok) return {cases:[errResult(r)],passed:0,total:GRADE.length};
+    var L=lines(r.out),last=L.length?L[L.length-1].split(/\s+/).pop():"";
+    var printed=L.join("\n");
+    var letters=(r.out.match(/(^|[\s:])(A\+|A-|A|B\+|B-|B|C\+|C-|C|D\+|D-|D|F)(?=\s|$)/g)||[]).length;
+    if(last!==want) {res.push(fail("Grade "+g+" should print "+want+".",{input:String(g),expected:want,got:printed||"(nothing)"})); }
+    else if(letters>1) res.push(fail("Grade "+g+" printed more than one letter grade. Use else if so only one branch runs.",{input:String(g),expected:want,got:printed}));
+    else passN++;}
+  return {cases:res.slice(0,3),passed:passN,total:GRADE.length};}
+var NAMES=["rock","paper","scissors"];
+function rpsTests(code){var res=[],passN=0,total=0,comps={};
+  [0,1,2].forEach(function(p){[0.1,0.45,0.8].forEach(function(r){total++;var x=run(code,[p],r);
+    if(!x.ok){res.push(errResult(x));return;}
+    var o=x.out, mc=o.match(/computer played\s+(rock|paper|scissors)/i), mp=o.match(/you played\s+(rock|paper|scissors)/i);
+    if(!mp){res.push(fail("Print what the user played, like: You played rock.",{input:String(p),expected:"You played "+NAMES[p]+".",got:o.trim()||"(nothing)"}));return;}
+    if(mp[1].toLowerCase()!==NAMES[p]){res.push(fail("Input "+p+" means "+NAMES[p]+".",{input:String(p),expected:"You played "+NAMES[p]+".",got:o.trim()}));return;}
+    if(!mc){res.push(fail("Print what the computer played, like: The computer played paper.",{input:String(p),expected:"The computer played ...",got:o.trim()||"(nothing)"}));return;}
+    var c=NAMES.indexOf(mc[1].toLowerCase()); comps[c]=1;
+    var draw=/draw|tie/i.test(o), win=/you win/i.test(o), lose=/computer wins|you lose/i.test(o);
+    var want=c===p?"draw":((p===0&&c===2)||(p===1&&c===0)||(p===2&&c===1))?"win":"lose";
+    var got=[draw?"draw":null,win?"win":null,lose?"lose":null].filter(Boolean);
+    var label={draw:"It is a draw!",win:"... you win!",lose:"... the computer wins!"};
+    if(got.length!==1||got[0]!==want) res.push(fail("You played "+NAMES[p]+" and the computer played "+NAMES[c]+". That should print "+label[want]+" (and only that result).",{input:String(p),expected:label[want],got:o.trim()}));
+    else passN++;});});
+  if(!res.length&&Object.keys(comps).length<3){res.push(fail("The computer always plays "+Object.keys(comps).map(function(k){return NAMES[k];}).join(" or ")+". Its choice should be random: (int)(Math.random() * 3)."));passN=Math.min(passN,total-1);}
+  return {cases:res.slice(0,3),passed:passN,total:total};}
+var IPS=[[[898,34,712,45],[1,3]],[[112,200,0,254],[]],[[255,0,255,0],[]],[[256,-1,10,10],[1,2]],[[10,20,30,300],[4]],[[-5,999,256,-1],[1,2,3,4]],[[128,253,21,58],[]]];
+function ipTests(code){var res=[],passN=0;
+  IPS.forEach(function(tc){var ins=tc[0],bad=tc[1],x=run(code,ins);
+    if(!x.ok){res.push(errResult(x));return;}
+    var o=x.out,got=[],m,re=/octet\s*#?\s*(\d)\s*is\s*incorrect/ig;while((m=re.exec(o)))got.push(+m[1]);
+    var ip=o.match(/IP Address:\s*(\S+)/i), want=bad.length?bad.map(function(b){return "Octet "+b+" is incorrect";}).join("\n"):"IP Address: "+ins.join(".");
+    var ok=bad.length?(got.join()===bad.join()&&!ip):(got.length===0&&ip&&ip[1]===ins.join("."));
+    if(!ok){var why=bad.length?"":(got.length?" (0 and 255 are valid octets)":"");
+      res.push(fail("Octets "+ins.join(", ")+why+".",{input:ins.join("\n"),expected:want,got:lines(o).filter(function(l){return !/^please enter/i.test(l);}).join("\n")||"(nothing)"}));}
+    else passN++;});
+  return {cases:res.slice(0,3),passed:passN,total:IPS.length};}
+function lottoTests(code){var res=[],passN=0,total=0;
+  function L(guess,r){var x=run(code,[guess],r);if(!x.ok)return {err:x};var m=x.out.match(/lotto number is\s*:?\s*(-?\d+)/i);return {out:x.out,n:m?+m[1]:null};}
+  var probe=L(11,0.5); if(probe.err) return {cases:[errResult(probe.err)],passed:0,total:7};
+  if(probe.n===null) return {cases:[fail("Print the lotto number, like: The lotto number is : 34",{input:"11",expected:"The lotto number is : ##",got:probe.out.trim()})],passed:0,total:7};
+  var seen={},bad=null;[0,0.25,0.5,0.75,0.999999].forEach(function(r){var q=L(11,r);if(q.err||q.n===null)return;seen[q.n]=1;if(q.n<10||q.n>99)bad=q.n;});
+  total++; if(bad!==null) res.push(fail("The lotto number came out as "+bad+". It must be a two-digit number from 10 to 99, every time."));
+  else if(Object.keys(seen).length<3) res.push(fail("The lotto number is always "+Object.keys(seen).join(" or ")+". It should be random."));
+  else passN++;
+  var pick=null;[0.37,0.52,0.61,0.84,0.29,0.73,0.45,0.18].some(function(r){var q=L(11,r);if(q.n>=10&&q.n<=99){var a=Math.floor(q.n/10),b=q.n%10;if(a!==b&&b!==0){pick={r:r,a:a,b:b,n:q.n};return true;}}return false;});
+  if(!pick){res.push(fail("Couldn't draw a lotto number with two different digits. Check your random formula."));return {cases:res,passed:passN,total:7};}
+  var a=pick.a,b=pick.b,free=[1,2,3,4,5,6,7,8,9].filter(function(d){return d!==a&&d!==b;}),c=free[0],d=free[1],e=free[2];
+  var J=/10,?000|jackpot/i, TWO=/2,?000/, FIVE=/\$?\s?500\b/, NONE=/not win|nothing|no prize|didn.?t win|lose|lost/i;
+  var cases=[["exact match",pick.n,"jackpot"],["both digits flipped",b*10+a,"two"],["same tens digit",a*10+c,"five"],["same ones digit",c*10+b,"five"],["your ones digit = their tens digit",c*10+a,"five"],["no digits match",d*10+e,"none"]];
+  var WANT={jackpot:"YOU GOT IT!!!\nYou win the Jackpot of $10,000",two:"You got both digits correct.\nYou win $2,000",five:"You got one digit correct.\nYou win $500",none:"You did not win anything :("};
+  cases.forEach(function(cs){total++;var q=L(cs[1],pick.r);if(q.err){res.push(errResult(q.err));return;}var o=q.out;
+    var hits={jackpot:J.test(o),two:TWO.test(o)&&!J.test(o),five:FIVE.test(o)&&!TWO.test(o),none:NONE.test(o)&&!/\$\s?[1-9]/.test(o)};
+    var n=Object.keys(hits).filter(function(k){return hits[k];});
+    if(n.length===1&&n[0]===cs[2]) passN++;
+    else res.push(fail("Guess "+cs[1]+" vs. lotto "+pick.n+" ("+cs[0]+")"+(n.length>1?": your program paid out more than one prize. Use else if.":"."),{input:String(cs[1]),expected:"The lotto number is : "+pick.n+"\n"+WANT[cs[2]],got:o.replace(/^Enter in a two digit number:\s*/i,"").trim()}));});
+  return {cases:res.slice(0,3),passed:passN,total:total};}
+var GRADERS={grades:gradeTests,rps:rpsTests,ip:ipTests,lotto:lottoTests};
+
+/* ---------------- state ---------------- */
+var SK="csa-u2-pa1-override-v1";
+var st={name:"",start:0,end:0,code:{},solved:{},submits:{},runs:{},hints:{},started:false,view:"hub"};
+try{var raw=localStorage.getItem(SK);if(raw){var p=JSON.parse(raw);if(p&&p.code)st=Object.assign(st,p);}}catch(e){}
+function save(){try{localStorage.setItem(SK,JSON.stringify(st));}catch(e){}}
+function fmt(ms){var s=Math.max(0,Math.floor(ms/1000));var h=Math.floor(s/3600);return (h?h+":":"")+String(Math.floor(s/60)%60).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
+setInterval(function(){var c=document.getElementById("clock");if(!st.started){c.textContent="00:00";return;}c.textContent=fmt((st.end||Date.now())-st.start);},500);
+var stage=document.getElementById("stage");
+
+function serverArt(){var racks="";for(var i=0;i<5;i++){var x=60+i*120;racks+='<rect x="'+x+'" y="60" width="90" height="240" rx="6" fill="#16202c" stroke="#2b3746" stroke-width="3"/>';
+    for(var j=0;j<9;j++){racks+='<rect x="'+(x+10)+'" y="'+(74+j*24)+'" width="70" height="16" rx="3" fill="#0d141d"/>';
+      for(var k=0;k<3;k++){var col=["#5cc98a","#d9a441","#7fd8ff","#ff8070"][(i+j+k)%4];racks+='<circle class="glow" style="animation-delay:'+(((i*7+j*3+k)%10)/3).toFixed(2)+'s" cx="'+(x+18+k*9)+'" cy="'+(82+j*24)+'" r="2.6" fill="'+col+'"/>';}
+      racks+='<rect x="'+(x+50)+'" y="'+(79+j*24)+'" width="24" height="5" rx="2" fill="#24364a"/>';}}
+  var mon="";T.forEach(function(t,i){var x=700+i*118,ok=st.solved[t.id];mon+='<rect x="'+x+'" y="150" width="100" height="70" rx="6" fill="#0a1320" stroke="'+(ok?"#5cc98a":"#33465c")+'" stroke-width="4"/><rect class="glow" x="'+(x+8)+'" y="158" width="84" height="54" rx="3" fill="'+(ok?"#173326":"#2a1414")+'"/><text x="'+(x+50)+'" y="192" text-anchor="middle" font-family="Bungee, Arial Black, sans-serif" font-size="12" fill="'+(ok?"#5cc98a":"#ff6b5b")+'">'+(ok?"ONLINE":"ERROR")+'</text><rect x="'+(x+44)+'" y="220" width="12" height="24" fill="#33465c"/>';});
+  return '<svg class="hero" viewBox="0 0 1200 340" role="img" aria-label="A server room with blinking racks and four terminals"><rect width="1200" height="340" fill="#0e1722"/><rect y="300" width="1200" height="40" fill="#0a1018"/><rect x="680" y="244" width="490" height="12" rx="4" fill="#3b2f22"/>'+racks+mon+'</svg>';}
+
+/* ---------------- hub ---------------- */
+function hub(){
+  st.view="hub";save();stage.innerHTML="";
+  var p=el("div","panel intro");
+  p.appendChild(el("div","heroWrap",serverArt()));
+  var done=T.filter(function(t){return st.solved[t.id];}).length;
+  p.appendChild(el("h1",null,done===4?"System restored!":"System override"));
+  p.appendChild(el("p","story",done===4?"All four school systems are back online. The master password unlocks the front door.":"Before it powered down, the security robot scrambled four school systems. You’ll reprogram each one by writing a real Java program. When a terminal passes all of its test cases, it comes back online and gives you one word of the master password."));
+  if(!st.started){
+    var r=el("div","rules");r.innerHTML='<div><b>Write real Java</b>Type your program in the editor. It runs right here, just like in your IDE.</div><div><b>Run, then submit</b>Use Run with your own input to test. Submit runs hidden test cases, including edge cases.</div><div><b>Debug</b>A failed submit shows one test that broke: the input, what it should print and what yours printed.</div>';p.appendChild(r);
+    var row=el("div","row");var f=el("label","field","Your name (for your results)");var inp=el("input");inp.id="nm";inp.autocomplete="off";inp.value=st.name||"";inp.placeholder="First name and last initial";f.appendChild(inp);row.appendChild(f);
+    var go=el("button","btn","Start the override");go.type="button";row.appendChild(go);p.appendChild(row);
+    go.addEventListener("click",function(){st.name=inp.value.trim();st.started=true;st.start=Date.now();save();hub();});
+    inp.addEventListener("keydown",function(e){if(e.key==="Enter")go.click();});
+  }
+  var pw=el("div","pw");pw.appendChild(el("span",null,"").cloneNode());pw.innerHTML='<b class="tag" style="margin-right:6px">Master password</b>'+T.map(function(t){return '<span class="'+(st.solved[t.id]?"got":"")+'">'+(st.solved[t.id]?t.word:"? ? ?")+'</span>';}).join("");
+  p.appendChild(pw);
+  if(st.started){
+    var h=el("div","hub");
+    T.forEach(function(t){var b=el("button","term"+(st.solved[t.id]?" solved":""));b.type="button";
+      var stt=st.solved[t.id]?'<span class="status ok">Online</span>':(st.code[t.id]?'<span class="status work">In progress</span>':'<span class="status">Offline</span>');
+      b.innerHTML='<div class="tic">'+t.icon+'</div><div class="tn">'+esc(t.name)+'</div><div class="tp">'+esc(t.prog)+'</div><div class="ts">'+esc(t.story)+'</div>'+stt;
+      b.addEventListener("click",function(){openT(t.id);});h.appendChild(b);});
+    p.appendChild(h);
+  }
+  stage.appendChild(p);
+  if(done===4) finish();
+}
+
+/* ---------------- terminal view ---------------- */
+function openT(id){
+  var t=T.filter(function(x){return x.id===id;})[0];
+  st.view=id;save();stage.innerHTML="";window.scrollTo({top:0});
+  var p=el("div","panel");p.style.cssText="display:flex;flex-direction:column;gap:16px";
+  var nav=el("div","topnav");var back=el("button","btn ghost sm","← All terminals");back.type="button";back.addEventListener("click",hub);nav.appendChild(back);
+  nav.appendChild(el("span",st.solved[id]?"status ok":"status work",st.solved[id]?"Online":"Offline"));p.appendChild(nav);
+  var head=el("div","roomhead");head.appendChild(el("span","skill",esc(t.name)));head.appendChild(el("h2",null,esc(t.prog)));head.appendChild(el("p","story",esc(t.story)));p.appendChild(head);
+  var tv=el("div","tview");
+  var L=el("div","col brief");L.innerHTML=t.brief;
+  L.appendChild(el("h3","h3","Sample runs"));
+  var sm=el("div","samples");t.samples.forEach(function(s){sm.appendChild(el("div","sample",esc(s[0])+'<span class="in">'+esc(s[1])+'</span>\n'+esc(s[2])));});L.appendChild(sm);
+  L.appendChild(el("p","small","Highlighted text is what the user types."));
+  var hb=el("button","hintbtn","Show a hint");hb.type="button";var hint=el("div","hint",esc(t.hint));hint.hidden=!st.hints[id];hb.hidden=!!st.hints[id]||!((st.submits[id]||0)>=2);
+  hb.addEventListener("click",function(){st.hints[id]=1;save();hint.hidden=false;hb.hidden=true;});
+  L.appendChild(hb);L.appendChild(hint);
+  tv.appendChild(L);
+
+  var R=el("div","col");
+  var ed=el("div","editor");var gut=el("div","gutter");var ta=el("textarea");ta.id="code_"+id;ta.spellcheck=false;ta.setAttribute("autocapitalize","off");ta.setAttribute("autocomplete","off");ta.setAttribute("aria-label","Java code editor");
+  ta.value=st.code[id]||t.starter;ed.appendChild(gut);ed.appendChild(ta);R.appendChild(ed);
+  var badLine=0;
+  function renderGutter(){var n=ta.value.split("\n").length,s="";for(var i=1;i<=n;i++)s+=(i===badLine?'<span class="bad">'+i+'</span>':i)+"\n";gut.innerHTML=s;gut.scrollTop=ta.scrollTop;}
+  ta.addEventListener("scroll",function(){gut.scrollTop=ta.scrollTop;});
+  var saveT=null;ta.addEventListener("input",function(){badLine=0;renderGutter();clearTimeout(saveT);saveT=setTimeout(function(){st.code[id]=ta.value;save();},300);});
+  ta.addEventListener("keydown",function(e){
+    if(e.key==="Tab"){e.preventDefault();var s=ta.selectionStart,en=ta.selectionEnd;ta.setRangeText("    ",s,en,"end");ta.dispatchEvent(new Event("input"));}
+    else if(e.key==="Enter"){var pos=ta.selectionStart,before=ta.value.slice(0,pos),lineStart=before.lastIndexOf("\n")+1,cur=before.slice(lineStart),ind=cur.match(/^\s*/)[0];
+      if(/\{\s*$/.test(cur))ind+="    ";e.preventDefault();ta.setRangeText("\n"+ind,pos,ta.selectionEnd,"end");ta.dispatchEvent(new Event("input"));}
+    else if(e.key==="}"){var pos2=ta.selectionStart,b2=ta.value.slice(0,pos2),ls=b2.lastIndexOf("\n")+1,cl=b2.slice(ls);if(/^\s+$/.test(cl)&&cl.length>=4){e.preventDefault();ta.setRangeText(cl.slice(4)+"}",ls,pos2,"end");ta.dispatchEvent(new Event("input"));}}
+    else if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();runB.click();}
+  });
+  renderGutter();
+  var tools=el("div","tools");
+  var inb=el("label","inbox","Program input (one value per line)");var inTa=el("textarea");inTa.id="in_"+id;inTa.rows=2;inTa.value=t.defInput;inb.appendChild(inTa);
+  var runB=el("button","btn run sm","▶ Run");runB.type="button";var subB=el("button","btn sm","Submit to unlock");subB.type="button";
+  var reset=el("button","link","Reset to starter code");reset.type="button";var copy=el("button","link","Copy my code");copy.type="button";
+  tools.appendChild(runB);tools.appendChild(subB);tools.appendChild(reset);tools.appendChild(copy);
+  R.appendChild(inb);R.appendChild(tools);
+  var con=el("div","console big",'<div class="lbl">Console</div><div class="dim">Press Run to try your program. (Ctrl+Enter works too.)</div>');con.setAttribute("aria-live","polite");R.appendChild(con);
+  var resBox=el("div","results");R.appendChild(resBox);
+  tv.appendChild(R);p.appendChild(tv);stage.appendChild(p);
+
+  function showErr(r){badLine=r.line||0;renderGutter();
+    return '<div class="err">'+esc((r.kind==="compile"?"Compile error":r.kind==="timeout"?"Stopped":"Exception")+(r.line?" (line "+r.line+")":"")+": "+r.error)+'</div>';}
+  runB.addEventListener("click",function(){st.code[id]=ta.value;st.runs[id]=(st.runs[id]||0)+1;save();
+    var ins=inTa.value.split(/\s+/).filter(Boolean);var r=run(ta.value,ins,null,true);
+    var h='<div class="lbl">Console</div>';if(r.out)h+='<div>'+esc(r.out)+'</div>';if(!r.ok)h+=showErr(r);else{badLine=0;renderGutter();if(!r.out)h+='<div class="dim">(Your program ran but printed nothing.)</div>';}
+    (r.warnings||[]).forEach(function(w){h+='<div class="warn">Line '+w.line+": "+esc(w.msg)+'</div>';});
+    con.innerHTML=h;ART.sfx("tick");});
+  subB.addEventListener("click",function(){st.code[id]=ta.value;st.submits[id]=(st.submits[id]||0)+1;save();
+    var g=GRADERS[id](ta.value);resBox.innerHTML="";
+    var head=el("div","fb "+(g.cases.length?"no":"ok"),g.cases.length?("Passed "+g.passed+" of "+g.total+" test cases. The terminal is still offline."):("All "+g.total+" test cases passed!"));resBox.appendChild(head);
+    if(g.cases.length){ART.sfx("bad");
+      var c=g.cases[0];if(/^Compile error on line (\d+)/.test(c.msg)){badLine=+RegExp.$1;renderGutter();}
+      var d=el("div","tc f");d.innerHTML='<span class="mk">Failed</span><div>'+esc(c.msg)+(c.detail?'<pre>Input:\n'+esc(c.detail.input||"(none)")+'\n\nShould print:\n'+esc(c.detail.expected)+'\n\nYours printed:\n'+esc(c.detail.got)+'</pre>':'')+'</div>';resBox.appendChild(d);
+      if(g.cases.length>1)resBox.appendChild(el("p","small","Fix this one first. Other test cases are failing too."));
+      if((st.submits[id]||0)>=2&&!st.hints[id])hb.hidden=false;
+    } else {
+      var first=!st.solved[id];st.solved[id]=1;if(T.every(function(x){return st.solved[x.id];})&&!st.end)st.end=Date.now();save();
+      ART.sfx("ok");ART.confetti();
+      var u=el("div","unlock");u.innerHTML='<div><div class="tag" style="color:var(--ok)">Terminal online</div><p style="margin-top:4px">Password word unlocked:</p></div><b>'+esc(t.word)+'</b>';
+      var nb=el("button","btn sm",T.every(function(x){return st.solved[x.id];})?"Open the front door":"Back to the terminals");nb.type="button";nb.addEventListener("click",hub);u.appendChild(nb);resBox.appendChild(u);
+      nav.lastChild.className="status ok";nav.lastChild.textContent="Online";
+    }});
+  var armed=false;reset.addEventListener("click",function(){if(!armed){armed=true;reset.textContent="Click again to erase your code";setTimeout(function(){armed=false;reset.textContent="Reset to starter code";},4000);return;}
+    ta.value=t.starter;st.code[id]=t.starter;save();badLine=0;renderGutter();armed=false;reset.textContent="Reset to starter code";});
+  copy.addEventListener("click",function(){try{navigator.clipboard.writeText(ta.value).then(function(){copy.textContent="Copied!";setTimeout(function(){copy.textContent="Copy my code";},1500);},function(){ta.select();});}catch(e){ta.select();}});
+}
+
+/* ---------------- finish ---------------- */
+function finish(){
+  var p=el("div","panel done");p.style.marginTop="18px";
+  setTimeout(function(){ART.confetti();ART.sfx("win");},200);
+  p.appendChild(el("h2",null,"Master password: IF · ELSE · AND · OR"));
+  p.appendChild(el("p","story","The front door unlocks. Those four words are the tools you used in every program: if and else to decide, AND and OR to combine conditions."));
+  var tot=st.end?fmt(st.end-st.start):"—";
+  var s=el("div","stats");s.innerHTML='<div class="stat"><b>'+tot+'</b><span>Total time</span></div>'+T.map(function(t){return '<div class="stat"><b>'+(st.submits[t.id]||0)+'</b><span>'+esc(t.prog.replace(/Program \d: /,""))+' submits</span></div>';}).join("");p.appendChild(s);
+  var tw=el("div","tw");var tb=el("table");
+  tb.innerHTML='<thead><tr><th>Program</th><th>Runs</th><th>Submits</th><th>Hint</th><th>Status</th></tr></thead><tbody>'+T.map(function(t){var sb=st.submits[t.id]||0,h=st.hints[t.id]?1:0,lvl=sb<=1&&!h?["g","First try"]:(h?["r","Used the hint"]:["y","Debugged it"]);
+    return '<tr><td>'+esc(t.prog)+'</td><td class="n">'+(st.runs[t.id]||0)+'</td><td class="n">'+sb+'</td><td>'+(h?"yes":"no")+'</td><td><span class="chip '+lvl[0]+'">'+lvl[1]+'</span></td></tr>';}).join("")+'</tbody>';
+  tw.appendChild(tb);p.appendChild(tw);
+  var txt=(st.name||"(no name)")+" | PA 1 System Override | time "+tot+"\n"+T.map(function(t){return t.prog+": "+(st.solved[t.id]?"passed":"not passed")+", "+(st.submits[t.id]||0)+" submits, "+(st.runs[t.id]||0)+" runs, hint "+(st.hints[t.id]?"used":"not used");}).join("\n");
+  var ta=el("textarea");ta.id="res";ta.rows=6;ta.readOnly=true;ta.value=txt;p.appendChild(ta);
+  var row=el("div","row");var cp=el("button","btn","Copy my results");cp.type="button";var msg=el("span","small");row.appendChild(cp);row.appendChild(msg);p.appendChild(row);
+  cp.addEventListener("click",function(){try{navigator.clipboard.writeText(txt).then(function(){msg.textContent="Copied. Paste it wherever your teacher asked.";},function(){ta.select();msg.textContent="Press Ctrl+C (or ⌘+C) to copy.";});}catch(e){ta.select();}});
+  p.appendChild(el("p","small","Your teacher may also want your code: open each terminal and use Copy my code."));
+  stage.appendChild(p);
+}
+
+if(st.started&&st.view&&st.view!=="hub"&&T.some(function(t){return t.id===st.view;}))openT(st.view);else hub();
+})();
+</script>
+
+</body></html>

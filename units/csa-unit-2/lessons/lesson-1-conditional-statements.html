@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 1 Conditional Statements</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: lesson rail on the left (progress per section), one reading column on the right; code blocks look like a notebook trace page */
+:root{
+  --bg:#eef1f6; --surface:#ffffff; --ink:#17203a; --muted:#56607b; --line:#d3d9e6;
+  --accent:#2f4fd0; --accent-ink:#ffffff; --accent-soft:#e3e8fb;
+  --hl:#fff0a0; --hl-ink:#17203a;
+  --true:#1d7f54; --true-soft:#dcf2e6; --false:#b93a34; --false-soft:#fbe2df;
+  --code-bg:#f7f8fc; --code-kw:#7a2fc4; --code-str:#a3530e; --code-num:#1d6fb0; --code-com:#7b849c;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-code:"JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0f1422; --surface:#171d2e; --ink:#e6e9f2; --muted:#9ba4bc; --line:#2b3349;
+  --accent:#8fa3ff; --accent-ink:#0f1422; --accent-soft:#232c4d;
+  --hl:#5b4e10; --hl-ink:#fff6cf;
+  --true:#53c993; --true-soft:#13301f; --false:#ff8077; --false-soft:#3a1b19;
+  --code-bg:#121829; --code-kw:#c79bff; --code-str:#f0a56a; --code-num:#7cc0ff; --code-com:#7f89a3;
+  color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0f1422; --surface:#171d2e; --ink:#e6e9f2; --muted:#9ba4bc; --line:#2b3349;
+  --accent:#8fa3ff; --accent-ink:#0f1422; --accent-soft:#232c4d;
+  --hl:#5b4e10; --hl-ink:#fff6cf;
+  --true:#53c993; --true-soft:#13301f; --false:#ff8077; --false-soft:#3a1b19;
+  --code-bg:#121829; --code-kw:#c79bff; --code-str:#f0a56a; --code-num:#7cc0ff; --code-com:#7f89a3;
+  color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;padding-block:40px 80px}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:20px;padding-block:20px 60px}}
+
+/* rail */
+.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:start;display:flex;flex-direction:column;gap:18px}
+.rail .unit{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+.meter-label{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rail ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;counter-reset:s}
+.rail a{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.3}
+.rail a:hover{background:var(--surface)}
+.rail a .n{font-family:var(--f-code);font-size:12px;color:var(--muted)}
+.rail a .c{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rail a.done .c{color:var(--true);font-weight:700}
+@media (max-width:900px){
+  .rail{position:static}
+  .rail ol{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:4px}
+  .rail a{grid-template-columns:auto auto;white-space:nowrap;background:var(--surface);border:1px solid var(--line)}
+  .rail a .c{display:none}
+}
+
+/* main column */
+main{min-width:0;max-width:760px}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:30px;font-weight:800;letter-spacing:-.01em}
+h3{font-size:20px;font-weight:600}
+p{margin:0}
+.eyebrow{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.intro{display:flex;flex-direction:column;gap:16px;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.lede{font-size:19px;color:var(--muted);max-width:62ch}
+section.lesson{display:flex;flex-direction:column;gap:20px;padding-block:44px;border-bottom:1px solid var(--line);scroll-margin-top:20px}
+section.lesson > p, .prose{max-width:65ch}
+ul.points{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;max-width:65ch}
+code, .mono{font-family:var(--f-code);font-size:.88em}
+p code, li code, td code{background:var(--code-bg);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+
+.objectives{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:600px){.objectives{grid-template-columns:1fr}}
+.objectives div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px}
+.video{display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+.player{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video:hover{border-color:var(--accent)}
+.video .play{flex:none;width:48px;height:48px;border-radius:50%;background:var(--accent);display:grid;place-items:center}
+.video .play svg{fill:var(--accent-ink)}
+.video small{display:block;color:var(--muted);font-size:14px}
+.how{font-size:15px;color:var(--muted)}
+
+/* callouts */
+.note{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 10px 10px 0;max-width:65ch}
+.note.warn{border-color:var(--false);background:var(--false-soft)}
+.note b{display:block;margin-bottom:2px}
+
+/* code */
+.code{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;font-family:var(--f-code);font-size:14.5px;line-height:1.65;padding:12px 0;overflow-x:auto;margin:0}
+.code .ln{display:grid;grid-template-columns:38px 1fr;padding-right:16px;white-space:pre;min-height:1.65em;transition:background .15s}
+.code .ln::before{content:attr(data-n);color:var(--code-com);text-align:right;padding-right:12px;font-size:12px;user-select:none}
+.code .ln.cur{background:var(--hl);color:var(--hl-ink)}
+.code .ln.skip{opacity:.38}
+.code .ln.ran{box-shadow:inset 3px 0 0 var(--true)}
+.k{color:var(--code-kw);font-weight:600}.s{color:var(--code-str)}.nu{color:var(--code-num)}.cm{color:var(--code-com);font-style:italic}.fn{color:var(--accent)}
+.code .ln .lc{min-width:0}
+.ln.cur .k,.ln.cur .s,.ln.cur .nu,.ln.cur .fn{color:inherit}
+
+/* activity cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.card .tag{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.card .tag .dot{width:9px;height:9px;border-radius:50%;border:2px solid var(--muted)}
+.card.complete .tag{color:var(--true)}
+.card.complete .tag .dot{background:var(--true);border-color:var(--true)}
+.card .q{font-weight:700;font-size:17px}
+.opts{display:grid;gap:8px}
+.opt{font:inherit;font-size:16px;text-align:left;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;display:flex;gap:10px;align-items:baseline}
+.opt:hover{border-color:var(--accent)}
+.opt .l{font-family:var(--f-code);font-size:13px;color:var(--muted);font-weight:600}
+.opt.right{border-color:var(--true);background:var(--true-soft)}
+.opt.wrong{border-color:var(--false);background:var(--false-soft)}
+.opt:disabled{cursor:default}
+.fb{border-radius:10px;padding:10px 14px;font-size:15.5px}
+.fb.ok{background:var(--true-soft);border:1px solid var(--true)}
+.fb.no{background:var(--false-soft);border:1px solid var(--false)}
+.fb.hint{background:var(--accent-soft);border:1px solid var(--accent)}
+.fb b{margin-right:4px}
+
+button.btn{font:inherit;font-size:15px;font-weight:700;border-radius:9px;padding:9px 16px;cursor:pointer;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink)}
+button.btn.ghost{background:transparent;color:var(--accent)}
+button.btn:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* true/false quick fire */
+.tf{display:grid;gap:8px}
+.tf-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.tf-row code{font-size:15px;background:none;border:0;padding:0}
+.tf-row .why{grid-column:1 / -1;font-size:14.5px;color:var(--muted)}
+.tf-btns{display:flex;gap:6px}
+.tf-btns button{font:inherit;font-size:14px;font-weight:700;padding:5px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.tf-btns button.right{border-color:var(--true);background:var(--true-soft);color:var(--true)}
+.tf-btns button.wrong{border-color:var(--false);background:var(--false-soft);color:var(--false)}
+
+/* operators table */
+.ops{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media (max-width:600px){.ops{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ops div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 6px;text-align:center}
+.ops b{display:block;font-family:var(--f-code);font-size:24px;color:var(--accent)}
+.ops span{font-size:13px;color:var(--muted);line-height:1.25;display:block}
+
+/* tracer */
+.tracer{display:flex;flex-direction:column;gap:12px}
+.tr-grid{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:12px}
+@media (max-width:640px){.tr-grid{grid-template-columns:minmax(0,1fr)}}
+.ttable{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);align-self:start}
+.ttable .th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line)}
+.ttable .cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.ttable .col{border-right:1px solid var(--line);min-height:90px}
+.ttable .col:last-child{border-right:0}
+.ttable .vn{font-family:var(--f-code);font-weight:600;text-align:center;padding:6px 4px;border-bottom:2px solid var(--ink);font-size:14px;overflow:hidden;text-overflow:ellipsis}
+.ttable .vv{font-family:var(--f-code);text-align:center;padding:3px 4px;font-size:14px;overflow-wrap:anywhere}
+.ttable .vv.old{text-decoration:line-through;color:var(--muted)}
+.ttable .vv.new{font-weight:600}
+.ttable .empty{padding:14px 10px;font-size:13.5px;color:var(--muted)}
+.tr-say{min-height:64px;border-radius:10px;background:var(--bg);border:1px solid var(--line);padding:10px 14px;display:flex;flex-direction:column;gap:6px;font-size:15.5px}
+.chip{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;font-family:var(--f-code);font-size:14px;padding:4px 10px;border-radius:8px;align-self:flex-start}
+.chip.t{background:var(--true-soft);color:var(--true);border:1px solid var(--true)}
+.chip.f{background:var(--false-soft);color:var(--false);border:1px solid var(--false)}
+.chip strong{font-family:var(--f-body);letter-spacing:.06em}
+.final{font-family:var(--f-code);font-weight:600;font-size:16px}
+.tr-ctrl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tr-ctrl .count{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto}
+
+/* predict inputs */
+.fields{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.fields label{display:flex;flex-direction:column;gap:4px;font-family:var(--f-code);font-size:14px;font-weight:600}
+.fields input{font:inherit;font-family:var(--f-code);font-size:16px;width:110px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.fields input.right{border-color:var(--true)}
+.fields input.wrong{border-color:var(--false)}
+
+/* simulators */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:640px){.sim{grid-template-columns:minmax(0,1fr)}}
+.slider{display:flex;flex-direction:column;gap:6px;font-size:15px}
+.slider input{width:100%;accent-color:var(--accent)}
+.slider output{font-family:var(--f-code);font-weight:600;font-size:18px}
+.console{background:#10141f;color:#d9f7e4;border-radius:10px;font-family:var(--f-code);font-size:14px;padding:12px 14px;min-height:84px}
+.console .lbl{color:#8b93a8;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;font-family:var(--f-body);font-weight:700}
+.console div{white-space:pre-wrap}
+
+/* flowchart */
+.flow{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto}
+.flow svg{display:block;margin:0 auto;max-width:100%;height:auto}
+.flow text{font-family:var(--f-body);font-size:13px;fill:var(--ink)}
+.flow .mono{font-family:var(--f-code)}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.figs{grid-template-columns:minmax(0,1fr)}}
+.figs figcaption{font-size:14px;color:var(--muted);text-align:center;margin-top:6px}
+figure{margin:0}
+
+/* writer */
+.writer .blank{display:inline-flex;align-items:center;gap:0}
+.wline{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-family:var(--f-code);font-size:14.5px}
+.wline input{font:inherit;font-family:var(--f-code);font-size:14.5px;padding:5px 8px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:180px;max-width:100%}
+.wline input.right{border-color:var(--true);background:var(--true-soft)}
+.wline input.wrong{border-color:var(--false)}
+.wgrid{display:grid;gap:10px}
+.witem{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.witem .msg{font-size:14px;color:var(--muted)}
+.witem .msg.ok{color:var(--true);font-weight:700}
+.witem .msg.no{color:var(--false)}
+.witem .print{font-family:var(--f-code);font-size:13.5px;color:var(--muted)}
+
+/* final */
+.score{display:flex;align-items:center;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.score .big{font-family:var(--f-display);font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent);line-height:1}
+.selfcheck{display:grid;gap:8px}
+.selfcheck label{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}
+.selfcheck input{margin-top:5px;accent-color:var(--true);width:18px;height:18px;flex:none}
+.reset{font:inherit;font-size:13px;color:var(--muted);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0;align-self:flex-start}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+.q2{font-size:15.5px;color:var(--muted)}
+.tr-side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.console .dim,.dim{color:#8b93a8}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.wlabel{font-size:14.5px;font-weight:700}
+.codeopt{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start}
+.codeopt .oc{min-width:0}
+.codeopt .code{font-size:13px;padding:6px 0;background:var(--surface)}
+.parsons{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:640px){.parsons{grid-template-columns:minmax(0,1fr)}}
+.pp{border:1px solid var(--line);border-radius:10px;background:var(--bg);display:flex;flex-direction:column;min-width:0}
+.pp-h{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line)}
+.pp-list{display:flex;flex-direction:column;gap:6px;padding:10px;min-height:80px}
+.pp-list .empty{font-size:14px;color:var(--muted)}
+.blk{font:inherit;font-family:var(--f-code);font-size:13.5px;text-align:left;background:var(--code-bg);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;white-space:pre;overflow-x:auto}
+.blk:hover{border-color:var(--accent)}
+.sol .blk{background:var(--surface)}
+table.io{border-collapse:collapse;font-size:15px}
+table.io td,table.io th{border:1px solid var(--line);padding:6px 12px;text-align:left}
+table.io th{background:var(--surface);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tablewrap{overflow-x:auto}
+.toggle{display:flex;gap:8px;align-items:center;font-family:var(--f-code);font-size:14px;cursor:pointer}
+.toggle input{width:18px;height:18px;accent-color:var(--accent)}
+.tr-grid.solo{grid-template-columns:minmax(0,1fr)}
+table.tt td{text-align:center;font-family:var(--f-code);padding:4px 8px}
+table.tt td.given{font-weight:600;color:var(--muted)}
+.ttc{font:inherit;font-family:var(--f-code);font-weight:700;width:44px;height:34px;border-radius:7px;border:1.5px dashed var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.ttc.right{border:1.5px solid var(--true);background:var(--true-soft)}
+.ttc.wrong{border:1.5px solid var(--false);background:var(--false-soft)}
+.ops.ops3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ops.ops2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ops.ops2 b{font-size:19px}
+@media (max-width:600px){.ops.ops3,.ops.ops2{grid-template-columns:minmax(0,1fr)}}
+.chips.big .chip{font-size:15px;padding:6px 12px}
+.card > *, section.lesson > *{min-width:0;max-width:100%}
+.tf-row code{min-width:0;overflow-wrap:anywhere}
+.wcode{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;overflow-x:auto}
+.wcode .wline{flex-wrap:nowrap;white-space:pre}
+.witem .console{min-height:0;font-size:13.5px}
+.hdr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.hdr{grid-template-columns:minmax(0,1fr)}}
+.hdr div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.hdr b{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.hdr code{font-size:15px;align-self:flex-start}
+.fieldlbl{display:flex;align-items:center;gap:8px;font-family:var(--f-code);font-size:14px;font-weight:600}
+.fieldlbl input,.fieldlbl select{font:inherit;font-family:var(--f-code);font-size:15px;padding:7px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.fieldlbl input{width:220px;max-width:60vw}
+.sbox{display:flex;flex-wrap:wrap;gap:4px}
+.sc{display:flex;flex-direction:column;align-items:center;width:34px;border:1.5px solid var(--line);border-radius:7px;background:var(--bg);padding:4px 0}
+.sc .ch{font-family:var(--f-code);font-size:16px;font-weight:600}
+.sc .ix{font-family:var(--f-code);font-size:11px;color:var(--muted)}
+.sc.on{background:var(--hl);border-color:var(--accent);color:var(--hl-ink)}
+.sc.on .ix{color:var(--hl-ink)}
+.sc.out{border-style:dashed;border-color:var(--false);background:var(--false-soft)}
+.console .lbl.codey{text-transform:none;letter-spacing:0;font-family:var(--f-code);font-size:13px}
+.fields label.multi{flex-basis:100%}
+.fields textarea{font:inherit;font-family:var(--f-code);font-size:15px;width:100%;max-width:320px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.fields textarea.right{border-color:var(--true)}
+.fields textarea.wrong{border-color:var(--false)}
+.nestitem{grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:640px){.nestitem{grid-template-columns:minmax(0,1fr)}}
+.nr{display:flex;flex-direction:column;gap:8px;min-width:0}
+pre.goal{margin:0;font-family:var(--f-code);font-size:15px;line-height:1.3;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="rail" aria-label="Lesson sections">
+    <div class="unit">Unit 2 · Lesson 1</div>
+    <div><div class="meter" aria-hidden="true"><i id="meterFill"></i></div><div class="meter-label" id="meterLabel">0 of 0 activities done</div></div>
+    <ol id="railList"></ol>
+    <button class="reset" id="resetAll" type="button">Start over</button>
+  </nav>
+  <main>
+    <header class="intro">
+      <div class="eyebrow">AP CSA · Unit 2 Selection and Iteration</div>
+      <h1>Conditional Statements</h1>
+      <p class="lede">Programs need to make decisions. In this lesson you'll learn how <code>if</code> and <code>if-else</code> statements let Java choose which code to run, and you'll practice tracing code like the AP exam expects.</p>
+      <div class="objectives" aria-label="Learning goals"><div><b>I can</b> explain how an <code>if</code> statement works when its condition is true or false.</div><div><b>I can</b> use comparison operators to build boolean conditions.</div><div><b>I can</b> trace code with <code>if</code> and <code>if-else</code> and find the result.</div><div><b>I can</b> write my own <code>if</code> and <code>if-else</code> statements.</div></div>
+      <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/b1czgHaJAOE" title="Conditional Statements lesson video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+      <p class="how">Video: Goldie's Math Emporium, Conditional Statements (Unit 2, Lesson 1, 35:31). If it doesn't play here, <a href="https://youtu.be/b1czgHaJAOE" target="_blank" rel="noopener">watch it on YouTube</a>.</p>
+      <p class="how">How this works: read each part, then try the activities. Every activity gives you feedback, and you can retry as many times as you need. Your progress is saved in this browser.</p>
+    </header>
+
+    <!-- 1 -->
+    <section class="lesson" id="s1" data-title="Decision making">
+      <div class="eyebrow">Part 1</div>
+      <h2>Decision making</h2>
+      <p>You make decisions based on conditions all day. <em>If my phone battery is below 10%, I'll plug it in. If I wake up late, I'll skip breakfast.</em> Programs work the same way: they check a question, and what happens next depends on the answer.</p>
+      <ul class="points">
+        <li>We want a program to adapt and make decisions based on what is happening in the program.</li>
+        <li>To make a decision, we use <b>conditional statements</b>. A conditional statement asks a question.</li>
+        <li>If the answer is <b>true</b>, a block of statements runs. If it is <b>false</b>, that block is skipped.</li>
+        <li>A <b>Boolean condition</b> is an expression that evaluates to <code>true</code> or <code>false</code>. It goes in the parentheses after <code>if</code>.</li>
+      </ul>
+      <div class="w" data-w="s1_mc"></div>
+    </section>
+
+    <!-- 2 -->
+    <section class="lesson" id="s2" data-title="The if statement">
+      <div class="eyebrow">Part 2</div>
+      <h2>The <code>if</code> statement</h2>
+      <p>An <code>if</code> statement checks whether its condition is true or false. If it's true, the body runs. If it's false, the body is skipped and the program continues with whatever comes after it.</p>
+      <div class="w" data-w="code_if"></div>
+      <ul class="points">
+        <li>This is <b>one-way selection</b>: the body only runs when the condition is true.</li>
+        <li>The body can hold many lines, even other <code>if</code> statements.</li>
+        <li>Lines inside the curly braces still end with semicolons. The <code>if(...)</code> line itself does not.</li>
+        <li>If the body is only one statement, the curly braces are optional. Without braces, only the <em>next single statement</em> belongs to the <code>if</code>.</li>
+      </ul>
+      <figure class="flow" aria-label="Flowchart of one-way selection">
+        <svg viewBox="0 0 420 250" width="420" role="img" aria-label="Condition diamond. True leads to the body, then to the rest of the program. False skips straight to the rest of the program.">
+          <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" style="fill:var(--muted)"/></marker></defs>
+          <polygon points="140,20 220,60 140,100 60,60" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/>
+          <text x="140" y="64" text-anchor="middle" class="mono">condition?</text>
+          <line x1="140" y1="100" x2="140" y2="138" style="stroke:var(--true);stroke-width:2" marker-end="url(#ar)"/>
+          <text x="150" y="124" style="fill:var(--true);font-weight:700">true</text>
+          <rect x="80" y="140" width="120" height="40" rx="8" style="fill:var(--true-soft);stroke:var(--true);stroke-width:2"/>
+          <text x="140" y="165" text-anchor="middle">run the body</text>
+          <line x1="140" y1="180" x2="140" y2="203" style="stroke:var(--muted);stroke-width:2" marker-end="url(#ar)"/>
+          <line x1="220" y1="60" x2="320" y2="60" style="stroke:var(--false);stroke-width:2"/>
+          <text x="248" y="52" style="fill:var(--false);font-weight:700">false</text>
+          <line x1="320" y1="60" x2="320" y2="225" style="stroke:var(--false);stroke-width:2"/>
+          <line x1="320" y1="225" x2="232" y2="225" style="stroke:var(--false);stroke-width:2" marker-end="url(#ar)"/>
+          <rect x="50" y="205" width="180" height="40" rx="8" style="fill:var(--surface);stroke:var(--muted);stroke-width:2"/>
+          <text x="140" y="230" text-anchor="middle">rest of the program</text>
+        </svg>
+      </figure>
+      <div class="w" data-w="sim_battery"></div>
+      <div class="w" data-w="s2_mc1"></div>
+      <div class="w" data-w="s2_mc2"></div>
+    </section>
+
+    <!-- 3 -->
+    <section class="lesson" id="s3" data-title="Comparison operators">
+      <div class="eyebrow">Part 3</div>
+      <h2>Comparison operators</h2>
+      <p>Comparison operators compare two values or expressions. The result is always a boolean: <code>true</code> or <code>false</code>.</p>
+      <div class="ops">
+        <div><b>&lt;</b><span>less than</span></div>
+        <div><b>&lt;=</b><span>less than or equal to</span></div>
+        <div><b>&gt;</b><span>greater than</span></div>
+        <div><b>&gt;=</b><span>greater than or equal to</span></div>
+        <div><b>==</b><span>equal to</span></div>
+        <div><b>!=</b><span>not equal to</span></div>
+      </div>
+      <div class="note warn"><b>Common mistake: = vs ==</b>One equals sign <code>=</code> <em>assigns</em> a value. Two equals signs <code>==</code> <em>compare</em> two values. In a condition, you almost always want <code>==</code>.</div>
+      <div class="note"><b>Watch for integer division</b>When both sides are <code>int</code>, <code>/</code> drops the decimal. <code>7 / 2</code> is <code>3</code>, and <code>5 / 9</code> is <code>0</code>. Evaluate the math first, then compare.</div>
+      <div class="w" data-w="s3_tf"></div>
+      <div class="w" data-w="s3_mc"></div>
+    </section>
+
+    <!-- 4 -->
+    <section class="lesson" id="s4" data-title="Tracing if statements">
+      <div class="eyebrow">Part 4</div>
+      <h2>Tracing <code>if</code> statements</h2>
+      <p>To <b>trace</b> code, you follow it one line at a time and keep a trace table of every variable. When a variable changes, cross out the old value and write the new one. Don't skip the table, even when the code looks easy. Each <code>if</code> uses the <em>current</em> value of the variable, not the starting value.</p>
+      <h3>Worked examples</h3>
+      <p class="prose">Press <b>Next step</b> to walk through each example. The highlighted line is the one Java is running.</p>
+      <div class="w" data-w="t1"></div>
+      <div class="w" data-w="t2"></div>
+      <div class="w" data-w="t3"></div>
+      <h3>Your turn</h3>
+      <p class="prose">Trace on paper first, then type your answers. If you get stuck, use the step-by-step walkthrough.</p>
+      <div class="w" data-w="p1"></div>
+      <div class="w" data-w="p2"></div>
+      <div class="w" data-w="p3"></div>
+      <div class="w" data-w="p4"></div>
+    </section>
+
+    <!-- 5 -->
+    <section class="lesson" id="s5" data-title="The if-else statement">
+      <div class="eyebrow">Part 5</div>
+      <h2>The <code>if-else</code> statement</h2>
+      <p>An <code>else</code> can optionally follow an <code>if</code>. The <code>else</code> body runs when the <code>if</code> condition is false. Exactly one of the two bodies runs, never both and never neither. This is <b>two-way selection</b>.</p>
+      <div class="w" data-w="code_else"></div>
+      <div class="figs">
+        <figure class="flow">
+          <svg viewBox="0 0 360 230" width="360" role="img" aria-label="Condition diamond. True runs the if body. False runs the else body. Both paths meet at the rest of the program.">
+            <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" style="fill:var(--muted)"/></marker></defs>
+            <polygon points="180,14 255,50 180,86 105,50" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/>
+            <text x="180" y="54" text-anchor="middle" class="mono">condition?</text>
+            <polyline points="105,50 70,50 70,110" style="fill:none;stroke:var(--true);stroke-width:2" marker-end="url(#ar2)"/>
+            <text x="62" y="42" style="fill:var(--true);font-weight:700">true</text>
+            <polyline points="255,50 290,50 290,110" style="fill:none;stroke:var(--false);stroke-width:2" marker-end="url(#ar2)"/>
+            <text x="262" y="42" style="fill:var(--false);font-weight:700">false</text>
+            <rect x="15" y="112" width="110" height="38" rx="8" style="fill:var(--true-soft);stroke:var(--true);stroke-width:2"/>
+            <text x="70" y="136" text-anchor="middle">if body</text>
+            <rect x="235" y="112" width="110" height="38" rx="8" style="fill:var(--false-soft);stroke:var(--false);stroke-width:2"/>
+            <text x="290" y="136" text-anchor="middle">else body</text>
+            <polyline points="70,150 70,172 170,172 170,186" style="fill:none;stroke:var(--muted);stroke-width:2" marker-end="url(#ar2)"/>
+            <polyline points="290,150 290,172 190,172 190,186" style="fill:none;stroke:var(--muted);stroke-width:2" marker-end="url(#ar2)"/>
+            <rect x="90" y="188" width="180" height="36" rx="8" style="fill:var(--surface);stroke:var(--muted);stroke-width:2"/>
+            <text x="180" y="211" text-anchor="middle">rest of the program</text>
+          </svg>
+        </figure>
+        <div class="note" style="align-self:center"><b>Remember</b>The <code>else</code> has <b>no condition</b> after it. Writing <code>else(x &lt; 5)</code> is a syntax error. The <code>else</code> always belongs to the <code>if</code> right before it.</div>
+      </div>
+      <div class="w" data-w="sim_grade"></div>
+      <div class="w" data-w="s5_mc1"></div>
+      <h3>Worked example</h3>
+      <div class="w" data-w="t4"></div>
+      <h3>Your turn</h3>
+      <div class="w" data-w="p5"></div>
+      <div class="w" data-w="p6"></div>
+    </section>
+
+    <!-- 6 -->
+    <section class="lesson" id="s6" data-title="Write your own">
+      <div class="eyebrow">Part 6</div>
+      <h2>Write your own conditions</h2>
+      <p>Now you write the code. Type a condition using <code>num</code> in each blank so the message prints at the right time. Your condition is tested against lots of values of <code>num</code>, so it has to work every time, not just once.</p>
+      <div class="note"><b>Tools you'll need</b><code>num % 2</code> is the remainder after dividing by 2. A number is even when that remainder is <code>0</code>. A number is evenly divisible by 5 when <code>num % 5</code> is <code>0</code>.</div>
+      <div class="w" data-w="w1"></div>
+      <div class="w" data-w="w2"></div>
+      <div class="w" data-w="o_dice"></div>
+      <div class="w" data-w="o_cold"></div>
+    </section>
+
+    <!-- 7 -->
+    <section class="lesson" id="s7" data-title="Final check">
+      <div class="eyebrow">Part 7</div>
+      <h2>Check for understanding</h2>
+      <p>Six questions that mix everything from the lesson. Trace on paper and answer each one. Your first try is what counts toward the score below, but you can keep trying until you get it.</p>
+      <div class="w" data-w="f1"></div>
+      <div class="w" data-w="f2"></div>
+      <div class="w" data-w="f3"></div>
+      <div class="w" data-w="f4"></div>
+      <div class="w" data-w="f5"></div>
+      <div class="w" data-w="f6"></div>
+      <div class="score" aria-live="polite">
+        <div class="big" id="scoreNum">0/6</div>
+        <div id="scoreMsg">Answer all six questions to see your first-try score.</div>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="lesson" id="s8" data-title="Wrap-up" data-wrap style="border-bottom:0">
+      <div class="eyebrow">Wrap-up</div>
+      <h2>What you learned</h2>
+      <ul class="points">
+        <li>An <code>if</code> statement runs its body only when its condition is <code>true</code> (one-way selection).</li>
+        <li>An <code>if-else</code> runs exactly one of two bodies (two-way selection). The <code>else</code> has no condition.</li>
+        <li>Conditions use <code>&lt; &lt;= &gt; &gt;= == !=</code>, and <code>==</code> compares while <code>=</code> assigns.</li>
+        <li>When tracing, keep a trace table and always use the variable's <em>current</em> value. Watch for integer division.</li>
+      </ul>
+      <h3>Rate yourself</h3>
+      <div class="selfcheck" id="selfcheck"></div>
+      <p class="how">Any you can't check yet? Go back to that part, or rewatch the lesson video at the top.</p>
+    </section>
+
+  </main>
+</div>
+<script>
+(function(){
+"use strict";
+var LESSON={"key": "csa-u2l1-v2", "goals": ["I can explain how an if statement works and what happens when its condition is true or false.", "I can use comparison operators to create boolean conditions.", "I can trace code with if and if-else statements and determine the result.", "I can write my own if and if-else statements."], "scoreHigh": "Nice work. You're ready for Homework 1.", "scoreMid": "Getting there. Review the explanations on the ones you missed, then retry the Part 4 and Part 5 practice.", "scoreLow": "Go back through Parts 3 to 5 and use the step-by-step walkthroughs, then try the questions again."};
+/* ===== shared lesson engine (Unit 2) ===== */
+var KEY=LESSON.key;
+var state={done:{},first:{},self:{},inputs:{}};
+try{var raw=localStorage.getItem(KEY); if(raw){var p=JSON.parse(raw); if(p&&p.done) state=Object.assign(state,p);}}catch(e){}
+state.inputs=state.inputs||{};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function hl(src){
+  var re=/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)')|(\/\/.*$|\/\*.*?\*\/)|(System\.out\.println|System\.out\.print|Math\.\w+|\.length|\.indexOf|\.compareTo|\.substring|\.equals|\.nextInt|\.charAt)|\b(if|else|int|double|String|boolean|true|false|while|for|return|char|new|break)\b|\b(\d+(?:\.\d+)?)\b/g;
+  var out="",last=0,m;
+  while((m=re.exec(src))){
+    out+=esc(src.slice(last,m.index));
+    var cls=m[1]?"s":m[2]?"cm":m[3]?"fn":m[4]?"k":"nu";
+    out+='<span class="'+cls+'">'+esc(m[0])+'</span>';
+    last=re.lastIndex;
+  }
+  return out+esc(src.slice(last));
+}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e;}
+function codeBlock(lines){
+  var pre=el("div","code"); pre.setAttribute("role","group"); pre.setAttribute("aria-label","Java code");
+  lines.forEach(function(l,i){var d=el("div","ln",'<span class="lc">'+(hl(l)||" ")+'</span>'); d.setAttribute("data-n",i+1); pre.appendChild(d);});
+  return pre;
+}
+function setLine(code,i,src){code.children[i].innerHTML='<span class="lc">'+(hl(src)||" ")+'</span>';}
+function norm(s){return String(s).trim().replace(/^"|"$/g,"").replace(/\s+/g," ");}
+function sameAns(a,b){
+  a=norm(a); if(a==="") return false;
+  if(Array.isArray(b)) return b.some(function(x){return sameAns(a,x);});
+  if(typeof b==="number"){var n=Number(a); return !isNaN(n)&&Math.abs(n-b)<1e-9;}
+  if(typeof b==="boolean") return a.toLowerCase()===String(b);
+  return a.toLowerCase()===norm(b).toLowerCase();
+}
+
+/* progress registry */
+var registry={};
+function register(id,card){var sec=card.closest("section.lesson"); registry[id]={section:sec?sec.id:"",card:card}; if(state.done[id]) card.classList.add("complete");}
+function complete(id){ if(registry[id]) registry[id].card.classList.add("complete"); if(!state.done[id]){state.done[id]=1; save(); updateProgress();} }
+function card(tagText){var c=el("div","card"); c.appendChild(el("div","tag",'<span class="dot"></span>'+esc(tagText))); return c;}
+var finals=[];
+
+/* multiple choice */
+function mc(host,id,cfg){
+  var c=card(cfg.tag||"Check for understanding");
+  c.appendChild(el("div","q",cfg.q));
+  if(cfg.code) c.appendChild(codeBlock(cfg.code));
+  if(cfg.after) c.appendChild(el("div","q2",cfg.after));
+  var opts=el("div","opts"); var fb=el("div","fb"); fb.hidden=true; fb.setAttribute("aria-live","polite");
+  var tried=false, solved=false;
+  if(cfg.final) finals.push(id);
+  function lockRight(b){solved=true; b.classList.add("right"); Array.prototype.forEach.call(opts.children,function(x){x.disabled=true;}); fb.className="fb ok"; fb.innerHTML="<b>Correct.</b> "+cfg.explain; fb.hidden=false;}
+  cfg.options.forEach(function(o,i){
+    var b=el("button","opt"+(cfg.codeOpts?" codeopt":""),'<span class="l">'+"ABCDEF"[i]+'</span>'+(cfg.codeOpts?'<span class="oc"></span>':'<span>'+o+'</span>')); b.type="button";
+    if(cfg.codeOpts) b.querySelector(".oc").appendChild(codeBlock(o));
+    b.addEventListener("click",function(){
+      if(solved) return;
+      var right=i===cfg.answer;
+      if(!tried){tried=true; if(cfg.final && state.first[id]==null){state.first[id]=right?1:0; save(); updateScore();}}
+      if(right){lockRight(b); complete(id);}
+      else{b.classList.add("wrong"); b.disabled=true; fb.className="fb no"; fb.innerHTML="<b>Not quite.</b> "+((cfg.why&&cfg.why[i])||"Try again.")+(cfg.hint?" <br><i>Hint:</i> "+cfg.hint:""); fb.hidden=false;}
+    });
+    opts.appendChild(b);
+  });
+  c.appendChild(opts); c.appendChild(fb); host.appendChild(c); register(id,c);
+  if(state.done[id]){tried=true; lockRight(opts.children[cfg.answer]);}
+}
+
+/* true/false quick fire */
+function tf(host,id,cfg){
+  var c=card(cfg.tag||"Practice · quick fire");
+  c.appendChild(el("div","q",cfg.q));
+  if(cfg.setup) c.appendChild(codeBlock(cfg.setup));
+  var list=el("div","tf"); var got={};
+  cfg.items.forEach(function(it,k){
+    var r=el("div","tf-row"); r.appendChild(el("code",null,hl(it.e)));
+    var bs=el("div","tf-btns"); var why=el("div","why"); why.hidden=true;
+    var labels=cfg.labels||["true","false"];
+    [true,false].forEach(function(v,vi){
+      var b=el("button",null,labels[vi]); b.type="button";
+      b.addEventListener("click",function(){
+        if(got[k]) return;
+        if(v===it.a){got[k]=1; b.classList.add("right"); Array.prototype.forEach.call(bs.children,function(x){x.disabled=true;}); why.innerHTML=it.w; why.hidden=false; if(Object.keys(got).length===cfg.items.length) complete(id);}
+        else{b.classList.add("wrong"); b.disabled=true; why.innerHTML=cfg.wrongMsg||"Not quite. Work out each side first, then compare."; why.hidden=false;}
+      });
+      bs.appendChild(b);
+    });
+    r.appendChild(bs); r.appendChild(why); list.appendChild(r);
+    if(state.done[id]){got[k]=1; bs.children[it.a?0:1].classList.add("right"); Array.prototype.forEach.call(bs.children,function(x){x.disabled=true;}); why.innerHTML=it.w; why.hidden=false;}
+  });
+  c.appendChild(list); host.appendChild(c); register(id,c);
+}
+
+/* tracer: steps {l, set:{v:val}, expr, res, say, skip:[lines], out:"text"} */
+function buildTracer(cfg,onDone){
+  var wrap=el("div","tracer");
+  var grid=el("div","tr-grid"); var code=codeBlock(cfg.code); grid.appendChild(code);
+  var side=el("div","tr-side"); var tt=el("div","ttable"); side.appendChild(tt);
+  var hasOut=cfg.steps.some(function(s){return s.out!=null;});
+  var con=null; if(hasOut){con=el("div","console"); side.appendChild(con);}
+  if(cfg.noVars){tt.hidden=true; if(!hasOut) grid.classList.add("solo");}
+  grid.appendChild(side); wrap.appendChild(grid);
+  var say=el("div","tr-say"); say.setAttribute("aria-live","polite"); wrap.appendChild(say);
+  var ctrl=el("div","tr-ctrl");
+  var back=el("button","btn ghost","Back"); back.type="button";
+  var next=el("button","btn","Next step"); next.type="button";
+  var count=el("span","count");
+  ctrl.appendChild(back); ctrl.appendChild(next); ctrl.appendChild(count); wrap.appendChild(ctrl);
+  var steps=cfg.steps, i=-1, N=steps.length;
+  function render(){
+    var lines=code.children, k;
+    for(k=0;k<lines.length;k++) lines[k].classList.remove("cur","skip","ran");
+    var hist={},order=[],out="";
+    var upto=Math.min(i,N-1);
+    for(var s=0;s<=upto;s++){var st=steps[s];
+      if(st.set) Object.keys(st.set).forEach(function(v){if(!hist[v]){hist[v]=[];order.push(v);} hist[v].push(st.set[v]);});
+      if(st.out!=null) out+=st.out;
+      if(cfg.loop){ /* in loops, only show current-pass skips */ if(s===upto && st.skip && i>=N) st.skip.forEach(function(L){lines[L].classList.add("skip");}); }
+      else{ if((s<i||i>=N) && st.skip) st.skip.forEach(function(L){lines[L].classList.add("skip");});
+        if((s<i||i>=N) && (st.set||st.out!=null)) lines[st.l].classList.add("ran"); }
+    }
+    var h='<div class="th">Trace table</div>';
+    if(!order.length) h+='<div class="empty">Variables appear here as the code runs.</div>';
+    else{h+='<div class="cols">'; order.forEach(function(v){h+='<div class="col"><div class="vn">'+esc(v)+'</div>'; hist[v].forEach(function(val,j){h+='<div class="vv '+(j<hist[v].length-1?"old":"new")+'">'+esc(val)+'</div>';}); h+='</div>';}); h+='</div>';}
+    tt.innerHTML=h;
+    if(con) con.innerHTML='<div class="lbl">Output</div><div>'+(out?esc(out):'<span class="dim">Nothing printed yet.</span>')+'</div>';
+    if(i<0) say.innerHTML="Press <b>Next step</b> to start tracing.";
+    else if(i<N){
+      var st=steps[i]; lines[st.l].classList.add("cur");
+      if(cfg.loop && st.skip) st.skip.forEach(function(L){lines[L].classList.add("skip");});
+      var html="";
+      if(st.expr) html+='<span class="chip '+(st.res?"t":"f")+'">'+esc(st.expr)+' <strong>'+(st.res?"TRUE":"FALSE")+'</strong></span>';
+      html+="<div>"+st.say+"</div>"; say.innerHTML=html;
+    } else {
+      say.innerHTML='<div class="final">'+esc(cfg.final)+'</div><div>'+(cfg.wrap||"Done. Compare this with your own trace table.")+'</div>';
+      if(onDone) onDone();
+    }
+    back.disabled=i<0; next.textContent=i>=N?"Restart":(i===N-1?"Show result":"Next step");
+    count.textContent=i<0?"Ready":(i<N?"Step "+(i+1)+" of "+N:"Finished");
+  }
+  next.addEventListener("click",function(){ if(i>=N) i=-1; else i++; render(); });
+  back.addEventListener("click",function(){ if(i>-1){i--; render();} });
+  render();
+  return wrap;
+}
+function tracer(host,id,cfg){
+  var c=card(cfg.tag||"Worked example");
+  c.appendChild(el("div","q",cfg.q||"Trace the code to find the final value."));
+  c.appendChild(buildTracer(cfg,function(){complete(id);}));
+  host.appendChild(c); register(id,c);
+}
+
+/* predict: fields [{name, a}] ; optional steps for walkthrough */
+function predict(host,id,cfg){
+  var c=card(cfg.tag||"Practice · your turn");
+  c.appendChild(el("div","q",cfg.q||"Trace the code. What are the final values?"));
+  if(cfg.code) c.appendChild(codeBlock(cfg.code));
+  if(cfg.after) c.appendChild(el("div","q2",cfg.after));
+  var f=el("div","fields"); var inputs=[];
+  cfg.fields.forEach(function(fd,k){
+    var lab=el("label",fd.multi?"multi":null,esc(fd.name)+(fd.noEq||fd.multi?"":" =")); var inp=el(fd.multi?"textarea":"input"); inp.id=id+"_"+k; if(fd.multi){inp.rows=fd.multi; inp.placeholder="Type each line on its own row";}
+    inp.inputMode=(typeof fd.a==="number")?"decimal":"text"; inp.autocomplete="off"; inp.spellcheck=false; inp.setAttribute("aria-label",fd.name);
+    if(fd.wide) inp.style.width=fd.wide;
+    lab.appendChild(inp); f.appendChild(lab); inputs.push(inp);
+    if(!fd.multi) inp.addEventListener("keydown",function(e){if(e.key==="Enter") check();});
+  });
+  var chk=el("button","btn","Check"); chk.type="button"; f.appendChild(chk);
+  c.appendChild(f);
+  var fb=el("div","fb"); fb.hidden=true; fb.setAttribute("aria-live","polite"); c.appendChild(fb);
+  var walkBtn=null, walkHost=null, built=false;
+  if(cfg.steps){
+    walkBtn=el("button","btn ghost","Walk me through it step by step"); walkBtn.type="button"; walkBtn.hidden=true;
+    walkHost=el("div"); walkHost.hidden=true; c.appendChild(walkBtn); c.appendChild(walkHost);
+    walkBtn.addEventListener("click",function(){
+      if(!built){walkHost.appendChild(buildTracer({code:cfg.traceCode||cfg.code,steps:cfg.steps,final:cfg.final,wrap:cfg.wrap,loop:cfg.loop,noVars:cfg.noVars})); built=true;}
+      walkHost.hidden=!walkHost.hidden; walkBtn.textContent=walkHost.hidden?"Walk me through it step by step":"Hide walkthrough";
+    });
+  }
+  var tries=0;
+  function check(){
+    var all=true;
+    inputs.forEach(function(inp,k){var fd=cfg.fields[k]; var ok=fd.loose?(inp.value.replace(/\s+/g,"")===String(fd.a).replace(/\s+/g,"")):sameAns(inp.value,fd.a); inp.classList.toggle("right",ok); inp.classList.toggle("wrong",!ok); if(!ok) all=false;});
+    tries++;
+    if(all){fb.className="fb ok"; fb.innerHTML="<b>Correct.</b> "+cfg.explain; complete(id);}
+    else{fb.className="fb "+(tries>=2?"hint":"no"); fb.innerHTML=tries>=2?"<b>Hint:</b> "+cfg.hint:"<b>Not yet.</b> Answers with a red border don't match. Check your work and try again.";}
+    fb.hidden=false; if(walkBtn) walkBtn.hidden=false;
+  }
+  chk.addEventListener("click",check);
+  host.appendChild(c); register(id,c);
+  if(state.done[id]){inputs.forEach(function(inp,k){var a=cfg.fields[k].a; inp.value=Array.isArray(a)?a[0]:a; inp.classList.add("right");}); fb.className="fb ok"; fb.innerHTML="<b>Correct.</b> "+cfg.explain; fb.hidden=false; if(walkBtn) walkBtn.hidden=false;}
+}
+
+/* condition writer: student types a boolean expression, tested against cases */
+function compileCond(src,vars,opts){
+  opts=opts||{};
+  var s=src.trim();
+  if(!s) return {err:""};
+  if(/=>|=</.test(s)) return {err:"Java writes these as >= and <= (the = always goes second)."};
+  if(/(^|[^=!<>])=(?!=)/.test(s)) return {err:"That single = assigns a value. To compare, use ==."};
+  if(/(^|[^&])&(?!&)/.test(s)||/(^|[^|])\|(?!\|)/.test(s)) return {err:"In Java, AND is && and OR is || (two symbols each)."};
+  if(/\band\b|\bor\b|\bnot\b/i.test(s)) return {err:"Use the symbols && (and), || (or) and ! (not)."};
+  if(/\//.test(s)&&!opts.allowDiv) return {err:"Try writing this one without division."};
+  var stripped=s; vars.forEach(function(v){stripped=stripped.replace(new RegExp("\\b"+v+"\\b","g")," ");});
+  stripped=stripped.replace(/\btrue\b|\bfalse\b/g," ");
+  if(/[A-Za-z_]/.test(stripped)) return {err:"Use only "+vars.join(", ")+", numbers and operators here."};
+  if(!/^[\d\s+\-*%<>=!()&|.\/]*$/.test(stripped)) return {err:"There's a symbol Java won't recognize here."};
+  var body=s;
+  if(opts.allowDiv) body=body.replace(/([A-Za-z_]\w*|\d+)\s*\/\s*([A-Za-z_]\w*|\d+)/g,"Math.trunc($1/$2)");
+  try{var fn=new Function(vars.join(","),'"use strict";return ('+body+");");}catch(e){return {err:"Java can't read that yet. Check your parentheses and operators."};}
+  return {fn:fn};
+}
+function testCond(fn,ref,cases){
+  for(var k=0;k<cases.length;k++){var args=cases[k], got;
+    try{got=fn.apply(null,args);}catch(e){return {err:"Java can't read that yet."};}
+    if(typeof got!=="boolean") return {err:"This needs to be a true/false expression, like num > 10."};
+    if(got!==ref.apply(null,args)) return {fail:args,got:got};
+  }
+  return {ok:true};
+}
+function range(a,b,step){var r=[];for(var n=a;n<=b;n+=(step||1)) r.push([n]); return r;}
+function grid2(as,bs){var r=[];as.forEach(function(a){bs.forEach(function(b){r.push([a,b]);});});return r;}
+/* items: [{label (html shown above input), pre:"if(", post:")", tail:[lines], ref, cases, show(args)->string}] */
+function writer(host,id,cfg){
+  var c=card(cfg.tag||"Practice · write the condition");
+  c.appendChild(el("div","q",cfg.q));
+  if(cfg.setup) c.appendChild(codeBlock(cfg.setup));
+  var g=el("div","wgrid"); var okCount={};
+  cfg.items.forEach(function(it,k){
+    var w=el("div","witem");
+    if(it.label) w.appendChild(el("div","wlabel",it.label));
+    var line=el("div","wline"); line.appendChild(el("span",null,hl(it.pre==null?"if(":it.pre)));
+    var inp=el("input"); inp.id=id+"_"+k; inp.autocomplete="off"; inp.spellcheck=false; inp.placeholder=it.ph||"condition"; inp.setAttribute("aria-label","condition "+(k+1));
+    if(it.width) inp.style.width=it.width;
+    line.appendChild(inp); line.appendChild(el("span",null,hl(it.post==null?")":it.post))); w.appendChild(line);
+    (it.tail||[]).forEach(function(t){w.appendChild(el("div","print",hl(t).replace(/^ +/,function(m){return m.replace(/ /g,"&nbsp;");})));});
+    var defMsg="Type your answer, then press Enter to test it.";
+    var msg=el("div","msg",defMsg); w.appendChild(msg);
+    function run(){
+      var vars=it.vars||cfg.vars;
+      if((it.banNot!==undefined?it.banNot:cfg.banNot) && /!\s*\(|!\s*[A-Za-z]/.test(inp.value)){inp.classList.add("wrong"); inp.classList.remove("right"); msg.className="msg no"; msg.textContent="Write it without using ! in front. Flip the operators instead."; delete okCount[k]; return;}
+      var r=compileCond(inp.value,vars,cfg);
+      if(r.err!==undefined){inp.classList.toggle("wrong",!!r.err); inp.classList.remove("right"); msg.className="msg"+(r.err?" no":""); msg.textContent=r.err||defMsg; delete okCount[k]; return;}
+      var t=testCond(r.fn,it.ref,it.cases);
+      if(t.ok){inp.classList.add("right"); inp.classList.remove("wrong"); msg.className="msg ok"; msg.textContent=it.okMsg||"Works for every value we tested."; okCount[k]=1; state.inputs[id+"_"+k]=inp.value; save();
+        if(Object.keys(okCount).length===cfg.items.length) complete(id);}
+      else if(t.err){inp.classList.add("wrong"); msg.className="msg no"; msg.textContent=t.err; delete okCount[k];}
+      else{inp.classList.add("wrong"); inp.classList.remove("right"); msg.className="msg no";
+        var where=vars.map(function(v,j){return v+" = "+t.fail[j];}).join(", ");
+        msg.textContent="Close. When "+where+", your condition is "+t.got+", but it should be "+(!t.got)+"."+(it.failTip?" "+it.failTip:""); delete okCount[k];}
+    }
+    inp.addEventListener("change",run); inp.addEventListener("keydown",function(e){if(e.key==="Enter") run();});
+    if(state.inputs[id+"_"+k]!=null){inp.value=state.inputs[id+"_"+k]; setTimeout(run,0);}
+    g.appendChild(w);
+  });
+  c.appendChild(g); host.appendChild(c); register(id,c);
+}
+
+/* order (Parsons): build code from shuffled blocks. answer: array of lines (correct order). alts: other acceptable orders. distractors: extra lines */
+function order(host,id,cfg){
+  var c=card(cfg.tag||"Practice · build the code");
+  c.appendChild(el("div","q",cfg.q));
+  if(cfg.setup) c.appendChild(codeBlock(cfg.setup));
+  var blocks=cfg.answer.map(function(t,i){return {t:t,k:"a"+i};}).concat((cfg.distractors||[]).map(function(t,i){return {t:t,k:"d"+i};}));
+  // deterministic shuffle
+  var seed=0; for(var z=0;z<id.length;z++) seed=(seed*31+id.charCodeAt(z))%9973;
+  function rnd(){seed=(seed*16807+11)%2147483647; return seed/2147483647;}
+  seed=seed+1;
+  for(var q=0;q<6;q++){ for(var y=blocks.length-1;y>0;y--){var j=Math.floor(rnd()*(y+1)); var tmp=blocks[y]; blocks[y]=blocks[j]; blocks[j]=tmp;}
+    if(!blocks.every(function(b,i){return b.k==="a"+i;})) break; }
+  var wrap=el("div","parsons");
+  var poolBox=el("div","pp"); poolBox.appendChild(el("div","pp-h","Blocks · tap to add"));
+  var pool=el("div","pp-list"); poolBox.appendChild(pool);
+  var solBox=el("div","pp"); solBox.appendChild(el("div","pp-h","Your code · tap a line to remove it"));
+  var sol=el("div","pp-list sol"); solBox.appendChild(sol);
+  wrap.appendChild(poolBox); wrap.appendChild(solBox); c.appendChild(wrap);
+  var row=el("div","row"); var chk=el("button","btn","Check"); chk.type="button"; var clr=el("button","btn ghost","Clear"); clr.type="button"; row.appendChild(chk); row.appendChild(clr); c.appendChild(row);
+  var fb=el("div","fb"); fb.hidden=true; c.appendChild(fb);
+  var chosen=[];
+  function render(){
+    pool.innerHTML=""; sol.innerHTML="";
+    blocks.forEach(function(b){ if(chosen.indexOf(b)>=0) return;
+      var x=el("button","blk",'<span class="lc">'+hl(b.t.trim())+'</span>'); x.type="button";
+      x.addEventListener("click",function(){chosen.push(b); fb.hidden=true; render();}); pool.appendChild(x);});
+    if(!chosen.length) sol.appendChild(el("div","empty","Tap blocks in the order they should run."));
+    chosen.forEach(function(b,i){
+      var ind=(b.t.match(/^ */)[0].length);
+      var x=el("button","blk",'<span class="lc" style="padding-left:'+(ind*0.6)+'em">'+hl(b.t.trim())+'</span>'); x.type="button";
+      x.addEventListener("click",function(){chosen.splice(i,1); fb.hidden=true; render();}); sol.appendChild(x);});
+  }
+  chk.addEventListener("click",function(){
+    var got=chosen.map(function(b){return b.t;});
+    var sets=[cfg.answer].concat(cfg.alts||[]);
+    var ok=sets.some(function(s){return s.length===got.length && s.every(function(t,i){return t===got[i];});});
+    if(ok){fb.className="fb ok"; fb.innerHTML="<b>Correct.</b> "+cfg.explain; complete(id);}
+    else{
+      var used=chosen.some(function(b){return b.k[0]==="d";});
+      fb.className="fb no";
+      fb.innerHTML="<b>Not yet.</b> "+(used?"At least one block you used doesn't belong in this program. ":"")+(got.length<cfg.answer.length?"You still need more blocks. ":"")+(cfg.hint?"<i>Hint:</i> "+cfg.hint:"Check the order of your lines.");
+    }
+    fb.hidden=false;
+  });
+  clr.addEventListener("click",function(){chosen=[]; fb.hidden=true; render();});
+  render();
+  if(state.done[id]){chosen=cfg.answer.map(function(t){return blocks.filter(function(b){return b.t===t&&b.k[0]==="a";})[0];}); render(); fb.className="fb ok"; fb.innerHTML="<b>Correct.</b> "+cfg.explain; fb.hidden=false;}
+  host.appendChild(c); register(id,c);
+}
+
+/* slider simulator: cfg {q, label, min,max,step,value, code(v)->lines, run(v)->{out:[...], ran:[lineIdx], skip:[lineIdx], chip:{e,res}}} */
+function slider(host,cfg){
+  var c=card(cfg.tag||"Try it · move the slider");
+  c.appendChild(el("div","q",cfg.q));
+  var s=el("div","sim");
+  var left=el("div","slider"); var sid="sl"+Math.random().toString(36).slice(2,7);
+  left.appendChild(el("label",null,esc(cfg.label))); left.firstChild.setAttribute("for",sid);
+  var r=el("input"); r.type="range"; r.min=cfg.min; r.max=cfg.max; r.step=cfg.step||1; r.value=cfg.value; r.id=sid; left.appendChild(r);
+  var outv=el("output"); left.appendChild(outv);
+  var tg=null; if(cfg.toggle){var tl=el("label","toggle"); tg=el("input"); tg.type="checkbox"; tg.checked=!!cfg.toggle.value; tg.id=sid+"t"; tl.appendChild(tg); tl.appendChild(el("span",null,esc(cfg.toggle.label))); left.appendChild(tl); tg.addEventListener("change",function(){upd();});}
+  var chips=el("div","chips"); left.appendChild(chips);
+  var right=el("div"); var code=codeBlock(cfg.code(+r.value,tg?tg.checked:undefined)); right.appendChild(code);
+  s.appendChild(left); s.appendChild(right); c.appendChild(s);
+  var con=el("div","console"); c.appendChild(con);
+  function upd(){var v=+r.value; outv.textContent=cfg.fmt?cfg.fmt(v):v;
+    var t=tg?tg.checked:undefined;
+    var lines=cfg.code(v,t); lines.forEach(function(l,i){setLine(code,i,l);});
+    var res=cfg.run(v,t);
+    for(var k=0;k<code.children.length;k++) code.children[k].classList.remove("skip","ran");
+    (res.ran||[]).forEach(function(i){code.children[i].classList.add("ran");});
+    (res.skip||[]).forEach(function(i){code.children[i].classList.add("skip");});
+    chips.innerHTML=(res.chips||[]).map(function(ch){return '<span class="chip '+(ch.res?"t":"f")+'">'+esc(ch.e)+' <strong>'+(ch.res?"TRUE":"FALSE")+'</strong></span>';}).join("");
+    con.innerHTML='<div class="lbl">Output</div>'+(res.out.length?res.out.map(function(o){return "<div>"+esc(o)+"</div>";}).join(""):'<div class="dim">Nothing printed.</div>');}
+  r.addEventListener("input",upd); upd(); host.appendChild(c);
+}
+function C(lines){return function(h){h.appendChild(codeBlock(lines));};}
+
+/* truth table: cfg {vars:["A","B"], cols:[{h:"A && B", f:function(A,B){}}], given:[colIdx...]} */
+function truth(host,id,cfg){
+  var c=card(cfg.tag||"Practice · truth table");
+  c.appendChild(el("div","q",cfg.q));
+  var nv=cfg.vars.length, rows=[];
+  for(var r=0;r<(1<<nv);r++){var row=[]; for(var v=0;v<nv;v++) row.push(!((r>>(nv-1-v))&1)); rows.push(row);}
+  var wrap=el("div","tablewrap"); var t=el("table","io tt"); var th="<thead><tr>"+cfg.vars.map(function(v){return "<th>"+esc(v)+"</th>";}).join("")+cfg.cols.map(function(cl){return "<th><code>"+esc(cl.h)+"</code></th>";}).join("")+"</tr></thead>";
+  t.innerHTML=th; var tb=el("tbody"); var cells=[];
+  rows.forEach(function(row,ri){var tr=el("tr"); row.forEach(function(x){tr.appendChild(el("td","given",x?"T":"F"));});
+    cfg.cols.forEach(function(cl,ci){var td=el("td"); var b=el("button","ttc",""); b.type="button"; b.setAttribute("aria-label",cl.h+" row "+(ri+1)); b.dataset.v="";
+      b.addEventListener("click",function(){b.dataset.v=b.dataset.v===""?"T":(b.dataset.v==="T"?"F":""); b.textContent=b.dataset.v; b.classList.remove("right","wrong"); fb.hidden=true;});
+      var ans=cl.f.apply(null,row)?"T":"F"; cells.push({b:b,a:ans}); td.appendChild(b); tr.appendChild(td);});
+    tb.appendChild(tr);});
+  t.appendChild(tb); wrap.appendChild(t); c.appendChild(wrap);
+  c.appendChild(el("div","q2","Tap a cell to cycle through T, F and blank."));
+  var row=el("div","row"); var chk=el("button","btn","Check"); chk.type="button"; row.appendChild(chk); c.appendChild(row);
+  var fb=el("div","fb"); fb.hidden=true; c.appendChild(fb);
+  function fill(){cells.forEach(function(x){x.b.dataset.v=x.a; x.b.textContent=x.a; x.b.classList.add("right");});}
+  chk.addEventListener("click",function(){var wrong=0,blank=0; cells.forEach(function(x){ if(!x.b.dataset.v){blank++; return;} var ok=x.b.dataset.v===x.a; x.b.classList.toggle("right",ok); x.b.classList.toggle("wrong",!ok); if(!ok) wrong++;});
+    if(!wrong&&!blank){fb.className="fb ok"; fb.innerHTML="<b>Correct.</b> "+cfg.explain; complete(id);}
+    else{fb.className="fb no"; fb.innerHTML="<b>Not yet.</b> "+(wrong?wrong+" cell"+(wrong>1?"s are":" is")+" wrong (red). ":"")+(blank?blank+" still blank. ":"")+(cfg.hint?"<i>Hint:</i> "+cfg.hint:"");}
+    fb.hidden=false;});
+  host.appendChild(c); register(id,c);
+  if(state.done[id]){fill(); fb.className="fb ok"; fb.innerHTML="<b>Correct.</b> "+cfg.explain; fb.hidden=false;}
+}
+
+/* loop writer: student writes a loop condition (or other blank); the loop is simulated.
+   items: [{label, code:[lines with ___ as blank marker], vars:[names], init:{}, body:function(s,out){}, expect:"output", maxIter}] */
+function loopw(host,id,cfg){
+  var c=card(cfg.tag||"Practice · write the loop condition");
+  c.appendChild(el("div","q",cfg.q));
+  var g=el("div","wgrid"); var okCount={};
+  cfg.items.forEach(function(it,k){
+    var w=el("div","witem");
+    if(it.label) w.appendChild(el("div","wlabel",it.label));
+    var inp=el("input"); inp.id=id+"_"+k; inp.autocomplete="off"; inp.spellcheck=false; inp.placeholder="condition"; inp.setAttribute("aria-label","loop condition "+(k+1));
+    if(it.width) inp.style.width=it.width;
+    var code=el("div","wcode");
+    it.code.forEach(function(L){var d=el("div","wline"); var ind=L.match(/^ */)[0].length; d.style.paddingLeft=(ind*0.6)+"em";
+      if(L.indexOf("___")>=0){var parts=L.trim().split("___"); d.appendChild(el("span",null,hl(parts[0]))); d.appendChild(inp); d.appendChild(el("span",null,hl(parts[1])));}
+      else d.appendChild(el("span",null,hl(L.trim())||"&nbsp;"));
+      code.appendChild(d);});
+    w.appendChild(code);
+    var con=el("div","console",'<div class="lbl">Output</div><div class="dim">Run your loop to see what it prints.</div>');
+    var msg=el("div","msg","Type a condition, then press Enter to run the loop."); w.appendChild(msg); w.appendChild(con);
+    function show(out,extra){con.innerHTML='<div class="lbl">Output'+(extra?" · "+extra:"")+'</div><div>'+(out?esc(out):'<span class="dim">Nothing printed.</span>')+'</div>';}
+    function run(){
+      var vars=it.vars;
+      var r=compileCond(inp.value,vars,{allowDiv:true});
+      if(r.err!==undefined){inp.classList.toggle("wrong",!!r.err); inp.classList.remove("right"); msg.className="msg"+(r.err?" no":""); msg.textContent=r.err||"Type a condition, then press Enter to run the loop."; delete okCount[k]; return;}
+      var s=JSON.parse(JSON.stringify(it.init)), out={t:""}, n=0, max=it.maxIter||300, inf=false, bad=false;
+      try{
+        while(true){var v=r.fn.apply(null,vars.map(function(x){return s[x];})); if(typeof v!=="boolean"){bad=true;break;} if(!v) break; it.body(s,out); n++; if(n>max){inf=true;break;}}
+      }catch(e){bad=true;}
+      if(bad){inp.classList.add("wrong"); msg.className="msg no"; msg.textContent="This needs to be a true/false condition."; delete okCount[k]; return;}
+      if(inf){show(out.t.slice(0,160)+" …","stopped after "+max+" repeats"); inp.classList.add("wrong"); inp.classList.remove("right"); msg.className="msg no"; msg.textContent="Infinite loop! The condition never becomes false, so the loop never stops."; delete okCount[k]; return;}
+      show(out.t,"the loop ran "+n+" time"+(n===1?"":"s"));
+      if(out.t.trim()===it.expect.trim()){inp.classList.add("right"); inp.classList.remove("wrong"); msg.className="msg ok"; msg.textContent="Correct. That prints exactly what it should."; okCount[k]=1; state.inputs[id+"_"+k]=inp.value; save(); if(Object.keys(okCount).length===cfg.items.length) complete(id);}
+      else{inp.classList.add("wrong"); inp.classList.remove("right"); msg.className="msg no"; msg.textContent=(n===0?"The loop never ran. Is your condition true at the start? ":"Not quite. Compare your output with the goal: "+it.expect.trim()+". ")+(it.tip||"");}
+    }
+    inp.addEventListener("change",run); inp.addEventListener("keydown",function(e){if(e.key==="Enter") run();});
+    if(state.inputs[id+"_"+k]!=null){inp.value=state.inputs[id+"_"+k]; setTimeout(run,0);}
+    g.appendChild(w);
+  });
+  c.appendChild(g); host.appendChild(c); register(id,c);
+}
+/* helper: build loop trace steps from a JS simulation */
+function T(l,o){o=o||{}; o.l=l; return o;}
+
+/* for-header writer: three blanks (init; cond; update); body prints var + " " */
+function parseInit(s){var m=s.trim().match(/^(?:int\s+)?([A-Za-z_]\w*)\s*=\s*(-?\d+)$/); if(!m) return null; return {v:m[1],n:+m[2],typed:/^int\s/.test(s.trim())};}
+function parseUpd(s,v){s=s.trim().replace(/\s+/g," ");
+  var e=v.replace(/[$]/g,"");
+  var m;
+  if(s===v+"++"||s==="++"+v) return function(x){return x+1;};
+  if(s===v+"--"||s==="--"+v) return function(x){return x-1;};
+  if((m=s.match(new RegExp("^"+e+" ?([+\\-*/])= ?(-?\\d+)$")))) return mk(m[1],+m[2]);
+  if((m=s.match(new RegExp("^"+e+" ?= ?"+e+" ?([+\\-*/]) ?(-?\\d+)$")))) return mk(m[1],+m[2]);
+  return null;
+  function mk(op,k){return function(x){return op==="+"?x+k:op==="-"?x-k:op==="*"?x*k:(k===0?NaN:Math.trunc(x/k));};}
+}
+function forw(host,id,cfg){
+  var c=card(cfg.tag||"Practice · write the loop header");
+  c.appendChild(el("div","q",cfg.q));
+  var g=el("div","wgrid"); var okCount={};
+  cfg.items.forEach(function(it,k){
+    var w=el("div","witem"); if(it.label) w.appendChild(el("div","wlabel",it.label));
+    var code=el("div","wcode"); var l1=el("div","wline");
+    var ins=["init","condition","update"].map(function(p,j){var x=el("input"); x.id=id+"_"+k+"_"+j; x.placeholder=p; x.autocomplete="off"; x.spellcheck=false; x.style.width=j===1?"130px":"110px"; x.setAttribute("aria-label",p); return x;});
+    l1.appendChild(el("span",null,hl("for("))); l1.appendChild(ins[0]); l1.appendChild(el("span",null,";")); l1.appendChild(ins[1]); l1.appendChild(el("span",null,";")); l1.appendChild(ins[2]); l1.appendChild(el("span",null,")"));
+    code.appendChild(l1); var bodyLines=it.body||["{",'    System.out.print(i + " ");',"}"];
+    bodyLines.forEach(function(L){var d=el("div","wline"); d.style.paddingLeft=(L.match(/^ */)[0].length*0.6)+"em"; d.appendChild(el("span",null,hl(L.trim()))); code.appendChild(d);});
+    w.appendChild(code);
+    var row=el("div","row"); var run=el("button","btn ghost","Run"); run.type="button"; row.appendChild(run); w.appendChild(row);
+    var msg=el("div","msg","Fill in all three parts, then press Run."); w.appendChild(msg);
+    var con=el("div","console",'<div class="lbl">Output</div><div class="dim">Run your loop to see what it prints.</div>'); w.appendChild(con);
+    function fail(t){msg.className="msg no"; msg.textContent=t; ins.forEach(function(x){x.classList.remove("right");}); delete okCount[k];}
+    function go(){
+      con.innerHTML='<div class="lbl">Output</div><div class="dim">Run your loop to see what it prints.</div>';
+      var a=parseInit(ins[0].value); if(!a) return fail("The initialization should look like int i = 5");
+      var want=it.v||"i"; if(a.v!==want) return fail("Use "+want+" as the loop variable, since the body uses "+want+".");
+      if(!a.typed) return fail("Declare the loop variable in the header: int "+a.v+" = "+a.n);
+      var r=compileCond(ins[1].value,[a.v],{allowDiv:true}); if(r.err!==undefined) return fail(r.err||"Fill in the condition.");
+      var u=parseUpd(ins[2].value,a.v); if(!u) return fail("The update should change "+a.v+", like "+a.v+"++ or "+a.v+" += 2");
+      var x=a.n,n=0,out="",inf=false;
+      try{while(r.fn(x)){out+=(it.printFn?it.printFn(x):x+" "); x=u(x); n++; if(n>300||isNaN(x)){inf=true;break;}}}catch(e){return fail("Java can't read that yet.");}
+      con.innerHTML='<div class="lbl">Output'+(inf?" · stopped after 300 repeats":" · the loop ran "+n+" time"+(n===1?"":"s"))+'</div><div>'+(out?esc(inf?out.slice(0,160)+" …":out):'<span class="dim">Nothing printed.</span>')+'</div>';
+      if(inf) return fail("Infinite loop! The update never makes the condition false.");
+      if(out.trim()===it.expect.trim()){ins.forEach(function(x){x.classList.add("right");}); msg.className="msg ok"; msg.textContent="Correct. That prints exactly what it should."; okCount[k]=1; state.inputs[id+"_"+k]=ins.map(function(x){return x.value;}); save(); if(Object.keys(okCount).length===cfg.items.length) complete(id);}
+      else fail(n===0?"The loop never ran. Is the condition true for the starting value?":"Not quite. The goal is: "+it.expect);
+    }
+    run.addEventListener("click",go); ins.forEach(function(x){x.addEventListener("keydown",function(e){if(e.key==="Enter") go();});});
+    if(state.inputs[id+"_"+k]){state.inputs[id+"_"+k].forEach(function(v,j){ins[j].value=v;}); setTimeout(go,0);}
+    g.appendChild(w);
+  });
+  c.appendChild(g); host.appendChild(c); register(id,c);
+}
+
+/* nested pattern writer: outer header (i) and inner header (k); body prints "*" ; println after inner loop */
+function parseInit2(s,allowed){var m=s.trim().match(/^int\s+([A-Za-z_]\w*)\s*=\s*(.+)$/); if(!m) return null; var rhs=m[2].trim();
+  if(/^-?\d+$/.test(rhs)) return {v:m[1],f:function(){return +rhs;}};
+  var r=compileCond("("+rhs+") == ("+rhs+")",allowed,{allowDiv:true}); if(r.err!==undefined) return null;
+  var g=new Function(allowed.join(","),'"use strict";return ('+rhs.replace(/([A-Za-z_]\w*|\d+)\s*\/\s*([A-Za-z_]\w*|\d+)/g,"Math.trunc($1/$2)")+");");
+  return {v:m[1],f:g};}
+function nestw(host,id,cfg){
+  var c=card(cfg.tag||"Practice · build the pattern");
+  c.appendChild(el("div","q",cfg.q));
+  var g=el("div","wgrid"); var okCount={};
+  cfg.items.forEach(function(it,k){
+    var w=el("div","witem nestitem");
+    var left=el("div","nl"); left.appendChild(el("div","wlabel","Goal")); left.appendChild(el("pre","goal",esc(it.expect)));
+    var right=el("div","nr");
+    var code=el("div","wcode");
+    function hdr(prefix,v,ind){var d=el("div","wline"); d.style.paddingLeft=ind+"em"; var xs=["init","condition","update"].map(function(p,j){var x=el("input"); x.id=id+"_"+k+"_"+v+j; x.placeholder=p; x.autocomplete="off"; x.spellcheck=false; x.style.width=j===1?"110px":"92px"; x.setAttribute("aria-label",(v==="o"?"outer ":"inner ")+p); return x;});
+      d.appendChild(el("span",null,hl("for("))); d.appendChild(xs[0]); d.appendChild(el("span",null,";")); d.appendChild(xs[1]); d.appendChild(el("span",null,";")); d.appendChild(xs[2]); d.appendChild(el("span",null,"){")); code.appendChild(d); return xs;}
+    var o=hdr("for(","o",0); var inn=hdr("for(","i",1.2);
+    [["    "+(it.print||'System.out.print("*");'),2.4],["}",1.2],["System.out.println();",1.2],["}",0]].forEach(function(L){var d=el("div","wline"); d.style.paddingLeft=L[1]+"em"; d.appendChild(el("span",null,hl(L[0].trim()))); code.appendChild(d);});
+    right.appendChild(code);
+    var row=el("div","row"); var run=el("button","btn ghost","Run"); run.type="button"; row.appendChild(run); right.appendChild(row);
+    var msg=el("div","msg","Use i for the outer loop and k for the inner loop. Then press Run."); right.appendChild(msg);
+    var con=el("div","console",'<div class="lbl">Output</div><div class="dim">Run to see the pattern.</div>'); right.appendChild(con);
+    w.appendChild(left); w.appendChild(right);
+    var all=o.concat(inn);
+    function fail(t){msg.className="msg no"; msg.textContent=t; all.forEach(function(x){x.classList.remove("right");}); delete okCount[k];}
+    function go(){
+      con.innerHTML='<div class="lbl">Output</div><div class="dim">Run to see the pattern.</div>';
+      var oi=parseInit2(o[0].value,[]); if(!oi||oi.v!=="i") return fail("Outer initialization should look like int i = 0");
+      var oc=compileCond(o[1].value,["i"],{allowDiv:true}); if(oc.err!==undefined) return fail(oc.err||"Fill in the outer condition.");
+      var ou=parseUpd(o[2].value,"i"); if(!ou) return fail("The outer update should change i, like i++");
+      var ii=parseInit2(inn[0].value,["i"]); if(!ii||ii.v!=="k") return fail("Inner initialization should look like int k = 0 (it may use i, like int k = i)");
+      var ic=compileCond(inn[1].value,["i","k"],{allowDiv:true}); if(ic.err!==undefined) return fail(ic.err||"Fill in the inner condition.");
+      var iu=parseUpd(inn[2].value,"k"); if(!iu) return fail("The inner update should change k, like k++");
+      var out="",n=0,inf=false;
+      try{for(var i=oi.f();oc.fn(i);i=ou(i)){ for(var kk=ii.f(i);ic.fn(i,kk);kk=iu(kk)){out+=it.printFn?it.printFn(i,kk):"*"; if(++n>400){inf=true;break;}} if(inf) break; out+="\n"; if(++n>400){inf=true;break;}}}catch(e){return fail("Java can't read that yet.");}
+      con.innerHTML='<div class="lbl">Output'+(inf?" · stopped: too many repeats":"")+'</div><div>'+(out?esc(out.slice(0,400)):'<span class="dim">Nothing printed.</span>')+'</div>';
+      if(inf) return fail("That runs forever (or way too long). Check your conditions and updates.");
+      var norm=function(t){return t.replace(/[ \t]+$/gm,"").replace(/\n+$/,"");};
+      if(norm(out)===norm(it.expect)){all.forEach(function(x){x.classList.add("right");}); msg.className="msg ok"; msg.textContent="Correct. That's the pattern."; okCount[k]=1; state.inputs[id+"_"+k]=all.map(function(x){return x.value;}); save(); if(Object.keys(okCount).length===cfg.items.length) complete(id);}
+      else fail("Not quite. Compare your output with the goal. The outer loop controls the rows, and the inner loop controls how many characters are in each row.");
+    }
+    run.addEventListener("click",go); all.forEach(function(x){x.addEventListener("keydown",function(e){if(e.key==="Enter") go();});});
+    if(state.inputs[id+"_"+k]){state.inputs[id+"_"+k].forEach(function(v,j){all[j].value=v;}); setTimeout(go,0);}
+    g.appendChild(w);
+  });
+  c.appendChild(g); host.appendChild(c); register(id,c);
+}
+
+var W={};
+
+var W0={
+  code_if:function(h){h.appendChild(codeBlock(["if(condition)","{","    // statements that only run if the condition is true","}"]));},
+  code_else:function(h){h.appendChild(codeBlock(["if(condition)","{","    // if the condition is TRUE, run these statements","}","else","{","    // if the condition is FALSE, run these statements","}"]));},
+
+  s1_mc:function(h){mc(h,"s1_mc",{q:"Which of these is a Boolean condition?",
+    options:["<code>x + 5</code>","<code>x &gt; 5</code>","<code>x = 5</code>","<code>\"x is five\"</code>"],answer:1,
+    why:["<code>x + 5</code> evaluates to a number, not true or false.",null,"<code>x = 5</code> stores 5 in x. It assigns; it doesn't ask a question.","That's a String. It doesn't evaluate to true or false."],
+    explain:"<code>x &gt; 5</code> evaluates to either <code>true</code> or <code>false</code>, so it can go inside <code>if( )</code>."});},
+
+  s2_mc1:function(h){mc(h,"s2_mc1",{q:"What happens when the condition in an if statement is false?",
+    options:["The program stops running.","The body is skipped and the program continues after it.","The body runs once anyway.","Java shows an error."],answer:1,
+    why:["A false condition is normal. The program keeps going.",null,"The body only runs when the condition is true.","A false condition is not an error. It's one of the two expected outcomes."],
+    explain:"A false condition means the body is skipped. Java moves on to the first line after the closing brace."});},
+  s2_mc2:function(h){mc(h,"s2_mc2",{q:"There are no curly braces here. What are x and y after this code runs?",
+    code:["int x = -3;","int y = 0;","if(x > 0)","    x++;","y++;"],
+    options:["x = -3, y = 0","x = -3, y = 1","x = -2, y = 1","x = -2, y = 0"],answer:1,
+    why:["Without braces, only <code>x++</code> belongs to the if. <code>y++</code> always runs.",null,"<code>-3 &gt; 0</code> is false, so <code>x++</code> is skipped.","<code>-3 &gt; 0</code> is false, so x doesn't change. And <code>y++</code> isn't part of the if."],
+    explain:"<code>-3 &gt; 0</code> is false, so <code>x++</code> is skipped. Without braces only the next single statement belongs to the if, so <code>y++</code> runs no matter what. The indentation doesn't matter to Java."});},
+
+  s3_tf:function(h){tf(h,"s3_tf",{q:"Decide whether each expression is true or false.",setup:["int x = 7;"],items:[
+    {e:"x < 7",a:false,w:"7 is not less than 7. They're equal."},
+    {e:"x <= 7",a:true,w:"7 is equal to 7, so less than or equal is true."},
+    {e:"x != 3",a:true,w:"7 is not equal to 3, so != is true."},
+    {e:"x == 7",a:true,w:"x holds 7, so == is true."},
+    {e:"x / 2 >= 4",a:false,w:"Integer division: 7 / 2 is 3. Then 3 >= 4 is false."},
+    {e:"x % 3 == 1",a:true,w:"7 divided by 3 is 2 remainder 1, so 7 % 3 is 1. 1 == 1 is true."},
+    {e:"x + 3 > 10",a:false,w:"7 + 3 is 10, and 10 > 10 is false."}
+  ]});},
+  s3_mc:function(h){mc(h,"s3_mc",{q:"You want to print \"Game over\" when <code>lives</code> is 0. Which condition is correct?",
+    options:["<code>if(lives = 0)</code>","<code>if(lives == 0)</code>","<code>if(lives =&gt; 0)</code>","<code>if(lives != 0)</code>"],answer:1,
+    why:["A single = assigns 0 to lives. Java won't compile it as a condition for an int.",null,"<code>=&gt;</code> isn't a Java operator, and it's not what you want anyway.","That's true when lives is NOT 0, the opposite of what you want."],
+    explain:"<code>==</code> compares. <code>lives == 0</code> is true exactly when lives is 0."});},
+
+  t1:function(h){tracer(h,"t1",{code:["int x = 5;","if(x < 6)","{","    x++;","}","if(x == 6)","{","    x = x + 3;","}"],
+    steps:[
+      {l:0,set:{x:5},say:"Declare <code>x</code> and set it to 5. Write it in the trace table."},
+      {l:1,expr:"5 < 6",res:true,say:"Check the condition using the current value of x."},
+      {l:3,set:{x:6},say:"True, so the body runs. <code>x++</code> adds 1 to x."},
+      {l:5,expr:"6 == 6",res:true,say:"Next if statement. Use the <b>new</b> value of x, which is 6."},
+      {l:7,set:{x:9},say:"True, so the body runs: x = 6 + 3."}
+    ],final:"x = 9",wrap:"Both conditions were true. The second if only became true because the first one changed x."});},
+  t2:function(h){tracer(h,"t2",{code:["int x = 10;","if(x >= 14){","    x = x + 3;","}","if(x <= 6){","    x = x + 10;","}","if(x == 10){","    x = x + 2;","}"],
+    steps:[
+      {l:0,set:{x:10},say:"x starts at 10."},
+      {l:1,expr:"10 >= 14",res:false,skip:[2],say:"False, so skip the body and jump past its closing brace."},
+      {l:4,expr:"10 <= 6",res:false,skip:[5],say:"False again. Skip this body too."},
+      {l:7,expr:"10 == 10",res:true,say:"True, so this body runs."},
+      {l:8,set:{x:12},say:"x = 10 + 2."}
+    ],final:"x = 12",wrap:"Three separate if statements. Java checks every one of them, in order."});},
+  t3:function(h){tracer(h,"t3",{code:["int x = 5;","if(x / 3 >= 0)","    x += 2;","if(x - 10 >= 0)","    x--;"],
+    steps:[
+      {l:0,set:{x:5},say:"x starts at 5. Notice there are no curly braces in this code."},
+      {l:1,expr:"5 / 3 >= 0  →  1 >= 0",res:true,say:"Integer division: 5 / 3 is 1, not 1.67. Then 1 >= 0 is true."},
+      {l:2,set:{x:7},say:"With no braces, only this one next line belongs to the if. <code>x += 2</code> makes x 7."},
+      {l:3,expr:"7 - 10 >= 0  →  -3 >= 0",res:false,skip:[4],say:"Do the subtraction first, then compare. -3 is not >= 0."},
+    ],final:"x = 7",wrap:"The second body was skipped, so x stays 7."});},
+
+  p1:function(h){predict(h,"p1",{code:["int a = 3, b = 2, c = 1;","if(a > b){","    c++;","}","if(b + 3 > c){","    a++;","}","if(5 > a + b){","    b++;","}"],
+    fields:[{name:"a",a:4},{name:"b",a:2},{name:"c",a:2}],
+    hint:"By the third if, a has already changed to 4. Is 5 > 4 + 2?",
+    explain:"3 > 2 is true (c becomes 2). 2 + 3 > 2 is true (a becomes 4). 5 > 4 + 2 means 5 > 6, which is false, so b stays 2.",
+    steps:[
+      {l:0,set:{a:3,b:2,c:1},say:"Three variables. Start the trace table with all three."},
+      {l:1,expr:"3 > 2",res:true,say:"a is 3 and b is 2."},
+      {l:2,set:{c:2},say:"<code>c++</code> makes c 2."},
+      {l:4,expr:"2 + 3 > 2  →  5 > 2",res:true,say:"b + 3 is 5, and c is now 2."},
+      {l:5,set:{a:4},say:"<code>a++</code> makes a 4."},
+      {l:7,expr:"5 > 4 + 2  →  5 > 6",res:false,skip:[8],say:"Use the new a. 5 is not greater than 6, so skip."}
+    ],final:"a = 4, b = 2, c = 2"});},
+  p2:function(h){predict(h,"p2",{code:["int x = 20, y = 30, z = 5;","if(x % 2 == 0){","    x++;","}","if(x / 5 > 4){","    y++;","}","if(1 == y % 3 + 1){","    z++;","}"],
+    fields:[{name:"x",a:21},{name:"y",a:30},{name:"z",a:6}],
+    hint:"After the first if, x is 21. With integer division, 21 / 5 is 4, and 4 > 4 is false.",
+    explain:"20 % 2 is 0, so x becomes 21. 21 / 5 is 4 and 4 > 4 is false, so y stays 30. 30 % 3 is 0, so 1 == 0 + 1 is true and z becomes 6.",
+    steps:[
+      {l:0,set:{x:20,y:30,z:5},say:"Start the table with x, y and z."},
+      {l:1,expr:"20 % 2 == 0  →  0 == 0",res:true,say:"20 divides evenly by 2, so the remainder is 0."},
+      {l:2,set:{x:21},say:"<code>x++</code> makes x 21."},
+      {l:4,expr:"21 / 5 > 4  →  4 > 4",res:false,skip:[5],say:"Integer division drops the decimal: 21 / 5 is 4. And 4 is not greater than 4."},
+      {l:7,expr:"1 == 30 % 3 + 1  →  1 == 0 + 1  →  1 == 1",res:true,say:"% happens before +. 30 % 3 is 0, then add 1."},
+      {l:8,set:{z:6},say:"<code>z++</code> makes z 6."}
+    ],final:"x = 21, y = 30, z = 6"});},
+  p3:function(h){predict(h,"p3",{code:['String holiday = "Halloween";','String favorite = "Christmas";',"int count = 0;","if(holiday.length() > favorite.length()){","    count++;","}",'if(holiday.indexOf("l") > favorite.indexOf("s")){',"    count = count * 2;","}",'if(holiday.compareTo("A") > 0){',"    count = count + 3;","}"],
+    fields:[{name:"count",a:3}],
+    hint:"Both words have 9 letters. Indexes start at 0: the first \"l\" in Halloween is at index 2, and \"s\" in Christmas is at index 4.",
+    explain:"9 > 9 is false. 2 > 4 is false. \"Halloween\" comes after \"A\", so compareTo gives a positive number and count becomes 0 + 3 = 3.",
+    steps:[
+      {l:0,set:{holiday:'"Halloween"'},say:"Two Strings and a counter."},
+      {l:1,set:{favorite:'"Christmas"'},say:"Both words have 9 characters."},
+      {l:2,set:{count:0},say:"count starts at 0."},
+      {l:3,expr:"9 > 9",res:false,skip:[4],say:"Both lengths are 9. 9 is not greater than 9."},
+      {l:6,expr:"2 > 4",res:false,skip:[7],say:"H-a-<b>l</b>: \"l\" is at index 2. C-h-r-i-<b>s</b>: \"s\" is at index 4."},
+      {l:9,expr:"positive > 0",res:true,say:"\"H\" comes after \"A\" in the alphabet, so compareTo returns a positive number."},
+      {l:10,set:{count:3},say:"count = 0 + 3."}
+    ],final:"count = 3"});},
+  p4:function(h){predict(h,"p4",{code:["double value = 2.5;","if(value <= 3)","{","    value = -1 * value;","}","if(value >= -4)","{","    value = Math.abs(value);","}","if(value / 2 >= 0)","{","    value++;","}"],
+    fields:[{name:"value",a:3.5}],
+    hint:"After the first if, value is -2.5. Is -2.5 >= -4? On a number line, -2.5 is to the right of -4.",
+    explain:"2.5 <= 3 is true, so value becomes -2.5. -2.5 >= -4 is true, so Math.abs makes it 2.5. 2.5 / 2 is 1.25 (it's a double, so no truncating), and 1.25 >= 0 is true, so value becomes 3.5.",
+    steps:[
+      {l:0,set:{value:2.5},say:"value is a double this time."},
+      {l:1,expr:"2.5 <= 3",res:true,say:"2.5 is less than 3."},
+      {l:3,set:{value:-2.5},say:"Multiply by -1."},
+      {l:5,expr:"-2.5 >= -4",res:true,say:"-2.5 is greater than -4. It's closer to zero."},
+      {l:7,set:{value:2.5},say:"Math.abs gives the absolute value."},
+      {l:9,expr:"2.5 / 2 >= 0  →  1.25 >= 0",res:true,say:"value is a double, so this division keeps its decimal."},
+      {l:11,set:{value:3.5},say:"<code>value++</code> adds 1."}
+    ],final:"value = 3.5"});},
+
+  s5_mc1:function(h){mc(h,"s5_mc1",{q:"What is printed?",code:["int number = 15;","if(number % 2 == 0)","{",'    System.out.println("even");',"}","else","{",'    System.out.println("odd");',"}"],
+    options:["even","odd","even, then odd","Nothing is printed"],answer:1,
+    why:["15 % 2 is 1, not 0, so the if condition is false.",null,"Only one branch of an if-else ever runs.","If-else always runs exactly one branch, so something prints."],
+    explain:"15 % 2 is 1, so <code>1 == 0</code> is false and the else runs."});},
+  t4:function(h){tracer(h,"t4",{code:["int x = 5;","if(x >= 6){","    x++;","}","else{","    x--;","}","if(x == 6){","    x = x + 3;","}","else{","    x = x - 3;","}"],
+    steps:[
+      {l:0,set:{x:5},say:"x starts at 5."},
+      {l:1,expr:"5 >= 6",res:false,skip:[2],say:"False, so skip the if body and go to the else."},
+      {l:5,set:{x:4},say:"The else body runs. <code>x--</code> makes x 4."},
+      {l:7,expr:"4 == 6",res:false,skip:[8],say:"A second if-else. x is now 4, not 6."},
+      {l:11,set:{x:1},say:"False again, so the else runs: x = 4 - 3."}
+    ],final:"x = 1",wrap:"Each if-else ran exactly one branch. Both times it was the else."});},
+  p5:function(h){predict(h,"p5",{code:["int x = 10;","if(x >= 14)","{","    x = x + 3;","}","else","{","    x = x + 10;","}","if(x / 2 == 2)","{","    x = x + 2;","}"],
+    fields:[{name:"x",a:20}],
+    hint:"10 >= 14 is false, so the else adds 10. Now check the second if with x = 20.",
+    explain:"10 >= 14 is false, so the else runs and x becomes 20. Then 20 / 2 == 2 means 10 == 2, which is false, so x stays 20.",
+    steps:[
+      {l:0,set:{x:10},say:"x starts at 10."},
+      {l:1,expr:"10 >= 14",res:false,skip:[3],say:"False, so the else runs."},
+      {l:7,set:{x:20},say:"x = 10 + 10."},
+      {l:9,expr:"20 / 2 == 2  →  10 == 2",res:false,skip:[11],say:"This second if has no else, so if it's false nothing happens."}
+    ],final:"x = 20"});},
+  p6:function(h){predict(h,"p6",{code:["int x = 5;","if(x / 9 >= 0)","    x += 2;","if(x - 2 >= 0)","    x--;","else","    x *= 3;"],
+    fields:[{name:"x",a:6}],
+    hint:"5 / 9 is 0 with integer division, and 0 >= 0 is true. The else belongs to the second if only.",
+    explain:"5 / 9 is 0, and 0 >= 0 is true, so x becomes 7. Then 7 - 2 >= 0 is true, so x-- makes x 6. The else goes with the if right before it, so it's skipped.",
+    wrap:"The else is paired with the if right before it (line 4), not the first one.",
+    steps:[
+      {l:0,set:{x:5},say:"No braces again. Each if controls only the next line."},
+      {l:1,expr:"5 / 9 >= 0  →  0 >= 0",res:true,say:"5 / 9 is 0 in integer division. 0 is equal to 0, so >= is true."},
+      {l:2,set:{x:7},say:"x += 2 makes x 7."},
+      {l:3,expr:"7 - 2 >= 0  →  5 >= 0",res:true,skip:[6],say:"This if has the else attached to it."},
+      {l:4,set:{x:6},say:"<code>x--</code> makes x 6. Since this if was true, its else is skipped."}
+    ],final:"x = 6"});},
+
+
+  f1:function(h){mc(h,"f1",{final:true,tag:"Question 1",q:"What is the output of this code?",code:["int x = 9;","if(x / 2 <= 4)","{","    x++;","}","if(x / 2 >= 5)","{","    x += 2;","}","System.out.println(x);"],
+    options:["9","10","12","13"],answer:2,
+    why:["9 / 2 is 4 with integer division, and 4 <= 4 is true. So x changes.","After x becomes 10, check the second if: 10 / 2 is 5.",null,"x++ adds 1 and x += 2 adds 2. That's 3 total from 9."],
+    hint:"Use integer division, and remember the second if uses the new x.",
+    explain:"9 / 2 is 4, and 4 <= 4 is true, so x becomes 10. 10 / 2 is 5, and 5 >= 5 is true, so x becomes 12."});},
+  f2:function(h){mc(h,"f2",{final:true,tag:"Question 2",q:"What is printed as a result of executing this code segment?",code:["int x = 7;","if(x < 7)","{","    x = 2 * x;","}","if(x % 3 == 1)","{","    x = x + 2;","}","System.out.print(3 * x);"],
+    options:["27","9","14","21"],answer:0,
+    why:[null,"9 is the value of x, but the program prints 3 * x.","7 < 7 is false, so x is never doubled.","That's 3 * 7. Check the second if: 7 % 3 is 1."],
+    hint:"7 is not less than 7. What is 7 % 3?",
+    explain:"7 < 7 is false. 7 % 3 is 1, so x becomes 9. The program prints 3 * 9 = 27."});},
+  f3:function(h){mc(h,"f3",{final:true,tag:"Question 3",q:"What is the value of answer after this code runs?",code:["boolean boo = true;","int answer = 10;","if(boo) {","    answer++;","}","else {","    answer--;","}"],
+    options:["9","10","11","12"],answer:2,
+    why:["That's what the else would do, but boo is true.","One of the two branches always runs, so answer changes.",null,"Only one branch runs, and it adds 1."],
+    explain:"A boolean variable can be a condition by itself. boo is true, so the if body runs and answer becomes 11."});},
+  f4:function(h){mc(h,"f4",{final:true,tag:"Question 4",q:"This code doesn't compile. What's wrong?",code:["if(score >= 90)","{",'    grade = "A";',"}","else(score < 90)","{",'    grade = "B";',"}"],
+    options:["The if needs a semicolon after <code>(score &gt;= 90)</code>","<code>&gt;=</code> should be written <code>=&gt;</code>","An else cannot have a condition","Strings can't be used inside an if"],answer:2,
+    why:["A semicolon there would end the if early. It's not needed.","Java's operator is <code>&gt;=</code>. <code>=&gt;</code> isn't valid.",null,"Any statements can go inside an if body."],
+    explain:"The else never has a condition. It runs whenever the if is false. Remove <code>(score &lt; 90)</code> and it compiles."});},
+  f5:function(h){mc(h,"f5",{final:true,tag:"Question 5",q:"Which condition prints \"Too cold\" only when temp is below 32?",code:["if( ??? )","{",'    System.out.println("Too cold");',"}"],
+    options:["<code>temp &lt;= 32</code>","<code>temp &lt; 32</code>","<code>temp &gt; 32</code>","<code>temp != 32</code>"],answer:1,
+    why:["That's also true when temp is exactly 32, which isn't below 32.",null,"That's true when it's warmer than 32.","That's true for 50 degrees too."],
+    explain:"\"Below 32\" means strictly less than, so <code>temp &lt; 32</code>."});},
+  f6:function(h){mc(h,"f6",{final:true,tag:"Question 6",q:"What is printed?",code:["int a = 4;","int b = 9;","if(b % a == 1)","    a = a + b;","else","    b = b - a;",'System.out.println(a + " " + b);'],
+    options:["4 9","13 9","4 5","13 5"],answer:1,
+    why:["9 % 4 is 1, so the if body runs and a changes.",null,"That's the else branch. Is 9 % 4 equal to 1?","Only one branch runs, so a and b can't both change."],
+    explain:"9 % 4 is 1, so the condition is true and a becomes 4 + 9 = 13. The else is skipped, so b stays 9."});}
+};
+
+for(var key in W0) W[key]=W0[key];
+W.sim_battery=function(h){slider(h,{q:"Change the battery level and watch which lines run.",label:"battery",min:0,max:100,value:7,fmt:function(v){return v+"%";},
+  code:function(v){return ["int battery = "+v+";","if(battery < 10)","{",'    System.out.println("Plug in your phone!");',"}",'System.out.println("Heading to class.");'];},
+  run:function(v){var t=v<10;return {chips:[{e:v+" < 10",res:t}],ran:t?[3,5]:[5],skip:t?[]:[3],out:t?["Plug in your phone!","Heading to class."]:["Heading to class."]};}});};
+W.sim_grade=function(h){slider(h,{q:"Change the grade. Exactly one of the two messages prints every time.",label:"grade",min:0,max:100,step:0.5,value:79.5,fmt:function(v){return v%1===0?v.toFixed(1):String(v);},
+  code:function(v){var vs=v%1===0?v.toFixed(1):String(v);return ["double grade = "+vs+";","if(grade >= 50)","{",'    System.out.println("passing");',"}","else","{",'    System.out.println("failing");',"}"];},
+  run:function(v){var t=v>=50,vs=v%1===0?v.toFixed(1):String(v);return {chips:[{e:vs+" >= 50",res:t}],ran:[t?3:7],skip:[t?7:3],out:[t?"passing":"failing"]};}});};
+W.w1=function(h){writer(h,"w1",{vars:["num"],q:"Fill in each blank with a condition using num, so the message prints at the right time. Each condition is tested against lots of values of num.",setup:["int num = /* value not shown */;"],
+  items:[["num is greater than 10",function(n){return n>10;},range(-20,30)],["num is less than or equal to 10",function(n){return n<=10;},range(-20,30)],["num is positive",function(n){return n>0;},range(-20,30)],["num is negative",function(n){return n<0;},range(-20,30)],["num is even",function(n){return n%2===0;},range(-20,30)],["num is odd",function(n){return n%2!==0;},range(0,30)],["num is evenly divisible by 5",function(n){return n%5===0;},range(-20,30)],["num is equal to 0",function(n){return n===0;},range(-20,30)]].map(function(x){return {pre:"if(",post:")",tail:['    System.out.print("'+x[0]+'");'],ref:x[1],cases:x[2],okMsg:"Works for every num we tested."};})});};
+W.w2=function(h){
+  var host=el("div"); h.appendChild(host);
+  writer(host,"w2",{tag:"Practice · write an if-else",vars:["roll1","roll2"],q:"Two dice are rolled. Write the condition so the program prints \"The sum is 7 or higher\" when the sum is 7 or more, and the else message otherwise.",
+    setup:["int roll1 = (int)(Math.random() * 6) + 1;","int roll2 = (int)(Math.random() * 6) + 1;"],
+    items:[{pre:"if(",post:")",width:"220px",tail:['    System.out.println("The sum is 7 or higher");',"else",'    System.out.println("The sum is not higher than 7");'],ref:function(a,b){return a+b>=7;},cases:grid2([1,2,3,4,5,6],[1,2,3,4,5,6]),okMsg:"Works for all 36 possible rolls. Now roll the dice!"}]});
+  var c=host.querySelector(".card"); var inp=c.querySelector("input");
+  var row=el("div","row"); var roll=el("button","btn ghost","Roll the dice"); roll.type="button"; row.appendChild(roll); c.appendChild(row);
+  var con=el("div","console",'<div class="lbl">Output</div><div class="dim">Roll to run your code.</div>'); c.appendChild(con);
+  roll.addEventListener("click",function(){var a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);var r=compileCond(inp.value,["roll1","roll2"]);
+    if(!r.fn){con.innerHTML='<div class="lbl">Output · roll1 = '+a+', roll2 = '+b+'</div><div>Write a working condition first.</div>';return;}
+    var v; try{v=r.fn(a,b);}catch(e){v=null;}
+    con.innerHTML='<div class="lbl">Output · roll1 = '+a+', roll2 = '+b+', sum = '+(a+b)+'</div><div>'+(v===true?"The sum is 7 or higher":v===false?"The sum is not higher than 7":"That condition isn't true/false yet.")+'</div>';});};
+W.o_dice=function(h){order(h,"o_dice",{q:"Now build the whole dice program from blocks. Not every block belongs.",
+  answer:["int roll1 = (int)(Math.random() * 6) + 1;","int roll2 = (int)(Math.random() * 6) + 1;","if(roll1 + roll2 >= 7){",'    System.out.println("The sum is 7 or higher");',"}","else {",'    System.out.println("The sum is not higher than 7");',"}"],
+  distractors:["else(roll1 + roll2 < 7){","if(roll1 + roll2 = 7){"],hint:"Roll both dice first. The else has no condition, and comparisons use >= or ==, never a single =.",
+  explain:"Both dice are rolled before the decision. Then the if checks the sum, and the else, with no condition, handles everything else."});};
+W.o_cold=function(h){order(h,"o_cold",{q:"Build a program that prints \"Wear a coat\" when temp is below 50, and \"No coat needed\" otherwise. Then it always prints \"Have a good day\".",setup:["int temp = /* not shown */;"],
+  answer:["if(temp < 50)","{",'    System.out.println("Wear a coat");',"}","else","{",'    System.out.println("No coat needed");',"}",'System.out.println("Have a good day");'],
+  distractors:["if(temp <= 50)",'    System.out.println("Have a good day");'],hint:"\"Below 50\" means strictly less than 50. The last message runs no matter what, so it goes after the whole if-else.",
+  explain:"<code>temp &lt; 50</code> picks the branch, and exactly one coat message prints. \"Have a good day\" sits outside both bodies, so it always runs."});};
+
+/* ===== mount ===== */
+document.querySelectorAll(".w").forEach(function(h){var f=W[h.getAttribute("data-w")]; if(f) f(h,h.getAttribute("data-w")); else console.error("missing widget",h.getAttribute("data-w"));});
+var sections=[].slice.call(document.querySelectorAll("section.lesson"));
+var rail=document.getElementById("railList"); var railLinks={}; var num=0;
+sections.forEach(function(s){
+  var li=el("li"); var a=el("a"); a.href="#"+s.id; var wrapUp=s.hasAttribute("data-wrap");
+  if(!wrapUp) num++;
+  a.innerHTML='<span class="n">'+(wrapUp?"✓":(num<10?"0":"")+num)+'</span><span>'+esc(s.getAttribute("data-title"))+'</span><span class="c"></span>';
+  li.appendChild(a); rail.appendChild(li); railLinks[s.id]=a;
+});
+function updateProgress(){
+  var ids=Object.keys(registry), tot=ids.length, d=0, per={};
+  ids.forEach(function(id){var s=registry[id].section; per[s]=per[s]||[0,0]; per[s][1]++; if(state.done[id]){d++; per[s][0]++;}});
+  document.getElementById("meterFill").style.width=(tot?d/tot*100:0)+"%";
+  document.getElementById("meterLabel").textContent=d+" of "+tot+" activities done";
+  Object.keys(railLinks).forEach(function(sid){var p=per[sid]; var a=railLinks[sid]; var c=a.querySelector(".c");
+    if(p){c.textContent=p[0]+"/"+p[1]; a.classList.toggle("done",p[0]===p[1]);} else c.textContent="";});
+}
+function updateScore(){
+  var T=finals.length, n=0, ans=0;
+  finals.forEach(function(i){if(state.first[i]!=null){ans++; n+=state.first[i];}});
+  var sn=document.getElementById("scoreNum"); if(!sn) return;
+  sn.textContent=n+"/"+T;
+  var m=document.getElementById("scoreMsg");
+  if(ans<T) m.textContent="First-try correct so far. Answer all "+T+" to see your result ("+ans+" of "+T+" answered).";
+  else if(n>=T-1) m.textContent=LESSON.scoreHigh||"Nice work. You're ready for the homework.";
+  else if(n>=Math.ceil(T/2)) m.textContent=LESSON.scoreMid||"Getting there. Read the explanations on the ones you missed, then redo the practice in the parts they came from.";
+  else m.textContent=LESSON.scoreLow||"Go back through the lesson and use the step-by-step walkthroughs, then try these questions again.";
+}
+updateProgress(); updateScore();
+var sc=document.getElementById("selfcheck");
+LESSON.goals.forEach(function(g,k){var l=el("label"); var c=el("input"); c.type="checkbox"; c.id="goal"+k; c.checked=!!state.self[k];
+  c.addEventListener("change",function(){state.self[k]=c.checked?1:0; save();});
+  l.appendChild(c); l.appendChild(el("span",null,esc(g))); sc.appendChild(l);});
+var rb=document.getElementById("resetAll"), armed=false, tmr;
+rb.addEventListener("click",function(){
+  if(!armed){armed=true; rb.textContent="Click again to erase your progress"; tmr=setTimeout(function(){armed=false; rb.textContent="Start over";},4000); return;}
+  clearTimeout(tmr); try{localStorage.removeItem(KEY);}catch(e){} location.reload();
+});
+
+})();
+</script>
+</body>
+</html>

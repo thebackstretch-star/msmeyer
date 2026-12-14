@@ -1,0 +1,1277 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Quiz 2: Lessons 4–6</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+
+/* Layout: lesson rail on the left (progress per section), one reading column on the right; code blocks look like a notebook trace page */
+:root{
+  --bg:#eef1f6; --surface:#ffffff; --ink:#17203a; --muted:#56607b; --line:#d3d9e6;
+  --accent:#2f4fd0; --accent-ink:#ffffff; --accent-soft:#e3e8fb;
+  --hl:#fff0a0; --hl-ink:#17203a;
+  --true:#1d7f54; --true-soft:#dcf2e6; --false:#b93a34; --false-soft:#fbe2df;
+  --code-bg:#f7f8fc; --code-kw:#7a2fc4; --code-str:#a3530e; --code-num:#1d6fb0; --code-com:#7b849c;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-code:"JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0f1422; --surface:#171d2e; --ink:#e6e9f2; --muted:#9ba4bc; --line:#2b3349;
+  --accent:#8fa3ff; --accent-ink:#0f1422; --accent-soft:#232c4d;
+  --hl:#5b4e10; --hl-ink:#fff6cf;
+  --true:#53c993; --true-soft:#13301f; --false:#ff8077; --false-soft:#3a1b19;
+  --code-bg:#121829; --code-kw:#c79bff; --code-str:#f0a56a; --code-num:#7cc0ff; --code-com:#7f89a3;
+  color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0f1422; --surface:#171d2e; --ink:#e6e9f2; --muted:#9ba4bc; --line:#2b3349;
+  --accent:#8fa3ff; --accent-ink:#0f1422; --accent-soft:#232c4d;
+  --hl:#5b4e10; --hl-ink:#fff6cf;
+  --true:#53c993; --true-soft:#13301f; --false:#ff8077; --false-soft:#3a1b19;
+  --code-bg:#121829; --code-kw:#c79bff; --code-str:#f0a56a; --code-num:#7cc0ff; --code-com:#7f89a3;
+  color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;padding-block:40px 80px}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:20px;padding-block:20px 60px}}
+
+/* rail */
+.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:start;display:flex;flex-direction:column;gap:18px}
+.rail .unit{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+.meter-label{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rail ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;counter-reset:s}
+.rail a{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.3}
+.rail a:hover{background:var(--surface)}
+.rail a .n{font-family:var(--f-code);font-size:12px;color:var(--muted)}
+.rail a .c{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rail a.done .c{color:var(--true);font-weight:700}
+@media (max-width:900px){
+  .rail{position:static}
+  .rail ol{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:4px}
+  .rail a{grid-template-columns:auto auto;white-space:nowrap;background:var(--surface);border:1px solid var(--line)}
+  .rail a .c{display:none}
+}
+
+/* main column */
+main{min-width:0;max-width:760px}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:30px;font-weight:800;letter-spacing:-.01em}
+h3{font-size:20px;font-weight:600}
+p{margin:0}
+.eyebrow{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.intro{display:flex;flex-direction:column;gap:16px;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.lede{font-size:19px;color:var(--muted);max-width:62ch}
+section.lesson{display:flex;flex-direction:column;gap:20px;padding-block:44px;border-bottom:1px solid var(--line);scroll-margin-top:20px}
+section.lesson > p, .prose{max-width:65ch}
+ul.points{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;max-width:65ch}
+code, .mono{font-family:var(--f-code);font-size:.88em}
+p code, li code, td code{background:var(--code-bg);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+
+.objectives{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:600px){.objectives{grid-template-columns:1fr}}
+.objectives div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px}
+.video{display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+.player{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video:hover{border-color:var(--accent)}
+.video .play{flex:none;width:48px;height:48px;border-radius:50%;background:var(--accent);display:grid;place-items:center}
+.video .play svg{fill:var(--accent-ink)}
+.video small{display:block;color:var(--muted);font-size:14px}
+.how{font-size:15px;color:var(--muted)}
+
+/* callouts */
+.note{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 10px 10px 0;max-width:65ch}
+.note.warn{border-color:var(--false);background:var(--false-soft)}
+.note b{display:block;margin-bottom:2px}
+
+/* code */
+.code{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;font-family:var(--f-code);font-size:14.5px;line-height:1.65;padding:12px 0;overflow-x:auto;margin:0}
+.code .ln{display:grid;grid-template-columns:38px 1fr;padding-right:16px;white-space:pre;min-height:1.65em;transition:background .15s}
+.code .ln::before{content:attr(data-n);color:var(--code-com);text-align:right;padding-right:12px;font-size:12px;user-select:none}
+.code .ln.cur{background:var(--hl);color:var(--hl-ink)}
+.code .ln.skip{opacity:.38}
+.code .ln.ran{box-shadow:inset 3px 0 0 var(--true)}
+.k{color:var(--code-kw);font-weight:600}.s{color:var(--code-str)}.nu{color:var(--code-num)}.cm{color:var(--code-com);font-style:italic}.fn{color:var(--accent)}
+.code .ln .lc{min-width:0}
+.ln.cur .k,.ln.cur .s,.ln.cur .nu,.ln.cur .fn{color:inherit}
+
+/* activity cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.card .tag{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.card .tag .dot{width:9px;height:9px;border-radius:50%;border:2px solid var(--muted)}
+.card.complete .tag{color:var(--true)}
+.card.complete .tag .dot{background:var(--true);border-color:var(--true)}
+.card .q{font-weight:700;font-size:17px}
+.opts{display:grid;gap:8px}
+.opt{font:inherit;font-size:16px;text-align:left;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;display:flex;gap:10px;align-items:baseline}
+.opt:hover{border-color:var(--accent)}
+.opt .l{font-family:var(--f-code);font-size:13px;color:var(--muted);font-weight:600}
+.opt.right{border-color:var(--true);background:var(--true-soft)}
+.opt.wrong{border-color:var(--false);background:var(--false-soft)}
+.opt:disabled{cursor:default}
+.fb{border-radius:10px;padding:10px 14px;font-size:15.5px}
+.fb.ok{background:var(--true-soft);border:1px solid var(--true)}
+.fb.no{background:var(--false-soft);border:1px solid var(--false)}
+.fb.hint{background:var(--accent-soft);border:1px solid var(--accent)}
+.fb b{margin-right:4px}
+
+button.btn{font:inherit;font-size:15px;font-weight:700;border-radius:9px;padding:9px 16px;cursor:pointer;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink)}
+button.btn.ghost{background:transparent;color:var(--accent)}
+button.btn:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* true/false quick fire */
+.tf{display:grid;gap:8px}
+.tf-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.tf-row code{font-size:15px;background:none;border:0;padding:0}
+.tf-row .why{grid-column:1 / -1;font-size:14.5px;color:var(--muted)}
+.tf-btns{display:flex;gap:6px}
+.tf-btns button{font:inherit;font-size:14px;font-weight:700;padding:5px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.tf-btns button.right{border-color:var(--true);background:var(--true-soft);color:var(--true)}
+.tf-btns button.wrong{border-color:var(--false);background:var(--false-soft);color:var(--false)}
+
+/* operators table */
+.ops{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media (max-width:600px){.ops{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ops div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 6px;text-align:center}
+.ops b{display:block;font-family:var(--f-code);font-size:24px;color:var(--accent)}
+.ops span{font-size:13px;color:var(--muted);line-height:1.25;display:block}
+
+/* tracer */
+.tracer{display:flex;flex-direction:column;gap:12px}
+.tr-grid{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:12px}
+@media (max-width:640px){.tr-grid{grid-template-columns:minmax(0,1fr)}}
+.ttable{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);align-self:start}
+.ttable .th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line)}
+.ttable .cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.ttable .col{border-right:1px solid var(--line);min-height:90px}
+.ttable .col:last-child{border-right:0}
+.ttable .vn{font-family:var(--f-code);font-weight:600;text-align:center;padding:6px 4px;border-bottom:2px solid var(--ink);font-size:14px;overflow:hidden;text-overflow:ellipsis}
+.ttable .vv{font-family:var(--f-code);text-align:center;padding:3px 4px;font-size:14px;overflow-wrap:anywhere}
+.ttable .vv.old{text-decoration:line-through;color:var(--muted)}
+.ttable .vv.new{font-weight:600}
+.ttable .empty{padding:14px 10px;font-size:13.5px;color:var(--muted)}
+.tr-say{min-height:64px;border-radius:10px;background:var(--bg);border:1px solid var(--line);padding:10px 14px;display:flex;flex-direction:column;gap:6px;font-size:15.5px}
+.chip{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;font-family:var(--f-code);font-size:14px;padding:4px 10px;border-radius:8px;align-self:flex-start}
+.chip.t{background:var(--true-soft);color:var(--true);border:1px solid var(--true)}
+.chip.f{background:var(--false-soft);color:var(--false);border:1px solid var(--false)}
+.chip strong{font-family:var(--f-body);letter-spacing:.06em}
+.final{font-family:var(--f-code);font-weight:600;font-size:16px}
+.tr-ctrl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tr-ctrl .count{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto}
+
+/* predict inputs */
+.fields{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.fields label{display:flex;flex-direction:column;gap:4px;font-family:var(--f-code);font-size:14px;font-weight:600}
+.fields input{font:inherit;font-family:var(--f-code);font-size:16px;width:110px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.fields input.right{border-color:var(--true)}
+.fields input.wrong{border-color:var(--false)}
+
+/* simulators */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:640px){.sim{grid-template-columns:minmax(0,1fr)}}
+.slider{display:flex;flex-direction:column;gap:6px;font-size:15px}
+.slider input{width:100%;accent-color:var(--accent)}
+.slider output{font-family:var(--f-code);font-weight:600;font-size:18px}
+.console{background:#10141f;color:#d9f7e4;border-radius:10px;font-family:var(--f-code);font-size:14px;padding:12px 14px;min-height:84px}
+.console .lbl{color:#8b93a8;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;font-family:var(--f-body);font-weight:700}
+.console div{white-space:pre-wrap}
+
+/* flowchart */
+.flow{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto}
+.flow svg{display:block;margin:0 auto;max-width:100%;height:auto}
+.flow text{font-family:var(--f-body);font-size:13px;fill:var(--ink)}
+.flow .mono{font-family:var(--f-code)}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.figs{grid-template-columns:minmax(0,1fr)}}
+.figs figcaption{font-size:14px;color:var(--muted);text-align:center;margin-top:6px}
+figure{margin:0}
+
+/* writer */
+.writer .blank{display:inline-flex;align-items:center;gap:0}
+.wline{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-family:var(--f-code);font-size:14.5px}
+.wline input{font:inherit;font-family:var(--f-code);font-size:14.5px;padding:5px 8px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:180px;max-width:100%}
+.wline input.right{border-color:var(--true);background:var(--true-soft)}
+.wline input.wrong{border-color:var(--false)}
+.wgrid{display:grid;gap:10px}
+.witem{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.witem .msg{font-size:14px;color:var(--muted)}
+.witem .msg.ok{color:var(--true);font-weight:700}
+.witem .msg.no{color:var(--false)}
+.witem .print{font-family:var(--f-code);font-size:13.5px;color:var(--muted)}
+
+/* final */
+.score{display:flex;align-items:center;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.score .big{font-family:var(--f-display);font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent);line-height:1}
+.selfcheck{display:grid;gap:8px}
+.selfcheck label{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}
+.selfcheck input{margin-top:5px;accent-color:var(--true);width:18px;height:18px;flex:none}
+.reset{font:inherit;font-size:13px;color:var(--muted);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0;align-self:flex-start}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+.q2{font-size:15.5px;color:var(--muted)}
+.tr-side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.console .dim,.dim{color:#8b93a8}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.wlabel{font-size:14.5px;font-weight:700}
+.codeopt{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start}
+.codeopt .oc{min-width:0}
+.codeopt .code{font-size:13px;padding:6px 0;background:var(--surface)}
+.parsons{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:640px){.parsons{grid-template-columns:minmax(0,1fr)}}
+.pp{border:1px solid var(--line);border-radius:10px;background:var(--bg);display:flex;flex-direction:column;min-width:0}
+.pp-h{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line)}
+.pp-list{display:flex;flex-direction:column;gap:6px;padding:10px;min-height:80px}
+.pp-list .empty{font-size:14px;color:var(--muted)}
+.blk{font:inherit;font-family:var(--f-code);font-size:13.5px;text-align:left;background:var(--code-bg);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;white-space:pre;overflow-x:auto}
+.blk:hover{border-color:var(--accent)}
+.sol .blk{background:var(--surface)}
+table.io{border-collapse:collapse;font-size:15px}
+table.io td,table.io th{border:1px solid var(--line);padding:6px 12px;text-align:left}
+table.io th{background:var(--surface);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tablewrap{overflow-x:auto}
+.toggle{display:flex;gap:8px;align-items:center;font-family:var(--f-code);font-size:14px;cursor:pointer}
+.toggle input{width:18px;height:18px;accent-color:var(--accent)}
+.tr-grid.solo{grid-template-columns:minmax(0,1fr)}
+table.tt td{text-align:center;font-family:var(--f-code);padding:4px 8px}
+table.tt td.given{font-weight:600;color:var(--muted)}
+.ttc{font:inherit;font-family:var(--f-code);font-weight:700;width:44px;height:34px;border-radius:7px;border:1.5px dashed var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.ttc.right{border:1.5px solid var(--true);background:var(--true-soft)}
+.ttc.wrong{border:1.5px solid var(--false);background:var(--false-soft)}
+.ops.ops3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ops.ops2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ops.ops2 b{font-size:19px}
+@media (max-width:600px){.ops.ops3,.ops.ops2{grid-template-columns:minmax(0,1fr)}}
+.chips.big .chip{font-size:15px;padding:6px 12px}
+.card > *, section.lesson > *{min-width:0;max-width:100%}
+.tf-row code{min-width:0;overflow-wrap:anywhere}
+.wcode{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;overflow-x:auto}
+.wcode .wline{flex-wrap:nowrap;white-space:pre}
+.witem .console{min-height:0;font-size:13.5px}
+.hdr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.hdr{grid-template-columns:minmax(0,1fr)}}
+.hdr div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.hdr b{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.hdr code{font-size:15px;align-self:flex-start}
+.fieldlbl{display:flex;align-items:center;gap:8px;font-family:var(--f-code);font-size:14px;font-weight:600}
+.fieldlbl input,.fieldlbl select{font:inherit;font-family:var(--f-code);font-size:15px;padding:7px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.fieldlbl input{width:220px;max-width:60vw}
+.sbox{display:flex;flex-wrap:wrap;gap:4px}
+.sc{display:flex;flex-direction:column;align-items:center;width:34px;border:1.5px solid var(--line);border-radius:7px;background:var(--bg);padding:4px 0}
+.sc .ch{font-family:var(--f-code);font-size:16px;font-weight:600}
+.sc .ix{font-family:var(--f-code);font-size:11px;color:var(--muted)}
+.sc.on{background:var(--hl);border-color:var(--accent);color:var(--hl-ink)}
+.sc.on .ix{color:var(--hl-ink)}
+.sc.out{border-style:dashed;border-color:var(--false);background:var(--false-soft)}
+.console .lbl.codey{text-transform:none;letter-spacing:0;font-family:var(--f-code);font-size:13px}
+.fields label.multi{flex-basis:100%}
+.fields textarea{font:inherit;font-family:var(--f-code);font-size:15px;width:100%;max-width:320px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.fields textarea.right{border-color:var(--true)}
+.fields textarea.wrong{border-color:var(--false)}
+.nestitem{grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:640px){.nestitem{grid-template-columns:minmax(0,1fr)}}
+.nr{display:flex;flex-direction:column;gap:8px;min-width:0}
+pre.goal{margin:0;font-family:var(--f-code);font-size:15px;line-height:1.3;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+
+/* ===== Checkpoint additions ===== */
+main{max-width:800px}
+.ptag{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.ptag b{color:var(--accent)}
+.shead{display:flex;flex-direction:column;gap:8px}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.item.good{border-color:var(--true)}
+.ihead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start}
+.ihead .lt{font-family:var(--f-code);font-weight:600;color:var(--muted);font-size:14px;padding-top:2px}
+.why{font-size:15px;color:var(--ink);background:var(--bg);border-radius:8px;padding:8px 12px;border-left:3px solid var(--accent)}
+.why.no{border-left-color:var(--false)}
+.why.yes{border-left-color:var(--true)}
+.tfb{display:flex;gap:6px}
+.tfb button{font:inherit;font-size:14px;font-weight:700;padding:6px 14px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-width:64px}
+.tfb button:hover{border-color:var(--accent)}
+.tfb button.right{border-color:var(--true);background:var(--true-soft);color:var(--true)}
+.tfb button.wrong{border-color:var(--false);background:var(--false-soft);color:var(--false)}
+.cin{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cin input{flex:1 1 260px;min-width:0;font-family:var(--f-code);font-size:15.5px;padding:9px 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--code-bg);color:var(--ink)}
+.cin input.right{border-color:var(--true)}
+.cin input.wrong{border-color:var(--false)}
+.cin .pre{font-family:var(--f-code);font-size:15px;color:var(--muted)}
+.mtable{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:640px){.mtable{grid-template-columns:minmax(0,1fr)}}
+.mrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:58px}
+.mrow.right{border-color:var(--true);background:var(--true-soft)}
+.mrow.wrong{border-color:var(--false);background:var(--false-soft)}
+.mrow select{font:inherit;font-family:var(--f-code);font-weight:600;font-size:15px;padding:6px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:64px}
+.mrow .what{font-family:var(--f-code);font-size:15.5px;min-width:0;overflow-wrap:anywhere}
+.mrow .what.math{font-family:var(--f-body);font-size:17px}
+.mrow svg{width:100%;max-width:360px;height:auto;display:block}
+.bank{display:flex;flex-direction:column;gap:8px}
+.bank div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:var(--f-code);font-size:15px}
+.bank b{color:var(--accent)}
+.mwhy{grid-column:1 / -1;font-size:14.5px;color:var(--muted)}
+.ttab{border-collapse:collapse;width:100%;background:var(--surface);border-radius:12px;overflow:hidden;font-family:var(--f-code);font-size:15px}
+.ttab th,.ttab td{border:1px solid var(--line);text-align:center;padding:8px 6px}
+.ttab th{background:var(--bg);font-weight:600;font-size:14px}
+.ttab td.given{color:var(--muted)}
+.ttab button{font:inherit;font-weight:700;width:100%;min-width:44px;height:38px;border-radius:8px;border:1.5px dashed var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.ttab button.T{border-style:solid;color:var(--true);border-color:var(--line)}
+.ttab button.F{border-style:solid;color:var(--false);border-color:var(--line)}
+.ttab button.right{background:var(--true-soft);border-color:var(--true)}
+.ttab button.wrong{background:var(--false-soft);border-color:var(--false)}
+.tablewrap{overflow-x:auto}
+.spec{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.spec ul{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.spec ul ul{margin-top:4px}
+.code .blank{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1.5px dashed var(--accent);border-radius:6px;padding:1px 6px;width:24ch;max-width:100%;min-width:8ch}
+.code .blank.right{border-style:solid;border-color:var(--true);background:var(--true-soft)}
+.code .blank.wrong{border-style:solid;border-color:var(--false);background:var(--false-soft)}
+.code .bn{font-family:var(--f-body);font-size:11px;font-weight:700;color:var(--accent);margin-right:3px;vertical-align:super}
+.code .ln{white-space:pre}
+.checks{display:flex;flex-direction:column;gap:8px}
+.ck{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
+.ck .mk{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap;border:1px solid var(--line);color:var(--muted)}
+.ck.p .mk{color:var(--true);border-color:var(--true);background:var(--true-soft)}
+.ck.f .mk{color:var(--false);border-color:var(--false);background:var(--false-soft)}
+.ck small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.ck pre{margin:6px 0 0;font-family:var(--f-code);font-size:13px;white-space:pre-wrap;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.editor{display:grid;grid-template-columns:auto minmax(0,1fr);background:var(--code-bg);border:1.5px solid var(--line);border-radius:12px;overflow:hidden;height:520px}
+.editor:focus-within{border-color:var(--accent)}
+.gutter{font-family:var(--f-code);font-size:14px;line-height:1.6;color:var(--code-com);text-align:right;padding:12px 8px 12px 12px;user-select:none;overflow:hidden;border-right:1px solid var(--line);white-space:pre}
+.gutter .bad{color:#fff;background:var(--false);border-radius:4px;padding:0 4px}
+.editor textarea{font-family:var(--f-code);font-size:14px;line-height:1.6;color:var(--ink);background:transparent;border:0;outline:0;resize:none;padding:12px 14px;white-space:pre;overflow:auto;tab-size:4;width:100%;height:100%}
+.out{background:#10141f;color:#d9f7e4;border-radius:10px;padding:10px 14px;font-family:var(--f-code);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:44px}
+.out .err{color:#ff9a8c}
+.out .lbl{display:block;font-family:var(--f-body);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#8b95ad;font-weight:700;margin-bottom:4px}
+.drive{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.drive label{display:flex;flex-direction:column;gap:4px;font-size:13.5px;font-weight:700;color:var(--muted)}
+.drive input{font:inherit;font-family:var(--f-code);font-size:15px;width:120px;padding:7px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.drive input.wide{width:170px}
+details.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+details.box summary{cursor:pointer;font-weight:700}
+details.box[open] summary{margin-bottom:10px}
+.mcq{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.mcq.good{border-color:var(--true)}
+.mcq .qn{font-family:var(--f-display);font-weight:800;font-size:20px}
+.optgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.optgrid{grid-template-columns:minmax(0,1fr)}}
+.opt.codeopt{flex-direction:column;align-items:stretch;gap:6px}
+.opt.codeopt pre{margin:0;font-family:var(--f-code);font-size:13.5px;line-height:1.5;white-space:pre;overflow-x:auto}
+.runtbl{border-collapse:collapse;font-size:14.5px;width:100%}
+.runtbl th,.runtbl td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.runtbl td code{background:none;border:0;padding:0}
+.score{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.score{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.score div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column}
+.score b{font-family:var(--f-display);font-size:28px;font-weight:800;color:var(--accent);line-height:1.1}
+.score span{font-size:13.5px;color:var(--muted)}
+.res{width:100%;font-family:var(--f-code);font-size:13.5px;border:1px solid var(--line);background:var(--code-bg);color:var(--ink);border-radius:10px;padding:10px 12px}
+.namef{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700;color:var(--muted)}
+.namef input{font:inherit;font-size:16px;padding:8px 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);width:280px;max-width:100%}
+.linkbtn{font:inherit;font-size:14.5px;background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;padding:0}
+.card > *, section.lesson > *, .item > *, .mcq > *{min-width:0;max-width:100%}
+
+/* ===== Quiz ===== */
+.qnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.qnav button{font:inherit;font-family:var(--f-code);font-size:14px;font-weight:600;height:40px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;position:relative}
+.qnav button.frq{grid-column:span 4;font-family:var(--f-body)}
+.qnav button.ans{background:var(--accent-soft);border-color:var(--accent)}
+.qnav button.cur{outline:3px solid var(--accent);outline-offset:1px}
+.qnav button.flag::after{content:"";position:absolute;top:4px;right:5px;width:7px;height:7px;border-radius:50%;background:#e0a100}
+.qnav button.ok{background:var(--true-soft);border-color:var(--true);color:var(--true)}
+.qnav button.bad{background:var(--false-soft);border-color:var(--false);color:var(--false)}
+.qnav button.part{background:#fff4d6;border-color:#d39b00;color:#8a6200}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .qnav button.part{background:#3a2e10;color:#f5c860}}
+:root[data-theme="dark"] .qnav button.part{background:#3a2e10;color:#f5c860}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1.5px solid var(--accent);background:var(--accent-soft)}
+.legend i.f{border:0;background:#e0a100;border-radius:50%}
+@media (max-width:900px){.qnav{grid-template-columns:repeat(7,minmax(0,1fr))}.qnav button.frq{grid-column:span 7}}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.qtop .qn{font-family:var(--f-display);font-weight:800;font-size:22px}
+.qtop .tp{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.flagbtn{font:inherit;font-size:14px;font-weight:700;border-radius:999px;padding:6px 14px;border:1.5px solid var(--line);background:var(--bg);color:var(--muted);cursor:pointer}
+.flagbtn[aria-pressed="true"]{border-color:#e0a100;color:#a77400;background:#fff4d6}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.sel .l{color:var(--accent)}
+.stmts{display:flex;flex-direction:column;gap:6px}
+.stmts div{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.stmts b{font-family:var(--f-display)}
+.stmts code{background:none;border:0;padding:0;font-size:15px;overflow-wrap:anywhere}
+.pager{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.overlay{position:fixed;inset:0;background:rgba(10,14,25,.55);display:grid;place-items:center;padding:16px;z-index:10}
+.dialog{background:var(--surface);border-radius:16px;padding:22px;max-width:440px;width:100%;display:flex;flex-direction:column;gap:14px;border:1px solid var(--line)}
+.start{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:600px){.facts{grid-template-columns:minmax(0,1fr)}}
+.facts div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
+.facts b{display:block;font-family:var(--f-display);font-size:22px;color:var(--accent)}
+.frqpart{display:flex;flex-direction:column;gap:10px}
+.frqpart h3{font-size:19px}
+.editor.sm{height:300px}
+.ex{border-collapse:collapse;font-size:14.5px}
+.ex th,.ex td{border:1px solid var(--line);padding:6px 12px;text-align:left}
+.ex td code{background:none;border:0;padding:0}
+.rv{display:flex;flex-direction:column;gap:14px}
+.rvq{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.rvq.ok{border-color:var(--true)}
+.rvq.no{border-color:var(--false)}
+.rvq .verdict{font-weight:700;font-size:14px;border-radius:999px;padding:3px 11px;align-self:flex-start}
+.rvq.ok .verdict{background:var(--true-soft);color:var(--true)}
+.rvq.no .verdict{background:var(--false-soft);color:var(--false)}
+.opt.key{border-color:var(--true);background:var(--true-soft)}
+.opt.miss{border-color:var(--false);background:var(--false-soft)}
+.opt .tagx{margin-left:auto;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.rubric{display:flex;flex-direction:column;gap:8px}
+.timer{font-family:var(--f-code);font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.railbtn{width:100%}
+
+/* ===== v2: email, dashboard ===== */
+a.btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:15px;font-weight:700;border-radius:9px;padding:9px 16px;cursor:pointer;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink);text-decoration:none}
+a.btn.ghost{background:transparent;color:var(--accent)}
+.sendcard{background:var(--surface);border:2px solid var(--accent);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;margin-top:18px}
+.sendcard h3{font-size:20px}
+.savest{font-size:14.5px;border-radius:10px;padding:8px 12px;background:var(--bg);border:1px solid var(--line)}
+.savest.ok{background:var(--true-soft);border-color:var(--true)}
+.savest.no{background:var(--false-soft);border-color:var(--false)}
+.formtag{font-family:var(--f-code);font-size:12.5px;color:var(--muted)}
+.tbar{display:flex;gap:6px;flex-wrap:wrap}
+.tbar button{font:inherit;font-size:14px;font-weight:700;border-radius:9px;padding:8px 12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;flex:1 1 auto}
+.tbar button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.dash{display:flex;flex-direction:column;gap:18px}
+.dtable{border-collapse:collapse;width:100%;font-size:14.5px;background:var(--surface);border-radius:12px;overflow:hidden}
+.dtable th,.dtable td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+.dtable th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+.dtable tr.srow{cursor:pointer}
+.dtable tr.srow:hover td{background:var(--bg)}
+.dtable td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.dtable small{display:block;color:var(--muted);font-size:12.5px}
+.detail td{background:var(--bg)}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:6px 0 10px}
+.qgrid div{border-radius:8px;padding:6px 8px;font-size:13px;border:1px solid var(--line);background:var(--surface)}
+.qgrid div.ok{border-color:var(--true);background:var(--true-soft)}
+.qgrid div.no{border-color:var(--false);background:var(--false-soft)}
+.bars{display:flex;flex-direction:column;gap:6px}
+.bar2{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) 48px;gap:10px;align-items:center;font-size:14px}
+.bar2 .track{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar2 .track i{display:block;height:100%;background:var(--accent)}
+.bar2 .pct{font-variant-numeric:tabular-nums;text-align:right;font-weight:700}
+@media (max-width:600px){.bar2{grid-template-columns:minmax(0,1fr) 44px}.bar2 .track{grid-column:1 / -1;grid-row:2}}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:18px;color:var(--muted)}
+</style>
+
+<div class="shell">
+  <nav class="rail" aria-label="Quiz navigation">
+    <div class="unit">Unit 2 · Quiz 2 · Lessons 4–6</div>
+    <div id="teacherBar"></div>
+    <div class="timer" id="timer"></div>
+    <div id="railBody"></div>
+  </nav>
+  <main id="main"></main>
+</div>
+
+<script>
+/* MiniJava: a small Java-subset interpreter for AP CSA Unit 2 programs.
+   Supports: class + main wrapper (or bare statements), int/double/boolean/String/Scanner locals,
+   if/else, while, for, blocks, = += -= *= /= %= ++ --, arithmetic with int division, % , comparisons,
+   && || ! (short-circuit), string concatenation, (int)/(double) casts, System.out.print/println,
+   Scanner nextInt/nextDouble/next/nextLine, Math.random/abs/pow/sqrt/max/min, String length/substring/equals/indexOf/charAt-free. */
+var MiniJava=(function(){
+  function JErr(kind,msg,line){this.kind=kind;this.msg=msg;this.line=line;}
+  function cerr(msg,line){throw new JErr("compile",msg,line);}
+  function rerr(msg,line){throw new JErr("runtime",msg,line);}
+
+  /* ---------- tokenizer ---------- */
+  var OPS=["<<=",">>=","==","!=","<=",">=","&&","||","++","--","+=","-=","*=","/=","%=","+","-","*","/","%","<",">","=","!","(",")","{","}","[","]",";",",",".","?",":","&","|"];
+  function tokenize(src){
+    var t=[],i=0,line=1,n=src.length;
+    while(i<n){
+      var c=src[i];
+      if(c==="\n"){line++;i++;continue;}
+      if(/\s/.test(c)){i++;continue;}
+      if(c==="/"&&src[i+1]==="/"){while(i<n&&src[i]!=="\n")i++;continue;}
+      if(c==="/"&&src[i+1]==="*"){i+=2;while(i<n&&!(src[i]==="*"&&src[i+1]==="/")){if(src[i]==="\n")line++;i++;}i+=2;continue;}
+      if(/[A-Za-z_$]/.test(c)){var s=i;while(i<n&&/[A-Za-z0-9_$]/.test(src[i]))i++;t.push({k:"id",v:src.slice(s,i),line:line});continue;}
+      if(/[0-9]/.test(c)||(c==="."&&/[0-9]/.test(src[i+1]))){var s2=i,dbl=false;while(i<n&&/[0-9]/.test(src[i]))i++;
+        if(src[i]==="."&&/[0-9]/.test(src[i+1]||"")){dbl=true;i++;while(i<n&&/[0-9]/.test(src[i]))i++;}
+        else if(src[i]==="."&&!/[A-Za-z]/.test(src[i+1]||"")){dbl=true;i++;}
+        if(/[eE]/.test(src[i]||"")){dbl=true;i++;if(/[+-]/.test(src[i]))i++;while(i<n&&/[0-9]/.test(src[i]))i++;}
+        var txt=src.slice(s2,i); if(/[dD]/.test(src[i]||"")){dbl=true;i++;} else if(/[fF]/.test(src[i]||"")){dbl=true;i++;} else if(/[lL]/.test(src[i]||"")){i++;}
+        t.push({k:"num",v:Number(txt),dbl:dbl,line:line});continue;}
+      if(c==='"'){var s3="";i++;while(i<n&&src[i]!=='"'){if(src[i]==="\n")cerr("unclosed string literal",line);
+          if(src[i]==="\\"){var e=src[i+1];s3+=e==="n"?"\n":e==="t"?"\t":e==='"'?'"':e==="\\"?"\\":e==="'"?"'":e;i+=2;}else{s3+=src[i];i++;}}
+        if(i>=n)cerr("unclosed string literal",line);i++;t.push({k:"str",v:s3,line:line});continue;}
+      if(c==="'"){var ch=src[i+1];if(ch==="\\"){ch=src[i+2]==="n"?"\n":src[i+2];i+=4;}else i+=3;t.push({k:"char",v:ch,line:line});continue;}
+      if(c==="“"||c==="”")cerr("illegal character: curly quote. Use a straight \" quote.",line);
+      var op=null;for(var k=0;k<OPS.length;k++){if(src.substr(i,OPS[k].length)===OPS[k]){op=OPS[k];break;}}
+      if(!op)cerr("illegal character: '"+c+"'",line);
+      t.push({k:"op",v:op,line:line});i+=op.length;
+    }
+    t.push({k:"eof",v:"<end of file>",line:line});
+    return t;
+  }
+
+  /* ---------- parser ---------- */
+  var TYPES={int:1,double:1,boolean:1,String:1,Scanner:1,char:1,long:1,float:1};
+  function Parser(toks){this.t=toks;this.p=0;}
+  Parser.prototype={
+    peek:function(o){return this.t[this.p+(o||0)];},
+    next:function(){return this.t[this.p++];},
+    is:function(v,o){var x=this.peek(o);return x&&(x.k==="op"||x.k==="id")&&x.v===v;},
+    eat:function(v){if(this.is(v))return this.next();var x=this.peek();var ln=x.line;
+      if(v===";"){var pr=this.t[this.p-1];ln=pr?pr.line:ln;}
+      cerr("'"+v+"' expected"+(x.k!=="eof"?" before "+(x.k==="str"?'"'+x.v+'"':"'"+x.v+"'"):""),ln);},
+    ident:function(){var x=this.next();if(x.k!=="id")cerr("<identifier> expected",x.line);return x;},
+    program:function(){
+      var hasClass=this.t.some(function(x){return x.k==="id"&&x.v==="class";});
+      while(this.is("import")){while(!this.is(";")&&this.peek().k!=="eof")this.next();this.eat(";");}
+      if(!hasClass){var body=[];while(this.peek().k!=="eof")body.push(this.stmt());return {k:"block",body:body,line:1};}
+      while(this.is("public")||this.is("final"))this.next();
+      this.eat("class");var cname=this.ident().v;this.ctypes={};this.ctypes[cname]=1;this.eat("{");
+      var main=null,fields=[],ctors=[],methods=[];
+      while(!this.is("}")){
+        if(this.peek().k==="eof")cerr("reached end of file while parsing (missing a closing } ?)",this.peek().line);
+        var mods=[];
+        while(this.is("public")||this.is("static")||this.is("private")||this.is("final")||this.is("protected"))mods.push(this.next().v);
+        var isStatic=mods.indexOf("static")>=0;
+        if(this.is(cname)&&this.is("(",1)){var cn=this.next();if(isStatic)cerr("modifier static not allowed here",cn.line);var cps=this.params();ctors.push({params:cps,body:this.block(),line:cn.line});continue;}
+        if(this.peek().k==="id"&&this.is("(",1)){var bad=this.next();cerr("invalid method declaration; return type required"+(bad.v.toLowerCase()===cname.toLowerCase()?" (a constructor's name must match the class name "+cname+" exactly)":""),bad.line);}
+        var ty=this.next();if(ty.k!=="id")cerr("<identifier> expected",ty.line);
+        var nm=this.ident();
+        if(nm.v==="main"&&this.is("(")){
+          this.eat("(");while(!this.is(")")){if(this.peek().k==="eof")cerr("')' expected",nm.line);this.next();}this.eat(")");
+          if(!isStatic)cerr("main must be declared as public static void main(String[] args)",nm.line);
+          main=this.block();continue;}
+        if(this.is("(")){if(ty.v!=="void"&&!TYPES[ty.v]&&!this.ctypes[ty.v])cerr("cannot find symbol: class "+ty.v,ty.line);
+          var ps=this.params();methods.push({name:nm.v,type:ty.v,params:ps,body:this.block(),line:nm.line,isStatic:isStatic});continue;}
+        if(ty.v==="void")cerr("'(' expected",nm.line);
+        if(!TYPES[ty.v]&&!this.ctypes[ty.v])cerr("cannot find symbol: class "+ty.v,ty.line);
+        var fn=nm;for(;;){var init=null;if(this.is("=")){this.next();init=this.expr();}fields.push({type:ty.v,name:fn.v,init:init,line:fn.line,isStatic:isStatic,isFinal:mods.indexOf("final")>=0,isPrivate:mods.indexOf("private")>=0});if(this.is(",")){this.next();fn=this.ident();}else break;}
+        this.eat(";");
+      }
+      this.eat("}");
+      if(this.peek().k!=="eof")cerr("class, interface, enum, or record expected (extra } ?)",this.peek().line);
+      if(!fields.length&&!ctors.length&&!methods.length){if(!main)cerr("no main method found. Add public static void main(String[] args) { ... }",1);return main;}
+      return {k:"class",name:cname,fields:fields,ctors:ctors,methods:methods,main:main,line:1};
+    },
+    params:function(){this.eat("(");var ps=[];if(!this.is(")")){do{var t=this.next();if(t.k!=="id"||(!TYPES[t.v]&&!this.ctypes[t.v]))cerr(t.k==="id"?"cannot find symbol: class "+t.v:"<identifier> expected",t.line);
+        if(this.is("["))cerr("Arrays aren't used here.",t.line);var n=this.ident();if(ps.some(function(p){return p.name===n.v;}))cerr("variable "+n.v+" is already defined",n.line);ps.push({type:t.v,name:n.v,line:n.line});}while(this.is(",")&&this.next());}this.eat(")");return ps;},
+    block:function(){var l=this.eat("{").line,body=[];while(!this.is("}")){if(this.peek().k==="eof")cerr("reached end of file while parsing (missing a closing } ?)",this.peek().line);body.push(this.stmt());}var en=this.eat("}");return {k:"block",body:body,line:l,endLine:en.line};},
+    isDecl:function(){var x=this.peek();if(x.k!=="id")return false;if(x.v==="final"){return true;}
+      var known=TYPES[x.v]||(this.ctypes&&this.ctypes[x.v]);
+      if(known&&this.peek(1).k==="id")return true; if(known&&this.is("[",1))return true; return false;},
+    decl:function(noSemi){if(this.is("final"))this.next();var ty=this.next();if(this.is("[")){cerr("Arrays aren't used in Unit 2. Use separate variables instead.",ty.line);}
+      if(ty.v==="long"||ty.v==="float")cerr("Use int or double for numbers in AP CSA.",ty.line);
+      var vars=[];do{var nm=this.ident();var init=null;if(this.is("=")){this.next();init=this.expr();}vars.push({name:nm.v,init:init,line:nm.line});}while(this.is(",")&&this.next());
+      if(!noSemi)this.eat(";");return {k:"decl",type:ty.v,vars:vars,line:ty.line};},
+    stmt:function(){
+      var x=this.peek();
+      if(this.is("{"))return this.block();
+      if(this.is(";")){this.next();return {k:"empty"};}
+      if(this.is("if")){this.next();this.eat("(");var c=this.expr();this.eat(")");
+        if(this.is(";"))return (this.next(),{k:"if",cond:c,then:{k:"empty",warn:"if"},els:null,line:x.line,emptyIf:true});
+        var th=this.stmt();var el=null;if(this.is("else")){this.next();el=this.stmt();}return {k:"if",cond:c,then:th,els:el,line:x.line};}
+      if(this.is("else"))cerr("'else' without 'if' (check your braces and semicolons above this line)",x.line);
+      if(this.is("do")){this.next();var db=this.stmt();if(!this.is("while"))cerr("'while' expected after the do { } block",this.peek().line);this.next();this.eat("(");var dc=this.expr();this.eat(")");this.eat(";");return {k:"dowhile",cond:dc,body:db,line:x.line};}
+      if(this.is("while")){this.next();this.eat("(");var c2=this.expr();this.eat(")");return {k:"while",cond:c2,body:this.stmt(),line:x.line};}
+      if(this.is("for")){this.next();this.eat("(");var init=null;if(!this.is(";")){init=this.isDecl()?this.decl(true):{k:"expr",e:this.expr()};}this.eat(";");
+        var cond=this.is(";")?null:this.expr();this.eat(";");var upd=this.is(")")?null:this.expr();this.eat(")");return {k:"for",init:init,cond:cond,upd:upd,body:this.stmt(),line:x.line};}
+      if(this.is("break")){this.next();this.eat(";");return {k:"break",line:x.line};}
+      if(this.is("continue")){this.next();this.eat(";");return {k:"continue",line:x.line};}
+      if(this.is("return")){this.next();var re=null;if(!this.is(";"))re=this.expr();this.eat(";");return {k:"return",e:re,line:x.line};}
+      if(this.isDecl())return this.decl();
+      if(x.k==="id"&&/^[A-Z]/.test(x.v)&&this.peek(1).k==="id"&&!TYPES[x.v])cerr("cannot find symbol: class "+x.v,x.line);
+      var e=this.expr();this.eat(";");
+      if(!(e.k==="assign"||e.k==="incdec"||e.k==="call"||e.k==="lcall"||e.k==="new"))cerr("not a statement",x.line);
+      return {k:"expr",e:e,line:x.line};
+    },
+    expr:function(){return this.assign();},
+    assign:function(){var l=this.ternary();var x=this.peek();
+      if(x.k==="op"&&["=","+=","-=","*=","/=","%="].indexOf(x.v)>=0){this.next();if(l.k!=="var")cerr("unexpected type: required variable, found value",x.line);var r=this.assign();return {k:"assign",op:x.v,name:l.name,thisField:l.thisField,rhs:r,line:x.line};}
+      return l;},
+    ternary:function(){var c=this.or();if(this.is("?")){var l=this.next().line;var a=this.expr();this.eat(":");var b=this.ternary();return {k:"tern",c:c,a:a,b:b,line:l};}return c;},
+    or:function(){var l=this.and();while(this.is("||")){var o=this.next();l={k:"bin",op:"||",l:l,r:this.and(),line:o.line};}return l;},
+    and:function(){var l=this.eq();while(this.is("&&")){var o=this.next();l={k:"bin",op:"&&",l:l,r:this.eq(),line:o.line};}return l;},
+    eq:function(){var l=this.rel();while(this.is("==")||this.is("!=")){var o=this.next();l={k:"bin",op:o.v,l:l,r:this.rel(),line:o.line};}return l;},
+    rel:function(){var l=this.add();while(this.is("<")||this.is(">")||this.is("<=")||this.is(">=")){var o=this.next();var r=this.add();
+        if(this.is("<")||this.is(">")||this.is("<=")||this.is(">="))cerr("bad operand types for binary operator '"+this.peek().v+"' (Java can't chain comparisons like 0 <= x <= 255; use && instead)",o.line);
+        l={k:"bin",op:o.v,l:l,r:r,line:o.line};}return l;},
+    add:function(){var l=this.mul();while(this.is("+")||this.is("-")){var o=this.next();l={k:"bin",op:o.v,l:l,r:this.mul(),line:o.line};}return l;},
+    mul:function(){var l=this.unary();while(this.is("*")||this.is("/")||this.is("%")){var o=this.next();l={k:"bin",op:o.v,l:l,r:this.unary(),line:o.line};}return l;},
+    unary:function(){var x=this.peek();
+      if(this.is("!")){this.next();return {k:"not",e:this.unary(),line:x.line};}
+      if(this.is("-")){this.next();return {k:"neg",e:this.unary(),line:x.line};}
+      if(this.is("+")){this.next();return this.unary();}
+      if(this.is("++")||this.is("--")){this.next();var v=this.unary();if(v.k!=="var")cerr("unexpected type",x.line);return {k:"incdec",op:x.v,name:v.name,thisField:v.thisField,pre:true,line:x.line};}
+      if(this.is("(")&&this.peek(1).k==="id"&&(this.peek(1).v==="int"||this.peek(1).v==="double")&&this.is(")",2)){this.next();var ty=this.next().v;this.next();return {k:"cast",type:ty,e:this.unary(),line:x.line};}
+      return this.postfix();},
+    postfix:function(){var e=this.primary();
+      for(;;){
+        if(this.is(".")){var dl=this.next().line;var m=this.ident();
+          if(this.is("(")){var args=this.args();e={k:"call",obj:e,name:m.v,args:args,line:m.line};}
+          else e={k:"field",obj:e,name:m.v,line:m.line};
+          continue;}
+        if(this.is("++")||this.is("--")){var o=this.next();if(e.k!=="var")cerr("unexpected type",o.line);e={k:"incdec",op:o.v,name:e.name,thisField:e.thisField,pre:false,line:o.line};continue;}
+        break;}
+      return e;},
+    args:function(){this.eat("(");var a=[];if(!this.is(")")){do{a.push(this.expr());}while(this.is(",")&&this.next());}this.eat(")");return a;},
+    primary:function(){var x=this.next();
+      if(x.k==="num")return {k:"lit",t:x.dbl?"double":"int",v:x.v,line:x.line};
+      if(x.k==="str")return {k:"lit",t:"String",v:x.v,line:x.line};
+      if(x.k==="char")return {k:"lit",t:"char",v:x.v,line:x.line};
+      if(x.k==="op"&&x.v==="("){var e=this.expr();this.eat(")");return e;}
+      if(x.k==="id"){
+        if(x.v==="true"||x.v==="false")return {k:"lit",t:"boolean",v:x.v==="true",line:x.line};
+        if(x.v==="new"){var cn=this.ident();var a=this.args();return {k:"new",cls:cn.v,args:a,line:x.line};}
+        if(x.v==="null")return {k:"lit",t:"null",v:null,line:x.line};
+        if(x.v==="this"){if(this.is(".")&&this.peek(1).k==="id"&&!this.is("(",2)){this.next();var fx=this.ident();return {k:"var",name:fx.v,thisField:true,line:x.line};}cerr("Use this.fieldName to refer to an instance variable.",x.line);}
+        if(this.is("("))return {k:"lcall",name:x.v,args:this.args(),line:x.line};
+        return {k:"var",name:x.v,line:x.line};}
+      if(x.k==="eof")cerr("reached end of file while parsing",x.line);
+      cerr("illegal start of expression: '"+x.v+"'",x.line);}
+  };
+
+  /* ---------- types & values ---------- */
+  function isNum(t){return t==="int"||t==="double"||t==="char";}
+  function jstr(t,v){if(t==="double"){if(!isFinite(v))return v>0?"Infinity":(v<0?"-Infinity":"NaN");var s=String(v);if(Number.isInteger(v)&&Math.abs(v)<1e7)return v.toFixed(1);if(/e/.test(s)){var m=s.split("e");var mant=m[0].indexOf(".")<0?m[0]+".0":m[0];return mant+"E"+(+m[1]);}return s;}
+    if(t==="boolean")return v?"true":"false"; if(t==="null")return "null"; if(t==="Scanner")return "java.util.Scanner@1b6d3586"; return String(v);}
+  function assignable(to,from){if(to===from)return true;if(to==="double"&&(from==="int"||from==="char"))return true;if(to==="int"&&from==="char")return true;if(to==="String"&&from==="null")return true;return false;}
+  function convErr(to,from,line){if(to==="int"&&from==="double")cerr("incompatible types: possible lossy conversion from double to int",line);cerr("incompatible types: "+from+" cannot be converted to "+to,line);}
+
+  /* ---------- static check + run ---------- */
+  function Env(parent){this.vars={};this.parent=parent;this.obj=parent?parent.obj:null;this.meth=parent?parent.meth:null;}
+  Env.prototype.lookup=function(n){var e=this;while(e){if(n in e.vars)return e.vars[n];e=e.parent;}return null;};
+  Env.prototype.has=function(n){var e=this;while(e){if(n in e.vars)return true;if(e.boundary)return false;e=e.parent;}return false;};
+  function findM(C,name,n){if(!C)return null;for(var i=0;i<C.methods.length;i++){var m=C.methods[i];if(m.name===name&&m.params.length===n)return m;}return null;}
+  function findCtor(C,ats){for(var i=0;i<C.ctors.length;i++){var c=C.ctors[i];if(c.params.length===ats.length&&c.params.every(function(p,j){return assignable(p.type,ats[j]);}))return c;}return null;}
+  function completes(s){if(!s)return true;switch(s.k){case "return":return false;case "block":for(var i=0;i<s.body.length;i++)if(!completes(s.body[i]))return false;return true;
+      case "if":return !s.els||completes(s.then)||completes(s.els);
+      case "while":return !(s.cond.k==="lit"&&s.cond.v===true);default:return true;}}
+
+  function check(prog){
+    var warns=[], C=prog.k==="class"?prog:null;
+    function slotT(e,env){if(e.thisField){if(!env.obj)cerr("non-static variable this cannot be referenced from a static context",e.line);var f=env.obj.vars[e.name];if(!f)cerr("cannot find symbol: variable "+e.name,e.line);return f;}
+      var v=env.lookup(e.name);
+      if(!v&&C&&!env.obj&&C.fields.some(function(f){return f.name===e.name&&!f.isStatic;}))cerr("non-static variable "+e.name+" cannot be referenced from a static context",e.line);
+      return v;}
+    function tArgs(args,env){return args.map(function(a){return tExpr(a,env);});}
+    function tExpr(e,env){
+      switch(e.k){
+        case "lit":return e.t;
+        case "lcall":{var ats=tArgs(e.args,env),m=findM(C,e.name,ats.length);if(!m)cerr("cannot find symbol: method "+e.name+"("+ats.join(", ")+")",e.line);
+          m.params.forEach(function(p,j){if(!assignable(p.type,ats[j]))cerr("incompatible types: "+ats[j]+" cannot be converted to "+p.type+" (argument "+(j+1)+" of "+e.name+")",e.line);});
+          if(!m.isStatic&&!env.obj)cerr("non-static method "+e.name+"() cannot be referenced from a static context",e.line);e.m=m;return m.type;}
+        case "var":{var v=slotT(e,env);if(!v){if(e.name==="System"||e.name==="Math"||e.name==="Integer")return "class:"+e.name;if(/^[A-Z]/.test(e.name))cerr("cannot find symbol: "+e.name+" (Java is case-sensitive)",e.line);cerr("cannot find symbol: variable "+e.name,e.line);}return v.type;}
+        case "field":{var ot=tExpr(e.obj,env);if(ot==="class:System"&&(e.name==="out"||e.name==="in"))return "sys:"+e.name;if(ot==="class:Integer"&&(e.name==="MAX_VALUE"||e.name==="MIN_VALUE"))return "int";cerr("cannot find symbol: "+e.name,e.line);}
+        case "assign":{var vt=slotT(e,env);if(!vt)cerr("cannot find symbol: variable "+e.name,e.line);if(vt.final)cerr("cannot assign a value to final variable "+e.name,e.line);var rt=tExpr(e.rhs,env);
+          if(e.op==="="){if(!assignable(vt.type,rt))convErr(vt.type,rt,e.line);}
+          else{if(vt.type==="String"&&e.op==="+=")return "String";if(!isNum(vt.type)||!isNum(rt))cerr("bad operand types for binary operator '"+e.op[0]+"'",e.line);}
+          vt.assigned=true;return vt.type;}
+        case "incdec":{var vi=slotT(e,env);if(!vi)cerr("cannot find symbol: variable "+e.name,e.line);if(!isNum(vi.type))cerr("bad operand type "+vi.type+" for unary operator '"+e.op+"'",e.line);return vi.type;}
+        case "not":{var nt=tExpr(e.e,env);if(nt!=="boolean")cerr("bad operand type "+nt+" for unary operator '!'",e.line);return "boolean";}
+        case "neg":{var gt=tExpr(e.e,env);if(!isNum(gt))cerr("bad operand type "+gt+" for unary operator '-'",e.line);return gt==="char"?"int":gt;}
+        case "cast":{var ct=tExpr(e.e,env);if(!isNum(ct))cerr("incompatible types: "+ct+" cannot be converted to "+e.type,e.line);return e.type;}
+        case "tern":{if(tExpr(e.c,env)!=="boolean")cerr("incompatible types: condition must be boolean",e.line);var a=tExpr(e.a,env),b=tExpr(e.b,env);if(a===b)return a;if(isNum(a)&&isNum(b))return (a==="double"||b==="double")?"double":"int";return "String";}
+        case "bin":{var l=tExpr(e.l,env),r=tExpr(e.r,env),op=e.op;
+          if(op==="&&"||op==="||"){if(l!=="boolean"||r!=="boolean")cerr("bad operand types for binary operator '"+op+"' ("+l+" and "+r+")",e.line);return "boolean";}
+          if(op==="+"&&(l==="String"||r==="String"))return "String";
+          if(op==="=="||op==="!="){if(isNum(l)&&isNum(r))return "boolean";if(l===r)return "boolean";if((l==="String"&&r==="null")||(r==="String"&&l==="null"))return "boolean";cerr("incomparable types: "+l+" and "+r,e.line);}
+          if(!isNum(l)||!isNum(r))cerr("bad operand types for binary operator '"+op+"' ("+l+" and "+r+")",e.line);
+          if(op==="<"||op===">"||op==="<="||op===">=")return "boolean";
+          return (l==="double"||r==="double")?"double":"int";}
+        case "new":{if(e.cls==="Scanner"){return "Scanner";}
+          if(C&&e.cls===C.name){var nats=tArgs(e.args,env);if(!(C.ctors.length===0&&!nats.length)){var ct=findCtor(C,nats);if(!ct)cerr("constructor "+C.name+" in class "+C.name+" cannot be applied to given types ("+(nats.join(", ")||"no arguments")+")",e.line);e.ctor=ct;}return C.name;}if(e.cls==="Random")cerr("Use Math.random() instead of the Random class in AP CSA.",e.line);cerr("cannot find symbol: class "+e.cls,e.line);}
+        case "call":{
+          var obj=e.obj, nm=e.name;
+          if(obj.k==="field"&&obj.obj.k==="var"&&obj.obj.name==="System"&&obj.name==="out"&&!env.lookup("System")){
+            if(nm!=="println"&&nm!=="print")cerr("cannot find symbol: method "+nm,e.line);
+            if(nm==="print"&&e.args.length!==1)cerr("no suitable method found for print("+e.args.length+" arguments)",e.line);
+            if(e.args.length>1)cerr("no suitable method found for println("+e.args.length+" arguments). Join values with +",e.line);
+            e.args.forEach(function(a){tExpr(a,env);});e.sys=nm;return "void";}
+          if(obj.k==="var"&&obj.name==="Math"&&!env.lookup("Math")){
+            var MATH={random:[0,"double"],abs:[1,null],pow:[2,"double"],sqrt:[1,"double"],max:[2,null],min:[2,null],round:[1,"long"],floor:[1,"double"],ceil:[1,"double"]};
+            if(!MATH[nm])cerr("cannot find symbol: method Math."+nm,e.line);
+            if(e.args.length!==MATH[nm][0])cerr("method Math."+nm+" needs "+MATH[nm][0]+" argument(s)",e.line);
+            var ats=e.args.map(function(a){var t=tExpr(a,env);if(!isNum(t))cerr("incompatible types: "+t+" cannot be converted to double",e.line);return t;});
+            e.math=nm; if(nm==="round")cerr("Math.round returns a long. Cast instead: (int) Math.round(x)",e.line);
+            if(MATH[nm][1])return MATH[nm][1]; return ats.some(function(t){return t==="double";})?"double":"int";}
+          if(obj.k==="var"&&obj.name==="Integer"&&!env.lookup("Integer")){if(nm==="parseInt"){e.parseInt=true;return "int";}cerr("cannot find symbol: Integer."+nm,e.line);}
+          var ot2=tExpr(obj,env);
+          if(C&&ot2===C.name){var oats=tArgs(e.args,env),om=findM(C,nm,oats.length);if(!om)cerr("cannot find symbol: method "+nm+"("+oats.join(", ")+") in class "+C.name,e.line);e.om=om;return om.type;}
+          if(ot2==="Scanner"){var SC={nextInt:"int",nextDouble:"double",next:"String",nextLine:"String",nextBoolean:"boolean"};if(!SC[nm])cerr("cannot find symbol: method "+nm+"() in Scanner",e.line);if(e.args.length)cerr("method "+nm+" takes no arguments",e.line);e.scan=nm;return SC[nm];}
+          if(ot2==="String"){var ST={length:[[0],"int"],substring:[[1,2],"String"],indexOf:[[1],"int"],equals:[[1],"boolean"],compareTo:[[1],"int"],toUpperCase:[[0],"String"],toLowerCase:[[0],"String"],equalsIgnoreCase:[[1],"boolean"],charAt:[[1],"char"],contains:[[1],"boolean"],trim:[[0],"String"]};
+            if(!ST[nm])cerr("cannot find symbol: method "+nm+" in String",e.line);if(ST[nm][0].indexOf(e.args.length)<0)cerr("wrong number of arguments for "+nm,e.line);e.args.forEach(function(a){tExpr(a,env);});e.str=nm;return ST[nm][1];}
+          cerr(ot2+" has no method "+nm,e.line);}
+      }
+      cerr("unsupported expression",e.line);
+    }
+    function cond(e,env,what){var t=tExpr(e,env);if(t!=="boolean"){if(e.k==="assign")cerr("incompatible types: "+t+" cannot be converted to boolean (did you mean == instead of = ?)",e.line);cerr("incompatible types: "+t+" cannot be converted to boolean",e.line);}}
+    function tStmt(s,env){
+      switch(s.k){
+        case "block":{var inner=new Env(env);s.body.forEach(function(x){tStmt(x,inner);});return;}
+        case "return":{var mt=env.meth?env.meth.type:"void";
+          if(mt==="void"){if(s.e)cerr("incompatible types: unexpected return value"+(env.meth&&env.meth.ctor?" (constructors don't return a value)":" (this method is void)"),s.line);return;}
+          if(!s.e)cerr("incompatible types: missing return value",s.line);var rt2=tExpr(s.e,env);if(!assignable(mt,rt2))convErr(mt,rt2,s.line);return;}
+        case "decl":s.vars.forEach(function(v){if(env.has(v.name))cerr("variable "+v.name+" is already defined in "+(env.meth&&env.meth.name?(env.meth.ctor?"constructor ":"method ")+env.meth.name:"method main"),v.line);
+            if(v.init){var it=tExpr(v.init,env);if(!assignable(s.type,it))convErr(s.type,it,v.line);}
+            env.vars[v.name]={type:s.type,assigned:!!v.init};});return;
+        case "if":cond(s.cond,env,"if");if(s.emptyIf)warns.push({line:s.line,msg:"Warning: there's a semicolon right after if(...). That ends the if, so the next line always runs."});tStmt(s.then,new Env(env));if(s.els)tStmt(s.els,new Env(env));return;
+        case "while":cond(s.cond,env);tStmt(s.body,new Env(env));return;
+        case "dowhile":tStmt(s.body,new Env(env));cond(s.cond,env);return;
+        case "for":{var fe=new Env(env);if(s.init){if(s.init.k==="decl")tStmt(s.init,fe);else tExpr(s.init.e,fe);}if(s.cond)cond(s.cond,fe);if(s.upd)tExpr(s.upd,fe);tStmt(s.body,new Env(fe));return;}
+        case "expr":tExpr(s.e,env);return;
+        default:return;
+      }
+    }
+    if(!C){tStmt(prog,new Env(null));return warns;}
+    var senv=new Env(null),oenv=new Env(senv);oenv.obj=oenv;
+    C.fields.forEach(function(f){var tgt=f.isStatic?senv:oenv;if(f.name in senv.vars||f.name in oenv.vars)cerr("variable "+f.name+" is already defined in class "+C.name,f.line);
+      if(f.init){var it=tExpr(f.init,f.isStatic?senv:oenv);if(!assignable(f.type,it))convErr(f.type,it,f.line);}tgt.vars[f.name]={type:f.type,assigned:true,final:f.isFinal&&!!f.init};});
+    var sigs={};C.methods.forEach(function(m){var k=m.name+"/"+m.params.map(function(p){return p.type;}).join(",");if(sigs[k])cerr("method "+m.name+" is already defined in class "+C.name,m.line);sigs[k]=1;});
+    var csig={};C.ctors.forEach(function(c){var k=c.params.map(function(p){return p.type;}).join(",");if(csig[k]!=null)cerr("constructor "+C.name+"("+k+") is already defined",c.line);csig[k]=1;});
+    function body(params,blk,isStatic,ret,name,isCtor){var pe=new Env(isStatic?senv:oenv);pe.obj=isStatic?null:oenv;pe.boundary=true;pe.meth={type:ret,name:name,ctor:isCtor,isStatic:isStatic};
+      params.forEach(function(p){pe.vars[p.name]={type:p.type,assigned:true};});tStmt(blk,pe);
+      if(ret!=="void"&&completes(blk))cerr("missing return statement in "+name+"()",blk.endLine||blk.line);}
+    C.ctors.forEach(function(c){body(c.params,c.body,false,"void",C.name,true);});
+    C.methods.forEach(function(m){body(m.params,m.body,m.isStatic,m.type,m.name,false);});
+    if(C.main)body([],C.main,true,"void","main",false);
+    return warns;
+  }
+
+  function BreakSig(){} function ContSig(){} function RetSig(v){this.v=v;}
+  function run(prog,opts){
+    var iters={};opts._iters=iters;opts._reads=0;function it(l){iters[l]=(iters[l]||0)+1;}
+    var out="", inputs=(opts.input||[]).slice(), steps=0, MAX=opts.maxSteps||200000, rnd=opts.random||Math.random, depth=0;
+    var C=prog.k==="class"?prog:null, senv=new Env(null);
+    function DEF(t){return t==="int"||t==="double"||t==="char"?(t==="char"?"\u0000":0):t==="boolean"?false:null;}
+    function slot(e,env){return e.thisField?env.obj.vars[e.name]:env.lookup(e.name);}
+    function invoke(m,objEnv,argv,line){if(++depth>400)throw new JErr("runtime","StackOverflowError (a method keeps calling itself)",line);
+      var pe=new Env(objEnv||senv);pe.obj=objEnv||null;pe.meth={type:m.type||"void"};
+      m.params.forEach(function(p,j){pe.vars[p.name]={type:p.type,v:conv(p.type,argv[j])};});
+      try{ex(m.body,pe);}catch(x){if(x instanceof RetSig){depth--;return x.v||{t:"void"};}depth--;throw x;}
+      depth--;return {t:"void"};}
+    function construct(ctor,argv,line){var o=new Env(senv);o.obj=o;
+      C.fields.forEach(function(f){if(!f.isStatic)o.vars[f.name]={type:f.type,v:DEF(f.type)};});
+      C.fields.forEach(function(f){if(!f.isStatic&&f.init)o.vars[f.name].v=conv(f.type,ev(f.init,o));});
+      if(ctor)invoke(ctor,o,argv,line);
+      return {t:C.name,v:o};}
+    function tick(line){if(++steps>MAX)throw new JErr("timeout","Your program ran for too long. Is there an infinite loop?",line);}
+    function ev(e,env){
+      switch(e.k){
+        case "lit":return {t:e.t,v:e.v};
+        case "lcall":{var av=e.args.map(function(a){return ev(a,env);});return invoke(e.m,e.m.isStatic?null:env.obj,av,e.line);}
+        case "var":{var v=slot(e,env);if(v.v===undefined)cerr("variable "+e.name+" might not have been initialized",e.line);return {t:v.type,v:v.v};}
+        case "field":{if(e.name==="MAX_VALUE")return {t:"int",v:2147483647};if(e.name==="MIN_VALUE")return {t:"int",v:-2147483648};return {t:"sys",v:e.name};}
+        case "assign":{var sl=slot(e,env),r=ev(e.rhs,env),val;
+          if(e.op==="=")val=conv(sl.type,r);
+          else{if(sl.v===undefined)cerr("variable "+e.name+" might not have been initialized",e.line);
+            if(sl.type==="String")val=sl.v+jstr(r.t,r.v);
+            else{var res=arith(e.op[0],{t:sl.type,v:sl.v},r,e.line);val=sl.type==="int"?toInt(res.v):res.v;}}
+          sl.v=val;return {t:sl.type,v:val};}
+        case "incdec":{var s2=slot(e,env);if(s2.v===undefined)cerr("variable "+e.name+" might not have been initialized",e.line);var old=s2.v;s2.v=s2.type==="int"?toInt(old+(e.op==="++"?1:-1)):old+(e.op==="++"?1:-1);return {t:s2.type,v:e.pre?s2.v:old};}
+        case "not":return {t:"boolean",v:!ev(e.e,env).v};
+        case "neg":{var n=ev(e.e,env);return {t:n.t==="char"?"int":n.t,v:n.t==="char"?-n.v.charCodeAt(0):-n.v};}
+        case "cast":{var c=ev(e.e,env);var cv=c.t==="char"?c.v.charCodeAt(0):c.v;return e.type==="int"?{t:"int",v:toInt(cv)}:{t:"double",v:cv};}
+        case "tern":return ev(e.c,env).v?ev(e.a,env):ev(e.b,env);
+        case "bin":{
+          if(e.op==="&&"){var a=ev(e.l,env);if(!a.v)return {t:"boolean",v:false};return {t:"boolean",v:!!ev(e.r,env).v};}
+          if(e.op==="||"){var b=ev(e.l,env);if(b.v)return {t:"boolean",v:true};return {t:"boolean",v:!!ev(e.r,env).v};}
+          var L=ev(e.l,env),R=ev(e.r,env);
+          if(e.op==="+"&&(L.t==="String"||R.t==="String"))return {t:"String",v:jstr(L.t,L.v)+jstr(R.t,R.v)};
+          var lv=L.t==="char"?L.v.charCodeAt(0):L.v, rv=R.t==="char"?R.v.charCodeAt(0):R.v;
+          switch(e.op){case "==":return {t:"boolean",v:lv===rv};case "!=":return {t:"boolean",v:lv!==rv};
+            case "<":return {t:"boolean",v:lv<rv};case ">":return {t:"boolean",v:lv>rv};case "<=":return {t:"boolean",v:lv<=rv};case ">=":return {t:"boolean",v:lv>=rv};}
+          return arith(e.op,{t:L.t==="char"?"int":L.t,v:lv},{t:R.t==="char"?"int":R.t,v:rv},e.line);}
+        case "new":{if(e.cls==="Scanner")return {t:"Scanner",v:{}};var nav=e.args.map(function(a){return ev(a,env);});return construct(e.ctor,nav,e.line);}
+        case "call":{
+          if(e.sys){var s="";if(e.args.length){var x=ev(e.args[0],env);s=jstr(x.t,x.v);}out+=s+(e.sys==="println"?"\n":"");if(out.length>20000)throw new JErr("timeout","Your program printed too much. Is there an infinite loop?",e.line);return {t:"void"};}
+          if(e.math){var A=e.args.map(function(a){var q=ev(a,env);return q.t==="char"?q.v.charCodeAt(0):q.v;}),ty=e.args.map(function(a){return ev(a,env).t;});
+            var dbl=ty.some(function(t){return t==="double";});
+            switch(e.math){case "random":return {t:"double",v:rnd()};case "abs":return {t:dbl?"double":"int",v:Math.abs(A[0])};case "pow":return {t:"double",v:Math.pow(A[0],A[1])};
+              case "sqrt":return {t:"double",v:Math.sqrt(A[0])};case "max":return {t:dbl?"double":"int",v:Math.max(A[0],A[1])};case "min":return {t:dbl?"double":"int",v:Math.min(A[0],A[1])};
+              case "floor":return {t:"double",v:Math.floor(A[0])};case "ceil":return {t:"double",v:Math.ceil(A[0])};}}
+          if(e.om){var ob=ev(e.obj,env);if(ob.v===null)rerr("NullPointerException",e.line);var oav=e.args.map(function(a){return ev(a,env);});return invoke(e.om,ob.v,oav,e.line);}
+          if(e.parseInt){var ps=ev(e.args[0],env).v;if(!/^\s*-?\d+\s*$/.test(ps))rerr("NumberFormatException: For input string: \""+ps+"\"",e.line);return {t:"int",v:parseInt(ps,10)};}
+          if(e.scan){
+            if(e.scan==="nextLine"){if(!inputs.length)rerr("NoSuchElementException: No line found (the program asked for more input than you gave it)",e.line);opts._reads++;var ln=String(inputs.shift()); if(opts.echo) out+=ln+"\n"; return {t:"String",v:ln};}
+            if(!inputs.length)rerr("NoSuchElementException (the program asked for more input than you gave it)",e.line);opts._reads++;
+            var tok=String(inputs.shift()).trim(); if(opts.echo) out+=tok+"\n";
+            if(e.scan==="nextInt"){if(!/^[+-]?\d+$/.test(tok))rerr("InputMismatchException: \""+tok+"\" is not an int",e.line);return {t:"int",v:parseInt(tok,10)};}
+            if(e.scan==="nextDouble"){if(isNaN(Number(tok))||tok==="")rerr("InputMismatchException: \""+tok+"\" is not a double",e.line);return {t:"double",v:Number(tok)};}
+            if(e.scan==="nextBoolean"){if(!/^(true|false)$/i.test(tok))rerr("InputMismatchException",e.line);return {t:"boolean",v:/^true$/i.test(tok)};}
+            return {t:"String",v:tok};}
+          if(e.str){var so=ev(e.obj,env).v;if(so===null)rerr("NullPointerException",e.line);var sa=e.args.map(function(a){return ev(a,env).v;});
+            switch(e.str){case "length":return {t:"int",v:so.length};
+              case "substring":{var b1=sa[0],b2=sa.length>1?sa[1]:so.length;if(b1<0||b2>so.length||b1>b2)rerr("StringIndexOutOfBoundsException: begin "+b1+", end "+b2+", length "+so.length,e.line);return {t:"String",v:so.substring(b1,b2)};}
+              case "indexOf":return {t:"int",v:so.indexOf(sa[0])};case "equals":return {t:"boolean",v:so===sa[0]};case "equalsIgnoreCase":return {t:"boolean",v:String(sa[0]).toLowerCase()===so.toLowerCase()};
+              case "compareTo":{var cmp=0,mn=Math.min(so.length,sa[0].length);for(var q2=0;q2<mn;q2++){if(so[q2]!==sa[0][q2]){cmp=so.charCodeAt(q2)-sa[0].charCodeAt(q2);break;}}if(!cmp&&q2===mn)cmp=so.length-sa[0].length;return {t:"int",v:cmp};}
+              case "toUpperCase":return {t:"String",v:so.toUpperCase()};case "toLowerCase":return {t:"String",v:so.toLowerCase()};
+              case "charAt":if(sa[0]<0||sa[0]>=so.length)rerr("StringIndexOutOfBoundsException: index "+sa[0]+", length "+so.length,e.line);return {t:"char",v:so[sa[0]]};
+              case "contains":return {t:"boolean",v:so.indexOf(sa[0])>=0};case "trim":return {t:"String",v:so.trim()};}}
+          return {t:"void"};}
+      }
+    }
+    function toInt(x){x=Math.trunc(x);if(x>2147483647||x<-2147483648){x=((x+2147483648)%4294967296+4294967296)%4294967296-2147483648;}return x;}
+    function arith(op,L,R,line){var dbl=L.t==="double"||R.t==="double",a=L.v,b=R.v,v;
+      switch(op){case "+":v=a+b;break;case "-":v=a-b;break;case "*":v=a*b;break;
+        case "/":if(!dbl&&b===0)rerr("ArithmeticException: / by zero",line);v=dbl?a/b:Math.trunc(a/b);break;
+        case "%":if(!dbl&&b===0)rerr("ArithmeticException: / by zero",line);v=a%b;break;}
+      return {t:dbl?"double":"int",v:dbl?v:toInt(v)};}
+    function conv(to,r){if(to==="double"&&r.t==="char")return r.v.charCodeAt(0);if(to==="int"&&r.t==="char")return r.v.charCodeAt(0);return r.v;}
+    function ex(s,env){
+      tick(s.line);
+      switch(s.k){
+        case "block":{var inner=new Env(env);for(var i=0;i<s.body.length;i++)ex(s.body[i],inner);return;}
+        case "decl":s.vars.forEach(function(v){env.vars[v.name]={type:s.type,v:v.init?conv(s.type,ev(v.init,env)):undefined};});return;
+        case "if":if(ev(s.cond,env).v)ex(s.then,new Env(env));else if(s.els)ex(s.els,new Env(env));return;
+        case "dowhile":do{tick(s.line);it(s.line);try{ex(s.body,new Env(env));}catch(x){if(x instanceof BreakSig)break;if(x instanceof ContSig)continue;throw x;}}while(ev(s.cond,env).v);return;
+        case "while":while(ev(s.cond,env).v){tick(s.line);it(s.line);try{ex(s.body,new Env(env));}catch(x){if(x instanceof BreakSig)break;if(x instanceof ContSig)continue;throw x;}}return;
+        case "for":{var fe=new Env(env);if(s.init){if(s.init.k==="decl")ex(s.init,fe);else ev(s.init.e,fe);}
+          for(;!s.cond||ev(s.cond,fe).v;){tick(s.line);it(s.line);try{ex(s.body,new Env(fe));}catch(x2){if(x2 instanceof BreakSig)break;if(!(x2 instanceof ContSig))throw x2;}if(s.upd)ev(s.upd,fe);}return;}
+        case "expr":ev(s.e,env);return;
+        case "break":throw new BreakSig();case "continue":throw new ContSig();
+        case "return":{var rv=null;if(s.e){var rr=ev(s.e,env),mt=env.meth?env.meth.type:rr.t;rv={t:mt,v:mt==="int"&&rr.t==="char"?rr.v.charCodeAt(0):conv(mt,rr)};if(mt==="int")rv.v=toInt(rv.v);}throw new RetSig(rv);}
+        default:return;
+      }
+    }
+    if(C){C.fields.forEach(function(f){if(f.isStatic)senv.vars[f.name]={type:f.type,v:f.init?conv(f.type,ev(f.init,senv)):DEF(f.type)};});}
+    if(opts.driver){return opts.driver({
+      construct:function(argv){var ats=argv.map(function(a){return a.t;});if(!C.ctors.length&&!argv.length)return construct(null,[],0);var c=findCtor(C,ats);if(!c)throw new JErr("compile","No constructor "+C.name+"("+(ats.join(", "))+") found. Check the constructor's parameters and their order.",0);return construct(c,argv,c.line);},
+      call:function(obj,name,argv){var m=findM(C,name,argv.length);if(!m)throw new JErr("compile","No method "+name+"() with "+argv.length+" parameter(s) found in "+C.name+".",0);return invoke(m,m.isStatic?null:obj.v,argv,m.line);},
+      hasMethod:function(name,n){return findM(C,name,n);},
+      fields:function(obj){var r={};for(var k in obj.v.vars)r[k]={t:obj.v.vars[k].type,v:obj.v.vars[k].v};return r;},
+      out:function(){return out;},resetOut:function(){out="";}});}
+    if(C&&!C.main)throw new JErr("compile","no main method found",1);
+    try{ex(C?C.main:prog,C?(function(){var me=new Env(senv);me.meth={type:"void"};return me;})():new Env(null));}catch(x){if(x instanceof RetSig){}else if(x instanceof JErr){x.out=out;throw x;}else throw x;}
+    return out;
+  }
+
+  function compile(src){var toks=tokenize(src);var prog=new Parser(toks).program();var warns=check(prog);return {prog:prog,warnings:warns};}
+  function loadClass(src,opts){opts=opts||{};
+    try{var c=compile(src);}catch(e){if(e instanceof JErr){if(/^no main method/.test(e.msg))return {ok:false,kind:"compile",error:"Your class is empty. Add the instance variables, constructors and methods.",line:0};return {ok:false,kind:"compile",error:e.msg,line:e.line};}return {ok:false,kind:"compile",error:"Could not read this code ("+e.message+")",line:0};}
+    if(c.prog.k!=="class")return {ok:false,kind:"compile",error:"Write a class with instance variables, constructors and methods.",line:1};
+    return {ok:true,name:c.prog.name,prog:c.prog,warnings:c.warnings,
+      session:function(fn,o2){o2=o2||{};try{var res=run(c.prog,{maxSteps:o2.maxSteps||100000,driver:fn,random:o2.random,input:o2.input});return {ok:true,value:res};}
+        catch(e){if(e instanceof JErr)return {ok:false,kind:e.kind,error:e.msg,line:e.line};if(e instanceof RetSig||e instanceof BreakSig)return {ok:false,kind:"runtime",error:"unexpected control flow",line:0};return {ok:false,kind:"runtime",error:"Error: "+e.message,line:0};}}};}
+  function execute(src,opts){
+    opts=opts||{};
+    try{var c=compile(src);}catch(e){if(e instanceof JErr)return {ok:false,kind:"compile",error:e.msg,line:e.line,out:""};return {ok:false,kind:"compile",error:"Could not read this code ("+e.message+")",line:0,out:""};}
+    try{var out=run(c.prog,opts);return {ok:true,out:out,warnings:c.warnings,iters:opts._iters,reads:opts._reads};}
+    catch(e){if(e instanceof JErr)return {ok:false,kind:e.kind,error:e.msg,line:e.line,out:e.out||"",warnings:c.warnings,iters:opts._iters||{},reads:opts._reads||0,needInput:/NoSuchElementException/.test(e.msg)};return {ok:false,kind:"runtime",error:"Error: "+e.message,line:0,out:""};}
+  }
+  return {execute:execute,compile:compile,loadClass:loadClass};
+})();
+
+
+/* Quiz 2 (Lessons 4-6) form generator: answers computed by running the generated Java. */
+var QuizGen=(function(){
+"use strict";
+var MJ=MiniJava;
+function rng(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;var t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
+function H(R){return {ri:function(a,b){return a+Math.floor(R()*(b-a+1));},pick:function(arr){return arr[Math.floor(R()*arr.length)];},chance:function(p){return R()<p;},
+  shuffle:function(arr){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(R()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;},sample:function(arr,n){return this.shuffle(arr).slice(0,n);}};}
+var L4=["A","B","C","D"];
+function ex(src){return MJ.execute(src,{maxSteps:60000});}
+function outOf(src){var r=ex(src);if(r.kind==="timeout")return "INF";if(!r.ok)return null;return r.out.trim();}
+function mcq(h,correct,cands,filler,opts){opts=opts||{};var out=[correct],seen={};seen[correct]=1;
+  cands.forEach(function(c){if(c==null||c==="")return;if(out.length<4&&!seen[c]){seen[c]=1;out.push(c);}});
+  var g=0;while(out.length<4&&g++<300){var f=filler();if(f!=null&&f!==""&&!seen[f]){seen[f]=1;out.push(f);}}
+  if(out.length<4)throw new Error("not enough options");
+  out=opts.keepLast?h.shuffle(out.filter(function(o){return o!==opts.keepLast;})).concat(out.indexOf(opts.keepLast)>=0?[opts.keepLast]:[]):h.shuffle(out);
+  return {opts:out,ans:L4[out.indexOf(correct)]};}
+var SUBSETS=["I only","II only","III only","I and II only","I and III only","II and III only","I, II, and III"];
+function subsetLabel(b){var k=(b[0]?1:0)+(b[1]?2:0)+(b[2]?4:0);return {1:"I only",2:"II only",4:"III only",3:"I and II only",5:"I and III only",6:"II and III only",7:"I, II, and III"}[k];}
+function subsetMcq(h,bits){var c=subsetLabel(bits);var o=[c].concat(h.shuffle(SUBSETS.filter(function(s){return s!==c;})).slice(0,3)).sort(function(a,b){return SUBSETS.indexOf(a)-SUBSETS.indexOf(b);});return {opts:o,ans:L4[o.indexOf(c)]};}
+var INF="Nothing is printed because of an infinite loop.";
+
+/* 1. What's wrong with this loop? */
+function g1(h){var v=h.pick(["n","count","x"]),type=h.pick(["nochange","nostart","nochange","wrongdir"]),code,s=h.ri(3,9),k=h.ri(-3,0);
+  if(type==="nochange")code="int "+v+" = "+s+";\nwhile ("+v+" != "+k+")\n{\n    System.out.println("+v+");\n}";
+  else if(type==="nostart")code="int "+v+" = "+s+";\nwhile ("+v+" < "+k+")\n{\n    System.out.println("+v+");\n    "+v+"--;\n}";
+  else code="int "+v+" = "+s+";\nwhile ("+v+" > "+k+")\n{\n    System.out.println("+v+");\n    "+v+"++;\n}";
+  var r=ex(code),stops=r.kind!=="timeout",runs=(r.iters&&Object.keys(r.iters).length>0);
+  var O={stop:"Since "+v+" never moves toward "+k+", the loop will not stop.",start:"Since "+v+" starts at "+s+", the condition is false and the body never runs.",count:"There needs to be a separate count variable.",flip:"The condition should use == instead of != or <.",ok:"Nothing is wrong: it prints the numbers from "+s+" down to "+(k+1)+"."};
+  var key=!stops?"stop":!runs?"start":"ok";
+  if(type==="wrongdir"&&!stops)key="stop";
+  var m=mcq(h,O[key],h.shuffle(Object.keys(O).filter(function(z){return z!==key;})).map(function(z){return O[z];}),function(){return null;});
+  var why={nochange:"Nothing in the body changes "+v+", so "+v+" != "+k+" stays true forever. Every loop needs an update that moves toward making the condition false.",nostart:s+" < "+k+" is false the first time it's checked, so a while loop runs its body 0 times.",wrongdir:v+"++ moves "+v+" away from "+k+", so "+v+" > "+k+" never becomes false. (In theory the int would eventually overflow, but the loop is meant to stop and it doesn't.)"}[type];
+  return {topic:"Lesson 4 · while loop bugs",q:"What is one potential problem with the following loop?",code:code,opts:m.opts,ans:m.ans,why:why};}
+
+/* 2. Trace or infinite loop */
+function g2(h){var forget=h.chance(0.5),lim=h.ri(4,6),k0=h.ri(1,2),op=h.pick(["*=","+="]);
+  var body="    k "+op+" i;\n    k++;"+(forget?"":"\n    i++;");
+  var code="int i = 1;\nint k = "+k0+";\nwhile (i < "+lim+")\n{\n"+body+"\n}\nSystem.out.print(k);";
+  var c=outOf(code),correct=c==="INF"?INF:c;
+  var fixed=outOf(code.replace("k++;","k++;\n    i++;")),fixed2=outOf(code.replace("i < "+lim,"i <= "+lim).replace("k++;",forget?"k++;\n    i++;":"k++;"));
+  var m=mcq(h,correct,[forget?fixed:INF,fixed2,outOf(code.replace("k++;","").replace("k "+op+" i;","k "+op+" i;"+(forget?"\n    i++;":""))),String(+(fixed||0)+1)],function(){return String(h.ri(5,150));});
+  var why=forget?"Look at what changes inside the loop: k changes, but i never does. i < "+lim+" stays true forever, so the loop never ends and the print is never reached.":"i goes 1, 2, …, "+(lim-1)+", and the loop stops when i reaches "+lim+". Trace k each pass: it prints "+correct+".";
+  return {topic:"Lesson 4 · Tracing while loops",q:"What does the following code segment print?",code:code,opts:m.opts,ans:m.ans,why:why,run:forget?null:""};}
+
+/* 3. Modulo sequence */
+function g3(h){var v=h.pick(["f","j","t"]),s=h.ri(0,2),e=s+h.ri(6,8),m=h.ri(3,4);
+  var code="int "+v+" = "+s+";\nwhile ("+v+" < "+e+")\n{\n    "+v+"++;\n    System.out.print("+v+" % "+m+" + \" \");\n}";
+  var c=outOf(code);
+  var muts=[code.replace("    "+v+"++;\n    System.out.print("+v+" % "+m+" + \" \");","    System.out.print("+v+" % "+m+" + \" \");\n    "+v+"++;"),code.replace(v+" < "+e,v+" <= "+e),code.replace(v+" < "+e,v+" < "+(e-1)),code.replace("% "+m,"% "+(m+1))];
+  var mm=mcq(h,c,h.shuffle(muts).map(outOf),function(){return null;});
+  return {topic:"Lesson 4 · Tracing while loops",q:"What does the following code segment print?",code:code,run:"",opts:mm.opts,ans:mm.ans,
+    why:v+" is updated before the print, so the first value printed is "+(s+1)+" % "+m+" = "+((s+1)%m)+". The last pass starts with "+v+" = "+(e-1)+", which becomes "+e+" and prints "+(e%m)+". Values: "+c+"."};}
+
+/* 4. Compound || condition */
+function g4(h){var t=0;while(t++<200){var x0=h.ri(1,6),st=h.ri(2,4),A=h.ri(8,14),m=h.pick([4,5,6,7]);
+  var code="int x = "+x0+";\nwhile (x < "+A+" || x % "+m+" != 0)\n{\n    x += "+st+";\n}\nSystem.out.println(x);";
+  var c=outOf(code);if(!c||c==="INF"||+c>60||+c<A+st)continue;
+  var andv=outOf(code.replace("||","&&")),firstA=(function(){var x=x0;while(x<A)x+=st;return String(x);})(),firstM=(function(){var x=x0+st;while(x%m!==0&&x<200)x+=st;return String(x);})();
+  var m2=mcq(h,c,[andv,firstA,firstM,String(+c-st)],function(){return String(+c+st*h.ri(-2,2));});if(m2.opts.indexOf("INF")>=0)continue;
+  var seq=[];var x=x0;seq.push(x);while(x<A||x%m!==0){x+=st;seq.push(x);}
+  return {topic:"Lesson 4 · Compound loop conditions",q:"Consider the following code segment. What is printed as a result of executing it?",code:code,run:"",opts:m2.opts,ans:m2.ans,
+    why:"With ||, the loop keeps going while either part is true, so it stops only when both are false: x >= "+A+" and x is a multiple of "+m+". x goes "+seq.join(", ")+", and "+c+" is the first value that meets both."};}throw new Error("g4");}
+
+/* 5. for loop with a step and an if */
+function g5(h){var t=0;while(t++<100){var d=h.ri(2,4),m=h.pick([4,5,6]),s=m*d*h.ri(1,2)+h.ri(0,1)*d,k=h.pick(["k","i","n"]);
+  var code="for (int "+k+" = "+s+"; "+k+" > 0; "+k+" = "+k+" - "+d+")\n{\n    if ("+k+" % "+m+" == 0)\n    {\n        System.out.print("+k+" + \" \");\n    }\n}";
+  var c=outOf(code);if(!c||c.split(" ").length<2)continue;
+  var all=[];for(var v=s;v>0;v--)if(v%m===0)all.push(v);
+  var m2=mcq(h,c,[outOf(code.replace(k+" > 0",k+" >= 0")),all.join(" "),c.split(" ")[0],c.split(" ").slice(1).join(" ")],function(){return null;});
+  return {topic:"Lesson 6 · for loops",q:"Consider the following code segment. What is printed as a result of executing it?",code:code,run:"",opts:m2.opts,ans:m2.ans,
+    why:k+" only takes the values "+s+", "+(s-d)+", "+(s-2*d)+", … (it goes down by "+d+"), so only multiples of "+m+" in that list print. The loop stops before "+k+" reaches 0 or below."};}throw new Error("g5");}
+
+/* 6. Two-variable modulus accumulator */
+function g6(h){var p0=h.ri(2,5),q0=1,lim=p0+h.ri(5,7),code="int p = "+p0+", q = "+q0+", sum = 0;\nwhile (p <= "+lim+")\n{\n    sum = sum + p % q;\n    p++;\n    q++;\n}\nSystem.out.println(sum);";
+  var c=outOf(code);var m=mcq(h,c,[outOf(code.replace("p <= ","p < ")),outOf(code.replace("p % q","q % p")),outOf(code.replace("    p++;\n    q++;","    q++;\n    sum = sum + 0;\n    p++;").replace("sum = sum + p % q;\n","sum = sum + p % q;\n")),outOf(code.replace("q = 1","q = 2"))],function(){return String(+c+h.pick([-4,-2,2,4]));},{});
+  var rows=[],p=p0,q=q0,sum=0;while(p<=lim){sum+=p%q;rows.push(p+" % "+q+" = "+(p%q));p++;q++;}
+  return {topic:"Lesson 5 · Loop algorithms",q:"What is the value of <code>sum</code> after the following code is executed?",code:code,run:"",opts:m.opts,ans:m.ans,why:"Trace each pass: "+rows.join(", ")+". Adding them gives "+c+"."};}
+
+/* 7. && with two variables */
+function g7(h){var a0=h.ri(2,6),b0=h.ri(3,8),A=a0+h.ri(1,4),B=h.ri(0,2),names=h.pick([["num","value"],["a","b"],["up","down"]]),u=names[0],w=names[1];
+  var code="int "+u+" = "+a0+";\nint "+w+" = "+b0+";\nwhile ("+u+" < "+A+" && "+w+" >= "+B+")\n{\n    "+u+"++;\n    "+w+"--;\n}\nSystem.out.println("+u+" + \", \" + "+w+");";
+  var c=outOf(code);var m=mcq(h,c,[outOf(code.replace("&&","||")),a0+", "+b0,outOf(code.replace(u+" < "+A,u+" <= "+A)),outOf(code.replace(w+" >= "+B,w+" > "+B))],function(){var n=c.split(", ").map(Number);return (n[0]+h.ri(-1,1))+", "+(n[1]+h.ri(-1,1));});
+  return {topic:"Lesson 4 · Compound loop conditions",q:"What does the following code segment print?",code:code,run:"",opts:m.opts,ans:m.ans,why:"With &&, the loop stops as soon as either part is false. "+u+" goes up and "+w+" goes down by 1 each pass; whichever condition fails first ends the loop, giving "+c+"."};}
+
+/* 8. Which conditions print nothing (I/II/III) */
+function g8(h){var t=0;while(t++<200){var x0=h.ri(1,3),par=h.pick([["x % 2 == 0","even"],["x % 3 == 0","multiples of 3"]]);
+  var pool=["x < 0","x <= "+x0,"x < "+(x0+1),"x < "+(x0+h.ri(4,9)),"x > "+(x0+5),"x <= "+(x0+1),"x != "+x0,"x < "+(x0+2),"x == "+x0];
+  var st=h.sample(pool,3),res=st.map(function(c){return outOf("int x = "+x0+";\nwhile ("+c+")\n{\n    if ("+par[0]+")\n    {\n        System.out.print(x + \" \");\n    }\n    x = x + 1;\n}");});
+  if(res.some(function(r){return r==="INF"||r===null;}))continue;var bits=res.map(function(r){return r==="";});if(bits.every(Boolean)||!bits.some(Boolean))continue;
+  var m=subsetMcq(h,bits);
+  return {topic:"Lesson 4 · while loop conditions",q:"Consider the following code segment. The conditions below have been proposed to replace <code>/* condition */</code>. For which of the conditions will <b>nothing</b> be printed?",
+    code:"int x = "+x0+";\nwhile ( /* condition */ )\n{\n    if ("+par[0]+")\n    {\n        System.out.print(x + \" \");\n    }\n    x = x + 1;\n}",stmts:st.map(function(s,i){return [["I","II","III"][i],s];}),opts:m.opts,ans:m.ans,
+    why:st.map(function(s,i){return ["I","II","III"][i]+" ("+s+") "+(res[i]===""?"prints nothing":"prints "+res[i]);}).join(". ")+". Remember that a while loop may run 0 times, and that running once doesn't mean anything prints."};}throw new Error("g8");}
+
+/* 9. What does the algorithm do? */
+function g9(h){var P=[
+  {body:"    sum += num % 10;\n    num /= 10;",init:"int sum = 0;",out:"sum",d:"The sum of the digits of the number the user enters."},
+  {body:"    sum++;\n    num /= 10;",init:"int sum = 0;",out:"sum",d:"The number of digits in the number the user enters."},
+  {body:"    sum = sum * 10 + num % 10;\n    num /= 10;",init:"int sum = 0;",out:"sum",d:"The digits of the number the user enters, in reverse order."},
+  {body:"    sum *= num % 10;\n    num /= 10;",init:"int sum = 1;",out:"sum",d:"The product of the digits of the number the user enters."},
+  {body:"    if (num % 10 > sum)\n    {\n        sum = num % 10;\n    }\n    num /= 10;",init:"int sum = 0;",out:"sum",d:"The largest digit of the number the user enters."}];
+  var DIS=["The sum of the remainders when the number is divided by 1 through 10.","Adds ten to the result for each digit the user entered.","The lowest common denominator of the number the user enters.","The number the user enters, divided by ten."];
+  var q=h.pick(P),others=P.filter(function(x){return x!==q;}).map(function(x){return x.d;});
+  var code="int num = keyboard.nextInt();\n"+q.init+"\n\nwhile (num > 0)\n{\n"+q.body+"\n}\n\nSystem.out.print(sum);";
+  var test=h.pick([1234,4072,5382,2918]),r=MJ.execute("int num = "+test+";\n"+q.init+"\nwhile (num > 0)\n{\n"+q.body+"\n}\nSystem.out.print(sum);").out;
+  var m=mcq(h,q.d,h.shuffle(others).slice(0,2).concat(h.shuffle(DIS)),function(){return null;});
+  return {topic:"Lesson 5 · Digit algorithms",q:"What does the following loop display?",code:code,opts:m.opts,ans:m.ans,why:"Test a number! With "+test+": num % 10 is the last digit and num /= 10 removes it, so the loop visits each digit from right to left. The result is "+r+"."};}
+
+/* 10. for loop counting with || */
+function g10(h){var t=0;while(t++<100){var s=h.pick([10,12,14,15,16,18,20]),d=h.pick([2,3]),m=h.pick([3,4,5]),T=h.ri(2,4),v=h.pick(["a","b","j"]);
+  var code="int count = 0;\nfor (int "+v+" = "+s+"; "+v+" >= 0; "+v+" -= "+d+")\n{\n    if ("+v+" % "+m+" == 0 || "+v+" / 2 < "+T+")\n    {\n        count++;\n    }\n}\nSystem.out.println(count);";
+  var c=outOf(code);if(!c)continue;var mm=mcq(h,c,[outOf(code.replace("||","&&")),outOf(code.replace(v+" >= 0",v+" > 0")),outOf(code.replace(v+" / 2 < "+T,v+" / 2 <= "+T))],function(){return String(+c+h.pick([-2,-1,1,2]));});
+  if(mm.opts.some(function(o){return +o<0;}))continue;
+  var tr=[];for(var a=s;a>=0;a-=d){tr.push(a+(a%m===0||Math.trunc(a/2)<T?" ✓":" ✗"));}
+  return {topic:"Lesson 6 · for loops with conditions",q:"Consider the following code. What is the output?",code:code,run:"",opts:mm.opts,ans:mm.ans,
+    why:v+" takes the values "+tr.join(", ")+" (✓ = the if is true). Remember "+v+" / 2 is int division, and the loop includes 0 because the condition is >= 0. Count: "+c+"."};}throw new Error("g10");}
+
+var GENS=[g1,g2,g3,g4,g5,g6,g7,g8,g9,g10];
+
+/* ---------------- free response: same output with a while loop, then a for loop ---------------- */
+function seqFRQ(id,desc,first,last,step,startOK){var v=[];if(step<0){for(var x=first;x>=last;x+=step)v.push(x);}else{for(var y=first;y<=last;y+=step)v.push(y);}return {id:id,desc:desc,vals:v,first:first,last:last,
+  title:"Loops: "+desc,
+  intro:"<p>Write a code segment that displays "+desc+", separated by spaces.</p><p>The output should be:</p><pre class=\"code\" style=\"padding:10px 14px;white-space:pre-wrap\">"+v.join(" ")+"</pre>",
+  a:{spec:"<p><b>(a)</b> Use <b>only a while loop</b>.</p>",head:"// (a) while loop only\n"},
+  b:{spec:"<p><b>(b)</b> Use <b>only a for loop</b>.</p>",head:"// (b) for loop only\n"},
+  refA:(function(){return "int num = "+first+";\nwhile (num "+(step<0?">= ":"<= ")+last+")\n{\n    System.out.print(num + \" \");\n    num "+(step<0?"-= "+(-step):"+= "+step)+";\n}";})(),
+  refB:"for (int i = "+first+"; i "+(step<0?">= ":"<= ")+last+"; i "+(step<0?"-= "+(-step):"+= "+step)+")\n{\n    System.out.print(i + \" \");\n}"};}
+var FRQS=[seqFRQ("evens-down","the even numbers, starting at 100 and ending at 2",100,2,-2),seqFRQ("odds-up","the odd numbers, starting at 1 and ending at 99",1,99,2),
+  seqFRQ("fives-down","the multiples of 5, starting at 100 and ending at 5",100,5,-5),seqFRQ("threes-up","the multiples of 3, starting at 3 and ending at 90",3,90,3)];
+FRQS.forEach(function(F){F.rub=["Uses only the required kind of loop","Starts at "+F.first+" and ends at "+F.last,"Prints every value in between, in order, with nothing extra"];F.rubA=F.rub.map(function(l){return {label:l.replace("the required kind of loop","a while loop")};});F.rubB=F.rub.map(function(l){return {label:l.replace("the required kind of loop","a for loop")};});F.a.method="while loop";F.b.method="for loop";});
+
+function makeForm(seed){var R=rng(seed),h=H(R),qs=[];
+  GENS.forEach(function(g,i){var q=null,err=null;for(var t=0;t<30&&!q;t++){try{q=g(h);}catch(e){err=e;}}if(!q)throw err;q.n=i+1;qs.push(q);});
+  return {seed:seed,code:formCode(seed),qs:qs,frq:FRQS[seed%FRQS.length]};}
+function formCode(seed){return (seed>>>0).toString(36).toUpperCase().padStart(6,"0").slice(-6);}
+return {makeForm:makeForm,FRQS:FRQS,formCode:formCode};
+})();
+
+
+(function(){
+"use strict";
+var TEACHER="meyerjo@delawarecityschools.net";
+/* ---------- access code ---------- */
+var SALT="csa-quiz2|",BUILTIN_HASH="605b2b50cd149679935548cead5fc40ddec404bd3f86e12caa75226fdecdad7f";
+function sha256(str){var b=unescape(encodeURIComponent(str)),K=[],H=[1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225],i,j;
+  for(i=2,j=0;j<64;i++){var p=true;for(var d=2;d*d<=i;d++)if(i%d===0){p=false;break;}if(p){K[j++]=(Math.pow(i,1/3)%1)*4294967296|0;}}
+  var w=[],l=b.length*8;b+="\x80";while(b.length%64!==56)b+="\x00";for(i=0;i<b.length;i++)w[i>>2]|=b.charCodeAt(i)<<((3-i%4)*8);w.push((l/4294967296)|0);w.push(l|0);
+  for(j=0;j<w.length;j+=16){var a=H.slice(0),W=[];for(i=0;i<64;i++){if(i<16)W[i]=w[j+i]|0;else{var x=W[i-15],y=W[i-2];W[i]=(W[i-16]+((x>>>7|x<<25)^(x>>>18|x<<14)^(x>>>3))+W[i-7]+((y>>>17|y<<15)^(y>>>19|y<<13)^(y>>>10)))|0;}
+      var e=a[4],t1=(a[7]+((e>>>6|e<<26)^(e>>>11|e<<21)^(e>>>25|e<<7))+((e&a[5])^(~e&a[6]))+K[i]+W[i])|0,A0=a[0],t2=(((A0>>>2|A0<<30)^(A0>>>13|A0<<19)^(A0>>>22|A0<<10))+((A0&a[1])^(A0&a[2])^(a[1]&a[2])))|0;
+      a=[(t1+t2)|0].concat(a.slice(0,7));a[4]=(a[4]+t1)|0;}
+    for(i=0;i<8;i++)H[i]=(H[i]+a[i])|0;}
+  return H.map(function(h){return ("00000000"+(h>>>0).toString(16)).slice(-8);}).join("");}
+function norm(c){return String(c||"").replace(/\s+/g,"").toUpperCase();}
+function codeHash(c){return sha256(SALT+norm(c));}
+var ACCESS={hash:BUILTIN_HASH,open:true,source:"builtin",loaded:false};
+var accessReady=cap("db").then(function(db){if(!db)return;return db.doc("config/access").get().then(function(s){if(s.exists){var d=s.data();if(d&&typeof d.hash==="string"){ACCESS.hash=d.hash;ACCESS.open=d.open!==false;ACCESS.source="teacher";}}},function(){});}).catch(function(){}).then(function(){ACCESS.loaded=true;});
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+var KW=/^(if|else|int|double|boolean|String|public|private|class|static|void|return|new|for|while|true|false|import|Scanner)$/;
+function hlLine(s){var out="",i=0,m;while(i<s.length){var r=s.slice(i);
+    if((m=r.match(/^\/\/.*/))){out+='<span class="cm">'+esc(m[0])+'</span>';i+=m[0].length;continue;}
+    if((m=r.match(/^"(?:[^"\\]|\\.)*"/))){out+='<span class="s">'+esc(m[0])+'</span>';i+=m[0].length;continue;}
+    if((m=r.match(/^[A-Za-z_]\w*/))){out+=KW.test(m[0])?'<span class="k">'+m[0]+'</span>':esc(m[0]);i+=m[0].length;continue;}
+    if((m=r.match(/^\d+(\.\d+)?/))){out+='<span class="nu">'+m[0]+'</span>';i+=m[0].length;continue;}
+    out+=esc(s[i]);i++;}return out;}
+function codeBlock(src){return '<pre class="code">'+String(src).replace(/\n$/,"").split("\n").map(function(l,i){return '<span class="ln" data-n="'+(i+1)+'"><span class="lc">'+(hlLine(l)||" ")+'</span></span>';}).join("")+'</pre>';}
+function errText(r){return (r.kind==="compile"?"Compile error":r.kind==="timeout"?"Stopped":"Exception")+": "+r.error;}
+function show(v){return typeof v==="string"?'"'+v+'"':String(v);}
+var L4=["A","B","C","D"];
+function cap(name){try{return (window.claude&&window.claude.use)?window.claude.use(name).catch(function(){return null;}):Promise.resolve(null);}catch(e){return Promise.resolve(null);}}
+
+/* ---------------- state ---------------- */
+var SK="csa-u2-quiz2-v1";var FRN=11,NMC=10;
+function fresh(name,attempt){return {name:name||"",seed:0,started:false,start:0,end:0,submitted:false,ans:{},flag:{},frqA:"",frqB:"",cur:1,attempt:attempt||1,res:null,saved:null};}
+var st=fresh();
+try{var raw=localStorage.getItem(SK);if(raw){var pp=JSON.parse(raw);if(pp&&typeof pp==="object")for(var k in st)if(k in pp)st[k]=pp[k];}}catch(e){}
+function save(){try{localStorage.setItem(SK,JSON.stringify(st));}catch(e){}}
+var FORM=null;function form(){if(!FORM||FORM.seed!==st.seed)FORM=QuizGen.makeForm(st.seed);return FORM;}
+function Q(){return form().qs;}function FR(){return form().frq;}
+var TOTAL=16;
+function fmt(ms){var s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+setInterval(function(){var t=document.getElementById("timer");if(view!=="quiz"||!st.started){t.textContent="";return;}t.textContent=(st.submitted?"Finished in ":"Time: ")+fmt((st.end||Date.now())-st.start);},500);
+var main=document.getElementById("main"),railBody=document.getElementById("railBody");
+var view="quiz",isOwner=false;
+
+/* ---------------- FRQ grading ---------------- */
+function sig(m,args){return m+"("+args.join(", ")+")";}
+function gradeSeg(code,kind){var F=FR(),out=[],hasW=/\bwhile\s*\(/.test(code),hasF=/\bfor\s*\(/.test(code),hasD=/\bdo\b/.test(code);
+  var only=kind==="while"?(hasW&&!hasF&&!hasD):(hasF&&!hasW&&!hasD);
+  out.push(only?{pass:true}:{pass:false,msg:!(kind==="while"?hasW:hasF)?"Use a "+kind+" loop.":"Use only a "+kind+" loop. Remove the other kind of loop."});
+  var r=MiniJava.execute(code,{maxSteps:200000});
+  if(!r.ok){var m={pass:false,msg:errText(r)+(r.kind==="timeout"?" Check that your loop's update moves toward the stop condition.":"")};out.push(m,m);return out;}
+  var nums=(r.out.match(/-?\d+/g)||[]).map(Number),want=F.vals;
+  out.push(nums.length&&nums[0]===F.first&&nums[nums.length-1]===F.last?{pass:true}:{pass:false,msg:"Your output "+(nums.length?"starts at "+nums[0]+" and ends at "+nums[nums.length-1]:"is empty")+". It should start at "+F.first+" and end at "+F.last+"."});
+  if(/"[^"]*\d+\s+\d+\s+\d+[^"]*"/.test(code))out.push({pass:false,msg:"Some numbers are typed into a String. Let the loop produce them."});
+  else if(nums.join(" ")===want.join(" "))out.push({pass:true});
+  else{var i=0;while(i<nums.length&&nums[i]===want[i])i++;out.push({pass:false,msg:i<want.length?(nums[i]===undefined?"Your output stops after "+nums.length+" values; there should be "+want.length+".":"Value #"+(i+1)+" should be "+want[i]+", but yours is "+nums[i]+"."):"Your output has "+(nums.length-want.length)+" extra value(s) after "+F.last+"."});}
+  return out;}
+function gradeFRQ(a,b){return {a:gradeSeg(a,"while"),b:gradeSeg(b,"for")};}
+function grade(){var mc=Q().map(function(q){return st.ans[q.n]===q.ans;});var f=gradeFRQ(st.frqA,st.frqB);
+  var pa=f.a.filter(function(x){return x.pass;}).length,pb=f.b.filter(function(x){return x.pass;}).length,ms=mc.filter(Boolean).length;
+  return {mc:mc,mcScore:ms,frq:f,pa:pa,pb:pb,total:ms+pa+pb};}
+
+/* ---------------- saving & email ---------------- */
+function record(){var R=st.res,F=FR();return {name:st.name,form:form().code,attempt:st.attempt,frq:F.id,score:R.total,total:TOTAL,mcScore:R.mcScore,pa:R.pa,pb:R.pb,
+  mc:Q().map(function(q,i){return {n:q.n,topic:q.topic,mine:st.ans[q.n]||"",ans:q.ans,ok:R.mc[i]};}),rubA:R.frq.a.map(function(x){return x.pass;}),rubB:R.frq.b.map(function(x){return x.pass;}),
+  codeA:st.frqA.slice(0,6000),codeB:st.frqB.slice(0,6000),seconds:Math.round((st.end-st.start)/1000),startedAt:new Date(st.start).toISOString(),submittedAt:new Date(st.end).toISOString()};}
+function saveToTeacher(){return Promise.all([cap("db"),cap("user")]).then(function(c){var db=c[0],user=c[1];if(!db||!user)return "none";
+  return user.id().then(function(id){if(!id)return "none";var ref=db.doc("submissions/"+id),rec=record();
+    return ref.get().then(function(s){return s.exists?((s.data().attempts)||[]).slice():[];},function(){return [];}).then(function(prev){
+      prev=prev.filter(function(p){return !(p.attempt===rec.attempt&&p.form===rec.form);});prev.push(rec);if(prev.length>8)prev=prev.slice(-8);
+      return ref.set({name:rec.name,updatedAt:rec.submittedAt,latestScore:rec.score,attempts:prev}).then(function(){return "ok";});});});}).catch(function(){return "fail";});}
+function summaryText(full){var R=st.res,F=FR(),Qs=Q();
+  var t="Student: "+st.name+"\nQuiz: Unit 2 Quiz 2 (Lessons 4–6)\nForm: "+form().code+(st.attempt>1?"   Attempt: "+st.attempt:"")+"\nScore: "+R.total+"/"+TOTAL+" ("+Math.round(100*R.total/TOTAL)+"%)\nTime: "+fmt(st.end-st.start)+"   Submitted: "+new Date(st.end).toLocaleString()+
+    "\n\nMultiple choice: "+R.mcScore+"/10\n"+Qs.map(function(q,i){return "  "+q.n+". "+(R.mc[i]?"correct":"wrong (answered "+(st.ans[q.n]||"nothing")+", key "+q.ans+")")+" - "+q.topic;}).join("\n")+
+    "\n\nFree response ("+F.title+"): "+(R.pa+R.pb)+"/6\n  Part (a): "+R.pa+"/3\n"+F.rubA.map(function(r,i){return "    ["+(R.frq.a[i].pass?"+1":" 0")+"] "+r.label;}).join("\n")+"\n  Part (b): "+R.pb+"/3\n"+F.rubB.map(function(r,i){return "    ["+(R.frq.b[i].pass?"+1":" 0")+"] "+r.label;}).join("\n");
+  if(full)t+="\n\n--- Part (a) code ---\n"+st.frqA.trim()+"\n\n--- Part (b) code ---\n"+st.frqB.trim();
+  return t;}
+function subject(){return "Quiz 2 results: "+st.name+" ("+st.res.total+"/"+TOTAL+")";}
+
+/* ---------------- rail ---------------- */
+function teacherBar(){var tb=document.getElementById("teacherBar");tb.innerHTML="";if(!isOwner)return;
+  var w=el("div","tbar");w.style.margin="10px 0 4px";[["dash","Results dashboard"],["quiz","Preview the quiz"]].forEach(function(x){var b=el("button",null,x[1]);b.type="button";b.setAttribute("aria-pressed",view===x[0]?"true":"false");b.addEventListener("click",function(){view=x[0];render();});w.appendChild(b);});tb.appendChild(w);}
+function rail(){railBody.innerHTML="";teacherBar();if(view!=="quiz"||!st.started)return;var Qs=Q();
+  var nav=el("div","qnav");
+  Qs.forEach(function(q){var b=el("button",null,String(q.n));b.type="button";var c=[];
+    if(st.submitted)c.push(st.res&&st.res.mc[q.n-1]?"ok":"bad");else{if(st.ans[q.n])c.push("ans");if(st.flag[q.n])c.push("flag");if(st.cur===q.n)c.push("cur");}
+    b.className=c.join(" ");b.setAttribute("aria-label","Question "+q.n+(st.ans[q.n]?", answered":"")+(st.flag[q.n]?", flagged":""));
+    b.addEventListener("click",function(){if(st.submitted){var t=document.getElementById("rv"+q.n);if(t)t.scrollIntoView({behavior:"smooth",block:"start"});return;}st.cur=q.n;save();render();});nav.appendChild(b);});
+  var fb=el("button","frq","Free response");fb.type="button";var fc=[];
+  if(st.submitted){var s=st.res.pa+st.res.pb;fc.push(s===6?"ok":s===0?"bad":"part");}else{if(frqTouched())fc.push("ans");if(st.flag[FRN])fc.push("flag");if(st.cur===FRN)fc.push("cur");}
+  fb.className="frq "+fc.join(" ");fb.addEventListener("click",function(){if(st.submitted){var t=document.getElementById("rvFRQ");if(t)t.scrollIntoView({behavior:"smooth",block:"start"});return;}st.cur=FRN;save();render();});nav.appendChild(fb);
+  railBody.appendChild(nav);
+  if(!st.submitted){var lg=el("div","legend",'<span><i></i>Answered</span><span><i class="f"></i>Flagged</span>');lg.style.marginTop="12px";railBody.appendChild(lg);
+    var sb=el("button","btn railbtn","Submit quiz");sb.type="button";sb.style.marginTop="14px";sb.addEventListener("click",confirmSubmit);railBody.appendChild(sb);
+    railBody.appendChild(el("p","how",answeredCount()+" of 11 answered")).style.marginTop="8px";}
+  else{var sc=el("p",null,'<b style="font-family:var(--f-display);font-size:28px;color:var(--accent)">'+st.res.total+' / '+TOTAL+'</b>');sc.style.marginTop="12px";railBody.appendChild(sc);}
+  railBody.appendChild(el("p","formtag","Form "+form().code)).style.marginTop="10px";}
+function frqTouched(){var F=FR();return st.frqA.replace(/\s/g,"")!==F.a.head.replace(/\s/g,"")||st.frqB.replace(/\s/g,"")!==F.b.head.replace(/\s/g,"");}
+function answeredCount(){return Q().filter(function(q){return st.ans[q.n];}).length+(frqTouched()?1:0);}
+
+/* ---------------- views ---------------- */
+function render(){rail();main.innerHTML="";window.scrollTo({top:0});
+  if(view==="dash")return dashView();
+  if(!st.started)return startView();if(st.submitted)return resultsView();if(st.cur===FRN)return frqView();return qView(Q()[st.cur-1]);}
+function startView(){
+  var h=el("header","intro");h.innerHTML='<p class="eyebrow">AP CSA · Unit 2 Selection and Iteration</p><h1>Quiz 2: Lessons 4–6</h1><p class="lede">while loops, loop algorithms, and for loops, at AP exam level. Trace carefully: several questions are built around common traps like infinite loops, off-by-one stops, and compound conditions.</p>';main.appendChild(h);
+  var s=el("div","start");s.style.marginTop="24px";
+  s.innerHTML='<div class="facts"><div><b>10</b>multiple choice, 1 point each</div><div><b>1</b>free response, 2 parts, 6 points</div><div><b>'+TOTAL+'</b>points total</div></div>'+
+   '<ul class="points"><li>Everyone gets their own version of the quiz, so your questions won\'t match your neighbor\'s.</li><li>Answer the questions in any order. Use <b>Flag</b> to mark a question you want to come back to.</li><li>You can change answers until you press <b>Submit quiz</b>. After you submit, you\'ll see your score and an explanation for every question.</li><li>When you finish, you\'ll send your results to your teacher by email.</li><li>No IDE: trace the code by hand, the way you will on the AP exam.</li></ul>';
+  var row=el("div","row");var f=el("label","namef","Your name");var ni=el("input");ni.value=st.name||"";ni.autocomplete="off";ni.placeholder="First and last name";f.appendChild(ni);row.appendChild(f);
+  var needCode=!isOwner,cf=el("label","namef","Access code");var ci=el("input");ci.autocomplete="off";ci.setAttribute("autocapitalize","characters");ci.spellcheck=false;ci.placeholder="From your teacher";ci.style.width="170px";ci.style.fontFamily="var(--f-code)";ci.style.textTransform="uppercase";cf.appendChild(ci);if(needCode)row.appendChild(cf);
+  var go=el("button","btn","Start the quiz");go.type="button";go.style.alignSelf="flex-end";row.appendChild(go);s.appendChild(row);
+  var warn=el("p","how");warn.setAttribute("aria-live","polite");s.appendChild(warn);
+  if(isOwner)s.appendChild(el("p","how","Teacher preview: no access code needed for you."));
+  accessReady.then(function(){if(needCode&&!ACCESS.open){warn.textContent="This quiz is closed right now. Your teacher will open it on quiz day.";ci.disabled=true;go.disabled=true;}});
+  go.addEventListener("click",function(){if(!ni.value.trim()){warn.textContent="Type your name first.";ni.focus();return;}
+    if(needCode){if(!ACCESS.loaded){warn.textContent="One moment…";accessReady.then(function(){go.click();});return;}
+      if(!ACCESS.open){warn.textContent="This quiz is closed right now.";return;}
+      if(!norm(ci.value)){warn.textContent="Type the access code your teacher gave you.";ci.focus();return;}
+      if(codeHash(ci.value)!==ACCESS.hash){warn.textContent="That access code isn't right. Check with your teacher.";ci.select();return;}}
+    var seed=0;try{var a=new Uint32Array(1);crypto.getRandomValues(a);seed=a[0];}catch(e){seed=Math.floor(Math.random()*4294967295);}
+    st.name=ni.value.trim();st.seed=seed>>>0;st.started=true;st.start=Date.now();st.cur=1;FORM=null;st.frqA=FR().a.head;st.frqB=FR().b.head;save();render();});
+  ni.addEventListener("keydown",function(e){if(e.key==="Enter")go.click();});ci.addEventListener("keydown",function(e){if(e.key==="Enter")go.click();});
+  main.appendChild(s);}
+function qHead(q,card){var t=el("div","qtop");t.innerHTML='<div><div class="qn">Question '+q.n+' <span class="how" style="font-family:var(--f-body);font-weight:400;font-size:15px">of 10</span></div><div class="tp">'+esc(q.topic)+'</div></div>';
+  var fl=el("button","flagbtn",st.flag[q.n]?"⚑ Flagged":"⚐ Flag for review");fl.type="button";fl.setAttribute("aria-pressed",st.flag[q.n]?"true":"false");
+  fl.addEventListener("click",function(){st.flag[q.n]=!st.flag[q.n];save();fl.setAttribute("aria-pressed",st.flag[q.n]?"true":"false");fl.textContent=st.flag[q.n]?"⚑ Flagged":"⚐ Flag for review";rail();});
+  t.appendChild(fl);card.appendChild(t);}
+function stemHTML(q){var h='<p>'+q.q+'</p>';
+  if(q.table)h+='<div class="tablewrap"><table class="ttab" style="max-width:360px"><thead><tr>'+q.table.head.map(function(x){return "<th>"+esc(x)+"</th>";}).join("")+'</tr></thead><tbody>'+q.table.rows.map(function(r){return "<tr><td>"+r.join("</td><td>")+"</td></tr>";}).join("")+'</tbody></table></div>';
+  if(q.code)h+=codeBlock(q.code);if(q.code1line)h+=codeBlock(q.code1line);
+  if(q.stmts)h+='<div class="stmts">'+q.stmts.map(function(s){return '<div><b>'+s[0]+'.</b><code>'+esc(s[1])+'</code></div>';}).join("")+'</div>';
+  return h;}
+function optHTML(q,i){var o=q.opts[i];return '<span class="l">('+L4[i]+')</span>'+(q.code1||/^".*"$/.test(o)?'<code>'+esc(o)+'</code>':'<span>'+esc(o)+'</span>');}
+function qView(q){var c=el("div","qcard");qHead(q,c);c.insertAdjacentHTML("beforeend",stemHTML(q));
+  var og=el("div","opts");q.opts.forEach(function(o,i){var b=el("button","opt"+(st.ans[q.n]===L4[i]?" sel":""),optHTML(q,i));b.type="button";b.setAttribute("aria-pressed",st.ans[q.n]===L4[i]?"true":"false");
+    b.addEventListener("click",function(){st.ans[q.n]=L4[i];save();[].forEach.call(og.children,function(x,j){x.classList.toggle("sel",j===i);x.setAttribute("aria-pressed",j===i?"true":"false");});rail();});og.appendChild(b);});
+  c.appendChild(og);main.appendChild(c);pager();}
+function pager(){var p=el("div","pager");p.style.marginTop="16px";var pv=el("button","btn ghost","← Previous");pv.type="button";pv.disabled=st.cur===1;pv.addEventListener("click",function(){st.cur--;save();render();});
+  var nx=el("button","btn",st.cur===FRN?"Review & submit":"Next →");nx.type="button";nx.addEventListener("click",function(){if(st.cur===FRN)confirmSubmit();else{st.cur++;save();render();}});p.appendChild(pv);p.appendChild(nx);main.appendChild(p);}
+function mkEditor(val,onchange){var ed=el("div","editor");var gut=el("div","gutter");var ta=el("textarea");ta.spellcheck=false;ta.setAttribute("autocapitalize","off");ta.setAttribute("autocomplete","off");ta.value=val;ed.appendChild(gut);ed.appendChild(ta);
+  var bad=0;function rg(){var n=ta.value.split("\n").length,h="";for(var i=1;i<=n;i++)h+=(i===bad?'<span class="bad">'+i+'</span>':i)+"\n";gut.innerHTML=h;gut.scrollTop=ta.scrollTop;}
+  ta.addEventListener("scroll",function(){gut.scrollTop=ta.scrollTop;});ta.addEventListener("input",function(){bad=0;rg();onchange(ta.value);});
+  ta.addEventListener("keydown",function(e){
+    if(e.key==="Tab"){e.preventDefault();ta.setRangeText("    ",ta.selectionStart,ta.selectionEnd,"end");ta.dispatchEvent(new Event("input"));}
+    else if(e.key==="Enter"){var pos=ta.selectionStart,bf=ta.value.slice(0,pos),ls=bf.lastIndexOf("\n")+1,cur=bf.slice(ls),ind=cur.match(/^\s*/)[0];if(/\{\s*$/.test(cur))ind+="    ";e.preventDefault();ta.setRangeText("\n"+ind,pos,ta.selectionEnd,"end");ta.dispatchEvent(new Event("input"));}
+    else if(e.key==="}"){var p2=ta.selectionStart,b2=ta.value.slice(0,p2),l2=b2.lastIndexOf("\n")+1,c2=b2.slice(l2);if(/^\s+$/.test(c2)&&c2.length>=4){e.preventDefault();ta.setRangeText(c2.slice(4)+"}",l2,p2,"end");ta.dispatchEvent(new Event("input"));}}});
+  rg();ed.setBad=function(n){bad=n;rg();};ed.ta=ta;return ed;}
+function exTable(m,ex){return '<div class="tablewrap"><table class="ex"><thead><tr><th>Method call</th><th>Returns</th></tr></thead><tbody>'+ex.map(function(e){return '<tr><td><code>'+esc(sig(m,e[0]))+'</code></td><td><code>'+esc(show(e[1]))+'</code></td></tr>';}).join("")+'</tbody></table></div>';}
+function frqView(){var F=FR();var c=el("div","qcard");var t=el("div","qtop");t.innerHTML='<div><div class="qn">Free response</div><div class="tp">Lessons 4–6 · 6 points</div></div>';
+  var fl=el("button","flagbtn",st.flag[FRN]?"⚑ Flagged":"⚐ Flag for review");fl.type="button";fl.setAttribute("aria-pressed",st.flag[FRN]?"true":"false");fl.addEventListener("click",function(){st.flag[FRN]=!st.flag[FRN];save();fl.setAttribute("aria-pressed",st.flag[FRN]?"true":"false");fl.textContent=st.flag[FRN]?"⚑ Flagged":"⚐ Flag for review";rail();});t.appendChild(fl);c.appendChild(t);
+  c.insertAdjacentHTML("beforeend",F.intro);
+  var pa=el("div","frqpart",F.a.spec);var tmr=null;var edA=mkEditor(st.frqA,function(v){st.frqA=v;clearTimeout(tmr);tmr=setTimeout(function(){save();rail();},300);});edA.classList.add("sm");edA.ta.setAttribute("aria-label","Part (a) code");pa.appendChild(edA);c.appendChild(pa);
+  var pb=el("div","frqpart",F.b.spec);var tm2=null;var edB=mkEditor(st.frqB,function(v){st.frqB=v;clearTimeout(tm2);tm2=setTimeout(function(){save();rail();},300);});edB.classList.add("sm");edB.ta.setAttribute("aria-label","Part (b) code");pb.appendChild(edB);c.appendChild(pb);
+  var row=el("div","row");var rb=el("button","btn ghost","Run my code");rb.type="button";row.appendChild(rb);row.appendChild(el("span","how","Shows what each part prints. It's graded when you submit."));c.appendChild(row);
+  var out=el("div","out",'<span class="lbl">Output</span>Press Run my code to see what your loops print.');c.appendChild(out);
+  rb.addEventListener("click",function(){st.frqA=edA.ta.value;st.frqB=edB.ta.value;save();edA.setBad(0);edB.setBad(0);var h='<span class="lbl">Output</span>';
+    [["(a)",st.frqA,edA],["(b)",st.frqB,edB]].forEach(function(p){var r=MiniJava.execute(p[1],{maxSteps:200000});h+=esc(p[0]+" ")+esc(r.out.trim()||"(nothing printed)")+(r.ok?"":'<span class="err"> '+esc(errText(r))+'</span>')+"\n";if(!r.ok&&r.line)p[2].setBad(r.line);});
+    out.innerHTML=h;});
+  main.appendChild(c);pager();}
+function confirmSubmit(){var un=Q().filter(function(q){return !st.ans[q.n];}).map(function(q){return q.n;});var fr=frqTouched();var flg=Object.keys(st.flag).filter(function(k){return st.flag[k];}).map(function(k){return k===String(FRN)?"FR":k;});
+  var ov=el("div","overlay");var d=el("div","dialog");d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
+  d.innerHTML='<h3>Submit your quiz?</h3><p>'+(un.length?"Unanswered: question"+(un.length>1?"s ":" ")+un.join(", ")+".":"All 10 multiple-choice questions are answered.")+(fr?"":" The free response is still blank.")+(flg.length?" Flagged: "+flg.join(", ")+".":"")+'</p><p class="how">You can\'t change your answers after you submit.</p>';
+  var row=el("div","row");var y=el("button","btn","Submit");y.type="button";var n=el("button","btn ghost","Keep working");n.type="button";row.appendChild(y);row.appendChild(n);d.appendChild(row);ov.appendChild(d);document.body.appendChild(ov);n.focus();
+  n.addEventListener("click",function(){ov.remove();});ov.addEventListener("click",function(e){if(e.target===ov)ov.remove();});
+  y.addEventListener("click",function(){ov.remove();st.submitted=true;st.end=Date.now();st.res=grade();st.saved="pending";save();render();
+    saveToTeacher().then(function(r){st.saved=r;save();var b=document.getElementById("saveState");if(b)paintSave(b);});});}
+function paintSave(b){var s=st.saved;b.className="savest"+(s==="ok"?" ok":s==="fail"?" no":"");
+  b.textContent=s==="ok"?"✓ Your results were also saved to your teacher's results page.":s==="pending"?"Saving your results…":s==="fail"?"Your results couldn't be saved automatically, so sending the email is the only way your teacher gets them.":"Sending the email is how your teacher gets your results.";}
+function runOut(q){if(q.cls){var L=MiniJava.loadClass("public class Demo\n{\n"+q.code+"\n}");var r=L.session(function(rt){var o=rt.construct([]);return rt.call(o,q.cls.call,q.cls.args.map(function(v){return {t:"int",v:v};})).v;});return r.ok?q.cls.call+"("+q.cls.args.join(", ")+") returns \""+r.value+"\"":errText(r);}
+  var r2=MiniJava.execute(q.code+(q.run||""));return r2.ok?r2.out:errText(r2);}
+function resultsView(){var R=st.res,F=FR(),Qs=Q();
+  var h=el("header","intro");h.innerHTML='<p class="eyebrow">Quiz 2 · Results · Form '+form().code+(st.attempt>1?" · Attempt "+st.attempt:"")+'</p><h1>'+R.total+' / '+TOTAL+'</h1><p class="lede">'+esc(st.name)+', here is how you did. Every question below shows the correct answer and why.</p>';main.appendChild(h);
+  // send card
+  var card=el("div","sendcard");card.innerHTML='<h3>Send your results to your teacher</h3><p>Press the button, then press <b>Send</b> in the email that opens. It goes to <b>'+TEACHER+'</b>.</p>';
+  var gm="https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(TEACHER)+"&su="+encodeURIComponent(subject())+"&body="+encodeURIComponent(summaryText(true));
+  var mt="mailto:"+TEACHER+"?subject="+encodeURIComponent(subject())+"&body="+encodeURIComponent(summaryText(false)+"\n\n(Free-response code not included. Use Copy my results and paste it in to add it.)");
+  var row=el("div","row");var a1=el("a","btn","✉ Send with Gmail");a1.href=gm;a1.target="_blank";a1.rel="noopener";var a2=el("a","btn ghost","Use another email app");a2.href=mt;a2.target="_blank";a2.rel="noopener";
+  var cp=el("button","btn ghost","Copy my results");cp.type="button";row.appendChild(a1);row.appendChild(a2);row.appendChild(cp);card.appendChild(row);
+  var ta=el("textarea","res");ta.rows=5;ta.readOnly=true;ta.value=summaryText(true);card.appendChild(ta);
+  var msg=el("span","how");card.appendChild(msg);
+  cp.addEventListener("click",function(){var t=ta.value;try{navigator.clipboard.writeText(t).then(function(){msg.textContent="Copied. If the email buttons don't work, paste this into an email to "+TEACHER+".";},function(){ta.select();msg.textContent="Press Ctrl+C (or ⌘+C) to copy.";});}catch(e){ta.select();msg.textContent="Press Ctrl+C (or ⌘+C) to copy.";}});
+  var ss=el("div","savest");ss.id="saveState";paintSave(ss);card.appendChild(ss);main.appendChild(card);
+  var sc=el("div","score");sc.style.marginTop="20px";sc.innerHTML='<div><b>'+Math.round(100*R.total/TOTAL)+'%</b><span>Score</span></div><div><b>'+R.mcScore+'/10</b><span>Multiple choice</span></div><div><b>'+(R.pa+R.pb)+'/6</b><span>Free response</span></div><div><b>'+fmt(st.end-st.start)+'</b><span>Time</span></div>';main.appendChild(sc);
+  var sec=el("section","lesson");sec.innerHTML='<div class="shead"><h2>Review</h2></div>';var rv=el("div","rv");
+  Qs.forEach(function(q,i){var ok=R.mc[i],mine=st.ans[q.n];var c=el("div","rvq "+(ok?"ok":"no"));c.id="rv"+q.n;c.style.scrollMarginTop="20px";
+    c.innerHTML='<div class="qtop"><div><div class="qn">Question '+q.n+'</div><div class="tp">'+esc(q.topic)+'</div></div><span class="verdict">'+(ok?"Correct":(mine?"Incorrect":"Not answered"))+'</span></div>'+stemHTML(q);
+    var og=el("div","opts");q.opts.forEach(function(o,j){var Lx=L4[j];var cls="opt"+(Lx===q.ans?" key":(Lx===mine?" miss":""));og.appendChild(el("div",cls,optHTML(q,j)+(Lx===q.ans?'<span class="tagx" style="color:var(--true)">Correct answer</span>':Lx===mine?'<span class="tagx" style="color:var(--false)">Your answer</span>':'')));});c.appendChild(og);
+    c.appendChild(el("div","why "+(ok?"yes":"no"),"<b>Why ("+q.ans+"):</b> "+esc(q.why)));
+    if(q.run!=null||q.cls){var rr=el("div","row");var b=el("button","btn ghost","Run this code");b.type="button";rr.appendChild(b);c.appendChild(rr);var o=el("div","out");o.hidden=true;c.appendChild(o);b.addEventListener("click",function(){o.hidden=false;o.innerHTML='<span class="lbl">Output</span>'+esc(runOut(q));});}
+    if(q.grid){var w=q.grid.want,t=el("div","tablewrap");t.innerHTML='<table class="runtbl"><thead><tr><th>'+esc(q.grid.decl)+'</th><th>Prints</th><th>Should print</th></tr></thead><tbody>'+q.grid.vals.slice().sort(function(a,b){return a-b;}).map(function(v){var r=MiniJava.execute("int "+q.grid.decl+" = "+v+";\n"+q.code);var want=v>=w.hi?w.labs[0]:v>=w.mid?w.labs[1]:v>=w.lo?w.labs[2]:w.labs[3];var got=r.ok?r.out.trim():"error";return "<tr><td>"+v+"</td><td><code>"+esc(got)+"</code></td><td><code>"+esc(want)+"</code>"+(got!==want?" ✗":"")+"</td></tr>";}).join("")+'</tbody></table>';c.appendChild(t);}
+    rv.appendChild(c);});
+  var f=el("div","rvq "+(R.pa+R.pb===6?"ok":"no"));f.id="rvFRQ";f.style.scrollMarginTop="20px";
+  f.innerHTML='<div class="qtop"><div><div class="qn">Free response</div><div class="tp">'+esc(F.title)+'</div></div><span class="verdict">'+(R.pa+R.pb)+' / 6 points</span></div>';
+  function rub(title,items,res){var w=el("div","frqpart");w.appendChild(el("h3",null,title));var list=el("div","rubric");items.forEach(function(it,i){var x=res[i];var d=el("div","ck "+(x.pass?"p":"f"));d.innerHTML='<span class="mk">'+(x.pass?"+1":"0")+'</span><div>'+esc(it.label)+(x.msg?'<small>'+esc(x.msg)+'</small>':'')+'</div>';list.appendChild(d);});w.appendChild(list);return w;}
+  f.appendChild(rub("Part (a): "+F.a.method+", "+R.pa+"/3",F.rubA,R.frq.a));
+  f.appendChild(el("details","box","<summary>Your part (a) code</summary>"+codeBlock(st.frqA)));
+  f.appendChild(rub("Part (b): "+F.b.method+", "+R.pb+"/3",F.rubB,R.frq.b));
+  f.appendChild(el("details","box","<summary>Your part (b) code</summary>"+codeBlock(st.frqB)));
+  f.appendChild(el("details","box","<summary>Sample solution</summary>"+codeBlock(F.refA+"\n\n"+F.refB)));
+  rv.appendChild(f);sec.appendChild(rv);main.appendChild(sec);
+  var rt=el("div","row");rt.style.marginTop="24px";var rb=el("button","linkbtn","Retake the quiz (new version)");rb.type="button";rt.appendChild(rb);main.appendChild(rt);
+  var armed=false;rb.addEventListener("click",function(){if(!armed){armed=true;rb.textContent="Click again to start attempt "+(st.attempt+1)+" with new questions";setTimeout(function(){armed=false;rb.textContent="Retake the quiz (new version)";},4000);return;}
+    var nm=st.name,at=st.attempt+1;st=fresh(nm,at);FORM=null;save();render();});}
+
+/* ---------------- teacher dashboard ---------------- */
+var DASH={rows:null,err:null,unsub:null,open:{},names:{}};
+function startDash(){if(DASH.unsub)return;cap("db").then(function(db){if(!db){DASH.err="Results storage isn't available in this view.";if(view==="dash")render();return;}
+  DASH.unsub=db.collection("submissions").onSnapshot(function(snap){DASH.rows=snap.docs.map(function(d){return {id:d.id,data:d.data()};});resolveNames();if(view==="dash")render();},function(e){DASH.err="Couldn't load results ("+(e&&e.code)+").";if(view==="dash")render();});});}
+function resolveNames(){cap("user").then(function(u){if(!u||!DASH.rows)return;var ids=DASH.rows.map(function(r){return r.id;});u.profiles(ids).then(function(ps){var ch=false;ids.forEach(function(id){var n=(ps[id]&&ps[id].name)||"";if(DASH.names[id]!==n){DASH.names[id]=n;ch=true;}});if(ch&&view==="dash")render();},function(){});});}
+function latest(d){var a=(d.attempts||[]);return a[a.length-1]||null;}
+function csv(){var head=["Student","Account","Attempt","Form","Score","Total","Percent","MC (10)","FRQ (6)","FRQ version","Minutes","Submitted"].concat([1,2,3,4,5,6,7,8,9,10].map(function(n){return "Q"+n;}));
+  var lines=[head];(DASH.rows||[]).forEach(function(r){(r.data.attempts||[]).forEach(function(a){lines.push([a.name,DASH.names[r.id]||"",a.attempt,a.form,a.score,a.total,Math.round(100*a.score/a.total),a.mcScore,a.pa+a.pb,a.frq,(a.seconds/60).toFixed(1),a.submittedAt].concat((a.mc||[]).map(function(m){return m.ok?1:0;})));});});
+  return lines.map(function(l){return l.map(function(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(",");}).join("\n");}
+function dashView(){startDash();
+  var h=el("header","intro");h.innerHTML='<p class="eyebrow">Teacher view · only you can see this</p><h1>Quiz 2 results</h1><p class="lede">Each student\'s latest attempt. Click a row to see their answers and free-response code. Students also email their results to '+TEACHER+' when they finish.</p>';main.appendChild(h);
+  var d=el("div","dash");d.style.marginTop="20px";main.appendChild(d);
+  d.appendChild(accessPanel());
+  if(DASH.err){d.appendChild(el("div","empty",esc(DASH.err)));return;}
+  if(!DASH.rows){d.appendChild(el("div","empty","Loading results…"));return;}
+  var rows=DASH.rows.filter(function(r){return latest(r.data);}).sort(function(a,b){return String(b.data.updatedAt||"").localeCompare(String(a.data.updatedAt||""));});
+  if(!rows.length){d.appendChild(el("div","empty","No submissions yet. When a signed-in student submits the quiz, their results show up here."));return;}
+  var lat=rows.map(function(r){return latest(r.data);}),avg=lat.reduce(function(s,a){return s+a.score;},0)/lat.length;
+  var sc=el("div","score");sc.innerHTML='<div><b>'+rows.length+'</b><span>Students</span></div><div><b>'+(Math.round(avg*10)/10)+'/16</b><span>Average score</span></div><div><b>'+Math.round(100*avg/16)+'%</b><span>Average percent</span></div><div><b>'+(Math.round(10*lat.reduce(function(s,a){return s+a.pa+a.pb;},0)/lat.length)/10)+'/6</b><span>Average free response</span></div>';d.appendChild(sc);
+  var tools=el("div","row");var dl=el("button","btn","Download CSV");dl.type="button";var dm=el("span","how");tools.appendChild(dl);tools.appendChild(dm);d.appendChild(tools);
+  dl.addEventListener("click",function(){var data=csv();cap("downloads").then(function(dn){if(!dn){showCsv(data);return;}dn.save({filename:"quiz2-results.csv",data:data}).then(function(){dm.textContent="";},function(e){if(e&&e.code==="unavailable")showCsv(data);});});});
+  function showCsv(data){var t=el("textarea","res");t.rows=6;t.readOnly=true;t.value=data;tools.after(t);t.select();dm.textContent="Downloads aren't available here. Copy the CSV below.";}
+  // per-skill bars
+  var skills=el("div","bars");var by={};lat.forEach(function(a){(a.mc||[]).forEach(function(m){var k=m.n;by[k]=by[k]||{t:m.topic,ok:0,n:0};by[k].n++;if(m.ok)by[k].ok++;});});
+  Object.keys(by).sort(function(a,b){return a-b;}).forEach(function(k){var p=Math.round(100*by[k].ok/by[k].n);skills.appendChild(el("div","bar2",'<span>'+k+'. '+esc(by[k].t.replace(/^Lesson \d · /,""))+'</span><span class="track"><i style="width:'+p+'%"></i></span><span class="pct">'+p+'%</span>'));});
+  var sk=el("details","box");sk.open=true;sk.innerHTML="<summary>Percent correct by question (each student's version tests the same skill)</summary>";sk.appendChild(skills);d.appendChild(sk);
+  var tw=el("div","tablewrap");var tb=el("table","dtable");tb.innerHTML='<thead><tr><th>Student</th><th>Score</th><th>MC</th><th>FRQ</th><th>Time</th><th>Submitted</th></tr></thead>';var body=el("tbody");
+  rows.forEach(function(r){var a=latest(r.data),acc=DASH.names[r.id];var tr=el("tr","srow");
+    tr.innerHTML='<td><b>'+esc(a.name)+'</b>'+(acc&&acc!==a.name?'<small>Account: '+esc(acc)+'</small>':'')+'<small>Form '+esc(a.form)+((r.data.attempts||[]).length>1?' · '+r.data.attempts.length+' attempts':'')+'</small></td><td class="n"><b>'+a.score+'</b>/'+a.total+'<small>'+Math.round(100*a.score/a.total)+'%</small></td><td class="n">'+a.mcScore+'/10</td><td class="n">'+(a.pa+a.pb)+'/6<small>'+esc(a.frq)+'</small></td><td class="n">'+fmt(a.seconds*1000)+'</td><td class="n">'+esc(new Date(a.submittedAt).toLocaleString())+'</td>';
+    tr.addEventListener("click",function(){DASH.open[r.id]=!DASH.open[r.id];render();});body.appendChild(tr);
+    if(DASH.open[r.id]){var dt=el("tr","detail");var td=el("td");td.colSpan=6;var F=QuizGen.FRQS.filter(function(x){return x.id===a.frq;})[0];
+      var g='<div class="qgrid">'+(a.mc||[]).map(function(m){return '<div class="'+(m.ok?"ok":"no")+'"><b>'+m.n+'.</b> '+(m.ok?"✓ ":"✗ ")+esc(m.mine||"–")+(m.ok?"":" (key "+esc(m.ans)+")")+'<br><span class="how">'+esc(m.topic.replace(/^Lesson \d · /,""))+'</span></div>';}).join("")+'</div>';
+      var rubs=F?('<p><b>'+esc(F.title)+'</b></p><p class="how">(a) '+F.rubA.map(function(x,i){return (a.rubA[i]?"✓ ":"✗ ")+esc(x.label);}).join(" · ")+'</p><p class="how">(b) '+F.rubB.map(function(x,i){return (a.rubB[i]?"✓ ":"✗ ")+esc(x.label);}).join(" · ")+'</p>'):"";
+      var hist=(r.data.attempts||[]).length>1?'<p class="how">All attempts: '+r.data.attempts.map(function(x){return "#"+x.attempt+" "+x.score+"/"+x.total+" ("+new Date(x.submittedAt).toLocaleDateString()+")";}).join(", ")+'</p>':"";
+      td.innerHTML=g+rubs+hist+'<details class="box"><summary>Free-response code</summary>'+codeBlock((a.codeA||"")+"\n\n"+(a.codeB||""))+'</details>';dt.appendChild(td);body.appendChild(dt);}});
+  tb.appendChild(body);tw.appendChild(tb);d.appendChild(tw);}
+
+var SECRET={code:null,loaded:false};
+function loadSecret(){if(SECRET.loaded)return;SECRET.loaded=true;cap("db").then(function(db){if(!db)return;db.doc("secret/code").get().then(function(s){if(s.exists){SECRET.code=s.data().code||null;if(view==="dash")render();}},function(){});});}
+function accessPanel(){loadSecret();var box=el("div","sendcard");box.style.marginTop="0";
+  box.innerHTML='<h3>Quiz access</h3><p>Students need the access code to start. Status: <b style="color:'+(ACCESS.open?"var(--true)":"var(--false)")+'">'+(ACCESS.open?"Open":"Closed")+'</b>. Current code: <b style="font-family:var(--f-code);letter-spacing:.08em">'+esc(SECRET.code||(ACCESS.source==="builtin"?"the built-in code Claude gave you":"(set, but not shown)"))+'</b></p>';
+  var row=el("div","row");var ni=el("input");ni.placeholder="New code";ni.autocomplete="off";ni.spellcheck=false;ni.style.cssText="font:inherit;font-family:var(--f-code);font-size:16px;padding:8px 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);width:170px;text-transform:uppercase";
+  var gen=el("button","btn ghost","Generate");gen.type="button";var sv=el("button","btn","Save code");sv.type="button";var tg=el("button","btn ghost",ACCESS.open?"Close the quiz":"Open the quiz");tg.type="button";
+  row.appendChild(ni);row.appendChild(gen);row.appendChild(sv);row.appendChild(tg);box.appendChild(row);
+  var msg=el("p","how");msg.setAttribute("aria-live","polite");box.appendChild(msg);
+  box.appendChild(el("p","how","Closing the quiz stops new students from starting; anyone already taking it can still finish and submit. These settings apply to students signed in to Claude. Students opening the quiz without signing in always use the built-in code."));
+  gen.addEventListener("click",function(){var A="ABCDEFGHJKMNPQRSTUVWXYZ23456789",c="";try{var a=new Uint32Array(6);crypto.getRandomValues(a);for(var i=0;i<6;i++)c+=A[a[i]%A.length];}catch(e){for(var j=0;j<6;j++)c+=A[Math.floor(Math.random()*A.length)];}ni.value=c;});
+  function write(hash,open,code){return cap("db").then(function(db){if(!db)throw {code:"unavailable"};var p=db.doc("config/access").set({hash:hash,open:open,updatedAt:new Date().toISOString()});
+    return p.then(function(){return code?db.doc("secret/code").set({code:code}):null;});}).then(function(){ACCESS.hash=hash;ACCESS.open=open;ACCESS.source="teacher";if(code)SECRET.code=code;render();},function(){msg.textContent="Couldn't save the setting. Try again in a moment.";});}
+  sv.addEventListener("click",function(){var c=norm(ni.value);if(c.length<4){msg.textContent="Use at least 4 letters or numbers.";return;}msg.textContent="Saving…";write(codeHash(c),ACCESS.open,c);});
+  tg.addEventListener("click",function(){msg.textContent="Saving…";write(ACCESS.hash,!ACCESS.open,null);});
+  return box;}
+
+/* ---------------- boot ---------------- */
+render();
+cap("user").then(function(u){if(!u)return;return u.isOwner().then(function(o){if(o){isOwner=true;if(!st.started)view="dash";render();}});}).catch(function(){});
+})();
+</script>
+
+</body></html>
