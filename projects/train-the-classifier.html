@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Train the Classifier</title>
+<script>
+/* Page opens at 7:20 AM Eastern on Tue Dec 15, 2026. Uses the server's clock (Date header) when it can, so changing the device clock does not open it early. */
+(()=>{const OPEN=Date.UTC(2026,11,15,12,20),H=document.documentElement;
+const set=now=>H.classList.toggle('not-open',now<OPEN);set(Date.now());
+fetch(location.href,{method:'HEAD',cache:'no-store'}).then(r=>{const d=Date.parse(r.headers.get('Date'));if(d){set(d);const left=OPEN-d;if(left>0)setTimeout(()=>location.reload(),Math.min(left+2000,2147483000))}}).catch(()=>{});
+})();
+</script>
+<style>
+html.not-open body>*{display:none!important}
+html.not-open body::after{content:"This project opens Tuesday, December 15 at 7:20 AM. Check back then!";display:block;max-width:32em;margin:20vh auto;padding:28px;text-align:center;font:700 22px/1.4 system-ui,sans-serif;color:#1A1B2E;background:#fff;border:2px solid #D9DAE8;border-radius:16px}
+</style>
 <link rel="canonical" href="https://msmeyercs.com/projects/train-the-classifier.html">
 <meta name="claude:search" content="An interactive classroom activity where students sort 20 emoji fruits and vegetables into crates to train a simple nearest-neighbor classifier, then test it on 10 new items. The model only sees color, shape and size, so a skewed training set makes it fail, and students add more varied data and retrain. It ends with a three-part written reflection on training-data bias, with a copy button. Styled like a produce market with a chalkboard header.">
 <link rel="preconnect" href="https://fonts.googleapis.com">

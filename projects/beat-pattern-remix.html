@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Beat Pattern Remix</title>
+<script>
+/* Page opens at 7:20 AM Eastern on Tue Dec 15, 2026. Uses the server's clock (Date header) when it can, so changing the device clock does not open it early. */
+(()=>{const OPEN=Date.UTC(2026,11,15,12,20),H=document.documentElement;
+const set=now=>H.classList.toggle('not-open',now<OPEN);set(Date.now());
+fetch(location.href,{method:'HEAD',cache:'no-store'}).then(r=>{const d=Date.parse(r.headers.get('Date'));if(d){set(d);const left=OPEN-d;if(left>0)setTimeout(()=>location.reload(),Math.min(left+2000,2147483000))}}).catch(()=>{});
+})();
+</script>
+<style>
+html.not-open body>*{display:none!important}
+html.not-open body::after{content:"This project opens Tuesday, December 15 at 7:20 AM. Check back then!";display:block;max-width:32em;margin:20vh auto;padding:28px;text-align:center;font:700 22px/1.4 system-ui,sans-serif;color:#1A1B2E;background:#fff;border:2px solid #D9DAE8;border-radius:16px}
+</style>
 <link rel="canonical" href="https://msmeyercs.com/projects/beat-pattern-remix.html">
 <meta name="claude:search" content="An interactive classroom project for the Programming with Music unit. Students decode a starter beat on a 16-step grid, solve loop puzzles that turn long code into repeat loops, remix the beat by editing two pattern functions and arranging a song with repeats, perform it live with event triggers, then write a three-part reflection with a copy button. Sounds are synthesized in the browser with Web Audio.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
