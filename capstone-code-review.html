@@ -646,10 +646,9 @@ json.dumps({"error": _err, "results": _results})
         var q = queue(); q.push(row); set(QUEUE, JSON.stringify(q));
         btn.textContent = 'Sending…';
         return flush().then(function () {
-          del(DRAFT);
-          showOk('Submitted. Thank you, ' + name + '. Your code review was sent to Ms. Meyer.');
-          state = { answers: {}, paste: {}, checks: {} };
-          setTimeout(function () { location.reload(); }, 4000);
+          // Keep the answers on this device after sending, plus a copy of what was sent, so nothing is lost if the sheet misses it.
+          try { var sent = JSON.parse(get('cr-lf-sent-v1') || '[]'); sent.push(row); set('cr-lf-sent-v1', JSON.stringify(sent.slice(-5))); } catch (e) {}
+          showOk('Submitted. Thank you, ' + name + '. Your code review was sent to Ms. Meyer. Your answers stay on this page in case she asks you to send them again.');
         }, function () {
           showErr('Saved on this device but not sent yet (no connection). Reopen this page when you are back online and it will send automatically.');
         });
