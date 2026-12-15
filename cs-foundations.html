@@ -6,6 +6,14 @@
   <title>CS Foundations | Ms. Meyer</title>
 <link rel="canonical" href="https://msmeyercs.com/cs-foundations.html">
   <link rel="stylesheet" href="style.css?v=5">
+  <style>
+    .proj-card summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; }
+    .proj-card summary::-webkit-details-marker { display: none; }
+    .proj-card summary h2 { margin: 0; }
+    .proj-card summary::after { content: "\25B8"; color: var(--accent); font-size: 1.2em; transition: transform .2s; }
+    .proj-card details[open] summary::after { transform: rotate(90deg); }
+    .proj-card details[open] summary { margin-bottom: 12px; }
+  </style>
 </head>
 <body class="theme-foundations">
   <header>
@@ -29,16 +37,17 @@
 
     <div class="top-row">
       <div class="side-box">
-        <section class="card">
-          <h2>MidTerm Project</h2>
-          <p class="placeholder" id="projOpens" hidden>Opens Tuesday, December 15 at 7:20 AM.</p>
-          <script>if(Date.now()<Date.UTC(2026,11,15,12,20))document.getElementById('projOpens').hidden=false</script>
-          <ul class="resources">
-            <li><a href="projects/beat-pattern-remix.html" target="_blank" rel="noopener">Beat Pattern Remix</a></li>
-            <li><a href="projects/chatbot-decision-tree.html" target="_blank" rel="noopener">Chatbot Decision Tree</a></li>
-            <li><a href="projects/algorithm-escape-room.html" target="_blank" rel="noopener">Algorithm Escape Room</a></li>
-            <li><a href="projects/train-the-classifier.html" target="_blank" rel="noopener">Train the Classifier</a></li>
-          </ul>
+        <section class="card proj-card">
+          <details>
+            <summary><h2>MidTerm Project</h2></summary>
+            <p class="placeholder">Not available right now.</p>
+            <ul class="resources">
+              <li><a href="projects/beat-pattern-remix.html" target="_blank" rel="noopener">Beat Pattern Remix</a></li>
+              <li><a href="projects/chatbot-decision-tree.html" target="_blank" rel="noopener">Chatbot Decision Tree</a></li>
+              <li><a href="projects/algorithm-escape-room.html" target="_blank" rel="noopener">Algorithm Escape Room</a></li>
+              <li><a href="projects/train-the-classifier.html" target="_blank" rel="noopener">Train the Classifier</a></li>
+            </ul>
+          </details>
         </section>
         <section class="card">
           <h2>MidTerm Review</h2>

@@ -6,15 +6,12 @@
 <title>Algorithm Escape Room</title>
 <link rel="canonical" href="https://msmeyercs.com/projects/algorithm-escape-room.html">
 <script>
-/* Page opens at 7:20 AM Eastern on Tue Dec 15, 2026. Uses the server's clock (Date header) when it can, so changing the device clock does not open it early. */
-(()=>{const OPEN=Date.UTC(2026,11,15,12,20),H=document.documentElement;
-const set=now=>H.classList.toggle('not-open',now<OPEN);set(Date.now());
-fetch(location.href,{method:'HEAD',cache:'no-store'}).then(r=>{const d=Date.parse(r.headers.get('Date'));if(d){set(d);const left=OPEN-d;if(left>0)setTimeout(()=>location.reload(),Math.min(left+2000,2147483000))}}).catch(()=>{});
-})();
+/* Closed by Ms. Meyer. To open the page again, change CLOSED to false. */
+(()=>{const CLOSED=true;if(CLOSED)document.documentElement.classList.add('not-open')})();
 </script>
 <style>
 html.not-open body>*{display:none!important}
-html.not-open body::after{content:"This project opens Tuesday, December 15 at 7:20 AM. Check back then!";display:block;max-width:32em;margin:20vh auto;padding:28px;text-align:center;font:700 22px/1.4 system-ui,sans-serif;color:#1A1B2E;background:#fff;border:2px solid #D9DAE8;border-radius:16px}
+html.not-open body::after{content:"This project is not available right now.";display:block;max-width:32em;margin:20vh auto;padding:28px;text-align:center;font:700 22px/1.4 system-ui,sans-serif;color:#1A1B2E;background:#fff;border:2px solid #D9DAE8;border-radius:16px}
 </style>
 <meta name="claude:search" content="An interactive classroom escape room about algorithms. Students guide a lab robot through five locked doors: put steps in order, shorten a program with a repeat loop, write one if/else rule that solves three hallways, debug a broken program line by line, and crack a vault with binary search. Each lock ends with a key question, a timer tracks escape time, and a three-part reflection has a copy button.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
