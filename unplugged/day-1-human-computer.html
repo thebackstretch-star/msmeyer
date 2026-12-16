@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 1: The Human Computer</title>
+<link rel="canonical" href="https://msmeyercs.com/unplugged/day-1-human-computer.html">
+<meta name="claude:search" content="A student activity page for an unplugged computer science lesson about algorithms, sequencing, precision and debugging. Students who missed class complete a warm-up, a cup-stacking algorithm builder and a programmable robot maze; students who were present play a four-lock escape room. Everyone finishes with a written exit reflection that is submitted to the teacher.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#10131c);--ink:light-dark(#13172a,#eef0f7);--mute:light-dark(#545b72,#a6adc4);
+--sun:#ffc83d;--sunInk:#13172a;--coral:light-dark(#e2452a,#ff7a5c);--teal:light-dark(#0b6e7a,#4cc3cf);
+--panel:light-dark(#f4f6fb,#181c29);--line:light-dark(#d7dbe7,#2c3246);--wall:light-dark(#2b3047,#59617d);--ok:light-dark(#0b7a43,#4fd18b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:.1em 0 .3em}
+h2{font-size:clamp(26px,3.6vw,36px);line-height:1.1;margin:0 0 .4em}
+h3{font-size:21px;margin:1.6em 0 .4em}
+p{max-width:68ch}
+.hero{background:var(--sun);color:var(--sunInk)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.day{font-weight:700;font-size:17px}
+.back{display:inline-block;color:var(--sunInk);font-weight:500;margin-bottom:10px;min-height:32px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.chips span{background:var(--sunInk);color:var(--sun);padding:4px 12px;border-radius:99px;font-size:15px}
+.goal{font-size:19px;font-weight:500}
+.hero svg{width:100%;height:auto;display:block}
+.who{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;margin-top:18px}
+label{display:block;font-weight:500;font-size:15px;margin-bottom:4px}
+input,textarea,select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.hero input{border-color:var(--sunInk);background:#fff;color:#13172a}
+textarea{min-height:84px;resize:vertical}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+button{font:inherit;font-weight:500;min-height:44px;padding:8px 18px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.go{background:var(--coral);border-color:var(--coral);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+@media(max-width:520px){.paths{grid-template-columns:minmax(0,1fr)}}
+.paths button{text-align:left;padding:16px 18px;border:3px solid var(--sunInk);background:#fff;color:#13172a;border-radius:14px}
+.paths button b{display:block;font-size:20px}
+.paths button[aria-pressed=true]{background:var(--sunInk);color:var(--sun)}
+section[hidden]{display:none}
+.panel{background:var(--panel);border-radius:16px;padding:clamp(16px,3vw,28px);margin-top:18px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+ol.lines{padding-left:1.6em;margin:0}ol.lines li{margin-bottom:8px}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-width:340px;aspect-ratio:1;background:var(--line);padding:4px;border-radius:12px}
+.grid5 div{background:var(--bg);border-radius:6px;display:grid;place-items:center;font-size:13px;font-weight:700;position:relative}
+.grid5 .wall{background:var(--wall)}
+.grid5 .start{background:light-dark(#d8f1f4,#123c42);color:var(--teal)}
+.grid5 .fin{background:light-dark(#ffe9a8,#4a3c12);color:light-dark(#7a5500,#ffd76a)}
+.grid5 .trail{box-shadow:inset 0 0 0 3px var(--teal)}
+.bot{position:absolute;inset:14%;background:var(--coral);border-radius:30%;display:grid;place-items:center;color:#fff;font-size:15px;transition:transform .2s}
+.bot.bad{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media(prefers-reduced-motion:reduce){.bot{transition:none}.bot.bad{animation:none}}
+.pad{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.pad button{min-width:52px;font-size:20px;padding:6px 12px}
+.prog{display:flex;flex-wrap:wrap;gap:6px;min-height:48px;padding:8px;border:2px dashed var(--line);border-radius:10px;margin:8px 0}
+.prog span{display:inline-flex;align-items:center;gap:4px;background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:2px 8px;font-size:15px}
+.prog span small{color:var(--mute);font-size:13px}
+.prog span.fail{border-color:var(--coral);background:light-dark(#ffe3dc,#4a1d14)}
+.prog .empty{border:0;background:none;color:var(--mute)}
+.msg{font-weight:500;min-height:1.6em;margin:8px 0}
+.msg.ok{color:var(--ok)}.msg.no{color:var(--coral)}
+.rec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.cups{display:grid;grid-template-columns:repeat(4,56px);gap:6px;justify-content:start}
+.cups button{width:56px;height:56px;padding:0;border:2px dashed var(--line);border-radius:8px;background:var(--bg);min-height:0}
+.cups button.right{border:2px solid var(--ok)}.cups button.wrong{border:2px solid var(--coral)}
+.cups svg{width:100%;height:100%;display:block}
+.note{color:var(--mute);font-size:15px}
+.locks{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px}
+.locks span{width:48px;height:48px;border-radius:10px;border:2px solid var(--line);display:grid;place-items:center;font-size:22px;font-weight:700;background:var(--bg)}
+.locks span.open{background:var(--teal);border-color:var(--teal);color:#fff}
+.timer{margin-left:auto;font-weight:700;font-size:20px}
+.lock h3{margin-top:0}
+.lock.done{outline:3px solid var(--teal)}
+.choices{display:grid;gap:8px}
+.choices button{text-align:left;font-weight:400;border-color:var(--line)}
+.choices button.no{border-color:var(--coral)}.choices button.yes{border-color:var(--ok);background:light-dark(#dff5e8,#12331f)}
+.order li{display:flex;gap:8px;align-items:center;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:6px 8px;margin-bottom:6px}
+.order li span{flex:1}
+.order li button{min-height:40px;min-width:44px;padding:0}
+ol.order{list-style:none;padding:0;margin:0}
+.digit{display:inline-block;background:var(--teal);color:#fff;border-radius:8px;padding:2px 12px;font-weight:700;font-size:20px}
+details{margin-top:10px}summary{cursor:pointer;color:var(--teal);font-weight:500;min-height:32px}
+.door{background:var(--wall);color:#fff;border-radius:16px;padding:24px;margin-top:18px}
+.door input{max-width:180px;font-size:24px;letter-spacing:.3em;text-align:center;background:#fff;color:#13172a}
+.refl{background:light-dark(#0b6e7a,#0c3a40);color:#fff}
+.refl .panel{background:rgba(255,255,255,.1)}
+.refl textarea,.refl input{background:#fff;color:#13172a;border-color:transparent}
+.refl .note{color:#cfe9ec}
+.q{margin-bottom:18px}
+.status{font-weight:500;margin-top:12px}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap">
+  <div>
+   <a class="back" href="../cs-foundations.html">← CS Foundations</a>
+   <div class="day">Unplugged · Day 1</div>
+   <h1>The Human Computer</h1>
+   <div class="chips"><span>Algorithms</span><span>Sequencing</span><span>Precision</span><span>Debugging</span></div>
+   <p class="goal">Today's goal: write instructions so clearly that another person can follow them without guessing.</p>
+   <div class="who">
+    <div><label for="name">Your name</label><input id="name" autocomplete="name"></div>
+    <div><label for="period">Class period</label><input id="period"></div>
+   </div>
+   <div class="paths">
+    <button id="pAbsent" aria-pressed="false"><b>I was absent</b>Do the Day 1 challenges here</button>
+    <button id="pEscape" aria-pressed="false"><b>I was in class</b>Practice with the Robot Lab escape room</button>
+   </div>
+  </div>
+  <svg viewBox="0 0 400 330" role="img" aria-label="A robot standing on a 5 by 5 grid maze following arrow instructions">
+   <g transform="translate(40,120)">
+    <rect width="320" height="200" rx="16" fill="#13172a"/>
+    <g fill="#ffffff" id="heroGrid"></g>
+   </g>
+   <g transform="translate(260,6)">
+    <rect x="18" y="0" width="4" height="18" fill="#13172a"/><circle cx="20" cy="0" r="7" fill="#e2452a"/>
+    <rect x="-14" y="16" width="68" height="52" rx="14" fill="#13172a"/>
+    <rect x="-6" y="26" width="52" height="30" rx="8" fill="#ffc83d"/>
+    <circle cx="8" cy="41" r="6" fill="#13172a"/><circle cx="32" cy="41" r="6" fill="#13172a"/>
+    <rect x="-4" y="72" width="48" height="42" rx="10" fill="#e2452a"/>
+    <rect x="8" y="84" width="24" height="8" rx="4" fill="#fff"/>
+   </g>
+   <g font-family="Lexend,sans-serif" font-weight="700" font-size="22" fill="#13172a">
+    <text x="20" y="40">1. UP ↑</text><text x="20" y="70">2. RIGHT →</text><text x="20" y="100">3. UP ↑ …</text>
+   </g>
+  </svg>
+ </div>
+</header>
+
+<!-- ABSENT PATH -->
+<section id="absent" class="band" hidden>
+ <div class="wrap">
+  <h2>Make-up: Day 1 challenges</h2>
+  <p>Work through all three parts, then finish the exit reflection at the bottom and press Submit.</p>
+
+  <div class="panel">
+   <h3 style="margin-top:0">Warm-up: what does a computer know?</h3>
+   <p>Imagine you tell a computer, “Draw a nice house.” What questions would it need answered? List at least five details the instruction leaves unclear.</p>
+   <ol class="lines" id="warm"></ol>
+  </div>
+
+  <div class="panel">
+   <h3 style="margin-top:0">Challenge A: cup-stacking algorithm</h3>
+   <p>You are the programmer. Look at the cup formation, then write numbered instructions so a builder who cannot see it could rebuild it exactly. Then test yourself: hide the picture and build only from your instructions.</p>
+   <div class="two">
+    <div>
+     <div id="cupTargetWrap"><b>The formation</b><div class="cups" id="cupTarget" aria-label="Target cup formation"></div></div>
+     <p class="note">Each square is a spot on the table. Cups are either right side up or upside down. Rows are bottom, middle and top.</p>
+     <ol class="lines" id="cupSteps"></ol>
+    </div>
+    <div>
+     <b>Test it: be the builder</b>
+     <p class="note">Press Hide and test. Read only your instructions, then tap squares to place cups (tap again to flip, a third time to clear).</p>
+     <div class="cups" id="cupBuild"></div>
+     <div class="pad"><button id="cupHide">Hide and test</button><button id="cupCheck" class="go" disabled>Check my build</button><button id="cupReset">Start over</button></div>
+     <div class="msg" id="cupMsg"></div>
+     <label for="cupFix">What instruction was misunderstood or missing? How did you fix it?</label>
+     <textarea id="cupFix"></textarea>
+    </div>
+   </div>
+  </div>
+
+  <div class="panel">
+   <h3 style="margin-top:0">Challenge B: program a human robot</h3>
+   <p>The robot moves one square at a time: UP, DOWN, LEFT or RIGHT. It cannot move diagonally or pass through a dark square. Build an algorithm from START to FINISH, then run it. If it fails, find the exact step that failed and fix it.</p>
+   <div class="two">
+    <div class="grid5" id="mazeA"></div>
+    <div>
+     <b>My algorithm</b>
+     <div class="pad" id="padA"></div>
+     <div class="prog" id="progA"></div>
+     <div class="pad"><button id="runA" class="go">Run</button><button id="undoA">Undo</button><button id="clearA">Clear</button></div>
+     <div class="msg" id="msgA"></div>
+     <div class="rec">
+      <div><label for="firstA">First attempt result</label><input id="firstA" readonly></div>
+      <div><label for="revA">Revised result</label><input id="revA" readonly></div>
+     </div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ESCAPE PATH -->
+<section id="escape" class="band" hidden>
+ <div class="wrap">
+  <h2>Escape the Robot Lab</h2>
+  <p>The lab door has a 4-digit lock. Each puzzle opens one lock and gives you a digit. Use precise thinking, put steps in order and debug the broken robot to get out.</p>
+  <div class="locks"><span id="d0">?</span><span id="d1">?</span><span id="d2">?</span><span id="d3">?</span><div class="timer" id="timer" aria-live="off">0:00</div></div>
+
+  <div class="panel lock" id="L0">
+   <h3>Lock 1: precision</h3>
+   <p>The lab robot needs to pick up the red cup. Which instruction could it follow <em>without guessing</em>?</p>
+   <div class="choices" id="c0"></div>
+   <div class="msg" id="m0"></div>
+  </div>
+
+  <div class="panel lock" id="L1">
+   <h3>Lock 2: sequencing</h3>
+   <p>The robot's steps for leaving through a keycard door got scrambled. Use the arrows to put them in the right order, then check.</p>
+   <ol class="order" id="ord"></ol>
+   <div class="pad"><button id="ordCheck" class="go">Check order</button></div>
+   <div class="msg" id="m1"></div>
+  </div>
+
+  <div class="panel lock" id="L2">
+   <h3>Lock 3: program the robot</h3>
+   <p>Write an algorithm that gets the robot from START to FINISH without hitting a dark square.</p>
+   <div class="two">
+    <div class="grid5" id="mazeB"></div>
+    <div>
+     <div class="pad" id="padB"></div>
+     <div class="prog" id="progB"></div>
+     <div class="pad"><button id="runB" class="go">Run</button><button id="undoB">Undo</button><button id="clearB">Clear</button></div>
+     <div class="msg" id="m2"></div>
+    </div>
+   </div>
+  </div>
+
+  <div class="panel lock" id="L3">
+   <h3>Lock 4: debug the robot</h3>
+   <p>A classmate wrote this program for the maze below, but the robot crashes. Press Step to trace it one move at a time. Which step number is the bug, and what should that step be?</p>
+   <div class="two">
+    <div class="grid5" id="mazeC"></div>
+    <div>
+     <div class="prog" id="progC"></div>
+     <div class="pad"><button id="stepC">Step</button><button id="resetC">Reset</button></div>
+     <div class="rec">
+      <div><label for="bugN">Bug is at step</label><input id="bugN" inputmode="numeric"></div>
+      <div><label for="bugFix">It should be</label><select id="bugFix"><option value="">Choose</option><option>UP</option><option>DOWN</option><option>LEFT</option><option>RIGHT</option></select></div>
+     </div>
+     <div class="pad"><button id="bugCheck" class="go">Check my fix</button></div>
+     <div class="msg" id="m3"></div>
+    </div>
+   </div>
+  </div>
+
+  <div class="door" id="door">
+   <h3 style="margin-top:0">The lab door</h3>
+   <p>Enter your 4 digits in lock order.</p>
+   <div class="pad"><input id="code" maxlength="4" inputmode="numeric" aria-label="Door code"><button id="open" class="go">Open door</button></div>
+   <div class="msg" id="mDoor"></div>
+  </div>
+ </div>
+</section>
+
+<!-- REFLECTION -->
+<section id="reflect" class="band refl" hidden>
+ <div class="wrap">
+  <h2>Exit reflection</h2>
+  <p class="note">Answer in complete sentences. Your teacher will see these answers.</p>
+  <div class="panel">
+   <div class="q"><label for="q1">Why must instructions for a computer be precise?</label><textarea id="q1"></textarea></div>
+   <div class="q"><label for="q2">What is debugging? Give an example from today's challenge.</label><textarea id="q2"></textarea></div>
+   <div class="q"><label for="q3">How is writing instructions for a person similar to writing a program?</label><textarea id="q3"></textarea></div>
+   <button id="submit" class="go">Submit to my teacher</button>
+   <div class="status" id="status" role="status"></div>
+  </div>
+ </div>
+</section>
+
+<script>
+{
+// Apps Script web app (/exec URL) bound to the "Day 1 Human Computer – Reflections" sheet. See Code.gs.
+const ENDPOINT = '';
+
+const $ = id => document.getElementById(id);
+const ARROW = {UP:'↑',DOWN:'↓',LEFT:'←',RIGHT:'→'};
+const MOVE = {UP:[-1,0],DOWN:[1,0],LEFT:[0,-1],RIGHT:[0,1]};
+let path = '';
+
+// hero grid
+$('heroGrid').innerHTML = Array.from({length:25},(_,i)=>{const r=Math.floor(i/5),c=i%5;const wall=[6,8,13,16].includes(i);return `<rect x="${12+c*61}" y="${12+r*37}" width="55" height="31" rx="5" fill="${wall?'#59617d':i===20?'#4cc3cf':i===4?'#ffc83d':'#fff'}"/>`}).join('');
+
+// path choice
+function choose(p){
+ path = p;
+ $('pAbsent').setAttribute('aria-pressed', p==='absent');
+ $('pEscape').setAttribute('aria-pressed', p==='escape');
+ $('absent').hidden = p!=='absent';
+ $('escape').hidden = p!=='escape';
+ $('reflect').hidden = false;
+ if(p==='escape' && !t0) startTimer();
+ $(p).scrollIntoView({behavior:'smooth'});
+}
+$('pAbsent').onclick = ()=>choose('absent');
+$('pEscape').onclick = ()=>choose('escape');
+
+// ---------- warm-up & cup steps ----------
+$('warm').innerHTML = [1,2,3,4,5].map(i=>`<li><input id="w${i}" aria-label="Unclear detail ${i}"></li>`).join('');
+$('cupSteps').innerHTML = [1,2,3,4,5,6].map(i=>`<li><input id="s${i}" aria-label="Instruction ${i}"></li>`).join('');
+
+// ---------- cups ----------
+// rows listed top, middle, bottom; 0 empty, 1 right side up, 2 upside down
+const TARGET = [[0,0,1,0],[0,2,1,0],[1,1,2,1]];
+let build = TARGET.map(r=>r.map(()=>0));
+const cupSvg = v => v===0 ? '' : `<svg viewBox="0 0 56 56" aria-hidden="true"><path d="${v===1?'M14 12h28l-5 34H19z':'M19 12h18l5 34H14z'}" fill="${v===1?'#e2452a':'#0b6e7a'}"/><rect x="${v===1?12:12}" y="${v===1?9:44}" width="32" height="4" rx="2" fill="#13172a"/></svg>`;
+const cupName = v => ['empty','right side up','upside down'][v];
+function drawCups(){
+ $('cupTarget').innerHTML = TARGET.flat().map((v,i)=>`<button tabindex="-1" aria-label="${['Top','Middle','Bottom'][Math.floor(i/4)]} row spot ${i%4+1}: ${cupName(v)}">${cupSvg(v)}</button>`).join('');
+ $('cupBuild').innerHTML = build.flat().map((v,i)=>`<button data-i="${i}" aria-label="${['Top','Middle','Bottom'][Math.floor(i/4)]} row spot ${i%4+1}: ${cupName(v)}">${cupSvg(v)}</button>`).join('');
+}
+drawCups();
+$('cupBuild').onclick = e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;const r=Math.floor(i/4),c=i%4;build[r][c]=(build[r][c]+1)%3;drawCups();$('cupMsg').textContent='';};
+$('cupHide').onclick = ()=>{const hidden=$('cupTarget').style.visibility==='hidden';$('cupTarget').style.visibility=hidden?'':'hidden';$('cupHide').textContent=hidden?'Hide and test':'Show formation';$('cupCheck').disabled=hidden;};
+$('cupReset').onclick = ()=>{build=TARGET.map(r=>r.map(()=>0));drawCups();$('cupMsg').textContent='';};
+let cupResult = '';
+$('cupCheck').onclick = ()=>{
+ const flat=build.flat(),tgt=TARGET.flat();let wrong=0;
+ [...$('cupBuild').children].forEach((b,i)=>{b.classList.toggle('right',flat[i]===tgt[i]&&tgt[i]);b.classList.toggle('wrong',flat[i]!==tgt[i]);if(flat[i]!==tgt[i])wrong++;});
+ $('cupTarget').style.visibility='';$('cupHide').textContent='Hide and test';$('cupCheck').disabled=true;
+ cupResult = wrong?`${wrong} spot(s) wrong`:'exact match';
+ $('cupMsg').className='msg '+(wrong?'no':'ok');
+ $('cupMsg').textContent = wrong?`${wrong} spot(s) don't match (red). Which instruction caused it? Revise that step, then test again.`:'Exact match! Your instructions worked.';
+};
+
+// ---------- mazes ----------
+// S start, F finish, # wall, . open
+const MAZES = {
+ A:['..#.F','.#...','.#.#.','...#.','S#...'],
+ B:['S..#.','##.#.','.....','.###.','...#F'],
+ C:['....F','.##.#','..#..','#...#','S.#..']
+};
+function find(m,ch){for(let r=0;r<5;r++){const c=m[r].indexOf(ch);if(c>=0)return[r,c];}}
+function drawMaze(el,m,pos,trail=[],bad=false){
+ el.innerHTML = m.join('').split('').map((ch,i)=>{const r=Math.floor(i/5),c=i%5;const cls=ch==='#'?'wall':ch==='S'?'start':ch==='F'?'fin':'';const on=pos&&pos[0]===r&&pos[1]===c;const tr=trail.some(p=>p[0]===r&&p[1]===c);
+  return `<div class="${cls}${tr?' trail':''}">${ch==='S'?'START':ch==='F'?'FINISH':''}${on?`<span class="bot${bad?' bad':''}" aria-label="robot">●‿●</span>`:''}</div>`}).join('');
+}
+// run a program: returns {ok, failAt, reason, steps:[positions]}
+function simulate(m,prog){
+ let p=find(m,'S');const steps=[p];
+ for(let i=0;i<prog.length;i++){
+  const [dr,dc]=MOVE[prog[i]];const n=[p[0]+dr,p[1]+dc];
+  if(n[0]<0||n[0]>4||n[1]<0||n[1]>4) return {ok:false,failAt:i,reason:'walked off the grid',steps};
+  if(m[n[0]][n[1]]==='#') return {ok:false,failAt:i,reason:'hit a blocked square',steps};
+  p=n;steps.push(p);
+ }
+ const end=m[p[0]][p[1]]==='F';
+ return {ok:end,failAt:end?-1:prog.length,reason:end?'':'stopped before reaching FINISH',steps};
+}
+function drawProg(el,prog,fail=-1,cur=-1){
+ el.innerHTML = prog.length?prog.map((d,i)=>`<span class="${i===fail?'fail':''}" ${i===cur?'style="border-color:var(--teal)"':''}><small>${i+1}</small>${ARROW[d]}</span>`).join(''):'<span class="empty">Tap the arrows to add steps</span>';
+}
+const wait = ms => new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion:reduce)').matches?0:ms));
+
+function makeRunner(k,box,msgEl,onResult){
+ const m=MAZES[k];let prog=[];let busy=false;
+ const pad=$('pad'+k),progEl=$('prog'+k);
+ pad.innerHTML=Object.keys(ARROW).map(d=>`<button data-d="${d}" aria-label="${d}">${ARROW[d]}</button>`).join('');
+ const reset=()=>{drawMaze(box,m,find(m,'S'));drawProg(progEl,prog);msgEl.textContent='';msgEl.className='msg';};
+ pad.onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;prog.push(b.dataset.d);reset();};
+ $('undo'+k).onclick=()=>{if(busy)return;prog.pop();reset();};
+ $('clear'+k).onclick=()=>{if(busy)return;prog=[];reset();};
+ $('run'+k).onclick=async()=>{
+  if(busy||!prog.length)return;busy=true;
+  const res=simulate(m,prog);
+  for(let i=0;i<res.steps.length;i++){drawMaze(box,m,res.steps[i],res.steps.slice(0,i));drawProg(progEl,prog,-1,i-1);await wait(320);}
+  if(!res.ok){drawMaze(box,m,res.steps.at(-1),res.steps,true);drawProg(progEl,prog,Math.min(res.failAt,prog.length-1));}
+  msgEl.className='msg '+(res.ok?'ok':'no');
+  msgEl.textContent=res.ok?`Reached FINISH in ${prog.length} steps!`:(res.failAt<prog.length?`Failed at step ${res.failAt+1}: the robot ${res.reason}. Fix that step and run again.`:`All steps ran, but the robot ${res.reason}. Add or change steps.`);
+  busy=false;onResult&&onResult(res,prog);
+ };
+ reset();
+ return ()=>prog.map(d=>ARROW[d]).join(' ');
+}
+
+// Absent maze with first / revised result tracking
+let runs=0;
+const algA = makeRunner('A',$('mazeA'),$('msgA'),(res,prog)=>{
+ runs++;const txt=res.ok?`Success: ${prog.length} steps`:(res.failAt<prog.length?`Failed at step ${res.failAt+1} (${res.reason})`:`Did not reach FINISH`);
+ if(runs===1)$('firstA').value=txt;else $('revA').value=txt;
+});
+
+// ---------- escape room ----------
+const CODE=['4','7','2','5'];
+const opened=[false,false,false,false];
+function unlock(i,el){
+ if(opened[i])return;opened[i]=true;$('d'+i).textContent=CODE[i];$('d'+i).classList.add('open');$('L'+i).classList.add('done');
+ el.innerHTML+=` Lock ${i+1} digit: <span class="digit">${CODE[i]}</span>`;
+}
+let t0=0,tick,escapeTime='';
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function startTimer(){t0=Date.now();tick=setInterval(()=>{$('timer').textContent=fmt(Math.floor((Date.now()-t0)/1000));},1000);}
+
+// Lock 1
+const C0=[
+ ['Pick up the cup.',false,'Which cup? There are several.'],
+ ['Grab the red one over there.',false,'“Over there” is not a place a robot can find.'],
+ ['Move your right hand to the red cup in row 1, spot 3, close your fingers around it, and lift it 10 cm.',true,''],
+ ['Get the cup like a person would.',false,'A robot doesn\'t know how a person would do it.']
+];
+$('c0').innerHTML=C0.map((c,i)=>`<button data-i="${i}">${c[0]}</button>`).join('');
+$('c0').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=C0[+b.dataset.i];
+ b.classList.add(c[1]?'yes':'no');$('m0').className='msg '+(c[1]?'ok':'no');
+ $('m0').textContent=c[1]?'Precise! It says which cup, where, and exactly what to do.':'Too vague. '+c[2];if(c[1])unlock(0,$('m0'));};
+
+// Lock 2
+const STEPS=['Walk to the lab door','Take the keycard out of your pocket','Tap the keycard on the reader','Wait for the green light','Push the door open','Walk through the door'];
+let order=[3,0,5,2,4,1];
+function drawOrder(){$('ord').innerHTML=order.map((s,i)=>`<li><b>${i+1}.</b><span>${STEPS[s]}</span><button data-u="${i}" aria-label="Move up" ${i===0?'disabled':''}>↑</button><button data-dn="${i}" aria-label="Move down" ${i===order.length-1?'disabled':''}>↓</button></li>`).join('');}
+drawOrder();
+$('ord').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+(b.dataset.u??b.dataset.dn);const j=b.dataset.u!==undefined?i-1:i+1;[order[i],order[j]]=[order[j],order[i]];drawOrder();$('m1').textContent='';};
+$('ordCheck').onclick=()=>{const right=order.filter((s,i)=>s===i).length;
+ if(right===6){$('m1').className='msg ok';$('m1').textContent='Perfect sequence!';unlock(1,$('m1'));}
+ else{$('m1').className='msg no';$('m1').textContent=`${right} of 6 steps are in the right place. Keep going.`;}};
+
+// Lock 3
+makeRunner('B',$('mazeB'),$('m2'),res=>{if(res.ok)unlock(2,$('m2'));});
+
+// Lock 4
+const BUG=['RIGHT','UP','RIGHT','RIGHT','RIGHT','UP','UP','RIGHT'];
+let ci=0;const mc=MAZES.C;
+function resetC(){ci=0;drawMaze($('mazeC'),mc,find(mc,'S'));drawProg($('progC'),BUG);}
+resetC();
+$('resetC').onclick=resetC;
+$('stepC').onclick=()=>{const res=simulate(mc,BUG.slice(0,ci+1));if(ci>=BUG.length)return;
+ if(!res.ok&&res.failAt===ci){drawMaze($('mazeC'),mc,res.steps.at(-1),res.steps,true);drawProg($('progC'),BUG,-1,ci);$('m3').className='msg no';$('m3').textContent='Crash! The robot couldn\'t make that move.';ci=BUG.length;return;}
+ drawMaze($('mazeC'),mc,res.steps.at(-1),res.steps.slice(0,-1));drawProg($('progC'),BUG,-1,ci);$('m3').textContent='';ci++;};
+$('bugCheck').onclick=()=>{const n=$('bugN').value.trim(),f=$('bugFix').value;
+ if(n==='5'&&f==='UP'){$('m3').className='msg ok';$('m3').textContent='Debugged! Step 5 should be UP.';unlock(3,$('m3'));}
+ else if(n==='5'){$('m3').className='msg no';$('m3').textContent='Right step! But that fix still doesn\'t work. Which way avoids the dark square?';}
+ else{$('m3').className='msg no';$('m3').textContent='Not that step. Trace again and watch for the first move that fails.';}};
+
+// Door
+$('open').onclick=()=>{
+ if($('code').value.trim()===CODE.join('')){clearInterval(tick);escapeTime=fmt(Math.floor((Date.now()-t0)/1000));
+  $('mDoor').className='msg ok';$('mDoor').textContent=`You escaped the Robot Lab in ${escapeTime}! Now finish your exit reflection below.`;$('reflect').scrollIntoView({behavior:'smooth'});}
+ else{$('mDoor').className='msg no';$('mDoor').textContent='The door stays locked. Check your digits and their order.';}
+};
+
+// ---------- submit ----------
+function payload(){
+ const v=id=>$(id).value.trim();
+ const absent=path==='absent';
+ return {
+  name:v('name'),period:v('period'),path:absent?'Absent make-up':'Escape room practice',
+  escapeTime:absent?'':(escapeTime||`Not finished (${opened.filter(Boolean).length}/4 locks)`),
+  warmup:absent?[1,2,3,4,5].map(i=>v('w'+i)).filter(Boolean).map((t,i)=>`${i+1}. ${t}`).join('\n'):'',
+  cups:absent?[1,2,3,4,5,6].map(i=>v('s'+i)).filter(Boolean).map((t,i)=>`${i+1}. ${t}`).join('\n')+(cupResult?`\n[Self-test: ${cupResult}]`:''):'',
+  cupFix:absent?v('cupFix'):'',
+  maze:absent?algA():'',first:absent?v('firstA'):'',revised:absent?v('revA'):'',
+  q1:v('q1'),q2:v('q2'),q3:v('q3')
+ };
+}
+// Submissions wait in a queue on this device until they reach the sheet.
+const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const QK='unplugged-d1-queue';
+const queue=()=>{try{return JSON.parse(get(QK)||'[]')}catch(e){return[]}};
+const say=t=>{$('status').textContent=t;};
+const at=()=>new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+let busy=false;
+function flush(){
+ if(busy||!ENDPOINT)return;const q=queue();if(!q.length)return;busy=true;
+ fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q[0])})
+ .then(()=>{put(QK,JSON.stringify(queue().slice(1)));busy=false;say('Submitted to Ms. Meyer at '+at()+'. You can submit again if you change your answers.');$('submit').textContent='Submit again';$('submit').disabled=false;flush();})
+ .catch(()=>{busy=false;$('submit').disabled=false;say('Could not reach Ms. Meyer\'s sheet. Your answers are saved on this device and will be sent the next time you open this page online.');});
+}
+$('name').value=get('csf-student-name');$('period').value=get('csf-student-period');
+$('name').addEventListener('input',()=>put('csf-student-name',$('name').value.trim()));
+$('period').addEventListener('input',()=>put('csf-student-period',$('period').value.trim()));
+$('submit').onclick=()=>{
+ const d=payload();
+ if(!path){say('Choose “I was absent” or “I was in class” at the top first.');return;}
+ if(!d.name){say('Type your name at the top first.');$('name').focus();return;}
+ if(!d.period){say('Type your class period at the top first.');$('period').focus();return;}
+ const short=['q1','q2','q3'].find(q=>d[q].length<15);
+ if(short){say('Answer every reflection question in a full sentence.');$(short).focus();return;}
+ const q=queue();q.push(d);put(QK,JSON.stringify(q));
+ if(!ENDPOINT){say('Your answers are saved on this device, but the class sheet is not connected yet. Tell Ms. Meyer.');return;}
+ $('submit').disabled=true;say('Sending…');flush();
+};
+flush();
+}
+</script>
+</body>
+</html>
