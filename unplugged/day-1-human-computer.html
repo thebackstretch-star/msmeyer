@@ -99,6 +99,13 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--teal);font-weight:500
 .refl .note{color:#cfe9ec}
 .q{margin-bottom:18px}
 .status{font-weight:500;margin-top:12px}
+pre.code{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:12px 14px;font:15px/1.5 ui-monospace,Consolas,monospace;overflow-x:auto;margin:10px 0}
+.mono{font:15px/1.4 ui-monospace,Consolas,monospace;white-space:pre}
+.rec3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+@media(max-width:520px){.rec3{grid-template-columns:minmax(0,1fr)}}
+.grid5 .key{background:light-dark(#ffe0d6,#4a2218);color:var(--coral)}
+.pad button.wide{font-size:16px}
+code{font-family:ui-monospace,Consolas,monospace}
 </style>
 </head>
 <body>
@@ -198,27 +205,42 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--teal);font-weight:500
 <section id="escape" class="band" hidden>
  <div class="wrap">
   <h2>Escape the Robot Lab</h2>
-  <p>The lab door has a 4-digit lock. Each puzzle opens one lock and gives you a digit. Use precise thinking, put steps in order and debug the broken robot to get out.</p>
+  <p>The lab door has a 4-digit lock. Each puzzle opens one lock and gives you a digit, but only when your answer is exactly right. Trace carefully: the robot does what you say, not what you mean.</p>
   <div class="locks"><span id="d0">?</span><span id="d1">?</span><span id="d2">?</span><span id="d3">?</span><div class="timer" id="timer" aria-live="off">0:00</div></div>
 
   <div class="panel lock" id="L0">
-   <h3>Lock 1: precision</h3>
-   <p>The lab robot needs to pick up the red cup. Which instruction could it follow <em>without guessing</em>?</p>
-   <div class="choices" id="c0"></div>
+   <h3>Lock 1: precision (trace the robot)</h3>
+   <p>The robot starts at (0, 0) facing NORTH. x increases going EAST and y increases going NORTH. FORWARD n moves n squares the way it faces. RIGHT and LEFT turn 90° in place.</p>
+   <pre class="code">REPEAT 2 TIMES
+    FORWARD 3
+    RIGHT
+FORWARD 1
+LEFT
+LEFT
+FORWARD 4
+RIGHT
+FORWARD 2</pre>
+   <p>Where does the robot end up, and which way is it facing?</p>
+   <div class="rec3">
+    <div><label for="l1x">x</label><input id="l1x" inputmode="numeric"></div>
+    <div><label for="l1y">y</label><input id="l1y" inputmode="numeric"></div>
+    <div><label for="l1h">Facing</label><select id="l1h"><option value="">Choose</option><option>NORTH</option><option>EAST</option><option>SOUTH</option><option>WEST</option></select></div>
+   </div>
+   <div class="pad"><button id="l1go" class="go">Check</button></div>
    <div class="msg" id="m0"></div>
   </div>
 
   <div class="panel lock" id="L1">
-   <h3>Lock 2: sequencing</h3>
-   <p>The robot's steps for leaving through a keycard door got scrambled. Use the arrows to put them in the right order, then check.</p>
+   <h3>Lock 2: sequencing (rebuild the program)</h3>
+   <p>These six lines of a program got scrambled. Put them in an order that makes the program display exactly <b>14</b>. Indented lines run inside the loop only when they come right after the REPEAT line. Press Run to see what your order really does.</p>
    <ol class="order" id="ord"></ol>
-   <div class="pad"><button id="ordCheck" class="go">Check order</button></div>
+   <div class="pad"><button id="ordCheck" class="go">Run</button></div>
    <div class="msg" id="m1"></div>
   </div>
 
   <div class="panel lock" id="L2">
-   <h3>Lock 3: program the robot</h3>
-   <p>Write an algorithm that gets the robot from START to FINISH without hitting a dark square.</p>
+   <h3>Lock 3: algorithm (key, then exit, in 17 commands)</h3>
+   <p>This robot only knows FORWARD, LEFT (turn in place) and RIGHT (turn in place). It starts facing EAST. It must pick up the KEY before it reaches FINISH, can't enter dark squares, and has room for <b>at most 17 commands</b>.</p>
    <div class="two">
     <div class="grid5" id="mazeB"></div>
     <div>
@@ -231,21 +253,23 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--teal);font-weight:500
   </div>
 
   <div class="panel lock" id="L3">
-   <h3>Lock 4: debug the robot</h3>
-   <p>A classmate wrote this program for the maze below, but the robot crashes. Press Step to trace it one move at a time. Which step number is the bug, and what should that step be?</p>
-   <div class="two">
-    <div class="grid5" id="mazeC"></div>
-    <div>
-     <div class="prog" id="progC"></div>
-     <div class="pad"><button id="stepC">Step</button><button id="resetC">Reset</button></div>
-     <div class="rec">
-      <div><label for="bugN">Bug is at step</label><input id="bugN" inputmode="numeric"></div>
-      <div><label for="bugFix">It should be</label><select id="bugFix"><option value="">Choose</option><option>UP</option><option>DOWN</option><option>LEFT</option><option>RIGHT</option></select></div>
-     </div>
-     <div class="pad"><button id="bugCheck" class="go">Check my fix</button></div>
-     <div class="msg" id="m3"></div>
-    </div>
+   <h3>Lock 4: debugging (find and fix the bug)</h3>
+   <p>This program should display the average of <code>scores</code>, which is 7. Lists start at index 1. Trace it by hand.</p>
+   <pre class="code">1  scores ← [8, 6, 10, 4]
+2  total ← 0
+3  i ← 1
+4  REPEAT UNTIL i > LENGTH(scores)
+5      total ← total + scores[i]
+6      i ← i + 1
+7  avg ← total / i
+8  DISPLAY avg</pre>
+   <div class="rec3">
+    <div><label for="bugOut">It actually displays</label><input id="bugOut" inputmode="decimal"></div>
+    <div><label for="bugN">The bug is on line</label><input id="bugN" inputmode="numeric"></div>
+    <div><label for="bugFix">Best fix</label><select id="bugFix"><option value="">Choose</option><option value="a">Line 3: i ← 0</option><option value="b">Line 4: REPEAT UNTIL i ≥ LENGTH(scores)</option><option value="c">That line: avg ← total / LENGTH(scores)</option><option value="d">That line: avg ← total / (i + 1)</option></select></div>
    </div>
+   <div class="pad"><button id="bugCheck" class="go">Check my fix</button></div>
+   <div class="msg" id="m3"></div>
   </div>
 
   <div class="door" id="door">
@@ -330,9 +354,7 @@ $('cupCheck').onclick = ()=>{
 // ---------- mazes ----------
 // S start, F finish, # wall, . open
 const MAZES = {
- A:['..#.F','.#...','.#.#.','...#.','S#...'],
- B:['S..#.','##.#.','.....','.###.','...#F'],
- C:['....F','.##.#','..#..','#...#','S.#..']
+ A:['..#.F','.#...','.#.#.','...#.','S#...']
 };
 function find(m,ch){for(let r=0;r<5;r++){const c=m[r].indexOf(ch);if(c>=0)return[r,c];}}
 function drawMaze(el,m,pos,trail=[],bad=false){
@@ -352,7 +374,7 @@ function simulate(m,prog){
  return {ok:end,failAt:end?-1:prog.length,reason:end?'':'stopped before reaching FINISH',steps};
 }
 function drawProg(el,prog,fail=-1,cur=-1){
- el.innerHTML = prog.length?prog.map((d,i)=>`<span class="${i===fail?'fail':''}" ${i===cur?'style="border-color:var(--teal)"':''}><small>${i+1}</small>${ARROW[d]}</span>`).join(''):'<span class="empty">Tap the arrows to add steps</span>';
+ el.innerHTML = prog.length?prog.map((d,i)=>`<span class="${i===fail?'fail':''}" ${i===cur?'style="border-color:var(--teal)"':''}><small>${i+1}</small>${ARROW[d]||CMD[d]}</span>`).join(''):'<span class="empty">Tap the buttons above to add steps</span>';
 }
 const wait = ms => new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion:reduce)').matches?0:ms));
 
@@ -385,60 +407,107 @@ const algA = makeRunner('A',$('mazeA'),$('msgA'),(res,prog)=>{
 });
 
 // ---------- escape room ----------
-const CODE=['4','7','2','5'];
-const opened=[false,false,false,false];
-function unlock(i,el){
- if(opened[i])return;opened[i]=true;$('d'+i).textContent=CODE[i];$('d'+i).classList.add('open');$('L'+i).classList.add('done');
- el.innerHTML+=` Lock ${i+1} digit: <span class="digit">${CODE[i]}</span>`;
+// Answers are checked by hash so they are not readable in the page source.
+const hash=s=>{let x=0x811c9dc5;for(const ch of s){x^=ch.charCodeAt(0);x=Math.imul(x,0x01000193)>>>0;}return x;};
+const digit=s=>String(hash('d:'+s)%10);
+const ANS={l1:2196863463,l2:401286136,l3:0,l4:4087230464};
+const digits=[null,null,null,null];
+function unlock(i,key,el){
+ if(digits[i]!==null)return;digits[i]=digit(key);$('d'+i).textContent=digits[i];$('d'+i).classList.add('open');$('L'+i).classList.add('done');
+ el.append(' Lock '+(i+1)+' digit: ');const s=document.createElement('span');s.className='digit';s.textContent=digits[i];el.append(s);
 }
-let t0=0,tick,escapeTime='';
+const say2=(el,ok,t)=>{el.className='msg '+(ok?'ok':'no');el.textContent=t;};
+let t0=0,tick,escapeTime='',tries=[0,0,0,0];
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 function startTimer(){t0=Date.now();tick=setInterval(()=>{$('timer').textContent=fmt(Math.floor((Date.now()-t0)/1000));},1000);}
 
 // Lock 1
-const C0=[
- ['Pick up the cup.',false,'Which cup? There are several.'],
- ['Grab the red one over there.',false,'“Over there” is not a place a robot can find.'],
- ['Move your right hand to the red cup in row 1, spot 3, close your fingers around it, and lift it 10 cm.',true,''],
- ['Get the cup like a person would.',false,'A robot doesn\'t know how a person would do it.']
-];
-$('c0').innerHTML=C0.map((c,i)=>`<button data-i="${i}">${c[0]}</button>`).join('');
-$('c0').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=C0[+b.dataset.i];
- b.classList.add(c[1]?'yes':'no');$('m0').className='msg '+(c[1]?'ok':'no');
- $('m0').textContent=c[1]?'Precise! It says which cup, where, and exactly what to do.':'Too vague. '+c[2];if(c[1])unlock(0,$('m0'));};
+$('l1go').onclick=()=>{
+ const k=[$('l1x').value.trim(),$('l1y').value.trim(),$('l1h').value].join(',');tries[0]++;
+ if(hash(k)===ANS.l1){say2($('m0'),true,'Exactly right.');unlock(0,k,$('m0'));}
+ else say2($('m0'),false,tries[0]<3?'Not quite. Track x, y and facing after every single line.':'Not quite. Hint: after the REPEAT block the robot is at (3, 3). Which way is it facing then?');
+};
 
-// Lock 2
-const STEPS=['Walk to the lab door','Take the keycard out of your pocket','Tap the keycard on the reader','Wait for the green light','Push the door open','Walk through the door'];
-let order=[3,0,5,2,4,1];
-function drawOrder(){$('ord').innerHTML=order.map((s,i)=>`<li><b>${i+1}.</b><span>${STEPS[s]}</span><button data-u="${i}" aria-label="Move up" ${i===0?'disabled':''}>↑</button><button data-dn="${i}" aria-label="Move down" ${i===order.length-1?'disabled':''}>↓</button></li>`).join('');}
+// Lock 2: a tiny interpreter so students see what their order actually does
+const LINES=[
+ {t:'count ← 1',run:v=>{v.count=1}},
+ {t:'total ← 0',run:v=>{v.total=0}},
+ {t:'REPEAT UNTIL count > 3',loop:true},
+ {t:'    total ← total + count * count',ind:true,run:v=>{need(v,'total','count');v.total+=v.count*v.count}},
+ {t:'    count ← count + 1',ind:true,run:v=>{need(v,'count');v.count+=1}},
+ {t:'DISPLAY total',run:(v,out)=>{need(v,'total');out.push(v.total)}}
+];
+function need(v,...ks){for(const k of ks)if(v[k]===undefined)throw new Error(`${k} is used before it has a value.`);}
+function runOrder(ord){
+ const v={},out=[];let i=0;
+ while(i<ord.length){
+  const L=LINES[ord[i]];
+  if(L.loop){let j=i+1;const body=[];while(j<ord.length&&LINES[ord[j]].ind)body.push(LINES[ord[j++]]);
+   let n=0;need(v,'count');while(!(v.count>3)){if(++n>50)throw new Error('Infinite loop: count never gets above 3.');body.forEach(b=>b.run(v,out));}
+   i=j;}
+  else{L.run(v,out);i++;}
+ }
+ return out;
+}
+let order=[3,5,0,4,2,1];
+function drawOrder(){$('ord').innerHTML=order.map((s,i)=>`<li><b>${i+1}.</b><span class="mono">${LINES[s].t.replace(/ /g,'&nbsp;')}</span><button data-u="${i}" aria-label="Move up" ${i===0?'disabled':''}>↑</button><button data-dn="${i}" aria-label="Move down" ${i===order.length-1?'disabled':''}>↓</button></li>`).join('');}
 drawOrder();
 $('ord').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+(b.dataset.u??b.dataset.dn);const j=b.dataset.u!==undefined?i-1:i+1;[order[i],order[j]]=[order[j],order[i]];drawOrder();$('m1').textContent='';};
-$('ordCheck').onclick=()=>{const right=order.filter((s,i)=>s===i).length;
- if(right===6){$('m1').className='msg ok';$('m1').textContent='Perfect sequence!';unlock(1,$('m1'));}
- else{$('m1').className='msg no';$('m1').textContent=`${right} of 6 steps are in the right place. Keep going.`;}};
+$('ordCheck').onclick=()=>{
+ let out;try{out=runOrder(order);}catch(err){say2($('m1'),false,'Error: '+err.message);return;}
+ const shown=out.length?out.join(', '):'nothing';
+ if(hash(out.join(','))===ANS.l2){say2($('m1'),true,'It displays 14. Program fixed!');unlock(1,out.join(','),$('m1'));}
+ else say2($('m1'),false,`Your program displays ${shown}. It needs to display exactly 14.`);
+};
 
-// Lock 3
-makeRunner('B',$('mazeB'),$('m2'),res=>{if(res.ok)unlock(2,$('m2'));});
+// Lock 3: relative-move robot with a key
+const MB=['S..#F','##.#.','K....','.###.','.....'];const LIMIT=17;
+const DIRS=[[-1,0],[0,1],[1,0],[0,-1]],HEAD='↑→↓←',CMD={FORWARD:'F',LEFT:'↺',RIGHT:'↻'};
+let progB=[],busyB=false;
+function drawB(st,trail=[],bad=false){
+ $('mazeB').innerHTML=MB.join('').split('').map((ch,i)=>{const r=Math.floor(i/5),c=i%5;const cls=ch==='#'?'wall':ch==='S'?'start':ch==='F'?'fin':ch==='K'?'key':'';const on=st.r===r&&st.c===c;const tr=trail.some(p=>p[0]===r&&p[1]===c);
+  return `<div class="${cls}${tr?' trail':''}">${ch==='S'?'START':ch==='F'?'FINISH':ch==='K'&&!st.k?'KEY':''}${on?`<span class="bot${bad?' bad':''}" aria-label="robot facing ${['north','east','south','west'][st.h]}">${HEAD[st.h]}</span>`:''}</div>`}).join('');
+}
+const startB=()=>({r:0,c:0,h:1,k:false});
+function resetB(){drawB(startB());drawProg($('progB'),progB);$('m2').textContent='';$('m2').className='msg';}
+$('padB').innerHTML=Object.keys(CMD).map(d=>`<button data-d="${d}" class="wide">${CMD[d]} ${d}</button>`).join('');
+$('padB').onclick=e=>{const b=e.target.closest('button');if(!b||busyB)return;if(progB.length>=LIMIT){say2($('m2'),false,`Memory full: only ${LIMIT} commands fit.`);return;}progB.push(b.dataset.d);resetB();};
+$('undoB').onclick=()=>{if(busyB)return;progB.pop();resetB();};
+$('clearB').onclick=()=>{if(busyB)return;progB=[];resetB();};
+$('runB').onclick=async()=>{
+ if(busyB||!progB.length)return;busyB=true;let st=startB();const trail=[];let fail='';
+ drawB(st);
+ for(let i=0;i<progB.length;i++){
+  const d=progB[i];drawProg($('progB'),progB,-1,i);
+  if(d==='LEFT')st.h=(st.h+3)%4;else if(d==='RIGHT')st.h=(st.h+1)%4;
+  else{const r=st.r+DIRS[st.h][0],c=st.c+DIRS[st.h][1];
+   if(r<0||r>4||c<0||c>4||MB[r][c]==='#'){drawB(st,trail,true);drawProg($('progB'),progB,i);fail=`Crash at command ${i+1}: the robot ${r<0||r>4||c<0||c>4?'walked off the grid':'hit a dark square'}.`;break;}
+   trail.push([st.r,st.c]);st.r=r;st.c=c;if(MB[r][c]==='K')st.k=true;}
+  drawB(st,trail);await wait(260);
+ }
+ if(!fail){
+  const atF=MB[st.r][st.c]==='F';
+  if(atF&&st.k){say2($('m2'),true,`Escaped with the key in ${progB.length} commands!`);unlock(2,'maze-'+LIMIT,$('m2'));}
+  else say2($('m2'),false,atF?'You reached FINISH without the KEY. The door stays shut.':st.k?'You have the KEY but did not end on FINISH.':'The robot stopped before getting the KEY.');
+ }else say2($('m2'),false,fail+' Fix that command and run again.');
+ busyB=false;
+};
+resetB();
 
 // Lock 4
-const BUG=['RIGHT','UP','RIGHT','RIGHT','RIGHT','UP','UP','RIGHT'];
-let ci=0;const mc=MAZES.C;
-function resetC(){ci=0;drawMaze($('mazeC'),mc,find(mc,'S'));drawProg($('progC'),BUG);}
-resetC();
-$('resetC').onclick=resetC;
-$('stepC').onclick=()=>{const res=simulate(mc,BUG.slice(0,ci+1));if(ci>=BUG.length)return;
- if(!res.ok&&res.failAt===ci){drawMaze($('mazeC'),mc,res.steps.at(-1),res.steps,true);drawProg($('progC'),BUG,-1,ci);$('m3').className='msg no';$('m3').textContent='Crash! The robot couldn\'t make that move.';ci=BUG.length;return;}
- drawMaze($('mazeC'),mc,res.steps.at(-1),res.steps.slice(0,-1));drawProg($('progC'),BUG,-1,ci);$('m3').textContent='';ci++;};
-$('bugCheck').onclick=()=>{const n=$('bugN').value.trim(),f=$('bugFix').value;
- if(n==='5'&&f==='UP'){$('m3').className='msg ok';$('m3').textContent='Debugged! Step 5 should be UP.';unlock(3,$('m3'));}
- else if(n==='5'){$('m3').className='msg no';$('m3').textContent='Right step! But that fix still doesn\'t work. Which way avoids the dark square?';}
- else{$('m3').className='msg no';$('m3').textContent='Not that step. Trace again and watch for the first move that fails.';}};
+$('bugCheck').onclick=()=>{
+ const out=$('bugOut').value.trim().replace(/^0+(?=\.)/,''),n=$('bugN').value.trim(),f=$('bugFix').value;tries[3]++;
+ const k=[out,n,f].join('|');
+ if(hash(k)===ANS.l4){say2($('m3'),true,'Debugged! You traced it, found it and fixed it.');unlock(3,k,$('m3'));return;}
+ const okOut=hash('o:'+out)===2593568347,okN=hash('n:'+n)===1474606994;
+ say2($('m3'),false,[okOut?'Output: correct.':'Output: trace again, and watch the value of i when the loop ends.',okN?'Line: correct.':'Line: not that one.',okOut&&okN?'Fix: that fix does not give 7 for every list.':''].filter(Boolean).join(' '));
+};
 
 // Door
 $('open').onclick=()=>{
- if($('code').value.trim()===CODE.join('')){clearInterval(tick);escapeTime=fmt(Math.floor((Date.now()-t0)/1000));
-  $('mDoor').className='msg ok';$('mDoor').textContent=`You escaped the Robot Lab in ${escapeTime}! Now finish your exit reflection below.`;$('reflect').scrollIntoView({behavior:'smooth'});}
- else{$('mDoor').className='msg no';$('mDoor').textContent='The door stays locked. Check your digits and their order.';}
+ if(digits.every(d=>d!==null)&&$('code').value.trim()===digits.join('')){clearInterval(tick);escapeTime=fmt(Math.floor((Date.now()-t0)/1000));
+  say2($('mDoor'),true,`You escaped the Robot Lab in ${escapeTime}! Now finish your exit reflection below.`);$('reflect').scrollIntoView({behavior:'smooth'});}
+ else say2($('mDoor'),false,digits.some(d=>d===null)?'The door stays locked. Open all four locks first.':'The door stays locked. Check your digits and their order.');
 };
 
 // ---------- submit ----------
