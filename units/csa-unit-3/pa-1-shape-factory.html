@@ -101,6 +101,13 @@ details.review summary{cursor:pointer;font-weight:700;display:flex;gap:10px;alig
 .sf{fill:rgba(125,255,182,.18);stroke:#7dffb6;stroke-width:2.5}
 @keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
 @media (max-width:640px){.floor{grid-template-columns:1fr}}
+.hintrow{margin:10px 0 4px}
+.hintbox{border:1.5px solid #f0d48a;background:#fffaf0;border-radius:12px;padding:12px 16px;margin:8px 0 12px}
+.hintbox>p{margin:0 0 8px}
+.hintbox details{border-top:1px solid #f0e2bd;padding:6px 0}
+.hintbox details:first-of-type{border-top:0}
+.hintbox summary{cursor:pointer;font-weight:700}
+.hintbox details p{margin:6px 0}
 </style>
 </head>
 <body>
@@ -685,12 +692,53 @@ function render(kind,L,box){var r=L.session(function(rt){var h="";
   if(kind==="circ"){[["c1",[]],["c2",[3.5]],["c3",[-2]]].forEach(function(t){var o=t[1].length?mk(rt,t[1]):rt.construct([]);h+=svgCirc(call(rt,o,"getRadius"),t[0]);});}
   return h;});box.innerHTML=r.ok?'<div class="built"><p class="eyebrow">Machine online · built from your objects</p><div class="shapes">'+r.value+'</div></div>':"";}
 
+/* ---------- Need a Hint? skill reviews (example class is a Parcel, not a shape) ---------- */
+var HINT={
+ fields:["Private instance variables","<p>Instance variables hold each object's data. Declare them at the top of the class, inside the braces but outside every method. Make them <code>private</code> so only the class's own methods can touch them.</p>",
+  ["public class Parcel","{","    private double weight;","    private double distance;"]],
+ defctor:["The default constructor","<p>A constructor has the <b>same name as the class</b> and <b>no return type</b> (not even <code>void</code>). The default constructor takes no parameters and gives every instance variable a starting value.</p>",
+  ["public Parcel()","{","    weight = 1.0;","    distance = 10.0;","}"]],
+ parctor:["A parameter constructor","<p>A parameter constructor takes values in and stores them in the instance variables. Give the parameters different names from the instance variables, so it's clear which is which.</p>",
+  ["public Parcel(double w, double d)","{","    weight = w;","    distance = d;","}"]],
+ getset:["Accessors (getters) and mutators (setters)","<p>An accessor <b>returns</b> an instance variable. A mutator is <code>void</code> and <b>changes</b> one, using its parameter.</p>",
+  ["public double getWeight()","{","    return weight;","}","","public void setWeight(double w)","{","    weight = w;","}"]],
+ retmeth:["Methods that calculate and return","<p>The return type goes before the method name. Do the math with the instance variables and <code>return</code> the answer. Don't print it.</p>",
+  ["public double cost()","{","    return 2.5 * weight + 0.1 * distance;","}"]],
+ boolmeth:["Boolean methods","<p>A <code>boolean</code> method returns true or false. A comparison already is true or false, so you can return it directly. You don't need an if/else.</p>",
+  ["public boolean isHeavy()","{","    return weight > 50;","}"]],
+ near:["Comparing doubles: \"within 0.1\"","<p>Doubles aren't stored exactly, so <code>==</code> can fail even when two values look equal. Instead, check whether the distance between them is small. <code>Math.abs</code> gives the distance, whichever number is bigger.</p>",
+  ["public boolean isAboutTwenty()","{","    return Math.abs(weight - 20.0) < 0.1;","}"]],
+ callown:["Calling one of your own methods","<p>Inside the class, a method can call another method of the same object by name. There's no dot and no object in front.</p>",
+  ["public double costWithTax()","{","    return cost() * 1.07;","}"]],
+ mathlib:["Math methods","<p><code>Math.sqrt(x)</code> returns the square root of x. To square a number, multiply it by itself (<code>x * x</code>) or use <code>Math.pow(x, 2)</code>. <code>Math.PI</code> is π.</p>",
+  ["double root = Math.sqrt(49.0);     // 7.0","double sq = 3.5 * 3.5;            // 12.25","double turn = 2 * Math.PI;        // 6.283..."]],
+ minmax:["Smallest, middle and largest","<p><code>Math.min(a, b)</code> and <code>Math.max(a, b)</code> return the smaller or larger of two numbers. Nest them to handle three. Once you know the smallest and the largest, the middle one is whatever is left over from the total.</p>",
+  ["double low = Math.min(a, Math.min(b, c));","double high = Math.max(a, Math.max(b, c));","double mid = a + b + c - low - high;"]],
+ larger:["Putting the larger value first","<p>Compare the two parameters and store each in the right variable. You can use an if/else, or <code>Math.max</code> and <code>Math.min</code>.</p>",
+  ["if (w > d)","{","    weight = w;","    distance = d;","}","else","{","    weight = d;","    distance = w;","}"]],
+ guard:["Checking a value in the constructor","<p>A constructor can use an if statement to reject a bad value and use a safe one instead.</p>",
+  ["public Parcel(double w)","{","    if (w < 0)","    {","        weight = 1.0;","    }","    else","    {","        weight = w;","    }","}"]],
+ round:["Rounding a double to the nearest int","<p>Casting with <code>(int)</code> chops off the decimal, so 12.9 becomes 12. Add 0.5 first and it rounds: 12.57 + 0.5 = 13.07, which becomes 13. If the method returns an <code>int</code>, the return type must say <code>int</code>.</p>",
+  ["public int roundedCost()","{","    return (int) (cost() + 0.5);","}"]],
+ display:["A display method","<p>A display method is <code>void</code> and prints with <code>System.out.println</code>. Use <code>+</code> to join a label and a value. Copy the labels exactly, spaces and colons included. A double prints with its decimal, so 4 prints as <code>4.0</code>.</p>",
+  ["public void displayParcel()","{","    System.out.println(\"Weight: \" + weight);","    System.out.println(\"Distance: \" + distance);","}"]]
+};
+var HINTS={tri:["fields","defctor","parctor","minmax","getset","boolmeth","near","retmeth","callown","mathlib","display"],
+ rect:["fields","defctor","parctor","larger","getset","boolmeth","near","retmeth","display"],
+ circ:["fields","defctor","parctor","guard","getset","retmeth","mathlib","round","near","display"]};
+function hintPanel(host,B){var row=el("div","hintrow");var b=el("button","btn ghost","Need a Hint?");b.type="button";b.setAttribute("aria-expanded","false");row.appendChild(b);host.appendChild(row);
+  var box=el("div","hintbox");box.hidden=true;box.id="hint_"+B.k;b.setAttribute("aria-controls",box.id);
+  var h='<p><b>Skills for the '+B.n+' class.</b> These examples use a <code>Parcel</code> class, not a '+B.n.toLowerCase()+', so the ideas carry over but the code is yours to write. Open any skill to review it.</p>';
+  HINTS[B.k].forEach(function(k){var x=HINT[k];h+='<details><summary>'+x[0]+'</summary>'+x[1]+K.code(x[2])+'</details>';});
+  box.innerHTML=h;host.appendChild(box);
+  b.addEventListener("click",function(){box.hidden=!box.hidden;b.setAttribute("aria-expanded",String(!box.hidden));b.textContent=box.hidden?"Need a Hint?":"Hide hints";});}
 var BAYS=[{k:"tri",n:"Triangle",title:"Bay 1: the Triangle press",spec:TRI_SPEC,start:TRI_START,tests:TRI_TESTS,fields:[3,"double"]},
  {k:"rect",n:"Rectangle",title:"Bay 2: the Rectangle cutter",spec:RECT_SPEC,start:RECT_START,tests:RECT_TESTS,fields:[2,"double"]},
  {k:"circ",n:"Circle",title:"Bay 3: the Circle lathe",spec:CIRC_SPEC,start:CIRC_START,tests:CIRC_TESTS,fields:[1,"double"]}];
 var TASKS={};
 BAYS.forEach(function(B,i){var P=K.part(main,{id:"bay"+(i+1),eyebrow:"Machine "+(i+1)+" of 3",title:B.title});
   P.el.appendChild(el("div","spec",'<p><b>Blueprint: the <code>'+B.n+'</code> class</b></p>'+B.spec));
+  hintPanel(P.el,B);
   var nC=B.tests.length+1;
   TASKS[B.k]=K.codeTask(P,P.el,{id:B.k,starter:B.start,height:420,points:nC,nChecks:nC,button:"Run the inspection",label:B.n+" class editor",
    run:function(src){var r=K.classTests(src,B.tests,{name:B.n});if(r.error)return r;r.checks.unshift(fieldCheck(r.L,B.fields[0],B.fields[1]));return r;},
