@@ -703,7 +703,7 @@ R.innerHTML='<p class="eyebrow" style="color:#9fb4ff">Shift report</p><h2>Factor
 var nm=R.querySelector("#nm");nm.value=K.st().name||"";nm.addEventListener("input",function(){K.st().name=nm.value;K.save();});
 function summary(){var lines=["PA 1: The Shape Factory","Name: "+(K.st().name||"(no name)"),""];BAYS.forEach(function(B){var t=TASKS[B.k];lines.push(B.n+": "+t.passed()+" of "+(B.tests.length+1)+" checks");});
   lines.push("","===== Code =====");BAYS.forEach(function(B){lines.push("","// ---- "+B.n+".java ----",TASKS[B.k].src()||"(not started)");});return lines.join("\n");}
-K.sendCard(R,function(){return "PA 1 Shape Factory - "+(K.st().name||"student");},summary,'When all three machines are online, send your classes to Ms. Meyer (or turn them in the way she tells you). Press a button, then press <b>Send</b>.');
+K.sendCard(R,function(){return "PA 1 Shape Factory - "+(K.st().name||"student");},summary,'When all three machines are online, send your classes to Ms. Meyer. Press a button, then press <b>Send</b>.');
 K.onChange.push(function(g,t){document.getElementById("rs").textContent=g+" / "+t+" checks";var on=BAYS.filter(function(B){return TASKS[B.k].passed()===B.tests.length+1;}).length;document.getElementById("rmsg").textContent=on===3?"All three machines are online. Nice work, engineer.":on+" of 3 machines online.";});
 K.refresh();
 
