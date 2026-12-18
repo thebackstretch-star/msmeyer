@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice: Lists and Data Abstraction</title>
+<meta name="description" content="AP CSP Topic 3.2 data abstraction practice: written response, exit ticket and AAP-1.D questions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#eef1f6; --surface:#ffffff; --ink:#17203a; --muted:#56607b; --line:#d3d9e6;
+  --accent:#1e7f73; --accent-ink:#ffffff; --accent-soft:#dcefeb;
+  --proc:#c4552f; --proc-soft:#fbe6dd; --data:#1e7f73; --data-soft:#dcefeb;
+  --hl:#fff0a0; --true:#1d7f54; --true-soft:#dcf2e6; --false:#b93a34; --false-soft:#fbe2df;
+  --code-bg:#f7f8fc;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --f-code:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6;padding:0 16px}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;padding-block:40px 80px}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:20px;padding-block:20px 60px}}
+.rail{position:sticky;top:24px;align-self:start;display:flex;flex-direction:column;gap:18px}
+.rail .unit{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+.meter-label{font-size:14px;color:var(--muted)}
+.rail ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.rail a{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.3}
+.rail a:hover{background:var(--surface)}
+.rail a .n{font-family:var(--f-code);font-size:12px;color:var(--muted)}
+.rail a .c{font-size:12px;color:var(--muted)}
+.rail a.done .c{color:var(--true);font-weight:700}
+.rail .reset{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--muted);cursor:pointer;font:inherit;font-size:14px}
+@media (max-width:900px){.rail{position:static}.rail ol{flex-direction:row;overflow-x:auto;gap:6px}.rail a{grid-template-columns:auto auto;white-space:nowrap;background:var(--surface);border:1px solid var(--line)}.rail a .c{display:none}}
+main{min-width:0;max-width:760px}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.15;margin:0}
+h1{font-size:clamp(34px,5vw,50px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:30px;font-weight:800}
+h3{font-size:20px;font-weight:600}
+p{margin:0}
+a{color:var(--accent)}
+.eyebrow{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.intro{display:flex;flex-direction:column;gap:16px;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.lede{font-size:19px;color:var(--muted);max-width:62ch}
+.how{font-size:15px;color:var(--muted)}
+section.lesson{display:flex;flex-direction:column;gap:18px;padding-block:44px;border-bottom:1px solid var(--line);scroll-margin-top:20px}
+ul.points{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+code,.mono{font-family:var(--f-code);font-size:.88em}
+p code,li code,td code{background:var(--code-bg);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+pre.code{font-family:var(--f-code);font-size:15px;background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:0;overflow-x:auto;line-height:1.55}
+.objectives{display:grid;gap:8px}
+.objectives div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.def{background:var(--surface);border-left:6px solid var(--accent);border-radius:10px;padding:14px 16px;font-size:18px}
+.def.proc{border-color:var(--proc)} .def.data{border-color:var(--data)}
+.note{background:var(--hl);border-radius:10px;padding:12px 14px}
+.note b:first-child{display:block}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.duo>div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.duo h4{font-size:16px}
+.duo .bad h4{color:var(--false)} .duo .good h4{color:var(--true)}
+.duo .proc{background:var(--proc-soft);border-color:transparent} .duo .proc h4{color:var(--proc)}
+.duo .data{background:var(--data-soft);border-color:transparent} .duo .data h4{color:var(--data)}
+@media (max-width:640px){.duo{grid-template-columns:1fr}}
+.frayer{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.frayer>div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.frayer h4{font-size:14px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.frayer.proc h4{color:var(--proc)} .frayer.data h4{color:var(--data)}
+.frayer .center{grid-column:1/-1;text-align:center;font-family:var(--f-display);font-weight:800;font-size:22px;padding:8px}
+.frayer.proc .center{background:var(--proc-soft);color:var(--proc)} .frayer.data .center{background:var(--data-soft);color:var(--data)}
+@media (max-width:640px){.frayer{grid-template-columns:1fr}}
+.boxes{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.boxes .cell{display:flex;flex-direction:column;align-items:center;gap:4px}
+.boxes .v{min-width:64px;padding:12px 10px;text-align:center;font-family:var(--f-code);font-weight:700;font-size:20px;background:var(--surface);border:2px solid var(--ink);border-radius:8px;transition:background .3s}
+.boxes .v.hit{background:var(--hl);border-color:var(--proc)}
+.boxes .i{font-family:var(--f-code);font-size:13px;color:var(--proc);font-weight:700}
+table.tbl{border-collapse:collapse;width:100%;background:var(--surface);border-radius:10px;overflow:hidden}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.tbl th{background:var(--accent-soft)}
+/* widgets */
+.w{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.w .tag{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.w .tag .ek{color:var(--accent);margin-left:8px}
+.w .q{font-weight:700}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;font:inherit;background:var(--bg);border:2px solid transparent;border-radius:10px;padding:9px 12px;cursor:pointer;color:var(--ink);display:flex;gap:10px}
+.opt:hover{border-color:var(--line)}
+.opt .k{font-family:var(--f-code);font-weight:700;color:var(--muted)}
+.opt.sel{border-color:var(--accent)}
+.opt.right{background:var(--true-soft);border-color:var(--true)}
+.opt.wrong{background:var(--false-soft);border-color:var(--false)}
+.fb{border-radius:10px;padding:10px 12px;font-size:16px}
+.fb.ok{background:var(--true-soft)} .fb.no{background:var(--false-soft)}
+.btn{font:inherit;font-weight:700;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:8px 16px;cursor:pointer;align-self:flex-start}
+.btn.ghost{background:none;color:var(--accent);border:2px solid var(--accent)}
+.btn:disabled{opacity:.5;cursor:default}
+textarea,input[type=text]{font:inherit;width:100%;border:2px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink)}
+textarea{min-height:120px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sort{display:flex;flex-direction:column;gap:8px}
+.sort .item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg);border-radius:10px;padding:8px 12px;flex-wrap:wrap}
+.sort .choices{display:flex;gap:6px}
+.chip{font:inherit;font-size:14px;font-weight:700;border:2px solid var(--line);background:var(--surface);border-radius:99px;padding:4px 12px;cursor:pointer;color:var(--ink)}
+.chip.sel{border-color:var(--accent);background:var(--accent-soft)}
+.chip.right{border-color:var(--true);background:var(--true-soft)}
+.chip.wrong{border-color:var(--false);background:var(--false-soft)}
+.check{display:flex;gap:10px;align-items:flex-start}
+.check input{margin-top:6px;width:18px;height:18px}
+.score{background:var(--accent-soft);border-radius:14px;padding:16px 18px;display:flex;gap:16px;align-items:center}
+.score .big{font-family:var(--f-display);font-size:40px;font-weight:800;color:var(--accent)}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.links a{display:block;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+.links a b{display:block;font-family:var(--f-display);font-size:18px;color:var(--accent)}
+@media print{.rail,.btn,.reset{display:none}.shell{display:block}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="rail" aria-label="Practice sections">
+    <div class="unit">Unit 6 · Practice</div>
+    <div><div class="meter" aria-hidden="true"><i id="meterFill"></i></div><div class="meter-label" id="meterLabel">0 of 0 activities done</div></div>
+    <ol id="railList"></ol>
+    <button class="reset" id="resetAll" type="button">Start over</button>
+    <a class="how" href="../../ap-csp.html">← Back to AP CSP</a>
+  </nav>
+  <main>
+    <header class="intro">
+      <div class="eyebrow">AP CSP · Topic 3.2 Data Abstraction</div>
+      <h1>Practice: Lists and Data Abstraction</h1>
+      <p class="lede">Explain in writing how a list manages complexity, finish the exit ticket, then work through AP-style practice questions.</p>
+      <div class="objectives" aria-label="Learning objective">
+        <div><b>AAP-1.D</b> Develop data abstraction using lists to store multiple elements.</div>
+      </div>
+      <label class="how" for="studentName">Your name (used when you copy your written answers)</label>
+      <input type="text" id="studentName" autocomplete="name">
+      <p class="how">Missed class? Do the <a href="lesson-1-lists-and-abstraction.html">Lists and Abstraction lesson</a> first. Your progress is saved in this browser.</p>
+    </header>
+
+    <section class="lesson" id="s1" data-title="Explain it in writing">
+      <div class="eyebrow">Part 1</div>
+      <h2>AP-style extension: explain it in writing</h2>
+      <p>Choose one scenario. In a short paragraph, explain how using a list helps manage complexity in that program.</p>
+      <ul class="points">
+        <li>A school stores 1,200 student grades.</li>
+        <li>A game tracks 5 player names.</li>
+        <li>A program stores the days of the week.</li>
+        <li>A school collects 500 student lunch preferences.</li>
+        <li>A music app stores a user's favorite songs.</li>
+        <li>A program tracks 10,000 website visits.</li>
+      </ul>
+      <div class="w" data-w="wr"></div>
+    </section>
+
+    <section class="lesson" id="s2" data-title="Exit ticket">
+      <div class="eyebrow">Part 2</div>
+      <h2>Exit ticket</h2>
+      <div class="w" data-w="exit"></div>
+      <div class="row"><button class="btn" type="button" id="copyBtn">Copy my written answers</button><span class="how">Paste them into the assignment your teacher posted.</span></div>
+    </section>
+
+    <section class="lesson" id="s3" data-title="Question bank" style="border-bottom:0">
+      <div class="eyebrow">Part 3</div>
+      <h2>Practice questions: Data Abstraction (AAP-1.D)</h2>
+      <details class="w"><summary><b>What the AP exam expects (AAP-1.D.1 to D.6)</b></summary>
+        <ul class="points" style="margin-top:10px">
+          <li><b>D.1</b> Data abstraction separates the abstract properties of a data type from the concrete details of how it is represented.</li>
+          <li><b>D.2</b> Data abstractions manage complexity by giving a collection of data a name without referencing the specific details of the representation.</li>
+          <li><b>D.3</b> Data abstractions can be created using lists.</li>
+          <li><b>D.4</b> Developing a data abstraction can make a program easier to develop and maintain.</li>
+          <li><b>D.5</b> Data abstractions often contain different types of elements.</li>
+          <li><b>D.6</b> Lists let multiple related items be treated as a single value. Lists go by different names, such as array, in different languages.</li>
+        </ul>
+        <p class="how">Code uses the AP CSP reference sheet: <code>←</code> assigns, list indexes start at 1.</p>
+      </details>
+      <div class="filters" id="filters" aria-label="Filter by essential knowledge"></div>
+      <div id="bank" style="display:flex;flex-direction:column;gap:18px"></div>
+      <div class="score" aria-live="polite"><div class="big" id="scoreNum">0/0</div><div id="scoreMsg">Your first try on each question counts toward this score. You can keep trying until you get it.</div></div>
+    </section>
+  </main>
+</div>
+<script>
+const KEY='csp-u6-practice-data-abstraction';
+// Shared widget engine. Widgets are declared in W (id -> spec). Progress stored in localStorage under KEY.
+const store={get(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}},set(s){localStorage.setItem(KEY,JSON.stringify(s))}};
+let S=store.get();
+function save(){store.set(S);updateRail();if(window.onProgress)onProgress()}
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function h(html){const d=document.createElement('div');d.innerHTML=html.trim();return d.firstChild}
+const L="ABCDEFGH";
+function render(el,id,spec){
+  el.innerHTML='';el.dataset.wid=id;
+  const st=S[id]||{};
+  const tag=spec.tag?`<div class="tag">${esc(spec.tag)}${spec.ek?`<span class="ek">${esc(spec.ek)}</span>`:''}</div>`:'';
+  if(spec.type==='mc'||spec.type==='multi'){
+    const multi=spec.type==='multi';
+    el.append(h(`<div>${tag}</div>`));
+    el.append(h(`<div class="q">${spec.q}</div>`));
+    if(spec.code) el.append(h(`<pre class="code">${esc(spec.code)}</pre>`));
+    if(multi) el.append(h(`<div class="how">Select two answers.</div>`));
+    const box=h('<div class="opts"></div>');el.append(box);
+    let sel=new Set(st.sel||[]);
+    const fb=h('<div class="fb" hidden></div>');
+    const btn=h(`<button class="btn" type="button">Check</button>`);
+    spec.o.forEach((o,i)=>{const b=h(`<button class="opt" type="button"><span class="k">${L[i]}</span><span>${o}</span></button>`);
+      b.onclick=()=>{if(st.done)return; if(multi){sel.has(i)?sel.delete(i):sel.add(i)}else{sel=new Set([i])}
+        [...box.children].forEach((c,j)=>c.classList.toggle('sel',sel.has(j)))};box.append(b)});
+    const ans=Array.isArray(spec.a)?spec.a:[spec.a];
+    function show(correct){[...box.children].forEach((c,j)=>{c.classList.toggle('sel',sel.has(j));if(correct){c.classList.toggle('right',ans.includes(j))}else if(sel.has(j)&&!ans.includes(j))c.classList.add('wrong')});
+      fb.hidden=false;fb.className='fb '+(correct?'ok':'no');fb.innerHTML=(correct?'<b>Correct.</b> ':'<b>Not quite.</b> ')+(correct?spec.why:(spec.hint||'Look back at the notes above and try again.'))}
+    btn.onclick=()=>{if(st.done){return}
+      if(sel.size!==ans.length){fb.hidden=false;fb.className='fb no';fb.textContent=multi?'Pick exactly two answers.':'Pick an answer first.';return}
+      [...box.children].forEach(c=>c.classList.remove('wrong'));
+      const correct=ans.every(a=>sel.has(a));
+      if(st.first===undefined) st.first=correct;
+      st.sel=[...sel]; if(correct){st.done=true;btn.disabled=true}
+      S[id]=st;save();show(correct)};
+    el.append(btn,fb);
+    if(st.done){btn.disabled=true;show(true)}
+  }
+  else if(spec.type==='sort'){
+    el.append(h(`<div>${tag}</div>`));el.append(h(`<div class="q">${spec.q}</div>`));
+    const box=h('<div class="sort"></div>');el.append(box);
+    const pick=st.pick||{};
+    spec.items.forEach((it,i)=>{const row=h(`<div class="item"><span>${it[0]}</span><span class="choices"></span></div>`);
+      spec.cats.forEach(c=>{const b=h(`<button class="chip" type="button">${esc(c)}</button>`);b.onclick=()=>{if(st.done)return;pick[i]=c;[...row.querySelectorAll('.chip')].forEach(x=>{x.classList.toggle('sel',x.textContent===c);x.classList.remove('wrong')})};row.lastChild.append(b)});
+      box.append(row)});
+    const btn=h('<button class="btn" type="button">Check</button>');const fb=h('<div class="fb" hidden></div>');
+    function paint(){[...box.children].forEach((row,i)=>row.querySelectorAll('.chip').forEach(x=>{x.classList.remove('wrong','right');if(pick[i]===x.textContent){x.classList.add(pick[i]===spec.items[i][1]?'right':'wrong')}}))}
+    btn.onclick=()=>{if(st.done)return;if(Object.keys(pick).length<spec.items.length){fb.hidden=false;fb.className='fb no';fb.textContent='Sort every item first.';return}
+      const n=spec.items.filter((it,i)=>pick[i]===it[1]).length;const ok=n===spec.items.length;
+      if(st.first===undefined)st.first=ok;st.pick=pick;if(ok){st.done=true;btn.disabled=true}S[id]=st;save();paint();
+      fb.hidden=false;fb.className='fb '+(ok?'ok':'no');fb.innerHTML=ok?'<b>All correct.</b> '+(spec.why||''):`<b>${n} of ${spec.items.length} correct.</b> Fix the ones marked red and check again.`};
+    el.append(btn,fb);if(st.done){btn.disabled=true;paint();fb.hidden=false;fb.className='fb ok';fb.innerHTML='<b>All correct.</b> '+(spec.why||'')}
+  }
+  else if(spec.type==='text'){
+    el.append(h(`<div>${tag}</div>`));el.append(h(`<div class="q">${spec.q}</div>`));
+    if(spec.help) el.append(h(`<div class="how">${spec.help}</div>`));
+    const ta=h(`<textarea aria-label="Your answer" placeholder="Type your answer here"></textarea>`);ta.value=st.text||'';
+    if(spec.rows) ta.style.minHeight=spec.rows*28+'px';
+    el.append(ta);
+    let checks=[];
+    if(spec.rubric){el.append(h('<div class="how"><b>Check your answer. Does it...</b></div>'));
+      spec.rubric.forEach((r,i)=>{const c=h(`<label class="check"><input type="checkbox"><span>${r}</span></label>`);const inp=c.querySelector('input');inp.checked=!!(st.rub||[])[i];inp.onchange=()=>{st.rub=st.rub||[];st.rub[i]=inp.checked;S[id]=st;save()};checks.push(inp);el.append(c)})}
+    const row=h('<div class="row"></div>');const btn=h('<button class="btn" type="button">Save</button>');const msg=h('<span class="how"></span>');row.append(btn,msg);el.append(row);
+    let sample=null;if(spec.sample){sample=h(`<div class="fb ok" hidden><b>Sample answer:</b> ${spec.sample}</div>`)}
+    btn.onclick=()=>{if(ta.value.trim().length<(spec.min||15)){msg.textContent='Write a little more before saving.';return}
+      st.text=ta.value;st.done=true;S[id]=st;save();msg.textContent='Saved in this browser.';if(sample)sample.hidden=false};
+    if(sample){el.append(sample);if(st.done)sample.hidden=false}
+  }
+  else if(spec.type==='custom'){spec.build(el,st,()=>{S[id]=st;save()})}
+}
+function initWidgets(){document.querySelectorAll('.w[data-w]').forEach(el=>render(el,el.dataset.w,W[el.dataset.w]))}
+function updateRail(){
+  const secs=[...document.querySelectorAll('section.lesson')];let tot=0,done=0;
+  const list=document.getElementById('railList');list.innerHTML='';
+  secs.forEach((s,k)=>{const ws=[...s.querySelectorAll('.w[data-w]')].map(e=>e.dataset.w);const d=ws.filter(i=>S[i]&&S[i].done).length;tot+=ws.length;done+=d;
+    const a=h(`<a href="#${s.id}"><span class="n">${String(k+1).padStart(2,'0')}</span><span>${esc(s.dataset.title)}</span><span class="c">${ws.length?d+'/'+ws.length:''}</span></a>`);
+    if(ws.length&&d===ws.length)a.classList.add('done');const li=document.createElement('li');li.append(a);list.append(li)});
+  document.getElementById('meterFill').style.width=(tot?done/tot*100:0)+'%';
+  document.getElementById('meterLabel').textContent=`${done} of ${tot} activities done`;
+}
+document.getElementById('resetAll').onclick=()=>{if(confirm('Clear all your answers on this page?')){S={};store.set(S);initWidgets();updateRail();if(window.onProgress)onProgress()}};
+function copyAnswers(ids,title){
+  const name=(document.getElementById('studentName')||{}).value||'';
+  let out=title+(name?`\nName: ${name}`:'')+'\n\n';
+  ids.forEach(([id,label])=>{out+=label+'\n'+((S[id]&&S[id].text)||'(not answered)')+'\n\n'});
+  navigator.clipboard.writeText(out).then(()=>alert('Copied. Paste your answers into the assignment.'),()=>{prompt('Copy this text:',out)})
+}
+
+const W={
+ wr:{type:'text',tag:'Written response',q:'Write your paragraph here.',rows:7,min:60,
+   rubric:['name the list and say what it stores','say what the program does with the list','explain how the list manages complexity (for example: one name for many values, a loop can process every item, no new variables when data grows)','explain how the program would be harder to write or change without the list'],
+   sample:'In the music app, I would use a list called favoriteSongs that stores the title of each song the user likes. The app adds a song with APPEND when the user taps the heart, removes one with REMOVE, and plays them in order or shuffled. The list manages complexity because the whole collection has one name, so the code that plays or shuffles songs does not change no matter how many songs there are. Without a list, the programmer would need a separate variable for every song and would have to rewrite the code each time a user added one, which would be very hard to maintain.'},
+ exit:{type:'text',tag:'Exit ticket',q:'In one sentence, explain how a list manages complexity.',rows:2,min:20,sample:'A list manages complexity by storing many related values under one name, so the program can work with all of them as a single value instead of using a separate variable for each one.'}
+};
+const Q=[
+ {ek:'D.2',q:'A program stores the names of 25 club members in a list called <code>members</code> instead of 25 separate variables. Which of the following best explains how this manages complexity?',o:['The list uses less computer memory than 25 variables.','The collection of names has one name, so the program can work with all of the names without referring to each one individually.','The list prevents the names from being changed by the program.','The list makes the program run faster for every operation.'],a:1,why:'Data abstraction gives a collection of data a single name, hiding the details of each individual value. Memory and speed are not what AAP-1.D is about.'},
+ {ek:'D.6',q:'Which of the following statements about lists is true?',o:['A list can store only numbers.','A list lets multiple related items be treated as a single value.','A list must always contain the same number of elements.','Each element of a list must also be stored in its own variable.'],a:1,why:'Lists let many related items be treated as one value. They can hold any type of element and can grow or shrink.'},
+ {ek:'D.6',q:'In some programming languages, lists are called by a different name. Which of the following is another common name for a list?',o:['Procedure','Boolean','Array','Parameter'],a:2,why:'Many languages, such as Java and JavaScript, call lists arrays.'},
+ {ek:'D.5',q:'A programmer stores information about one book in a list.',code:'book ← ["Hatchet", "Gary Paulsen", 1987, true]',o:['This list is not valid because all elements must be the same type.','The list contains elements of different types: strings, a number and a Boolean.','The list can hold only four elements.','The value true cannot be stored in a list.'],a:1,why:'Data abstractions often contain different types of elements. Here two strings, a number and a Boolean are stored together.'},
+ {ek:'D.1',q:'A music app lets a user add and remove songs from <code>playlist</code>. The user and most of the program never need to know how the list is stored in the computer\'s memory. This best illustrates which idea?',o:['Data abstraction separates what a collection of data does from the details of how it is represented.','Procedural abstraction combines several statements into one procedure.','Lists can only be changed with the APPEND operation.','A list must be displayed before it can be used.'],a:0,why:'Data abstraction separates the abstract properties (a playlist you can add to and remove from) from the concrete representation.'},
+ {ek:'D.3',q:'Which of the following code segments creates a data abstraction?',o:['<code>DISPLAY("red")</code>','<code>x ← x + 1</code>','<code>colors ← ["red", "green", "blue"]</code>','<code>IF (x > 5) { DISPLAY(x) }</code>'],a:2,why:'Data abstractions can be created using lists. colors gives three related values one name.'},
+ {ek:'D.4',q:'A weather program originally used seven variables, <code>temp1</code> through <code>temp7</code>, for one week of temperatures. The programmer changed it to one list called <code>temps</code>. Which is the most likely benefit?',o:['The program can no longer have errors.','It is easier to change the program to track 30 days instead of 7.','The temperatures are automatically sorted.','The program no longer needs to use any variables.'],a:1,why:'A data abstraction makes a program easier to develop and maintain. Adding more days means adding to the list, not writing new variables and new code.'},
+ {ek:'D.4',type:'multi',q:'Which of the following are benefits of storing related values in a list instead of in separate variables?',o:['One loop can process every value in the list.','Adding more values does not require new variable names.','The values in a list can never be changed.','A list removes the need for any procedures in the program.'],a:[0,1],why:'Lists make a program easier to develop and maintain: a loop can handle every element, and the list grows without new variables. Lists can be changed, and procedures are still useful.'},
+ {ek:'D.2',q:'Which of the following scenarios would benefit LEAST from using a list?',o:['Storing every score in a 100-question quiz','Storing the current temperature shown on a thermostat','Storing the names of all students in a class','Storing each item in an online shopping cart'],a:1,why:'A single current value fits in one variable. The other three are collections of related values.'},
+ {ek:'D.3',q:'What is displayed by the following code segment?',code:'scores ← [80, 95, 70]\nAPPEND(scores, 100)\nDISPLAY(LENGTH(scores))',o:['3','4','100','[80, 95, 70, 100]'],a:1,why:'APPEND adds one element, so the list has 4 elements.'},
+ {ek:'D.3',q:'What is displayed by the following code segment?',code:'words ← ["cat", "dog", "fish"]\nwords[2] ← "bird"\nDISPLAY(words)',o:['["cat", "dog", "bird"]','["bird", "dog", "fish"]','["cat", "bird", "fish"]','["cat", "bird", "dog", "fish"]'],a:2,why:'AP indexes start at 1, so index 2 is "dog". Assigning replaces it with "bird".'},
+ {ek:'D.3',q:'What is stored in <code>nums</code> after this code runs?',code:'nums ← [4, 8, 15]\nINSERT(nums, 2, 6)',o:['[4, 6, 8, 15]','[4, 8, 6, 15]','[6, 4, 8, 15]','[4, 6, 15]'],a:0,why:'INSERT puts 6 at index 2 and shifts 8 and 15 to the right.'},
+ {ek:'D.3',q:'What is displayed by the following code segment?',code:'list ← [10, 20, 30, 40]\nREMOVE(list, 1)\nDISPLAY(list[1])',o:['10','20','30','An error'],a:1,why:'REMOVE deletes 10 and shifts the rest left, so index 1 now holds 20.'},
+ {ek:'D.1',q:'A procedure <code>calcAverage(sum, count)</code> and a list <code>grades</code> are both used in a program. Which statement correctly describes them?',o:['Both are procedural abstractions.','Both are data abstractions.','calcAverage is a procedural abstraction; grades is a data abstraction.','calcAverage is a data abstraction; grades is a procedural abstraction.'],a:2,why:'Procedures organize actions (procedural abstraction). Lists store information (data abstraction).'},
+ {ek:'D.6',q:'A program keeps track of a student\'s schedule.',code:'schedule ← ["Math", "English", "CSP", "Art"]\nDISPLAY(schedule)',o:['The program displays only "Math" because a list holds one value at a time.','The four class names are treated as a single value named schedule.','The program must use four variables to display the schedule.','The list cannot be displayed because it contains strings.'],a:1,why:'A list lets multiple related items be treated as a single value, so DISPLAY(schedule) works with all four at once.'},
+ {ek:'D.4',type:'multi',q:'A teacher\'s grading program uses a list called <code>grades</code>. Next year the class grows from 25 to 32 students. Which two statements are most likely true?',o:['The programmer can APPEND the new grades without creating new variables.','Code that loops through grades to find the average still works without changes.','The programmer must rewrite every procedure that uses grades.','The list must be deleted and created again with 32 elements.'],a:[0,1],why:'Because grades is a data abstraction, the program is easier to maintain: the list grows and loop-based code still works.'}
+];
+Q.forEach((q,i)=>{W['q'+(i+1)]={type:q.type||'mc',tag:'Question '+(i+1),ek:'AAP-'+'1.'+q.ek,q:q.q,code:q.code,o:q.o,a:q.a,why:q.why,hint:'Read the explanation of '+q.ek+' at the top of this section, then try again.'}});
+const bank=document.getElementById('bank');
+Q.forEach((q,i)=>{const d=document.createElement('div');d.className='w';d.dataset.w='q'+(i+1);d.dataset.ek=q.ek;bank.append(d)});
+const eks=['All','D.1','D.2','D.3','D.4','D.5','D.6'];const fl=document.getElementById('filters');
+eks.forEach(e=>{const b=h(`<button class="chip${e==='All'?' sel':''}" type="button">${e==='All'?'All questions':'AAP-1.'+e}</button>`);b.onclick=()=>{fl.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');bank.querySelectorAll('.w').forEach(w=>w.hidden=!(e==='All'||w.dataset.ek===e))};fl.append(b)});
+function onProgress(){const ids=Q.map((q,i)=>'q'+(i+1));const tried=ids.filter(i=>S[i]&&S[i].first!==undefined);const right=tried.filter(i=>S[i].first).length;
+  document.getElementById('scoreNum').textContent=`${right}/${Q.length}`;
+  document.getElementById('scoreMsg').textContent=tried.length<Q.length?`First-try score so far. ${Q.length-tried.length} question${Q.length-tried.length===1?'':'s'} left.`:(right>=13?'Great work. You are ready for data abstraction questions on the AP exam.':'Review the questions you missed, then start over to try again.')}
+const nm=document.getElementById('studentName');nm.value=S.name||'';nm.oninput=()=>{S.name=nm.value;store.set(S)};
+document.getElementById('copyBtn').onclick=()=>copyAnswers([['wr','AP-style written response:'],['exit','Exit ticket:']],'Unit 6 Lists and Data Abstraction');
+initWidgets();updateRail();onProgress();
+</script>
+</body>
+</html>
