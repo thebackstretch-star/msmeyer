@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 2: The Caesar Cipher</title>
+<link rel="canonical" href="https://msmeyercs.com/unplugged/day-2-caesar-cipher.html">
+<meta name="claude:search" content="A student activity page for an unplugged computer science lesson introducing cryptography through the Caesar cipher. Students who missed class read the story of Julius Caesar's shift cipher, use an interactive cipher wheel, decode four messages that get harder, and write two messages for a classmate, one with the key and one without. Everyone can practice in a four-lock lock box and then submits two reflection answers to the teacher.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#10131c);--ink:light-dark(#13172a,#eef0f7);--mute:light-dark(#545b72,#a6adc4);
+--plum:#2d1b5e;--gold:#ffc83d;--coral:light-dark(#d43d22,#ff7a5c);--teal:light-dark(#0b6e7a,#4cc3cf);
+--panel:light-dark(#f4f3fb,#181a29);--line:light-dark(#d9d6ea,#2f3048);--ok:light-dark(#0b7a43,#4fd18b)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:.1em 0 .3em}
+h2{font-size:clamp(26px,3.6vw,36px);line-height:1.1;margin:0 0 .4em}
+h3{font-size:21px;margin:1.6em 0 .4em}
+p{max-width:68ch}
+.hero{background:var(--plum);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.day{font-weight:700;font-size:17px;color:var(--gold)}
+.back{display:inline-block;color:#fff;font-weight:500;margin-bottom:10px;min-height:32px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.chips span{background:var(--gold);color:var(--plum);padding:4px 12px;border-radius:99px;font-size:15px;font-weight:500}
+.goal{font-size:19px;font-weight:500}
+.hero svg{width:100%;height:auto;display:block;max-width:420px;margin:auto}
+.who{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;margin-top:18px}
+label{display:block;font-weight:500;font-size:15px;margin-bottom:4px}
+input,textarea,select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.hero input{border-color:var(--gold);background:#fff;color:#13172a}
+textarea{min-height:84px;resize:vertical}
+input.code,textarea.code{font-family:ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button{font:inherit;font-weight:500;min-height:44px;padding:8px 18px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.go{background:var(--coral);border-color:var(--coral);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+@media(max-width:520px){.paths{grid-template-columns:minmax(0,1fr)}}
+.paths button{text-align:left;padding:16px 18px;border:3px solid var(--gold);background:#fff;color:#13172a;border-radius:14px}
+.paths button b{display:block;font-size:20px}
+.paths button[aria-pressed=true]{background:var(--gold);color:var(--plum)}
+section[hidden]{display:none}
+.panel{background:var(--panel);border-radius:16px;padding:clamp(16px,3vw,28px);margin-top:18px}
+.panel>h3:first-child{margin-top:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.vocab{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:12px}
+.vocab div{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
+.vocab b{display:block;color:var(--teal);font-size:18px}
+.timeline{list-style:none;padding:0;margin:12px 0 0;border-left:4px solid var(--gold);padding-left:18px}
+.timeline li{margin-bottom:12px}
+.timeline b{color:var(--teal)}
+.wheelbox{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:700px){.wheelbox{grid-template-columns:minmax(0,1fr)}}
+#wheel{width:100%;max-width:320px;height:auto;display:block;margin:auto}
+#inner{transition:transform .35s}
+@media(prefers-reduced-motion:reduce){#inner{transition:none}}
+.keyrow{display:flex;align-items:center;gap:10px;margin:10px 0}
+.keyrow output{font-size:34px;font-weight:700;min-width:2ch;text-align:center}
+.strip{overflow-x:auto;margin-top:10px}
+.strip table{border-collapse:collapse;font:15px ui-monospace,Consolas,monospace}
+.strip td,.strip th{border:1px solid var(--line);padding:3px 6px;text-align:center;min-width:26px}
+.strip th{font-family:Lexend,system-ui,sans-serif;font-size:13px;text-align:left;color:var(--mute);font-weight:500}
+.strip tr.c td{background:light-dark(#efeafc,#241c40);font-weight:700}
+.cipher{font:20px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.12em;background:var(--bg);border:2px dashed var(--plum);border-radius:10px;padding:10px 14px;margin:8px 0;word-break:break-word}
+@media(prefers-color-scheme:dark){.cipher{border-color:var(--gold)}}
+.level{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px;margin-right:6px;color:#fff;vertical-align:middle}
+.l1{background:#0b7a43}.l2{background:#0b6e7a}.l3{background:#b5650d}.l4{background:#b32d1a}
+.msgcard{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:14px}
+.msgcard.done{border-color:var(--ok)}
+.msgcard h4{margin:0 0 4px;font-size:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:8px}
+.row>div{flex:1 1 220px}
+.row .k{flex:0 0 90px}
+.msg{font-weight:500;min-height:1.6em;margin:8px 0 0}
+.msg.ok{color:var(--ok)}.msg.no{color:var(--coral)}
+.note{color:var(--mute);font-size:15px}
+details{margin-top:10px}summary{cursor:pointer;color:var(--teal);font-weight:500;min-height:32px}
+.box{background:var(--plum);color:#fff;border-radius:18px;padding:clamp(16px,3vw,28px);margin-top:18px}
+.box .note{color:#d9d1f5}
+.box .msgcard{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:#fff}
+.box .msgcard.done{border-color:var(--gold)}
+.box .cipher{background:rgba(0,0,0,.25);border-color:var(--gold);color:#fff}
+.box input{background:#fff;color:#13172a;border-color:transparent}
+.box .msg.ok{color:#7ff0b0}.box .msg.no{color:#ffb19f}
+.locks{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 4px}
+.locks span{width:52px;height:52px;border-radius:12px;border:2px solid rgba(255,255,255,.4);display:grid;place-items:center;font-size:24px}
+.locks span.open{background:var(--gold);border-color:var(--gold)}
+.chest{width:150px;height:auto;margin-left:auto}
+#lid{transition:transform .5s;transform-origin:20px 60px}
+.opened #lid{transform:rotate(-28deg)}
+.prize{background:var(--gold);color:var(--plum);border-radius:14px;padding:14px 18px;font-weight:500;margin-top:14px}
+.refl{background:light-dark(#0b6e7a,#0c3a40);color:#fff}
+.refl .panel{background:rgba(255,255,255,.1)}
+.refl textarea,.refl input{background:#fff;color:#13172a;border-color:transparent}
+.refl .note{color:#cfe9ec}
+.q{margin-bottom:18px}
+.status{font-weight:500;margin-top:12px}
+.mono{font-family:ui-monospace,Consolas,monospace;letter-spacing:.1em}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap">
+  <div>
+   <a class="back" href="../cs-foundations.html">← CS Foundations</a>
+   <div class="day">Unplugged · Day 2</div>
+   <h1>Secret Messages: The Caesar Cipher</h1>
+   <div class="chips"><span>Cryptography</span><span>Encryption</span><span>Keys</span><span>Code breaking</span></div>
+   <p class="goal">Today's goal: hide a message so only someone with the key can read it, and learn how code breakers crack it without the key.</p>
+   <div class="who">
+    <div><label for="name">Your name</label><input id="name" autocomplete="name"></div>
+    <div><label for="period">Class period</label><input id="period"></div>
+   </div>
+   <div class="paths">
+    <button id="pAbsent" aria-pressed="false"><b>I was absent</b>Do the Day 2 lesson here</button>
+    <button id="pClass" aria-pressed="false"><b>I was in class</b>Practice in the lock box</button>
+   </div>
+  </div>
+  <svg viewBox="0 0 400 400" role="img" aria-label="A cipher wheel: an outer ring of plain letters and an inner ring shifted by three">
+   <circle cx="200" cy="200" r="190" fill="#ffc83d"/>
+   <circle cx="200" cy="200" r="138" fill="#ffffff"/>
+   <circle cx="200" cy="200" r="86" fill="#2d1b5e"/>
+   <g id="heroOuter" font-family="Lexend,sans-serif" font-weight="700" font-size="22" fill="#2d1b5e" text-anchor="middle"></g>
+   <g id="heroInner" font-family="Lexend,sans-serif" font-weight="700" font-size="20" fill="#2d1b5e" text-anchor="middle"></g>
+   <text x="200" y="196" fill="#ffc83d" font-family="Lexend,sans-serif" font-weight="700" font-size="22" text-anchor="middle">KEY</text>
+   <text x="200" y="232" fill="#ffffff" font-family="Lexend,sans-serif" font-weight="700" font-size="40" text-anchor="middle">3</text>
+  </svg>
+ </div>
+</header>
+
+<!-- ABSENT PATH -->
+<section id="absent" class="band" hidden>
+ <div class="wrap">
+  <h2>Make-up: Day 2 lesson</h2>
+  <p>Work through Parts 1 to 5 in order. Then open the lock box, answer the two reflection questions at the bottom, and press Submit.</p>
+
+  <div class="panel">
+   <h3>Part 1: What is cryptography?</h3>
+   <p><b>Cryptography</b> is the science of keeping messages secret. You scramble a message so that anyone who intercepts it sees nonsense, but the person you meant it for can turn it back into the real message. Every time you log in, send a text, or buy something online, your device uses cryptography to protect your information.</p>
+   <div class="vocab">
+    <div><b>Plaintext</b>The original, readable message.</div>
+    <div><b>Ciphertext</b>The scrambled message that looks like nonsense.</div>
+    <div><b>Encrypt</b>Turn plaintext into ciphertext.</div>
+    <div><b>Decrypt</b>Turn ciphertext back into plaintext.</div>
+    <div><b>Key</b>The secret that tells you how to encrypt and decrypt. For a Caesar cipher, the key is the shift number.</div>
+    <div><b>Cipher</b>The method (the algorithm) used to encrypt and decrypt.</div>
+   </div>
+  </div>
+
+  <div class="panel">
+   <h3>Part 2: The story of the Caesar cipher</h3>
+   <div class="two">
+    <div>
+     <p>Over 2,000 years ago, <b>Julius Caesar</b> led Roman armies across Europe. He had to send orders to his generals by messenger, and messengers could be captured. If an enemy read the orders, they would know exactly where the Romans planned to attack.</p>
+     <p>The Roman writer Suetonius recorded Caesar's trick: he replaced every letter with the letter <b>three places later</b> in the alphabet. A became D, B became E, C became F, and at the end the alphabet wrapped around, so X became A, Y became B and Z became C. To read the message, his generals shifted every letter three places back.</p>
+     <p>Most of Caesar's enemies could not read, and those who could had never seen a secret code, so the trick worked. Today we call any “shift every letter by the same amount” code a <b>Caesar cipher</b>, and the shift amount is the <b>key</b>.</p>
+    </div>
+    <ol class="timeline">
+     <li><b>About 58 BC.</b> Caesar uses a shift of 3 to protect military orders.</li>
+     <li><b>Emperor Augustus,</b> Caesar's heir, uses a shift of 1.</li>
+     <li><b>About 850 AD.</b> The Arab scholar Al-Kindi writes the first known description of <i>frequency analysis</i>: count which letters appear most and you can break a substitution cipher without the key.</li>
+     <li><b>Today.</b> Computers use keys with hundreds of digits. Trying every possible key would take longer than the age of the universe.</li>
+    </ol>
+   </div>
+  </div>
+
+  <div class="panel">
+   <h3>Part 3: Build your cipher wheel</h3>
+   <p>In class, students built a paper cipher wheel: a large outer circle with the plain alphabet and a smaller inner circle with the cipher alphabet, joined in the middle so the inner circle can turn. Use this digital wheel the same way. Set the key, then find a plaintext letter on the <b>outer</b> ring and read its ciphertext letter on the <b>inner</b> ring. To decrypt, go the other way: find the letter on the inner ring and read the outer ring.</p>
+   <p class="note">Want a paper wheel too? <a href="cipher-wheel-template.html" target="_blank" rel="noopener">Print the cipher wheel template</a>.</p>
+   <div class="wheelbox">
+    <svg id="wheel" viewBox="0 0 320 320" role="img" aria-labelledby="wheelLabel">
+     <title id="wheelLabel">Cipher wheel set to key 3</title>
+     <circle cx="160" cy="160" r="156" fill="#2d1b5e"/>
+     <circle cx="160" cy="160" r="116" fill="#ffffff" stroke="#2d1b5e" stroke-width="2"/>
+     <circle cx="160" cy="160" r="78" fill="#ffc83d"/>
+     <polygon points="160,0 150,14 170,14" fill="#ffc83d"/>
+     <g id="outer" font-family="Lexend,sans-serif" font-weight="700" font-size="17" fill="#ffffff" text-anchor="middle"></g>
+     <g id="inner" font-family="Lexend,sans-serif" font-weight="700" font-size="16" fill="#2d1b5e" text-anchor="middle"></g>
+     <text x="160" y="152" font-family="Lexend,sans-serif" font-size="14" font-weight="500" fill="#2d1b5e" text-anchor="middle">KEY</text>
+     <text id="wheelKey" x="160" y="186" font-family="Lexend,sans-serif" font-size="34" font-weight="700" fill="#2d1b5e" text-anchor="middle">3</text>
+    </svg>
+    <div>
+     <div class="keyrow"><button id="kDown" aria-label="Lower the key">−</button><output id="kOut" aria-live="polite">3</output><button id="kUp" aria-label="Raise the key">+</button><span class="note">Key (shift) 0 to 25</span></div>
+     <div class="strip"><table><tbody><tr><th>Plain</th></tr><tr class="c"><th>Cipher</th></tr></tbody></table></div>
+     <div class="row">
+      <div><label for="tryIn">Try it: type any words</label><input id="tryIn" value="HELLO"></div>
+     </div>
+     <p>Encrypted: <b class="mono" id="tryOut"></b></p>
+     <p class="note">Check: with key 3, HELLO becomes KHOOR. Notice that the wheel always wraps around: after Z comes A again.</p>
+    </div>
+   </div>
+  </div>
+
+  <div class="panel">
+   <h3>Part 4: Decode the messages</h3>
+   <p>Each message is harder than the one before. Use the wheel above to decrypt. Type the plaintext and press Check.</p>
+
+   <div class="msgcard" id="m1">
+    <h4><span class="level l1">Level 1</span>The key is 3</h4>
+    <p class="note">Caesar's own key. Shift each letter 3 places <b>back</b>.</p>
+    <div class="cipher">PHHW PH DW WKH OLEUDUB</div>
+    <div class="row"><div><label for="d1">Plaintext</label><input id="d1" class="code" autocomplete="off"></div><button data-check="1">Check</button></div>
+    <div class="msg" id="r1"></div>
+   </div>
+
+   <div class="msgcard" id="m2">
+    <h4><span class="level l2">Level 2</span>The key is 7</h4>
+    <p class="note">A longer message with a bigger shift. Set the wheel to 7 first.</p>
+    <div class="cipher">AOL WHZZDVYK PZ BUKLY AOL RLFIVHYK</div>
+    <div class="row"><div><label for="d2">Plaintext</label><input id="d2" class="code" autocomplete="off"></div><button data-check="2">Check</button></div>
+    <div class="msg" id="r2"></div>
+   </div>
+
+   <div class="msgcard" id="m3">
+    <h4><span class="level l3">Level 3</span>No key, but you get a clue</h4>
+    <p class="note">Clue: the first word is <b>THE</b>. Which shift turns T into E? That is your key.</p>
+    <div class="cipher">ESP ECPLDFCP TD STOOPY MPSTYO ESP ZWO ZLV ECPP</div>
+    <div class="row"><div><label for="d3">Plaintext</label><input id="d3" class="code" autocomplete="off"></div><button data-check="3">Check</button></div>
+    <div class="msg" id="r3"></div>
+   </div>
+
+   <div class="msgcard" id="m4">
+    <h4><span class="level l4">Level 4</span>No key, no clue</h4>
+    <p class="note">Crack it like a code breaker. There are only 25 possible keys, so you can try them all (a <i>brute force</i> attack). Speed it up: try the shortest word first, and remember that E, T, A and O are the most common letters in English.</p>
+    <div class="cipher">VHFINMXKL DXXI LXVKXML PBMA FTMA</div>
+    <div class="row"><div class="k"><label for="k4">Key</label><input id="k4" inputmode="numeric" autocomplete="off"></div><div><label for="d4">Plaintext</label><input id="d4" class="code" autocomplete="off"></div><button data-check="4">Check</button></div>
+    <div class="msg" id="r4"></div>
+   </div>
+  </div>
+
+  <div class="panel">
+   <h3>Part 5: Write secret messages for a classmate</h3>
+   <p>Encrypt by hand with your wheel, not with the Try it box. Then press Check my encryption to see if every letter is right. Copy both messages onto paper or your guided notes and trade with a classmate when you are back (or Ms. Meyer will pair you up).</p>
+
+   <div class="msgcard">
+    <h4>Message A: give the key as a clue</h4>
+    <p class="note">Write a message of at least 4 words. Your classmate gets the ciphertext and the key.</p>
+    <div class="row"><div><label for="pa">My plaintext</label><input id="pa" class="code" autocomplete="off"></div><div class="k"><label for="ka">Key</label><input id="ka" inputmode="numeric" autocomplete="off"></div></div>
+    <div class="row"><div><label for="ca">My ciphertext</label><input id="ca" class="code" autocomplete="off"></div><button id="checkA">Check my encryption</button></div>
+    <div class="msg" id="ra"></div>
+   </div>
+
+   <div class="msgcard">
+    <h4>Message B: no key given</h4>
+    <p class="note">Pick a different key. Your classmate gets only the ciphertext and has to crack it. Write at least 5 words so there is enough to work with.</p>
+    <div class="row"><div><label for="pb">My plaintext</label><input id="pb" class="code" autocomplete="off"></div><div class="k"><label for="kb">Key</label><input id="kb" inputmode="numeric" autocomplete="off"></div></div>
+    <div class="row"><div><label for="cb">My ciphertext</label><input id="cb" class="code" autocomplete="off"></div><button id="checkB">Check my encryption</button></div>
+    <div class="msg" id="rb"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- LOCK BOX (everyone) -->
+<section id="lockbox" class="band" hidden>
+ <div class="wrap">
+  <h2>The Lock Box</h2>
+  <p>Four locks keep the box shut. Some locks ask you to <b>encrypt</b> and some ask you to <b>decrypt</b>. Use a cipher wheel (yours or the one in Part 3). Open all four to see what is inside.</p>
+  <div class="box" id="boxWrap">
+   <div class="locks" aria-label="Locks opened"><span id="L1">🔒</span><span id="L2">🔒</span><span id="L3">🔒</span><span id="L4">🔒</span>
+    <svg class="chest" viewBox="0 0 160 120" aria-hidden="true">
+     <rect x="20" y="60" width="120" height="56" rx="8" fill="#b5650d"/><rect x="20" y="78" width="120" height="8" fill="#ffc83d"/>
+     <g id="lid"><rect x="20" y="30" width="120" height="32" rx="12" fill="#8a4a08"/><rect x="72" y="50" width="16" height="20" rx="3" fill="#ffc83d"/></g>
+    </svg>
+   </div>
+
+   <div class="msgcard" id="b1">
+    <h4>Lock 1 · Decrypt · key 3</h4>
+    <div class="cipher">FUBSWRJUDSKB</div>
+    <div class="row"><div><label for="x1">Plaintext</label><input id="x1" class="code" autocomplete="off"></div><button data-lock="1">Try the lock</button></div>
+    <div class="msg" id="y1"></div>
+   </div>
+   <div class="msgcard" id="b2">
+    <h4>Lock 2 · Encrypt · key 5</h4>
+    <p class="note">Encrypt the word <b>ROMAN</b>.</p>
+    <div class="row"><div><label for="x2">Ciphertext</label><input id="x2" class="code" autocomplete="off"></div><button data-lock="2">Try the lock</button></div>
+    <div class="msg" id="y2"></div>
+   </div>
+   <div class="msgcard" id="b3">
+    <h4>Lock 3 · Encrypt · key 4</h4>
+    <p class="note">Encrypt the phrase <b>SECRET CODE</b>. Keep the space.</p>
+    <div class="row"><div><label for="x3">Ciphertext</label><input id="x3" class="code" autocomplete="off"></div><button data-lock="3">Try the lock</button></div>
+    <div class="msg" id="y3"></div>
+   </div>
+   <div class="msgcard" id="b4">
+    <h4>Lock 4 · Crack it · key unknown</h4>
+    <p class="note">This word is what today's lesson is about. Find the key and the word.</p>
+    <div class="cipher">PVCURE</div>
+    <div class="row"><div class="k"><label for="z4">Key</label><input id="z4" inputmode="numeric" autocomplete="off"></div><div><label for="x4">Plaintext</label><input id="x4" class="code" autocomplete="off"></div><button data-lock="4">Try the lock</button></div>
+    <div class="msg" id="y4"></div>
+   </div>
+   <div class="prize" id="prize" hidden role="status"></div>
+  </div>
+ </div>
+</section>
+
+<!-- REFLECTION -->
+<section id="reflect" class="band refl" hidden>
+ <div class="wrap">
+  <h2>Reflection</h2>
+  <p class="note">Answer in complete sentences. Your teacher will see these answers.</p>
+  <div class="panel">
+   <div class="q"><label for="q1">1. Why is the Caesar cipher easy to crack? What could you change to make it stronger?</label><textarea id="q1"></textarea></div>
+   <div class="q"><label for="q2">2. Where do you rely on cryptography in your own life, and what could happen if it did not exist?</label><textarea id="q2"></textarea></div>
+   <button id="submit" class="go">Submit to my teacher</button>
+   <div class="status" id="status" role="status"></div>
+  </div>
+ </div>
+</section>
+
+<script>
+{
+// Apps Script web app (/exec URL) bound to the "Day 1 Human Computer – Reflections" sheet.
+// Day 2 rows go to the "Day 2 Caesar Cipher" tab. See Code.gs.
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzuWukl5P8JW1f9rxBb-5DgcpjkBxl5pJO_9nM6D1G2SfaJ-C1s_BN7ksUAdHEUcGIE0g/exec';
+
+const $ = id => document.getElementById(id);
+const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const shift = (s,k) => String(s).toUpperCase().replace(/[A-Z]/g, c => ABC[(ABC.indexOf(c)+((k%26)+26))%26]);
+const letters = s => String(s).toUpperCase().replace(/[^A-Z]/g,'');
+const words = s => String(s).toUpperCase().replace(/[^A-Z ]/g,'').replace(/\s+/g,' ').trim();
+const say = (el,ok,t) => {el.className='msg '+(ok?'ok':'no');el.textContent=t;};
+let path = '';
+
+// ---------- wheels ----------
+function ring(g, r, size, rot, cx){
+ g.innerHTML = [...ABC].map((c,i)=>{const a=(i*360/26-90)*Math.PI/180;return `<text x="${(cx+r*Math.cos(a)).toFixed(1)}" y="${(cx+r*Math.sin(a)+size*.36).toFixed(1)}" transform="rotate(${i*360/26} ${(cx+r*Math.cos(a)).toFixed(1)} ${(cx+r*Math.sin(a)).toFixed(1)})">${c}</text>`}).join('');
+}
+ring($('heroOuter'),164,22,0,200); ring($('heroInner'),112,20,0,200);
+$('heroInner').setAttribute('transform','rotate(-41.5 200 200)');
+ring($('outer'),136,17,0,160); ring($('inner'),97,16,0,160);
+let key = 3;
+const strip = document.querySelector('.strip tbody');
+function setKey(k){
+ key = (k+26)%26;
+ $('kOut').textContent = key; $('wheelKey').textContent = key;
+ $('wheelLabel').textContent = 'Cipher wheel set to key '+key+': plain A lines up with cipher '+shift('A',key);
+ $('inner').style.transformOrigin = '160px 160px';
+ $('inner').style.transform = `rotate(${-key*360/26}deg)`;
+ strip.innerHTML = `<tr><th>Plain</th>${[...ABC].map(c=>`<td>${c}</td>`).join('')}</tr><tr class="c"><th>Cipher</th>${[...ABC].map(c=>`<td>${shift(c,key)}</td>`).join('')}</tr>`;
+ $('tryOut').textContent = shift($('tryIn').value,key) || '…';
+}
+$('kUp').onclick=()=>setKey(key+1); $('kDown').onclick=()=>setKey(key-1);
+$('tryIn').oninput=()=>setKey(key);
+setKey(3);
+
+// ---------- path choice ----------
+function choose(p){
+ path = p;
+ $('pAbsent').setAttribute('aria-pressed', p==='absent');
+ $('pClass').setAttribute('aria-pressed', p==='class');
+ $('absent').hidden = p!=='absent';
+ $('lockbox').hidden = false; $('reflect').hidden = false;
+ $(p==='absent'?'absent':'lockbox').scrollIntoView({behavior:'smooth'});
+}
+$('pAbsent').onclick=()=>choose('absent');
+$('pClass').onclick=()=>choose('class');
+
+// ---------- decode challenges ----------
+// Answers are checked by re-encrypting what the student typed, so no answer sits in this page.
+const DEC = {1:['PHHW PH DW WKH OLEUDUB',3],2:['AOL WHZZDVYK PZ BUKLY AOL RLFIVHYK',7],3:['ESP ECPLDFCP TD STOOPY MPSTYO ESP ZWO ZLV ECPP',null],4:['VHFINMXKL DXXI LXVKXML PBMA FTMA',null]};
+const solved = {};
+function findKey(plain, cipher){for(let k=1;k<26;k++) if(letters(shift(plain,k))===letters(cipher)) return k; return null;}
+document.querySelectorAll('[data-check]').forEach(b=>b.onclick=()=>{
+ const n=b.dataset.check,[ct,k]=DEC[n],ans=$('d'+n).value,r=$('r'+n);
+ if(!letters(ans)){say(r,false,'Type the plaintext first.');return;}
+ const kk = k ?? findKey(ans,ct);
+ if(kk!==null && letters(shift(ans,kk))===letters(ct)){
+  if(n==='4'){const typed=parseInt($('k4').value,10);
+   if(typed!==kk){say(r,false,'Your message is right! Now enter the key you used to crack it.');return;}}
+  solved[n]=true;$('m'+n).classList.add('done');
+  say(r,true,n==='3'?`Cracked! The key was ${kk}: T shifted ${kk} places is E.`:n==='4'?'You broke a message with no key and no clue. That is real code breaking.':'Correct!');
+ } else {
+  const want=letters(ct).length,got=letters(ans).length;
+  say(r,false,got!==want?`Not yet. The ciphertext has ${want} letters and your answer has ${got}.`:'Not yet. Some letters are off. Check that your wheel is set to the right key and that you shifted back, not forward.');
+ }
+});
+
+// ---------- peer messages ----------
+function checkMine(p,kId,c,out,minWords){
+ const plain=words($(p).value),k=parseInt($(kId).value,10),ct=words($(c).value),r=$(out);
+ if(plain.split(' ').filter(Boolean).length<minWords){say(r,false,`Write at least ${minWords} words.`);return 'too short';}
+ if(!(k>=1&&k<=25)){say(r,false,'Choose a key from 1 to 25.');return 'no key';}
+ if(!letters(ct)){say(r,false,'Now encrypt it by hand and type the ciphertext.');return 'no ciphertext';}
+ const right=shift(plain,k),a=letters(right),b=letters(ct);
+ if(a===b){say(r,true,'Every letter is right. Your message is ready to trade.');return 'correct';}
+ let wrong=0;for(let i=0;i<Math.max(a.length,b.length);i++) if(a[i]!==b[i]) wrong++;
+ say(r,false,a.length!==b.length?`Your ciphertext has ${b.length} letters but your plaintext has ${a.length}. Every letter needs exactly one cipher letter.`:`${wrong} letter${wrong>1?'s are':' is'} off. Recheck those with your wheel set to ${k}.`);
+ return `${wrong} letter${wrong>1?"s":""} off`;
+}
+let resA='',resB='';
+$('checkA').onclick=()=>{resA=checkMine('pa','ka','ca','ra',4)};
+$('checkB').onclick=()=>{resB=checkMine('pb','kb','cb','rb',5)};
+
+// ---------- lock box ----------
+// Each lock is checked against the ciphertext or by encrypting the given word at run time.
+const LOCK = {
+ 1: v => letters(shift(v,3))===letters('FUBSWRJUDSKB'),
+ 2: v => letters(v)===letters(shift('ROMAN',5)),
+ 3: v => words(v)===shift('SECRET CODE',4),
+ 4: v => {const k=parseInt($('z4').value,10);return k>=1&&k<=25&&letters(shift(v,k))===letters('PVCURE');}
+};
+const opened=[false,false,false,false];
+document.querySelectorAll('[data-lock]').forEach(b=>b.onclick=()=>{
+ const n=+b.dataset.lock,v=$('x'+n).value,r=$('y'+n);
+ if(!letters(v)){say(r,false,'Type your answer first.');return;}
+ if(LOCK[n](v)){opened[n-1]=true;$('L'+n).textContent='🔓';$('L'+n).classList.add('open');$('b'+n).classList.add('done');say(r,true,'Click! The lock opens.');}
+ else say(r,false,n===4&&!(parseInt($('z4').value,10)>=1)?'Enter the key you found too.':n===2||n===3?'The lock stays shut. Remember: to encrypt, shift forward.':'The lock stays shut. Check your key and try again.');
+ if(opened.every(Boolean)){$('boxWrap').classList.add('opened');const p=$('prize');p.hidden=false;
+  p.textContent='The box is open! Inside is one more message: '+shift('YOU ARE NOW A CODE BREAKER',10)+'. Decrypt it with key 10 to read your new title, then answer the reflection.';}
+});
+
+// ---------- submit ----------
+function payload(){
+ const v=id=>$(id).value.trim();
+ const absent=path==='absent';
+ return {
+  lesson:'day2-caesar',
+  name:v('name'),period:v('period'),path:absent?'Day 2 Caesar – absent make-up':'Day 2 Caesar – lock box practice',
+  decoded:absent?[1,2,3,4].map(n=>`${n}. ${v('d'+n).toUpperCase()}${n==='4'||n===4?` (key ${v('k4')})`:''}${solved[n]?' ✓':''}`).join('\n'):'',
+  score:absent?`${Object.keys(solved).length}/4`:'',
+  peerPlain:absent?v('pa').toUpperCase():'',peerKey:absent?v('ka'):'',peerCipher:absent?(v('ca').toUpperCase()+(resA?` [${resA}]`:'')):'',
+  mysteryPlain:absent?v('pb').toUpperCase():'',mysteryKey:absent?v('kb'):'',mysteryCipher:absent?(v('cb').toUpperCase()+(resB?` [${resB}]`:'')):'',
+  lockbox:`${opened.filter(Boolean).length}/4 locks open`+(opened.every(Boolean)?' (box opened)':''),
+  q1:v('q1'),q2:v('q2')
+ };
+}
+// Submissions wait in a queue on this device until they reach the sheet.
+const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const QK='unplugged-d2-queue';
+const queue=()=>{try{return JSON.parse(get(QK)||'[]')}catch(e){return[]}};
+const status=t=>{$('status').textContent=t;};
+const at=()=>new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+let busy=false;
+function flush(){
+ if(busy||!ENDPOINT)return;const q=queue();if(!q.length)return;busy=true;
+ fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q[0])})
+ .then(()=>{put(QK,JSON.stringify(queue().slice(1)));busy=false;status('Submitted to Ms. Meyer at '+at()+'. You can submit again if you change your answers.');$('submit').textContent='Submit again';$('submit').disabled=false;flush();})
+ .catch(()=>{busy=false;$('submit').disabled=false;status('Could not reach Ms. Meyer\'s sheet. Your answers are saved on this device and will be sent the next time you open this page online.');});
+}
+$('name').value=get('csf-student-name');$('period').value=get('csf-student-period');
+$('name').addEventListener('input',()=>put('csf-student-name',$('name').value.trim()));
+$('period').addEventListener('input',()=>put('csf-student-period',$('period').value.trim()));
+$('submit').onclick=()=>{
+ if(!path){status('Choose “I was absent” or “I was in class” at the top first.');return;}
+ if(path==='absent'){resA=checkMine('pa','ka','ca','ra',4);resB=checkMine('pb','kb','cb','rb',5);}
+ const d=payload();
+ if(!d.name){status('Type your name at the top first.');$('name').focus();return;}
+ if(!d.period){status('Type your class period at the top first.');$('period').focus();return;}
+ const short=['q1','q2'].find(q=>d[q].length<15);
+ if(short){status('Answer both reflection questions in full sentences.');$(short).focus();return;}
+ const q=queue();q.push(d);put(QK,JSON.stringify(q));
+ $('submit').disabled=true;status('Sending…');flush();
+};
+flush();
+}
+</script>
+</body>
+</html>

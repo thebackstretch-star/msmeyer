@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caesar Cipher Wheel Template</title>
+<link rel="canonical" href="https://msmeyercs.com/unplugged/cipher-wheel-template.html">
+<meta name="claude:search" content="A printable paper cipher wheel template for the Caesar cipher lesson: an outer plaintext wheel and a smaller inner ciphertext wheel to cut out and join with a brad.">
+<style>
+body{margin:0;font:16px/1.5 Arial,Helvetica,sans-serif;color:#13172a;background:#fff}
+.page{max-width:8in;margin:0 auto;padding:.4in}
+h1{color:#1a3c6e;font-size:26px;margin:0 0 4px}
+.dir{background:#eef2f9;border-left:5px solid #1a3c6e;padding:10px 14px;margin:10px 0 14px}
+.dir ol{margin:4px 0 0;padding-left:1.3em}
+.wheels{display:flex;flex-wrap:wrap;gap:.2in;justify-content:center;align-items:center}
+svg{display:block}
+.btn{margin:10px 0;font:inherit;padding:8px 16px;border:2px solid #1a3c6e;background:#1a3c6e;color:#fff;border-radius:8px;cursor:pointer}
+@media print{.btn{display:none}.page{padding:.3in}}
+</style>
+</head>
+<body>
+<div class="page">
+ <h1>Caesar Cipher Wheel</h1>
+ <div class="dir"><b>Directions</b>
+  <ol>
+   <li>Cut out both circles along the outer line.</li>
+   <li>Lay the small <b>cipher</b> wheel on top of the large <b>plain</b> wheel, centers lined up.</li>
+   <li>Push a brad (or a pencil tip and a paper clip) through both centers so the small wheel can turn.</li>
+   <li>To set a key, turn the small wheel so plain <b>A</b> lines up with the cipher letter for that key (key 3: A lines up with D).</li>
+  </ol>
+ </div>
+ <button class="btn" onclick="print()">Print this page</button>
+ <div class="wheels">
+  <svg id="big" width="4.6in" height="4.6in" viewBox="0 0 460 460" aria-label="Outer plaintext wheel"></svg>
+  <svg id="small" width="3.3in" height="3.3in" viewBox="0 0 330 330" aria-label="Inner ciphertext wheel"></svg>
+ </div>
+</div>
+<script>
+const ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function wheel(svg,R,rText,rIn,fs,label){
+ const c=R+5;let s=`<circle cx="${c}" cy="${c}" r="${R}" fill="#fff" stroke="#13172a" stroke-width="2" stroke-dasharray="6 4"/>`;
+ s+=`<circle cx="${c}" cy="${c}" r="${rIn}" fill="none" stroke="#1a3c6e" stroke-width="1.5"/>`;
+ for(let i=0;i<26;i++){
+  const a0=((i-.5)*360/26-90)*Math.PI/180;
+  s+=`<line x1="${c+rIn*Math.cos(a0)}" y1="${c+rIn*Math.sin(a0)}" x2="${c+(R-2)*Math.cos(a0)}" y2="${c+(R-2)*Math.sin(a0)}" stroke="#9aa6c0"/>`;
+  const a=(i*360/26-90)*Math.PI/180,x=c+rText*Math.cos(a),y=c+rText*Math.sin(a);
+  s+=`<text x="${x}" y="${y+fs*.36}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="#13172a" transform="rotate(${i*360/26} ${x} ${y})">${ABC[i]}</text>`;
+ }
+ s+=`<text x="${c}" y="${c-14}" text-anchor="middle" font-size="14" fill="#1a3c6e" font-weight="700">${label}</text><circle cx="${c}" cy="${c}" r="4" fill="#13172a"/>`;
+ svg.innerHTML=s;
+}
+wheel(document.getElementById('big'),225,200,175,26,'PLAIN');
+wheel(document.getElementById('small'),160,138,112,22,'CIPHER');
+</script>
+</body>
+</html>
