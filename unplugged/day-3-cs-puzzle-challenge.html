@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 3: The Great CS Puzzle Challenge</title>
+<link rel="canonical" href="https://msmeyercs.com/unplugged/day-3-cs-puzzle-challenge.html">
+<meta name="claude:search" content="A student activity page for an unplugged computer science lesson on binary, data representation, logic and pattern recognition. Students who missed class work through four puzzle stations (binary decoder, pattern detective, logic lock, Caesar cipher secret message) and a team mystery code with instant feedback. Everyone can practice in a seven-puzzle vault and then submits three exit reflection answers to the teacher.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#10131c);--ink:light-dark(#13172a,#eef0f7);--mute:light-dark(#545b72,#a6adc4);
+--plum:#0f2342;--gold:#ffc83d;--coral:light-dark(#d43d22,#ff7a5c);--teal:light-dark(#0b6e7a,#4cc3cf);
+--panel:light-dark(#f4f3fb,#181a29);--line:light-dark(#d9d6ea,#2f3048);--ok:light-dark(#0b7a43,#4fd18b)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:.1em 0 .3em}
+h2{font-size:clamp(26px,3.6vw,36px);line-height:1.1;margin:0 0 .4em}
+h3{font-size:21px;margin:1.6em 0 .4em}
+p{max-width:68ch}
+.hero{background:var(--plum);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.day{font-weight:700;font-size:17px;color:var(--gold)}
+.back{display:inline-block;color:#fff;font-weight:500;margin-bottom:10px;min-height:32px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.chips span{background:var(--gold);color:var(--plum);padding:4px 12px;border-radius:99px;font-size:15px;font-weight:500}
+.goal{font-size:19px;font-weight:500}
+.hero svg{width:100%;height:auto;display:block;max-width:420px;margin:auto}
+.who{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;margin-top:18px}
+label{display:block;font-weight:500;font-size:15px;margin-bottom:4px}
+input,textarea,select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.hero input{border-color:var(--gold);background:#fff;color:#13172a}
+textarea{min-height:84px;resize:vertical}
+input.code,textarea.code{font-family:ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button{font:inherit;font-weight:500;min-height:44px;padding:8px 18px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.go{background:var(--coral);border-color:var(--coral);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+@media(max-width:520px){.paths{grid-template-columns:minmax(0,1fr)}}
+.paths button{text-align:left;padding:16px 18px;border:3px solid var(--gold);background:#fff;color:#13172a;border-radius:14px}
+.paths button b{display:block;font-size:20px}
+.paths button[aria-pressed=true]{background:var(--gold);color:var(--plum)}
+section[hidden]{display:none}
+.panel{background:var(--panel);border-radius:16px;padding:clamp(16px,3vw,28px);margin-top:18px}
+.panel>h3:first-child{margin-top:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.vocab{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:12px}
+.vocab div{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
+.vocab b{display:block;color:var(--teal);font-size:18px}
+.timeline{list-style:none;padding:0;margin:12px 0 0;border-left:4px solid var(--gold);padding-left:18px}
+.timeline li{margin-bottom:12px}
+.timeline b{color:var(--teal)}
+.wheelbox{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:700px){.wheelbox{grid-template-columns:minmax(0,1fr)}}
+#wheel{width:100%;max-width:320px;height:auto;display:block;margin:auto}
+#inner{transition:transform .35s}
+@media(prefers-reduced-motion:reduce){#inner{transition:none}}
+.keyrow{display:flex;align-items:center;gap:10px;margin:10px 0}
+.keyrow output{font-size:34px;font-weight:700;min-width:2ch;text-align:center}
+.strip{overflow-x:auto;margin-top:10px}
+.strip table{border-collapse:collapse;font:15px ui-monospace,Consolas,monospace}
+.strip td,.strip th{border:1px solid var(--line);padding:3px 6px;text-align:center;min-width:26px}
+.strip th{font-family:Lexend,system-ui,sans-serif;font-size:13px;text-align:left;color:var(--mute);font-weight:500}
+.strip tr.c td{background:light-dark(#e3eff4,#16283f);font-weight:700}
+.cipher{font:20px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.12em;background:var(--bg);border:2px dashed var(--plum);border-radius:10px;padding:10px 14px;margin:8px 0;word-break:break-word}
+@media(prefers-color-scheme:dark){.cipher{border-color:var(--gold)}}
+.level{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px;margin-right:6px;color:#fff;vertical-align:middle}
+.l1{background:#0b7a43}.l2{background:#0b6e7a}.l3{background:#b5650d}.l4{background:#b32d1a}
+.msgcard{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:14px}
+.msgcard.done{border-color:var(--ok)}
+.msgcard h4{margin:0 0 4px;font-size:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:8px}
+.row>div{flex:1 1 220px}
+.row .k{flex:0 0 90px}
+.msg{font-weight:500;min-height:1.6em;margin:8px 0 0}
+.msg.ok{color:var(--ok)}.msg.no{color:var(--coral)}
+.note{color:var(--mute);font-size:15px}
+details{margin-top:10px}summary{cursor:pointer;color:var(--teal);font-weight:500;min-height:32px}
+.box{background:var(--plum);color:#fff;border-radius:18px;padding:clamp(16px,3vw,28px);margin-top:18px}
+.box .note{color:#c9dbea}
+.box .msgcard{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:#fff}
+.box .msgcard.done{border-color:var(--gold)}
+.box .cipher{background:rgba(0,0,0,.25);border-color:var(--gold);color:#fff}
+.box input{background:#fff;color:#13172a;border-color:transparent}
+.box .msg.ok{color:#7ff0b0}.box .msg.no{color:#ffb19f}
+.locks{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 4px}
+.locks span{width:52px;height:52px;border-radius:12px;border:2px solid rgba(255,255,255,.4);display:grid;place-items:center;font-size:24px}
+.locks span.open{background:var(--gold);border-color:var(--gold)}
+.chest{width:150px;height:auto;margin-left:auto}
+#lid{transition:transform .5s;transform-origin:20px 60px}
+.opened #lid{transform:rotate(-28deg)}
+.prize{background:var(--gold);color:var(--plum);border-radius:14px;padding:14px 18px;font-weight:500;margin-top:14px}
+.refl{background:light-dark(#0b6e7a,#0c3a40);color:#fff}
+.refl .panel{background:rgba(255,255,255,.1)}
+.refl textarea,.refl input{background:#fff;color:#13172a;border-color:transparent}
+.refl .note{color:#cfe9ec}
+.q{margin-bottom:18px}
+.status{font-weight:500;margin-top:12px}
+.mono{font-family:ui-monospace,Consolas,monospace;letter-spacing:.1em}
+.bits{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.bit{display:flex;flex-direction:column;align-items:center;gap:4px}
+.bit small{color:var(--mute);font-weight:700;font-size:14px}
+.bit button{width:58px;height:58px;padding:0;font:700 28px ui-monospace,Consolas,monospace;border-radius:12px;border:3px solid var(--plum);background:var(--bg);color:var(--ink)}
+@media(prefers-color-scheme:dark){.bit button{border-color:var(--gold)}}
+.bit button[aria-pressed=true]{background:var(--gold);color:#0f2342;border-color:var(--gold)}
+.bits{flex-wrap:nowrap}
+@media(max-width:520px){.bits{gap:5px}.bit button{width:42px;height:46px;font-size:22px}}
+.sum{font-size:22px;font-weight:700;margin-top:6px}
+.pv{border-collapse:collapse;margin:8px 0;font:700 20px ui-monospace,Consolas,monospace}
+.pv td{border:2px solid var(--line);padding:6px 14px;text-align:center}
+.pv tr:first-child td{color:var(--teal);font-family:Lexend,system-ui,sans-serif;font-size:16px}
+.q2{display:grid;grid-template-columns:minmax(0,280px) 120px 120px;gap:10px;align-items:end;margin-top:10px}
+@media(max-width:620px){.q2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.q2 .seq{grid-column:1/-1}}
+.seq{font:20px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.06em;font-weight:700}
+.b1{display:grid;grid-template-columns:150px minmax(0,160px) auto;gap:10px;align-items:center;margin-top:8px}
+.b1 .seq{font-size:22px}
+.clues{margin:8px 0 0;padding-left:22px}
+.clues li{margin-bottom:4px}
+.score{display:inline-block;background:var(--gold);color:#0f2342;font-weight:700;border-radius:99px;padding:4px 14px;margin-top:8px}
+.gems{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.gems span{min-width:44px;height:44px;border-radius:10px;border:2px solid rgba(255,255,255,.4);display:grid;place-items:center;font:700 16px ui-monospace,Consolas,monospace;padding:0 6px}
+.gems span.open{background:var(--gold);border-color:var(--gold);color:#0f2342}
+.box .bit button{background:#fff;color:#0f2342;border-color:#fff}
+.box .bit button[aria-pressed=true]{background:var(--gold);border-color:var(--gold)}
+.box .bit small,.box .sum{color:#fff}
+.digits{display:flex;gap:8px}
+.digits input{width:56px;text-align:center;font:700 24px ui-monospace,Consolas,monospace;padding:8px 0}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap">
+  <div>
+   <a class="back" href="../cs-foundations.html">← CS Foundations</a>
+   <div class="day">Unplugged · Day 3</div>
+   <h1>The Great CS Puzzle Challenge</h1>
+   <div class="chips"><span>Binary</span><span>Data Representation</span><span>Logic</span><span>Pattern Recognition</span></div>
+   <p class="goal">Today's goal: use patterns and logical rules to encode, decode, and solve problems.</p>
+   <div class="who">
+    <div><label for="name">Your name</label><input id="name" autocomplete="name"></div>
+    <div><label for="period">Class period</label><input id="period"></div>
+   </div>
+   <div class="paths">
+    <button id="pAbsent" aria-pressed="false"><b>I was absent</b>Do the Day 3 stations here</button>
+    <button id="pClass" aria-pressed="false"><b>I was in class</b>Practice in the Puzzle Vault</button>
+   </div>
+  </div>
+  <svg viewBox="0 0 400 400" role="img" aria-label="Six bit tiles reading 101101, which equals 45">
+   <g font-family="ui-monospace,Consolas,monospace" font-weight="700" font-size="64" text-anchor="middle">
+    <rect x="20" y="60" width="110" height="110" rx="18" fill="#ffc83d"/><text x="75" y="138" fill="#0f2342">1</text>
+    <rect x="145" y="60" width="110" height="110" rx="18" fill="#1c3a63" stroke="#ffc83d" stroke-width="4"/><text x="200" y="138" fill="#ffc83d">0</text>
+    <rect x="270" y="60" width="110" height="110" rx="18" fill="#ffc83d"/><text x="325" y="138" fill="#0f2342">1</text>
+    <rect x="20" y="190" width="110" height="110" rx="18" fill="#ffc83d"/><text x="75" y="268" fill="#0f2342">1</text>
+    <rect x="145" y="190" width="110" height="110" rx="18" fill="#1c3a63" stroke="#ffc83d" stroke-width="4"/><text x="200" y="268" fill="#ffc83d">0</text>
+    <rect x="270" y="190" width="110" height="110" rx="18" fill="#ffc83d"/><text x="325" y="268" fill="#0f2342">1</text>
+   </g>
+   <text x="200" y="360" fill="#ffc83d" font-family="ui-monospace,Consolas,monospace" font-weight="700" font-size="36" text-anchor="middle">101101 = 45</text>
+  </svg>
+ </div>
+</header>
+
+<!-- ABSENT PATH -->
+<section id="absent" class="band" hidden>
+ <div class="wrap">
+  <h2>Make-up: Day 3 stations</h2>
+  <p>In class, students rotated through four puzzle stations and then solved a team mystery. Read each mini-lesson, solve the puzzles, and press Check. Then try the Puzzle Vault, answer the exit reflection at the bottom, and press Submit.</p>
+
+  <div class="panel">
+   <h3>Mini-lesson: why computers use binary</h3>
+   <p>A computer chip holds billions of tiny switches called <b>transistors</b>. Each switch is either OFF or ON. We write OFF as <b>0</b> and ON as <b>1</b>. A single 0 or 1 is a <b>bit</b> (short for binary digit). Two states are easy to build and hard to confuse, so computers store every number, letter, color and sound as patterns of bits. Turning information into bits is called <b>data representation</b>.</p>
+   <p>In a binary number, each position has a value, and each value is double the one to its right. Today we use <b>6-bit</b> numbers:</p>
+   <table class="pv"><tr><td>32</td><td>16</td><td>8</td><td>4</td><td>2</td><td>1</td></tr><tr><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td></tr></table>
+   <p>Add the values wherever there is a 1. Example: <b class="mono">000101</b> = 4 + 1 = <b>5</b>.</p>
+   <p><b>Try it:</b> click the bits to turn them on and off and watch the total change. What is the biggest number 6 bits can show?</p>
+   <div class="bits" id="flipA"></div>
+   <div class="sum" id="flipAOut" aria-live="polite"></div>
+   <p class="note">To <b>encode</b> a number, start at 32. If the value fits in what is left, write 1 and subtract it. If not, write 0. Example: 13 → 32 no, 16 no, 8 yes (5 left), 4 yes (1 left), 2 no, 1 yes → <b class="mono">001101</b>.</p>
+  </div>
+
+  <div class="panel">
+   <h3>Station 1: Binary Decoder</h3>
+   <p>Write the value of each 6-bit number. Then encode 19.</p>
+   <div id="s1rows"></div>
+   <div class="b1"><span><b>Encode 19 in 6 bits</b></span><input id="enc19" class="code" inputmode="numeric" autocomplete="off" maxlength="8"><span></span></div>
+   <div class="row"><button data-check="s1">Check Station 1</button></div>
+   <div class="msg" id="rs1"></div>
+  </div>
+
+  <div class="panel">
+   <h3>Station 2: Pattern Detective</h3>
+   <p>A pattern follows a <b>rule</b>. Find the rule and you can predict what comes next. If adding the same amount does not work, write down the gaps between terms and look for a pattern in the gaps. For letters, number them A = 1 to Z = 26, and when you count past Z, start again at A.</p>
+   <div class="q2"><div class="seq">2, 4, 8, 16, …</div><div><label for="p1a">Next</label><input id="p1a" class="code" autocomplete="off"></div><div><label for="p1b">Next</label><input id="p1b" class="code" autocomplete="off"></div></div>
+   <div class="q2"><div class="seq">3, 6, 11, 18, 27, …</div><div><label for="p2a">Next</label><input id="p2a" class="code" autocomplete="off"></div><div><label for="p2b">Next</label><input id="p2b" class="code" autocomplete="off"></div></div>
+   <div class="q2"><div class="seq">A, C, F, J, O, …</div><div><label for="p3a">Next</label><input id="p3a" class="code" autocomplete="off"></div><div><label for="p3b">Next</label><input id="p3b" class="code" autocomplete="off"></div></div>
+   <div class="q"><label for="rule">Describe the rule for one sequence</label><textarea id="rule"></textarea></div>
+   <div class="row"><button data-check="s2">Check Station 2</button></div>
+   <div class="msg" id="rs2"></div>
+  </div>
+
+  <div class="panel">
+   <h3>Station 3: Logic Lock</h3>
+   <p>Logic puzzles are solved by <b>ruling things out</b>. Start with the clue you are sure of, then use each other clue to cross off possibilities. Computers make decisions the same way, by testing whether conditions are true or false.</p>
+   <p>A three-digit lock uses the digits 1, 2, and 3 exactly once. Use the clues to find the code.</p>
+   <ul class="clues"><li>The first digit is not 1.</li><li>The second digit is 3.</li><li>The third digit is not 2.</li></ul>
+   <div class="row"><div class="k"><label for="lock3">Code</label><input id="lock3" class="code" inputmode="numeric" maxlength="3" autocomplete="off"></div><div><label for="why3">Explain how you know</label><input id="why3" autocomplete="off"></div><button data-check="s3">Check</button></div>
+   <div class="msg" id="rs3"></div>
+  </div>
+
+  <div class="panel">
+   <h3>Station 4: Secret Message</h3>
+   <p>Use this Caesar cipher: each letter in the original message was shifted <b>forward 3</b> places to create the coded message. To decode, move each coded letter <b>back 3</b> places. (A follows Z.) Find a letter in the Coded row and read the Plain letter above it.</p>
+   <div class="strip"><table><tbody id="strip3"></tbody></table></div>
+   <div class="cipher">PHHW PH DW WKH OLEUDUB</div>
+   <div class="row"><div><label for="dec4">Decoded message</label><input id="dec4" class="code" autocomplete="off"></div><button data-check="s4">Check</button></div>
+   <div class="msg" id="rs4"></div>
+  </div>
+
+  <div class="panel">
+   <h3>Team Mystery: The Missing Number</h3>
+   <p>In class this was a team puzzle. Work it out on paper. A four-digit access code follows these rules:</p>
+   <ul class="clues"><li>All digits are different.</li><li>The first digit is twice the last digit.</li><li>The second digit is 1 more than the last digit.</li><li>The third digit is 0.</li></ul>
+   <p class="note">Strategy: two rules depend on the last digit. Try a value for the last digit, build the code, then check every rule. Find one possible code.</p>
+   <div class="row"><div class="k" style="flex-basis:140px"><label for="tm">Our code</label><input id="tm" class="code" inputmode="numeric" maxlength="4" autocomplete="off"></div><button data-check="tm">Check</button></div>
+   <div class="msg" id="rtm"></div>
+   <div class="q" style="margin-top:12px"><label for="tmWhy">Explain or show your reasoning</label><textarea id="tmWhy"></textarea></div>
+  </div>
+ </div>
+</section>
+
+<!-- PUZZLE VAULT (everyone) -->
+<section id="vault" class="band" hidden>
+ <div class="wrap">
+  <h2>The Puzzle Vault</h2>
+  <p>New puzzles, same skills. Each puzzle you solve lights up one gem. Light all seven to open the vault. Your score is sent with your reflection.</p>
+  <div class="box">
+   <div class="gems" aria-label="Puzzles solved"><span id="G1">1</span><span id="G2">2</span><span id="G3">3</span><span id="G4">4</span><span id="G5">5</span><span id="G6">6</span><span id="G7">7</span></div>
+
+   <div class="msgcard" id="v1">
+    <h4>1 · Binary · Make the number 27</h4>
+    <p class="note">Click the bits to make the total exactly 27.</p>
+    <div class="bits" id="flipB"></div>
+    <div class="sum" id="flipBOut" aria-live="polite"></div>
+    <div class="msg" id="w1"></div>
+   </div>
+   <div class="msgcard" id="v2">
+    <h4>2 · Binary · Decode</h4>
+    <div class="cipher">100110</div>
+    <div class="row"><div class="k" style="flex-basis:120px"><label for="x2">Value</label><input id="x2" inputmode="numeric" autocomplete="off"></div><button data-v="2">Try it</button></div>
+    <div class="msg" id="w2"></div>
+   </div>
+   <div class="msgcard" id="v3">
+    <h4>3 · Pattern · What comes next?</h4>
+    <div class="cipher">100, 90, 81, 73, 66, …</div>
+    <div class="row"><div class="k" style="flex-basis:110px"><label for="x3a">Next</label><input id="x3a" inputmode="numeric" autocomplete="off"></div><div class="k" style="flex-basis:110px"><label for="x3b">Next</label><input id="x3b" inputmode="numeric" autocomplete="off"></div><button data-v="3">Try it</button></div>
+    <div class="msg" id="w3"></div>
+   </div>
+   <div class="msgcard" id="v4">
+    <h4>4 · Pattern · Letters going backward</h4>
+    <p class="note">Count back past A and you land on Z.</p>
+    <div class="cipher">Z, X, U, Q, L, …</div>
+    <div class="row"><div class="k" style="flex-basis:110px"><label for="x4a">Next</label><input id="x4a" class="code" maxlength="1" autocomplete="off"></div><div class="k" style="flex-basis:110px"><label for="x4b">Next</label><input id="x4b" class="code" maxlength="1" autocomplete="off"></div><button data-v="4">Try it</button></div>
+    <div class="msg" id="w4"></div>
+   </div>
+   <div class="msgcard" id="v5">
+    <h4>5 · Logic · Four-digit lock</h4>
+    <p class="note">The lock uses the digits 1, 2, 3 and 4 exactly once.</p>
+    <ul class="clues"><li>The first digit is even.</li><li>The last digit is 1 more than the first digit.</li><li>The second digit is not 1.</li></ul>
+    <div class="row"><div class="k" style="flex-basis:120px"><label for="x5">Code</label><input id="x5" inputmode="numeric" maxlength="4" autocomplete="off"></div><button data-v="5">Try it</button></div>
+    <div class="msg" id="w5"></div>
+   </div>
+   <div class="msgcard" id="v6">
+    <h4>6 · Secret message · key 3</h4>
+    <div class="cipher">ELQDUB LV WKH ODQJXDJH RI FRPSXWHUV</div>
+    <div class="row"><div><label for="x6">Decoded message</label><input id="x6" class="code" autocomplete="off"></div><button data-v="6">Try it</button></div>
+    <div class="msg" id="w6"></div>
+   </div>
+   <div class="msgcard" id="v7">
+    <h4>7 · Mystery · Three-digit code</h4>
+    <ul class="clues"><li>The digits add up to 12.</li><li>The first digit is 3 times the last digit.</li><li>The middle digit is the largest of the three.</li></ul>
+    <div class="row"><div class="k" style="flex-basis:120px"><label for="x7">Code</label><input id="x7" inputmode="numeric" maxlength="3" autocomplete="off"></div><button data-v="7">Try it</button></div>
+    <div class="msg" id="w7"></div>
+   </div>
+   <div class="prize" id="prize" hidden role="status"></div>
+  </div>
+ </div>
+</section>
+
+<!-- REFLECTION -->
+<section id="reflect" class="band refl" hidden>
+ <div class="wrap">
+  <h2>Exit Reflection</h2>
+  <p class="note">Answer in complete sentences. Your teacher will see these answers.</p>
+  <div class="panel">
+   <div class="q"><label for="q1">1. Why do computers use binary?</label><textarea id="q1"></textarea></div>
+   <div class="q"><label for="q2">2. Which puzzle required the most careful reasoning? Why?</label><textarea id="q2"></textarea></div>
+   <div class="q"><label for="q3">3. How can a pattern help solve a problem more efficiently?</label><textarea id="q3"></textarea></div>
+   <button id="submit" class="go">Submit to my teacher</button>
+   <div class="status" id="status" role="status"></div>
+  </div>
+ </div>
+</section>
+<script>
+{
+// Apps Script web app (/exec URL) bound to the "Day 1 Human Computer – Reflections" sheet.
+// Day 3 rows go to the "Day 3 Puzzle Challenge" tab. See Code.gs.
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzuWukl5P8JW1f9rxBb-5DgcpjkBxl5pJO_9nM6D1G2SfaJ-C1s_BN7ksUAdHEUcGIE0g/exec';
+
+const $ = id => document.getElementById(id);
+const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const shift = (s,k) => String(s).toUpperCase().replace(/[A-Z]/g, c => ABC[(ABC.indexOf(c)+((k%26)+26))%26]);
+const letters = s => String(s).toUpperCase().replace(/[^A-Z]/g,'');
+const digits = s => String(s).replace(/[^0-9]/g,'');
+const num = id => {const t=$(id).value.trim();return /^-?\d+$/.test(t)?parseInt(t,10):NaN;};
+const say = (el,ok,t) => {el.className='msg '+(ok?'ok':'no');el.textContent=t;};
+const VALS = [32,16,8,4,2,1];
+let path = '';
+
+// ---------- bit flippers ----------
+function flipper(boxId,outId,onChange){
+ const bits=[0,0,0,0,0,0],box=$(boxId);
+ box.innerHTML=VALS.map((v,i)=>`<div class="bit"><small>${v}</small><button aria-pressed="false" aria-label="Bit worth ${v}" data-i="${i}">0</button></div>`).join('');
+ const show=()=>{const total=bits.reduce((a,b,i)=>a+b*VALS[i],0);
+  const on=VALS.filter((v,i)=>bits[i]);
+  $(outId).textContent=`${bits.join('')} = ${on.length?on.join(' + ')+' = ':''}${total}`;
+  if(onChange) onChange(total);};
+ box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;bits[i]^=1;b.textContent=bits[i];b.setAttribute('aria-pressed',!!bits[i]);show();});
+ show();
+}
+flipper('flipA','flipAOut');
+
+// ---------- Station 1 ----------
+const S1 = ['001010','001101','100001','010110','110011'];
+$('s1rows').innerHTML = S1.map((b,i)=>`<div class="b1"><span class="seq">${b} =</span><input id="s1_${i}" inputmode="numeric" autocomplete="off" aria-label="Value of ${b}"><span></span></div>`).join('');
+const solved = {};
+function checkS1(){
+ let right=0;const wrong=[];
+ S1.forEach((b,i)=>{if(num('s1_'+i)===parseInt(b,2)) right++; else wrong.push(b);});
+ const e=digits($('enc19').value),encOk=e==='010011';
+ if(encOk) right++;
+ return {right,wrong,encOk,e};
+}
+// ---------- Station 2 ----------
+const S2 = [['p1a','p1b',[32,64]],['p2a','p2b',[38,51]],['p3a','p3b',['U','B']]];
+function checkS2(){
+ return S2.map(([a,b,ans])=>{const va=$(a).value.trim().toUpperCase(),vb=$(b).value.trim().toUpperCase();return va===String(ans[0])&&vb===String(ans[1]);});
+}
+// ---------- Station 3 / 4 / team ----------
+const okS3 = () => digits($('lock3').value)==='231';
+const CT4 = 'PHHW PH DW WKH OLEUDUB';
+const okS4 = () => letters($('dec4').value).length>0 && letters(shift($('dec4').value,3))===letters(CT4);
+function teamCheck(code){
+ const d=digits(code);
+ if(d.length!==4) return 'Enter a four-digit code.';
+ const [a,b,c,z]=[...d].map(Number);
+ if(new Set(d).size!==4) return 'Not yet: two of your digits are the same. All digits must be different.';
+ if(a!==2*z) return `Not yet: the first digit (${a}) should be twice the last digit (${z}).`;
+ if(b!==z+1) return `Not yet: the second digit (${b}) should be 1 more than the last digit (${z}).`;
+ if(c!==0) return 'Not yet: the third digit should be 0.';
+ return '';
+}
+// strip for station 4
+$('strip3').innerHTML=`<tr><th>Plain</th>${[...ABC].map(c=>`<td>${c}</td>`).join('')}</tr><tr class="c"><th>Coded</th>${[...ABC].map(c=>`<td>${shift(c,3)}</td>`).join('')}</tr>`;
+
+document.querySelectorAll('[data-check]').forEach(b=>b.onclick=()=>{
+ const n=b.dataset.check;
+ if(n==='s1'){const r=checkS1(),el=$('rs1');solved.s1=r.right;
+  if(r.right===6) say(el,true,'All 6 correct! You can read and write binary.');
+  else say(el,false,`${r.right} of 6 correct.`+(r.wrong.length?` Recheck ${r.wrong.join(', ')}: add the place values wherever there is a 1.`:'')+(r.encOk?'':r.e.replace(/^0+/,'')==='10011'?' For 19, use all 6 bits: add zeros on the left.':' For 19: start at 32 and ask "does it fit?" for each value.'));}
+ if(n==='s2'){const r=checkS2(),el=$('rs2'),c=r.filter(Boolean).length;solved.s2=c;
+  if(c===3) say(el,true,'All three patterns cracked!');
+  else say(el,false,`${c} of 3 sequences correct. Write the gaps between terms and look for a pattern in the gaps.`+(r[2]?'':' For the letters, number them (A = 1) and remember to start again at A after Z.'));}
+ if(n==='s3'){const el=$('rs3');solved.s3=okS3()?1:0;
+  say(el,okS3(),okS3()?'Unlocked! The second digit is 3, the first cannot be 1 so it is 2, and 1 is left for the end.':'The lock stays shut. Start with the clue you are sure of: the second digit is 3.');}
+ if(n==='s4'){const el=$('rs4');solved.s4=okS4()?1:0;
+  if(okS4()) say(el,true,'Correct! You decoded the secret message.');
+  else {const want=letters(CT4).length,got=letters($('dec4').value).length;say(el,false,got!==want?`Not yet. The coded message has ${want} letters and your answer has ${got}.`:'Not yet. Some letters are off. Move each letter BACK 3.');}}
+ if(n==='tm'){const el=$('rtm'),m=teamCheck($('tm').value);solved.tm=m?0:1;
+  say(el,!m,m||'That code follows every rule! Bonus: there is more than one answer. Can you find another?');}
+});
+
+// ---------- path choice ----------
+function choose(p){
+ path=p;
+ $('pAbsent').setAttribute('aria-pressed',p==='absent');
+ $('pClass').setAttribute('aria-pressed',p==='class');
+ $('absent').hidden=p!=='absent';
+ $('vault').hidden=false;$('reflect').hidden=false;
+ $(p==='absent'?'absent':'vault').scrollIntoView({behavior:'smooth'});
+}
+$('pAbsent').onclick=()=>choose('absent');
+$('pClass').onclick=()=>choose('class');
+
+// ---------- Puzzle Vault ----------
+const opened=[false,false,false,false,false,false,false];
+function solve(n,ok,el,msgNo){
+ if(ok){opened[n-1]=true;$('G'+n).classList.add('open');$('v'+n).classList.add('done');say(el,true,'Solved! A gem lights up.');}
+ else say(el,false,msgNo);
+ if(opened.every(Boolean)){const p=$('prize');p.hidden=false;
+  p.textContent='The vault is open! You used binary, patterns, logic and a cipher, the same tools computers use to store and protect information. Now answer the exit reflection below.';}
+}
+flipper('flipB','flipBOut',t=>{if(t===27&&!opened[0]) solve(1,true,$("w1"));});
+const VAULT={
+ 2:()=>[num('x2')===parseInt('100110',2),'Not yet. Add 32, 16, 8, 4, 2, 1 only where there is a 1.'],
+ 3:()=>[num('x3a')===60&&num('x3b')===55,'Not yet. Find the gaps: 100 to 90 is −10, 90 to 81 is −9 …'],
+ 4:()=>[letters($('x4a').value)===shift('L',-6)&&letters($('x4b').value)===shift('L',-13),'Not yet. Number the letters (Z = 26) and look at how far back each step goes.'],
+ 5:()=>{const d=digits($('x5').value);const ok=d.length===4&&[...d].sort().join('')==='1234'&&d[0]%2===0&&+d[3]===+d[0]+1&&d[1]!=='1';return[ok,'The lock stays shut. Which even digit can have a digit 1 bigger than it in the lock?'];},
+ 6:()=>[letters($('x6').value).length>0&&letters(shift($('x6').value,3))===letters('ELQDUB LV WKH ODQJXDJH RI FRPSXWHUV'),'Not yet. Move each letter back 3. Decode the short words first.'],
+ 7:()=>{const d=digits($('x7').value);if(d.length!==3)return[false,'Enter a three-digit code.'];const [a,b,c]=[...d].map(Number);return[a+b+c===12&&a===3*c&&b>a&&b>c,'Not yet. Try a value for the last digit, then check every clue.'];}
+};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const n=+b.dataset.v,[ok,m]=VAULT[n]();solve(n,ok,$("w"+n),m);});
+
+// ---------- submit ----------
+function payload(){
+ const v=id=>$(id).value.trim();
+ const absent=path==='absent';
+ let stations='',score='';
+ if(absent){
+  const r1=checkS1(),r2=checkS2(),s3=okS3(),s4=okS4(),tm=!teamCheck(v('tm'));
+  const total=r1.right+r2.filter(Boolean).length+(s3?1:0)+(s4?1:0)+(tm?1:0);
+  score=`${total}/12`;
+  stations=[
+   `S1 Binary (${r1.right}/6): `+S1.map((b,i)=>`${b}=${v('s1_'+i)}`).join(', ')+`; 19=${v('enc19')}`,
+   `S2 Patterns (${r2.filter(Boolean).length}/3): ${v('p1a')}, ${v('p1b')} | ${v('p2a')}, ${v('p2b')} | ${v('p3a').toUpperCase()}, ${v('p3b').toUpperCase()}; rule: ${v('rule')}`,
+   `S3 Logic: ${v('lock3')}${s3?' ✓':''}; ${v('why3')}`,
+   `S4 Message: ${v('dec4').toUpperCase()}${s4?' ✓':''}`
+  ].join('\n');
+ }
+ return {
+  lesson:'day3-puzzle',
+  name:v('name'),period:v('period'),
+  path:absent?'Day 3 Puzzles – absent make-up':'Day 3 Puzzles – vault practice',
+  score,stations,
+  mystery:absent?v('tm')+(!teamCheck(v('tm'))?' ✓':''):'',
+  mysteryWhy:absent?v('tmWhy'):'',
+  vault:`${opened.filter(Boolean).length}/7 solved`+(opened.every(Boolean)?' (vault opened)':''),
+  q1:v('q1'),q2:v('q2'),q3:v('q3')
+ };
+}
+// Submissions wait in a queue on this device until they reach the sheet.
+const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const QK='unplugged-d3-queue';
+const queue=()=>{try{return JSON.parse(get(QK)||'[]')}catch(e){return[]}};
+const status=t=>{$('status').textContent=t;};
+const at=()=>new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+let busy=false;
+function flush(){
+ if(busy||!ENDPOINT)return;const q=queue();if(!q.length)return;busy=true;
+ fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q[0])})
+ .then(()=>{put(QK,JSON.stringify(queue().slice(1)));busy=false;status('Submitted to Ms. Meyer at '+at()+'. You can submit again if you change your answers.');$('submit').textContent='Submit again';$('submit').disabled=false;flush();})
+ .catch(()=>{busy=false;$('submit').disabled=false;status('Could not reach Ms. Meyer\'s sheet. Your answers are saved on this device and will be sent the next time you open this page online.');});
+}
+$('name').value=get('csf-student-name');$('period').value=get('csf-student-period');
+$('name').addEventListener('input',()=>put('csf-student-name',$('name').value.trim()));
+$('period').addEventListener('input',()=>put('csf-student-period',$('period').value.trim()));
+$('submit').onclick=()=>{
+ if(!path){status('Choose “I was absent” or “I was in class” at the top first.');return;}
+ const d=payload();
+ if(!d.name){status('Type your name at the top first.');$('name').focus();return;}
+ if(!d.period){status('Type your class period at the top first.');$('period').focus();return;}
+ const short=['q1','q2','q3'].find(q=>d[q].length<15);
+ if(short){status('Answer all three reflection questions in full sentences.');$(short).focus();return;}
+ const q=queue();q.push(d);put(QK,JSON.stringify(q));
+ $('submit').disabled=true;status('Sending…');flush();
+};
+flush();
+}
+</script>
+</body>
+</html>
