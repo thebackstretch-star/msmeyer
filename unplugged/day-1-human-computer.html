@@ -254,19 +254,17 @@ FORWARD 2</pre>
 
   <div class="panel lock" id="L3">
    <h3>Lock 4: debugging (find and fix the bug)</h3>
-   <p>This program should display the average of <code>scores</code>, which is 7. Lists start at index 1. Trace it by hand.</p>
-   <pre class="code">1  scores ← [8, 6, 10, 4]
-2  total ← 0
-3  i ← 1
-4  REPEAT UNTIL i > LENGTH(scores)
-5      total ← total + scores[i]
-6      i ← i + 1
-7  avg ← total / i
-8  DISPLAY avg</pre>
+   <p>This program should make the robot walk all the way around a square with sides 5 squares long, then display the total number of squares it walked: <b>20</b>. The robot walks the square correctly, but the number it displays is wrong. Trace it by hand.</p>
+   <pre class="code">1  steps ← 0
+2  REPEAT 4 TIMES
+3      FORWARD 5
+4      steps ← steps + 1
+5      RIGHT
+6  DISPLAY steps</pre>
    <div class="rec3">
-    <div><label for="bugOut">It actually displays</label><input id="bugOut" inputmode="decimal"></div>
+    <div><label for="bugOut">It actually displays</label><input id="bugOut" inputmode="numeric"></div>
     <div><label for="bugN">The bug is on line</label><input id="bugN" inputmode="numeric"></div>
-    <div><label for="bugFix">Best fix</label><select id="bugFix"><option value="">Choose</option><option value="a">Line 3: i ← 0</option><option value="b">Line 4: REPEAT UNTIL i ≥ LENGTH(scores)</option><option value="c">That line: avg ← total / LENGTH(scores)</option><option value="d">That line: avg ← total / (i + 1)</option></select></div>
+    <div><label for="bugFix">Best fix</label><select id="bugFix"><option value="">Choose</option><option value="a">Line 1: steps ← 1</option><option value="b">Line 2: REPEAT 5 TIMES</option><option value="c">That line: steps ← steps + 5</option><option value="d">Line 3: FORWARD 20</option></select></div>
    </div>
    <div class="pad"><button id="bugCheck" class="go">Check my fix</button></div>
    <div class="msg" id="m3"></div>
@@ -410,7 +408,7 @@ const algA = makeRunner('A',$('mazeA'),$('msgA'),(res,prog)=>{
 // Answers are checked by hash so they are not readable in the page source.
 const hash=s=>{let x=0x811c9dc5;for(const ch of s){x^=ch.charCodeAt(0);x=Math.imul(x,0x01000193)>>>0;}return x;};
 const digit=s=>String(hash('d:'+s)%10);
-const ANS={l1:2196863463,l2:401286136,l3:0,l4:4087230464};
+const ANS={l1:2196863463,l2:401286136,l3:0,l4:3801634578};
 const digits=[null,null,null,null];
 function unlock(i,key,el){
  if(digits[i]!==null)return;digits[i]=digit(key);$('d'+i).textContent=digits[i];$('d'+i).classList.add('open');$('L'+i).classList.add('done');
@@ -499,8 +497,8 @@ $('bugCheck').onclick=()=>{
  const out=$('bugOut').value.trim().replace(/^0+(?=\.)/,''),n=$('bugN').value.trim(),f=$('bugFix').value;tries[3]++;
  const k=[out,n,f].join('|');
  if(hash(k)===ANS.l4){say2($('m3'),true,'Debugged! You traced it, found it and fixed it.');unlock(3,k,$('m3'));return;}
- const okOut=hash('o:'+out)===2593568347,okN=hash('n:'+n)===1474606994;
- say2($('m3'),false,[okOut?'Output: correct.':'Output: trace again, and watch the value of i when the loop ends.',okN?'Line: correct.':'Line: not that one.',okOut&&okN?'Fix: that fix does not give 7 for every list.':''].filter(Boolean).join(' '));
+ const okOut=hash('o:'+out)===2020265416,okN=hash('n:'+n)===1457829375;
+ say2($('m3'),false,[okOut?'Output: correct.':'Output: trace again. How many times does line 4 run, and what does it add each time?',okN?'Line: correct.':'Line: not that one.',okOut&&okN?'Fix: that change would break the walk or still display the wrong number.':''].filter(Boolean).join(' '));
 };
 
 // Door
