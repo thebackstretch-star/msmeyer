@@ -92,6 +92,7 @@ table.tbl{border-collapse:collapse;width:100%;background:var(--surface);border-r
 .opt.sel{border-color:var(--accent)}
 .opt.right{background:var(--true-soft);border-color:var(--true)}
 .opt.wrong{background:var(--false-soft);border-color:var(--false)}
+.hintbox{border-radius:10px;padding:10px 12px;font-size:16px;background:#fff8e1;border-left:4px solid #e0a800}
 .fb{border-radius:10px;padding:10px 12px;font-size:16px}
 .fb.ok{background:var(--true-soft)} .fb.no{background:var(--false-soft)}
 .btn{font:inherit;font-weight:700;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:8px 16px;cursor:pointer;align-self:flex-start}
@@ -191,6 +192,9 @@ function save(){store.set(S);updateRail();if(window.onProgress)onProgress()}
 function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function h(html){const d=document.createElement('div');d.innerHTML=html.trim();return d.firstChild}
 const L="ABCDEFGH";
+function hintRow(spec,btn){const row=h('<div class="row"></div>');row.append(btn);if(!spec.tip)return [row];
+  const hb=h('<button class="btn ghost" type="button" aria-expanded="false">Need a hint?</button>');const box=h(`<div class="hintbox" hidden><b>Hint:</b> ${spec.tip}</div>`);
+  hb.onclick=()=>{box.hidden=!box.hidden;hb.setAttribute('aria-expanded',String(!box.hidden));hb.textContent=box.hidden?'Need a hint?':'Hide hint'};row.append(hb);return [row,box]}
 function render(el,id,spec){
   el.innerHTML='';el.dataset.wid=id;
   const st=S[id]||{};
@@ -218,7 +222,7 @@ function render(el,id,spec){
       if(st.first===undefined) st.first=correct;
       st.sel=[...sel]; if(correct){st.done=true;btn.disabled=true}
       S[id]=st;save();show(correct)};
-    el.append(btn,fb);
+    el.append(...hintRow(spec,btn),fb);
     if(st.done){btn.disabled=true;show(true)}
   }
   else if(spec.type==='sort'){
@@ -233,8 +237,8 @@ function render(el,id,spec){
     btn.onclick=()=>{if(st.done)return;if(Object.keys(pick).length<spec.items.length){fb.hidden=false;fb.className='fb no';fb.textContent='Sort every item first.';return}
       const n=spec.items.filter((it,i)=>pick[i]===it[1]).length;const ok=n===spec.items.length;
       if(st.first===undefined)st.first=ok;st.pick=pick;if(ok){st.done=true;btn.disabled=true}S[id]=st;save();paint();
-      fb.hidden=false;fb.className='fb '+(ok?'ok':'no');fb.innerHTML=ok?'<b>All correct.</b> '+(spec.why||''):`<b>${n} of ${spec.items.length} correct.</b> Fix the ones marked red and check again.`};
-    el.append(btn,fb);if(st.done){btn.disabled=true;paint();fb.hidden=false;fb.className='fb ok';fb.innerHTML='<b>All correct.</b> '+(spec.why||'')}
+      fb.hidden=false;fb.className='fb '+(ok?'ok':'no');fb.innerHTML=ok?'<b>All correct.</b> '+(spec.why||''):`<b>${n} of ${spec.items.length} correct.</b> Fix the ones marked red and check again.${spec.tip?' Stuck? Open the hint.':''}`};
+    el.append(...hintRow(spec,btn),fb);if(st.done){btn.disabled=true;paint();fb.hidden=false;fb.className='fb ok';fb.innerHTML='<b>All correct.</b> '+(spec.why||'')}
   }
   else if(spec.type==='text'){
     el.append(h(`<div>${tag}</div>`));el.append(h(`<div class="q">${spec.q}</div>`));

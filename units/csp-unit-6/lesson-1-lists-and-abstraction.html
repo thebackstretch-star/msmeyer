@@ -92,6 +92,7 @@ table.tbl{border-collapse:collapse;width:100%;background:var(--surface);border-r
 .opt.sel{border-color:var(--accent)}
 .opt.right{background:var(--true-soft);border-color:var(--true)}
 .opt.wrong{background:var(--false-soft);border-color:var(--false)}
+.hintbox{border-radius:10px;padding:10px 12px;font-size:16px;background:#fff8e1;border-left:4px solid #e0a800}
 .fb{border-radius:10px;padding:10px 12px;font-size:16px}
 .fb.ok{background:var(--true-soft)} .fb.no{background:var(--false-soft)}
 .btn{font:inherit;font-weight:700;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:8px 16px;cursor:pointer;align-self:flex-start}
@@ -135,7 +136,6 @@ textarea{min-height:120px;resize:vertical}
       <div class="objectives" aria-label="Learning goals">
         <div><b>I can</b> explain the difference between procedural abstraction and data abstraction.</div>
         <div><b>I can</b> explain how a list manages complexity in a program.</div>
-        <div><b>I can</b> access and modify elements of a list using an index.</div>
       </div>
       <p class="how">Every checkpoint gives you feedback, and you can retry as many times as you need. Your progress is saved in this browser. Have the class handout open so you can take notes as you go.</p>
     </header>
@@ -177,72 +177,21 @@ textarea{min-height:120px;resize:vertical}
       <div class="w" data-w="sort1"></div>
     </section>
 
-    <section class="lesson" id="s5" data-title="What is a list?">
-      <div class="eyebrow">Part 5</div>
-      <h2>A list is an ordered collection of elements</h2>
-      <pre class="code">scores ← [98, 65, 32, 105]</pre>
-      <div class="boxes" aria-label="The scores list">
-        <div class="cell"><div class="v">98</div><div class="i">1</div></div>
-        <div class="cell"><div class="v">65</div><div class="i">2</div></div>
-        <div class="cell"><div class="v">32</div><div class="i">3</div></div>
-        <div class="cell"><div class="v">105</div><div class="i">4</div></div>
-      </div>
-      <ul class="points">
-        <li>An <b>element</b> is one value in the list.</li>
-        <li>An <b>index</b> is the element's position.</li>
-        <li>On the AP CSP exam, list indexes start at <b>1</b>, not 0. (Python starts at 0.)</li>
-        <li>AP pseudocode uses <code>←</code> to assign a value.</li>
-      </ul>
-      <div class="w" data-w="list1"></div>
-    </section>
-
-    <section class="lesson" id="s6" data-title="Access and modify">
-      <div class="eyebrow">Part 6</div>
-      <h2>Access and modify elements with an index</h2>
-      <h3>Access</h3>
-      <p>Write the list name, then the index in square brackets. <code>scores[2]</code> evaluates to <b>65</b>. You get a copy of the value; the list does not change.</p>
-      <h3>Modify</h3>
-      <p>Assign a new value to an index. After <code>scores[3] ← 88</code>, the value at index 3 (32) is replaced by 88. The other elements stay where they are.</p>
-      <div class="duo">
-        <div><h4>Before</h4><p><code>[98, 65, 32, 105]</code></p></div>
-        <div><h4>After scores[3] ← 88</h4><p><code>[98, 65, <mark>88</mark>, 105]</code></p></div>
-      </div>
-      <div class="w" data-w="acc1"></div>
-      <div class="w" data-w="mod1"></div>
-    </section>
-
-    <section class="lesson" id="s7" data-title="List operations">
-      <div class="eyebrow">Part 7</div>
-      <h2>More list operations from the AP reference sheet</h2>
-      <table class="tbl">
-        <tr><th>Pseudocode</th><th>What it does</th></tr>
-        <tr><td><code>APPEND(scores, 77)</code></td><td>Adds 77 to the end of the list</td></tr>
-        <tr><td><code>INSERT(scores, 1, 100)</code></td><td>Puts 100 at index 1; the rest shift right</td></tr>
-        <tr><td><code>REMOVE(scores, 2)</code></td><td>Removes the element at index 2; the rest shift left</td></tr>
-        <tr><td><code>LENGTH(scores)</code></td><td>Returns the number of elements in the list</td></tr>
-      </table>
-      <h3>Try it: list playground</h3>
-      <p>Predict what each operation will do, then run it and watch the list change.</p>
-      <div class="w" data-w="sandbox"></div>
-      <div class="w" data-w="ops1"></div>
-    </section>
-
-    <section class="lesson" id="s8" data-title="List or no list?">
-      <div class="eyebrow">Part 8 · Activity</div>
+    <section class="lesson" id="s5" data-title="List or no list?">
+      <div class="eyebrow">Part 5 · Activity</div>
       <h2>List or No List? The Abstraction Debate</h2>
       <p>In class, groups decided whether each program needs a list. Do the same here. This matches Part 2 of the handout.</p>
       <div class="w" data-w="debate"></div>
       <div class="w" data-w="debate_txt"></div>
     </section>
 
-    <section class="lesson" id="s9" data-title="Wrap-up" style="border-bottom:0">
+    <section class="lesson" id="s6" data-title="Wrap-up" style="border-bottom:0">
       <div class="eyebrow">Wrap-up</div>
       <h2>What you learned</h2>
       <ul class="points">
         <li>Abstraction reduces complexity by hiding details.</li>
         <li><b>Procedural</b> abstraction organizes actions. <b>Data</b> abstraction stores information.</li>
         <li>A list is a data abstraction: one name for many related values.</li>
-        <li>Access an element with <code>list[i]</code>; change it with <code>list[i] ← value</code>. AP indexes start at 1.</li>
       </ul>
       <div class="note"><b>Next step</b>Finish the AP-style written response, the exit ticket and the practice questions on the practice page.</div>
       <div class="links"><a href="practice-1-data-abstraction.html"><b>Practice: Data Abstraction →</b>AP-style writing, exit ticket and question bank</a></div>
@@ -258,6 +207,9 @@ function save(){store.set(S);updateRail();if(window.onProgress)onProgress()}
 function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function h(html){const d=document.createElement('div');d.innerHTML=html.trim();return d.firstChild}
 const L="ABCDEFGH";
+function hintRow(spec,btn){const row=h('<div class="row"></div>');row.append(btn);if(!spec.tip)return [row];
+  const hb=h('<button class="btn ghost" type="button" aria-expanded="false">Need a hint?</button>');const box=h(`<div class="hintbox" hidden><b>Hint:</b> ${spec.tip}</div>`);
+  hb.onclick=()=>{box.hidden=!box.hidden;hb.setAttribute('aria-expanded',String(!box.hidden));hb.textContent=box.hidden?'Need a hint?':'Hide hint'};row.append(hb);return [row,box]}
 function render(el,id,spec){
   el.innerHTML='';el.dataset.wid=id;
   const st=S[id]||{};
@@ -285,7 +237,7 @@ function render(el,id,spec){
       if(st.first===undefined) st.first=correct;
       st.sel=[...sel]; if(correct){st.done=true;btn.disabled=true}
       S[id]=st;save();show(correct)};
-    el.append(btn,fb);
+    el.append(...hintRow(spec,btn),fb);
     if(st.done){btn.disabled=true;show(true)}
   }
   else if(spec.type==='sort'){
@@ -300,8 +252,8 @@ function render(el,id,spec){
     btn.onclick=()=>{if(st.done)return;if(Object.keys(pick).length<spec.items.length){fb.hidden=false;fb.className='fb no';fb.textContent='Sort every item first.';return}
       const n=spec.items.filter((it,i)=>pick[i]===it[1]).length;const ok=n===spec.items.length;
       if(st.first===undefined)st.first=ok;st.pick=pick;if(ok){st.done=true;btn.disabled=true}S[id]=st;save();paint();
-      fb.hidden=false;fb.className='fb '+(ok?'ok':'no');fb.innerHTML=ok?'<b>All correct.</b> '+(spec.why||''):`<b>${n} of ${spec.items.length} correct.</b> Fix the ones marked red and check again.`};
-    el.append(btn,fb);if(st.done){btn.disabled=true;paint();fb.hidden=false;fb.className='fb ok';fb.innerHTML='<b>All correct.</b> '+(spec.why||'')}
+      fb.hidden=false;fb.className='fb '+(ok?'ok':'no');fb.innerHTML=ok?'<b>All correct.</b> '+(spec.why||''):`<b>${n} of ${spec.items.length} correct.</b> Fix the ones marked red and check again.${spec.tip?' Stuck? Open the hint.':''}`};
+    el.append(...hintRow(spec,btn),fb);if(st.done){btn.disabled=true;paint();fb.hidden=false;fb.className='fb ok';fb.innerHTML='<b>All correct.</b> '+(spec.why||'')}
   }
   else if(spec.type==='text'){
     el.append(h(`<div>${tag}</div>`));el.append(h(`<div class="q">${spec.q}</div>`));
@@ -340,30 +292,10 @@ function copyAnswers(ids,title){
 
 const W={
  warm:{type:'text',tag:'Think first',q:'How would you store 30 test scores in a program? Write your idea, then keep reading.',min:10,sample:'One idea is 30 separate variables, but a better way is one list (for example, scores) that holds all 30 values under one name.'},
- abs1:{type:'mc',tag:'Checkpoint',q:'Which statement best describes abstraction?',o:['Writing every step of a program in as much detail as possible','Reducing complexity by hiding details so you can focus on the main idea','Making a program run faster by removing variables','Storing every value in its own variable'],a:1,why:'Abstraction hides details we do not need right now so we can manage complexity.'},
- proc1:{type:'mc',tag:'Checkpoint',q:'A student writes a procedure <code>calcAve(sum, length)</code> and calls it three times instead of typing the same formula three times. Which purpose of procedural abstraction does this show most directly?',o:['It reuses code','It groups related data','It stores information','It removes the need for variables'],a:0,why:'Writing the steps once and calling them many times is code reuse, a key purpose of procedural abstraction.'},
- data1:{type:'mc',tag:'Checkpoint',q:'Which code is an example of data abstraction?',o:['<code>score1 ← 98</code> and <code>score2 ← 65</code>','<code>scores ← [98, 65, 32, 105]</code>','<code>PROCEDURE calcAve(sum, length)</code>','<code>DISPLAY(98)</code>'],a:1,why:'A list stores related values under one name. That is data abstraction.'},
- sort1:{type:'sort',tag:'Checkpoint',q:'Sort each example: is it procedural abstraction or data abstraction?',cats:['Procedural','Data'],items:[['A list called <code>playlist</code> that holds a user\'s songs','Data'],['A procedure <code>drawSquare(size)</code> used many times','Procedural'],['Storing 500 lunch choices in <code>lunchChoices</code>','Data'],['A function <code>findMax(numbers)</code> that returns the largest value','Procedural'],['Keeping the days of the week in <code>days</code>','Data']],why:'Procedures organize actions. Lists store information.'},
- list1:{type:'mc',tag:'Checkpoint',q:'In <code>scores ← [98, 65, 32, 105]</code>, what is the index of the element 32?',o:['0','2','3','32'],a:2,why:'AP CSP indexes start at 1, so 98 is at 1, 65 at 2 and 32 at 3.',hint:'Count positions starting from 1.'},
- acc1:{type:'mc',tag:'Checkpoint',q:'What does this code display?',code:'scores ← [98, 65, 32, 105]\nDISPLAY(scores[4])',o:['98','32','105','An error'],a:2,why:'Index 4 is the fourth element, 105.'},
- mod1:{type:'mc',tag:'Checkpoint',q:'What is in the list after this code runs?',code:'scores ← [98, 65, 32, 105]\nscores[1] ← 50',o:['[50, 65, 32, 105]','[98, 50, 32, 105]','[50, 98, 65, 32, 105]','[98, 65, 32, 105, 50]'],a:0,why:'Assigning to index 1 replaces the first element. Nothing shifts.'},
- ops1:{type:'mc',tag:'Checkpoint',q:'What does this code display?',code:'nums ← [4, 8, 15]\nAPPEND(nums, 16)\nREMOVE(nums, 1)\nDISPLAY(LENGTH(nums))',o:['2','3','4','5'],a:1,why:'APPEND makes 4 elements; REMOVE takes one away, leaving [8, 15, 16], so LENGTH is 3.'},
- sandbox:{type:'custom',build(el,st,save){
-   el.innerHTML='';
-   const start=[98,65,32,105];
-   const steps=[['APPEND(scores, 77)',l=>{l.push(77)}],['INSERT(scores, 1, 100)',l=>{l.splice(0,0,100)}],['REMOVE(scores, 2)',l=>{l.splice(1,1)}],['scores[3] ← 88',l=>{l[2]=88}]];
-   let list=start.slice(),k=0;
-   el.append(h('<div class="tag">Playground</div>'));
-   const vis=h('<div class="boxes"></div>');const cmd=h('<pre class="code"></pre>');const len=h('<div class="how"></div>');
-   const row=h('<div class="row"></div>');const run=h('<button class="btn" type="button">Run next line</button>');const rs=h('<button class="btn ghost" type="button">Reset list</button>');row.append(run,rs);
-   const pred=h('<div class="how"></div>');
-   function draw(hit){vis.innerHTML='';list.forEach((v,i)=>vis.append(h(`<div class="cell"><div class="v${hit===i?' hit':''}">${v}</div><div class="i">${i+1}</div></div>`)));len.innerHTML=`LENGTH(scores) is <b>${list.length}</b>`;
-     cmd.textContent=k<steps.length?'Next: '+steps[k][0]:'All lines done. Press Reset list to try again.';run.disabled=k>=steps.length;
-     pred.textContent=k<steps.length?'Before you press Run, predict what the list will look like.':''}
-   run.onclick=()=>{const before=list.slice();steps[k][1](list);let hit=list.findIndex((v,i)=>v!==before[i]);if(hit<0)hit=list.length-1;k++;draw(hit);if(k>=steps.length){st.done=true;save()}};
-   rs.onclick=()=>{list=start.slice();k=0;draw()};
-   el.append(h('<pre class="code">scores ← [98, 65, 32, 105]</pre>'),vis,len,cmd,pred,row);draw();
- }},
+ abs1:{type:'mc',tag:'Checkpoint',q:'Which statement best describes abstraction?',o:['Writing every step of a program in as much detail as possible','Reducing complexity by hiding details so you can focus on the main idea','Making a program run faster by removing variables','Storing every value in its own variable'],a:1,why:'Abstraction hides details we do not need right now so we can manage complexity.',tip:'Think about what the word "abstract" means: you keep the big idea and leave out the details you do not need right now.',hint:'Think about what the word "abstract" means: you keep the big idea and leave out the details you do not need right now.'},
+ proc1:{type:'mc',tag:'Checkpoint',q:'A student writes a procedure <code>calcAve(sum, length)</code> and calls it three times instead of typing the same formula three times. Which purpose of procedural abstraction does this show most directly?',o:['It reuses code','It groups related data','It stores information','It removes the need for variables'],a:0,why:'Writing the steps once and calling them many times is code reuse, a key purpose of procedural abstraction.',tip:'Look at the Purposes box on the procedural abstraction notes. What does the student avoid by calling the procedure instead of retyping the formula?',hint:'Look at the Purposes box on the procedural abstraction notes. What does the student avoid by calling the procedure instead of retyping the formula?'},
+ data1:{type:'mc',tag:'Checkpoint',q:'Which code is an example of data abstraction?',o:['<code>score1 ← 98</code> and <code>score2 ← 65</code>','<code>scores ← [98, 65, 32, 105]</code>','<code>PROCEDURE calcAve(sum, length)</code>','<code>DISPLAY(98)</code>'],a:1,why:'A list stores related values under one name. That is data abstraction.',tip:'Check the "Example: this" box on the data abstraction notes. Which choice keeps related values together under one name?',hint:'Check the "Example: this" box on the data abstraction notes. Which choice keeps related values together under one name?'},
+ sort1:{type:'sort',tag:'Checkpoint',q:'Sort each example: is it procedural abstraction or data abstraction?',cats:['Procedural','Data'],items:[['A list called <code>playlist</code> that holds a user\'s songs','Data'],['A procedure <code>drawSquare(size)</code> used many times','Procedural'],['Storing 500 lunch choices in <code>lunchChoices</code>','Data'],['A function <code>findMax(numbers)</code> that returns the largest value','Procedural'],['Keeping the days of the week in <code>days</code>','Data']],why:'Procedures organize actions. Lists store information.',tip:'Ask yourself: does it DO something (an action) or HOLD something (information)? Actions are procedural; stored information is data.',hint:'Ask yourself: does it DO something (an action) or HOLD something (information)? Actions are procedural; stored information is data.'},
  debate:{type:'sort',tag:'Activity',q:'Would a list be useful in each program?',cats:['List','No list'],items:[['A school stores 1,200 student grades.','List'],['A game tracks 5 player names.','List'],['A program stores the days of the week.','List'],['A school collects 500 student lunch preferences.','List'],['A program stores the current temperature.','No list'],['A music app stores a user\'s favorite songs.','List'],['A program tracks 10,000 website visits.','List']],why:'Every scenario with many related values benefits from a list, even a small one like 5 player names. The current temperature is a single value, so one variable is enough. (If you tracked the temperature over time, a list would help.)'},
  debate_txt:{type:'text',tag:'Activity',q:'Pick one scenario where a list helps. Name the list, say what it stores, say what the program does with it, and explain how the list makes the program easier to develop or maintain.',rows:5,min:40,sample:'For 1,200 student grades I would use a list called grades. It stores each student\'s grade. The program would find the average, the highest grade, and update a grade when it changes. Without a list it would need 1,200 variables, and every calculation would have to name each one. With a list, one loop can process every grade, and adding a new student only needs APPEND.'}
 };
