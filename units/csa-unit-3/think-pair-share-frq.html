@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Think-Pair-Share the FRQ | Unit 3 Activity</title>
+<link rel="canonical" href="https://msmeyercs.com/units/csa-unit-3/think-pair-share-frq.html">
+<meta name="description" content="AP CSA Unit 3 class activity: work through two past AP Computer Science A free response questions (2023 #2 and 2019 #2) with a think-pair-share routine, a built-in timer and saved planning notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#eef1f6; --surface:#ffffff; --ink:#17203a; --muted:#56607b; --line:#d3d9e6;
+  --accent:#2f4fd0; --accent-ink:#ffffff; --accent-soft:#e3e8fb;
+  --think:#2f4fd0; --think-soft:#e3e8fb;
+  --pair:#1d7f54; --pair-soft:#dcf2e6;
+  --share:#b5650d; --share-soft:#fbeedd;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-code:"JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0f1422; --surface:#171d2e; --ink:#e6e9f2; --muted:#9ba4bc; --line:#2b3349;
+  --accent:#8fa3ff; --accent-ink:#0f1422; --accent-soft:#232c4d;
+  --think:#8fa3ff; --think-soft:#232c4d; --pair:#53c993; --pair-soft:#13301f; --share:#f0a56a; --share-soft:#3a2914;
+  color-scheme:dark }}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;padding-block:40px 140px}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);gap:20px;padding-block:20px 140px}}
+
+.rail{position:sticky;top:24px;align-self:start;display:flex;flex-direction:column;gap:14px}
+.rail .unit{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.rail .back{color:var(--accent);font-weight:700;text-decoration:none;font-size:15px}
+.rail ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.rail a.s{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.3}
+.rail a.s:hover{background:var(--surface)}
+.rail a.s small{font-family:var(--f-code);font-size:12px;color:var(--muted)}
+.rail .total{font-size:14px;color:var(--muted)}
+@media (max-width:900px){
+  .rail{position:static}
+  .rail ol{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:4px}
+  .rail a.s{white-space:nowrap;background:var(--surface);border:1px solid var(--line)}
+}
+
+main{min-width:0;max-width:760px}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:30px;font-weight:800;letter-spacing:-.01em}
+h3{font-size:20px;font-weight:600}
+p{margin:0}
+code{font-family:var(--f-code);font-size:.88em;background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+a{color:var(--accent)}
+.eyebrow{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.intro{display:flex;flex-direction:column;gap:16px;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.lede{font-size:19px;color:var(--muted);max-width:62ch}
+section.part{display:flex;flex-direction:column;gap:18px;padding-block:40px;border-bottom:1px solid var(--line);scroll-margin-top:20px}
+section.part > p,.prose{max-width:65ch}
+ul.points{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;max-width:65ch}
+
+.agenda{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.agenda{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.agenda div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
+.agenda b{display:block;font-family:var(--f-display);font-size:24px;line-height:1.1}
+
+.frq{text-decoration:none;color:var(--ink);display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.frq .num{flex:none;width:52px;height:52px;border-radius:12px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:22px}
+.frq:hover{border-color:var(--accent)}
+.frq b{color:var(--accent)}
+.frq small{display:block;color:var(--muted);font-size:14.5px}
+
+.step{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--think);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.step.pair{border-left-color:var(--pair)}
+.step.share{border-left-color:var(--share)}
+.step-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.step-h h3{flex:1 1 auto}
+.badge{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;border-radius:99px;padding:3px 10px;background:var(--think-soft);color:var(--think)}
+.pair .badge{background:var(--pair-soft);color:var(--pair)}
+.share .badge{background:var(--share-soft);color:var(--share)}
+
+button.btn{font:inherit;font-size:15px;font-weight:700;border-radius:9px;padding:8px 14px;cursor:pointer;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink);min-height:40px}
+button.btn.ghost{background:transparent;color:var(--accent)}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.qs{display:grid;gap:12px}
+.qs label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:16px}
+textarea{font:inherit;font-size:16px;font-weight:400;width:100%;min-height:76px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+textarea.code{font-family:var(--f-code);font-size:14.5px;min-height:120px}
+.saved{font-size:13.5px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+.note{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 10px 10px 0;max-width:65ch}
+.note b{display:block;margin-bottom:2px}
+.say{display:grid;gap:8px}
+.say div{background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:8px 12px;font-style:italic}
+
+.tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:700px){.tips{grid-template-columns:minmax(0,1fr)}}
+.tips div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:15.5px}
+.tips b{display:block;font-family:var(--f-display);font-size:18px;margin-bottom:4px}
+
+/* timer bar */
+.timer{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:12px;background:#17203a;color:#fff;border-radius:16px;padding:10px 12px 10px 18px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100vw - 24px)}
+.timer[hidden]{display:none}
+.timer .lbl{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#b8c0da;max-width:22ch;line-height:1.25}
+.timer .t{font-family:var(--f-code);font-weight:600;font-size:34px;font-variant-numeric:tabular-nums;min-width:4.2ch;text-align:center}
+.timer.low .t{color:#ffc83d}
+.timer.done .t{color:#ff8077}
+.timer button{font:inherit;font-size:14px;font-weight:700;border-radius:9px;padding:6px 10px;border:1.5px solid #4a5578;background:transparent;color:#fff;cursor:pointer;min-height:38px}
+.timer.big{inset:0;transform:none;left:0;bottom:0;border-radius:0;flex-direction:column;justify-content:center;max-width:none;gap:24px}
+.timer.big .lbl{font-size:clamp(20px,3vw,34px);max-width:none;text-align:center}
+.timer.big .t{font-size:clamp(90px,22vw,260px)}
+@media (max-width:520px){.timer .lbl{display:none}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="rail" aria-label="Activity sections">
+    <a class="back" href="./">&larr; Unit 3</a>
+    <div class="unit">Unit 3 · Activity</div>
+    <ol>
+      <li><a class="s" href="#warmup">Warm-up <small>5</small></a></li>
+      <li><a class="s" href="#frq1">FRQ #1 <small>30</small></a></li>
+      <li><a class="s" href="#frq2">FRQ #2 <small>15</small></a></li>
+      <li><a class="s" href="#exit">Exit ticket <small>3</small></a></li>
+      <li><a class="s" href="#remember">Remember</a></li>
+    </ol>
+    <div class="total">About 53 minutes</div>
+  </nav>
+
+  <main>
+    <header class="intro">
+      <div class="eyebrow">AP CSA · Unit 3 Class Creation</div>
+      <h1>Think-Pair-Share the FRQ</h1>
+      <p class="lede">Today you'll tackle two real AP free response questions. First you think on your own, then you write a solution with a partner, then we share and compare. The goal is to practice <b>how</b> to break an FRQ into pieces, not to be perfect.</p>
+      <div class="note"><b>Objective</b>I can work with classmates to analyze an AP CSA free response question, plan a solution, and write the code for it.</div>
+      <div class="agenda" aria-label="Agenda">
+        <div><b>5</b>min warm-up</div>
+        <div><b>30</b>min FRQ #1</div>
+        <div><b>15</b>min FRQ #2</div>
+        <div><b>3</b>min exit ticket</div>
+      </div>
+      <p class="saved">Your notes on this page save in this browser as you type. Press a <b>Start timer</b> button to put a countdown at the bottom of the screen.</p>
+    </header>
+
+    <section class="part" id="warmup">
+      <div class="eyebrow">Warm-up · 5 min</div>
+      <h2>Starting from a blank screen</h2>
+      <p>Think about these, then be ready to share with the class:</p>
+      <ul class="points">
+        <li>What makes coding from a blank screen so hard sometimes?</li>
+        <li>What's your first move when you get a free response coding problem?</li>
+      </ul>
+      <div class="note"><b>Keep in mind</b>An FRQ is a puzzle. The skill you're building today is breaking it into parts you already know how to write.</div>
+      <div class="row"><button class="btn ghost" data-timer="5" data-label="Warm-up">Start 5:00 timer</button></div>
+    </section>
+
+    <section class="part" id="frq1">
+      <div class="eyebrow">Free Response Question #1 · structured · 30 min</div>
+      <h2>FRQ #1: 2023 Question 2</h2>
+      <a class="frq" href="https://apcentral.collegeboard.org/media/pdf/ap23-frq-comp-sci-a.pdf" target="_blank" rel="noopener">
+        <span class="num">#1</span>
+        <span><b>2023 AP CSA Free Response, Question 2 (Sign)</b><small>Open the 2023 FRQ PDF and scroll to Question 2, or use the paper copy from class.</small></span>
+      </a>
+
+      <div class="step">
+        <div class="step-h"><span class="badge">Step 1 · Think</span><h3>On your own</h3><button class="btn ghost" data-timer="10" data-label="FRQ #1 · Think">Start 10:00 timer</button></div>
+        <p>Read the whole prompt. Don't write code yet. Jot down an answer to each question:</p>
+        <div class="qs">
+          <label>What is the question asking?<textarea data-save="f1_ask"></textarea></label>
+          <label>What methods do I need to write or understand?<textarea data-save="f1_methods"></textarea></label>
+          <label>What variables, classes, or loops might I need?<textarea data-save="f1_vars"></textarea></label>
+          <label>Pseudocode or rough steps<textarea class="code" data-save="f1_pseudo"></textarea></label>
+        </div>
+      </div>
+
+      <div class="step pair">
+        <div class="step-h"><span class="badge">Step 2 · Pair</span><h3>Write it together</h3><button class="btn ghost" data-timer="12" data-label="FRQ #1 · Pair">Start 12:00 timer</button></div>
+        <p>Pair up and compare your Think notes. Then write the solution together on paper, a whiteboard or a shared doc.</p>
+        <ul class="points">
+          <li>Talk out <b>each line</b> before you write it.</li>
+          <li>Explain <b>why</b>: why a loop here? Why does this need an <code>if</code>?</li>
+          <li>Stuck? Write the class header, instance variables and constructor first. Those points are often the easiest to earn.</li>
+        </ul>
+        <div class="say" aria-label="Things to say to your partner">
+          <div>"I think we need a loop here because…"</div>
+          <div>"What should this method return if…?"</div>
+          <div>"Let's trace it with the example from the prompt."</div>
+        </div>
+      </div>
+
+      <div class="step share">
+        <div class="step-h"><span class="badge">Step 3 · Share</span><h3>Compare strategies</h3><button class="btn ghost" data-timer="8" data-label="FRQ #1 · Share">Start 8:00 timer</button></div>
+        <p>A few pairs will share their strategy or code. As you listen:</p>
+        <ul class="points">
+          <li>Is their approach different from yours? Different can still be correct.</li>
+          <li>When we look at the scoring rubric, which points did your pair earn?</li>
+          <li>What's one idea you'd borrow next time?</li>
+        </ul>
+        <label class="qs"><span style="font-weight:700">One thing I learned from another pair</span><textarea data-save="f1_share"></textarea></label>
+      </div>
+    </section>
+
+    <section class="part" id="frq2">
+      <div class="eyebrow">Free Response Question #2 · less structured · 15 min</div>
+      <h2>FRQ #2: 2019 Question 2</h2>
+      <p>Same steps, less guidance and a quicker pace. Lean into your own process.</p>
+      <a class="frq" href="https://apcentral.collegeboard.org/media/pdf/ap19-frq-computer-science-a.pdf" target="_blank" rel="noopener">
+        <span class="num">#2</span>
+        <span><b>2019 AP CSA Free Response, Question 2 (StepTracker)</b><small>Open the 2019 FRQ PDF and scroll to Question 2, or use the paper copy from class.</small></span>
+      </a>
+
+      <div class="step">
+        <div class="step-h"><span class="badge">Step 1 · Think</span><h3>Read and plan alone</h3><button class="btn ghost" data-timer="5" data-label="FRQ #2 · Think">Start 5:00 timer</button></div>
+        <div class="qs">
+          <label>What is this question asking, and how would you solve it?<textarea class="code" data-save="f2_plan"></textarea></label>
+        </div>
+      </div>
+
+      <div class="step pair">
+        <div class="step-h"><span class="badge">Step 2 · Pair</span><h3>New partner, write it together</h3><button class="btn ghost" data-timer="10" data-label="FRQ #2 · Pair">Start 10:00 timer</button></div>
+        <p>Find someone <b>new</b> and write the solution together. Your pair may be asked to turn this one in for feedback.</p>
+      </div>
+
+      <div class="step share">
+        <div class="step-h"><span class="badge">Step 3 · Share</span><h3>Walk through it</h3><button class="btn ghost" data-timer="5" data-label="FRQ #2 · Share">Start 5:00 timer</button></div>
+        <p>If there's time, one pair walks through their solution and answers questions.</p>
+      </div>
+    </section>
+
+    <section class="part" id="exit">
+      <div class="eyebrow">Wrap-up · 3 min</div>
+      <h2>Exit ticket</h2>
+      <p>Answer these in the exit ticket form before you leave. You can draft your answers here first.</p>
+      <div class="qs">
+        <label>What helped you most when writing FRQs today?<textarea data-save="x1"></textarea></label>
+        <label>What do you still need help with?<textarea data-save="x2"></textarea></label>
+        <label>What's one strategy you'll use the next time you face an FRQ?<textarea data-save="x3"></textarea></label>
+      </div>
+      <div class="row"><button class="btn ghost" data-timer="3" data-label="Exit ticket">Start 3:00 timer</button><button class="btn ghost" id="copyAll" type="button">Copy all my notes</button><button class="btn ghost" id="clearAll" type="button">Clear my notes</button><span class="saved" id="copyMsg" aria-live="polite"></span></div>
+    </section>
+
+    <section class="part" id="remember">
+      <div class="eyebrow">Remember</div>
+      <h2>Process over perfection</h2>
+      <div class="tips">
+        <div><b>Speed comes later</b>On the AP exam you get 90 minutes for 4 FRQs, about 22 minutes each. You aren't expected to be that fast yet. You <i>should</i> be able to get to an answer eventually. Practice builds the speed.</div>
+        <div><b>Logic counts</b>Graders don't take points off for small syntax slips like a missing semicolon, as long as they can see and follow your logic.</div>
+        <div><b>Something beats nothing</b>Points are awarded for each piece. A correct header, constructor or loop earns credit even if the rest isn't finished.</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="timer" id="timer" hidden role="timer" aria-live="off">
+  <span class="lbl" id="tLabel"></span>
+  <span class="t" id="tTime">0:00</span>
+  <button type="button" id="tPause">Pause</button>
+  <button type="button" id="tAdd">+1 min</button>
+  <button type="button" id="tBig">Big</button>
+  <button type="button" id="tClose" aria-label="Close timer">✕</button>
+</div>
+
+<script>
+(function(){
+  const KEY = 'csa3-tps-frq';
+  let data = {};
+  try { data = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) {}
+  const boxes = document.querySelectorAll('textarea[data-save]');
+  boxes.forEach(t => {
+    t.value = data[t.dataset.save] || '';
+    t.addEventListener('input', () => {
+      data[t.dataset.save] = t.value;
+      try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e) {}
+    });
+  });
+
+  const msg = document.getElementById('copyMsg');
+  document.getElementById('copyAll').addEventListener('click', () => {
+    const out = [];
+    boxes.forEach(t => {
+      const q = t.closest('label').firstChild.textContent.trim() || t.closest('label').textContent.trim();
+      if (t.value.trim()) out.push(q + '\n' + t.value.trim());
+    });
+    const text = out.join('\n\n') || '(no notes yet)';
+    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject())
+      .then(() => { msg.textContent = 'Copied.'; })
+      .catch(() => { msg.textContent = 'Copy didn\u2019t work here. Select the text and copy it by hand.'; });
+  });
+  document.getElementById('clearAll').addEventListener('click', () => {
+    if (!boxes.length) return;
+    if (msg.dataset.armed !== '1') { msg.dataset.armed = '1'; msg.textContent = 'Press Clear again to erase every note on this page.'; return; }
+    msg.dataset.armed = ''; data = {};
+    try { localStorage.removeItem(KEY); } catch(e) {}
+    boxes.forEach(t => t.value = '');
+    msg.textContent = 'Notes cleared.';
+  });
+
+  // timer
+  const bar = document.getElementById('timer'), tTime = document.getElementById('tTime'), tLabel = document.getElementById('tLabel');
+  const pauseBtn = document.getElementById('tPause'), bigBtn = document.getElementById('tBig');
+  let end = 0, left = 0, running = false, tick = null;
+  const fmt = s => Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+  function chime(){
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [0, .35, .7].forEach(d => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
+        g.gain.setValueAtTime(.0001, ctx.currentTime + d);
+        g.gain.exponentialRampToValueAtTime(.25, ctx.currentTime + d + .02);
+        g.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + d + .3);
+        o.start(ctx.currentTime + d); o.stop(ctx.currentTime + d + .32);
+      });
+    } catch(e) {}
+  }
+  function render(){
+    if (running) left = Math.max(0, Math.round((end - Date.now())/1000));
+    tTime.textContent = fmt(left);
+    bar.classList.toggle('low', left > 0 && left <= 60);
+    bar.classList.toggle('done', left === 0);
+    if (running && left === 0) { running = false; clearInterval(tick); pauseBtn.textContent = 'Restart'; tLabel.textContent = tLabel.dataset.base + ' · time!'; chime(); }
+  }
+  function start(sec){
+    left = sec; end = Date.now() + sec*1000; running = true;
+    clearInterval(tick); tick = setInterval(render, 250);
+    pauseBtn.textContent = 'Pause'; tLabel.textContent = tLabel.dataset.base; render();
+  }
+  let lastLen = 0;
+  document.querySelectorAll('[data-timer]').forEach(b => b.addEventListener('click', () => {
+    lastLen = +b.dataset.timer * 60;
+    tLabel.dataset.base = b.dataset.label;
+    bar.hidden = false; start(lastLen);
+  }));
+  pauseBtn.addEventListener('click', () => {
+    if (left === 0) { start(lastLen); return; }
+    if (running) { render(); running = false; clearInterval(tick); pauseBtn.textContent = 'Resume'; }
+    else { start(left); }
+  });
+  document.getElementById('tAdd').addEventListener('click', () => {
+    if (running) end += 60000; else { left += 60; if (left === 60) { start(60); return; } }
+    render();
+  });
+  bigBtn.addEventListener('click', () => { bar.classList.toggle('big'); bigBtn.textContent = bar.classList.contains('big') ? 'Small' : 'Big'; });
+  document.getElementById('tClose').addEventListener('click', () => { running = false; clearInterval(tick); bar.hidden = true; bar.classList.remove('big'); bigBtn.textContent = 'Big'; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && bar.classList.contains('big')) bigBtn.click(); });
+})();
+</script>
+</body>
+</html>
