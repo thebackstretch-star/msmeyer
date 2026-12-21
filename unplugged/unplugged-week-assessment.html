@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unplugged Week Assessment</title>
+<link rel="canonical" href="https://msmeyercs.com/unplugged/unplugged-week-assessment.html">
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="The online version of the CS Foundations Unplugged Week assessment. Students enter a teacher access code, then answer Level 2, 3 and 4 questions for four learning targets (algorithms, Caesar cipher encryption, binary and logic, parity error detection), rate themselves on each target, and complete a mission that uses all four. Answers are sent to the teacher's sheet, which scores each target on a 4-point proficiency scale.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#10131c);--ink:light-dark(#13172a,#eef0f7);--mute:light-dark(#545b72,#a6adc4);
+--plum:#0f2342;--gold:#ffc83d;--coral:light-dark(#d43d22,#ff7a5c);--teal:light-dark(#0b6e7a,#4cc3cf);
+--panel:light-dark(#f4f3fb,#181a29);--line:light-dark(#d9d6ea,#2f3048);--ok:light-dark(#0b7a43,#4fd18b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:980px;margin:0 auto}
+h1{font-size:clamp(32px,5.5vw,48px);line-height:1.05;margin:.1em 0 .3em}
+h2{font-size:clamp(24px,3.4vw,32px);line-height:1.1;margin:0 0 .3em}
+p{max-width:70ch}
+.hero{background:var(--plum);color:#fff}
+.back{display:inline-block;color:#fff;font-weight:500;margin-bottom:10px;min-height:32px}
+.day{font-weight:700;color:var(--gold)}
+.who{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:16px}
+@media(max-width:620px){.who{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-weight:500;font-size:15px;margin-bottom:4px}
+input,textarea,select{font:inherit;font-size:16px;width:100%;padding:9px 11px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.hero input{border-color:var(--gold);background:#fff;color:#13172a}
+textarea{min-height:96px;resize:vertical}
+.mono,input.mono{font-family:ui-monospace,Consolas,monospace;letter-spacing:.08em}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button{font:inherit;font-weight:500;min-height:44px;padding:8px 18px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.go{background:var(--coral);border-color:var(--coral);color:#fff}
+.hero button.go{background:var(--gold);border-color:var(--gold);color:var(--plum)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.msg{font-weight:500;min-height:1.4em;margin:8px 0 0}
+.hero .msg{color:#ffd2c6}
+.target{border-top:6px solid var(--plum)}
+.tg{background:var(--panel);border-radius:14px;padding:12px 16px;margin:8px 0 16px}
+.tg b{color:var(--teal)}
+.lvl{display:inline-block;background:var(--plum);color:#fff;border-radius:99px;padding:2px 12px;font-size:14px;font-weight:700;margin:22px 0 4px}
+.lvl.l3{background:var(--teal)}.lvl.l4{background:var(--gold);color:var(--plum)}
+.q{background:var(--panel);border-radius:14px;padding:14px 16px;margin-top:12px}
+.q>p:first-child{margin-top:0;font-weight:500}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.row>div{flex:1 1 130px}
+.match{display:grid;grid-template-columns:minmax(110px,160px) 90px minmax(0,1fr);gap:8px 12px;align-items:center}
+.match select{padding:6px}
+.defs{margin:8px 0 0;padding-left:0;list-style:none;font-size:15px}
+pre{font:15px/1.6 ui-monospace,Consolas,monospace;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;overflow-x:auto}
+.self{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--plum);color:#fff;border-radius:14px;padding:12px 16px;margin-top:20px}
+.self select{width:auto;background:#fff;color:#13172a}
+.self small{color:#c9dbea}
+/* maze */
+.maze{display:grid;grid-template-columns:repeat(5,clamp(40px,11vw,56px));gap:3px;margin:10px 0}
+.maze div{aspect-ratio:1;border:2px solid #b9bfd3;border-radius:6px;background:#fff;display:grid;place-items:center;font:700 11px Lexend,sans-serif;color:#0f2342;position:relative}
+.maze div.wall{background:#0f2342;border-color:#0f2342}
+.maze div.trail::after{content:attr(data-n);position:absolute;inset:6px;border-radius:99px;background:var(--gold);display:grid;place-items:center;font-size:12px}
+.moves{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.prog{font-family:ui-monospace,Consolas,monospace;min-height:1.6em;margin-top:8px;word-break:break-word}
+/* cards */
+.deck{--s:clamp(30px,8vw,40px);display:grid;gap:4px;margin:8px 0;width:max-content;max-width:100%}
+.c{width:var(--s);height:var(--s);min-height:0;padding:0;border-radius:7px;border:2px solid #b9bfd3;background:#fff}
+.c.dk{background:#0f2342;border-color:#0f2342;background-image:radial-gradient(circle,#ffc83d 0 3px,transparent 3.5px)}
+.c.par{box-shadow:0 0 0 3px var(--gold)}
+.c:disabled{opacity:1;cursor:default}
+.c.sel{transform:scale(1.12);outline:4px solid var(--coral);outline-offset:1px}
+.lab{font:700 12px Lexend,sans-serif;color:var(--mute);display:grid;place-items:center}
+.grids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.bits{border-collapse:collapse;margin:8px 0}
+.bits td,.bits th{width:38px;height:34px;text-align:center;border:1px solid var(--line);font:700 18px ui-monospace,Consolas,monospace}
+.bits th{border:none;font:500 13px Lexend,sans-serif;color:var(--mute)}
+.bits td.p{background:light-dark(#fff6d6,#3a3215)}
+.letters{font-size:13px;color:var(--mute);font-family:ui-monospace,Consolas,monospace}
+.mission{background:light-dark(#eef7f8,#0c2a2e)}
+.sendbox{background:var(--plum);color:#fff;border-radius:18px;padding:clamp(16px,3vw,28px)}
+.sendbox .msg{color:#c9f2d9}
+.gate{background:var(--panel);border-radius:18px;padding:clamp(16px,3vw,28px)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap">
+  <a class="back" href="../cs-foundations.html">← CS Foundations</a>
+  <div class="day">Unplugged · Unit Assessment</div>
+  <h1>Unplugged Week Assessment</h1>
+  <p>One section for each day of Unplugged Week. Each section checks one learning target and gets its own score. <b>Level 2</b> checks the words and simple steps, <b>Level 3</b> checks the learning target on new examples, and <b>Level 4</b> asks you to go beyond what we practiced. Rate yourself at the end of each section. The mission at the end uses all four days.</p>
+  <div class="who">
+   <div><label for="name">Your name</label><input id="name" autocomplete="name"></div>
+   <div><label for="period">Class period</label><input id="period"></div>
+   <div><label for="code">Access code</label><input id="code" autocomplete="off" autocapitalize="characters"></div>
+  </div>
+  <div class="row" style="margin-top:14px"><button class="go" id="start">Start the assessment</button></div>
+  <p class="msg" id="gateMsg" role="status"></p>
+ </div>
+</header>
+
+<main id="test" hidden>
+
+<!-- ===== Target 1 ===== -->
+<section class="band target"><div class="wrap">
+ <h2>Target 1: Algorithms</h2>
+ <div class="tg"><b>Day 1: The Human Computer.</b> Learning target: I can write and follow precise step-by-step instructions (an algorithm), and find and fix bugs.</div>
+ <span class="lvl">Level 2.0 · words and simple steps</span>
+ <div class="q"><p>1. Match each word to its meaning.</p>
+  <div class="match" id="m1"></div>
+  <ul class="defs"><li><b>A.</b> Finding and fixing mistakes in an algorithm or program</li><li><b>B.</b> A precise, step-by-step set of instructions to complete a task</li><li><b>C.</b> The order in which the steps happen</li><li><b>D.</b> A mistake in an algorithm or program that makes it do the wrong thing</li></ul>
+ </div>
+ <div class="q"><p>2. A robot starts at (0, 0) facing NORTH. x increases going EAST and y increases going NORTH. FORWARD n moves n squares the way the robot faces. RIGHT and LEFT turn 90° in place. Where does it end up, and which way does it face?</p>
+  <pre>1  FORWARD 2
+2  RIGHT
+3  FORWARD 3</pre>
+  <div class="row"><div><label for="t1x2">x</label><input id="t1x2" inputmode="numeric"></div><div><label for="t1y2">y</label><input id="t1y2" inputmode="numeric"></div><div><label for="t1f2">Facing</label><select id="t1f2" class="dir"></select></div></div>
+ </div>
+ <span class="lvl l3">Level 3.0 · the learning target</span>
+ <div class="q"><p>3. Same robot rules. The robot starts at (0, 0) facing EAST. Indented lines repeat. Where does it end up, and which way does it face?</p>
+  <pre>1  REPEAT 3 TIMES
+2      FORWARD 2
+3      LEFT
+4  FORWARD 1</pre>
+  <div class="row"><div><label for="t1x3">x</label><input id="t1x3" inputmode="numeric"></div><div><label for="t1y3">y</label><input id="t1y3" inputmode="numeric"></div><div><label for="t1f3">Facing</label><select id="t1f3" class="dir"></select></div></div>
+ </div>
+ <div class="q"><p>4. Write an algorithm that moves the robot from START to FINISH. The robot moves one square at a time: UP, DOWN, LEFT or RIGHT. It cannot move diagonally or into a dark square. Add one move per step, in order. The numbers show the squares your algorithm visits.</p>
+  <div class="maze" id="maze" aria-label="A 5 by 5 grid. START is in the bottom left corner and FINISH is in the top right corner. Dark squares are walls."></div>
+  <div class="moves"><button data-m="U">↑ UP</button><button data-m="D">↓ DOWN</button><button data-m="L">← LEFT</button><button data-m="R">→ RIGHT</button><button id="mzUndo">Undo</button><button id="mzClear">Clear</button></div>
+  <div class="prog" id="mzProg" aria-live="polite"></div>
+ </div>
+ <div class="q"><p>5. This program should walk the robot all the way around a square with sides 4 squares long, then display the total number of squares walked: 16. It does not work.</p>
+  <pre>1  steps ← 0
+2  REPEAT 3 TIMES
+3      FORWARD 4
+4      steps ← steps + 4
+5      RIGHT
+6  DISPLAY steps</pre>
+  <div class="row"><div><label for="t1d1">What it displays now</label><input id="t1d1" inputmode="numeric"></div><div><label for="t1d2">The bug is on line</label><input id="t1d2" inputmode="numeric"></div>
+  <div style="flex-basis:260px"><label for="t1d3">Best fix</label><select id="t1d3"><option value="">Choose</option><option value="A">Line 1: steps ← 4</option><option value="B">Line 2: REPEAT 4 TIMES</option><option value="C">Line 4: steps ← steps + 1</option><option value="D">Line 3: FORWARD 16</option></select></div></div>
+ </div>
+ <span class="lvl l4">Level 4.0 · go beyond</span>
+ <div class="q"><p>6. The robot starts facing EAST at the bottom of a staircase with 4 steps. To climb one step it moves 1 square forward (east) and then 1 square up (north). It must end facing EAST. Write the shortest program you can, using REPEAT (FORWARD, LEFT and RIGHT only). Then explain how you would test your program to be sure it has no bugs.</p>
+  <label for="t1l4">My program and how I would test it</label><textarea id="t1l4" class="mono" style="min-height:150px"></textarea>
+ </div>
+ <div class="self"><label for="self1" style="margin:0">My level for this target</label><select id="self1" class="rate"></select><small>4 new way · 3 on my own · 2 basics · 1 with help</small></div>
+</div></section>
+
+<!-- ===== Target 2 ===== -->
+<section class="band target"><div class="wrap">
+ <h2>Target 2: Encryption</h2>
+ <div class="tg"><b>Day 2: Caesar Cipher.</b> Learning target: I can encrypt and decrypt messages with a Caesar cipher and explain why encryption matters.</div>
+ <span class="lvl">Level 2.0 · words and simple steps</span>
+ <div class="q"><p>7. Match each word to its meaning.</p>
+  <div class="match" id="m2"></div>
+  <ul class="defs"><li><b>A.</b> To turn a secret message back into readable text</li><li><b>B.</b> The scrambled, secret version of a message</li><li><b>C.</b> The number of places each letter shifts</li><li><b>D.</b> The original, readable message</li><li><b>E.</b> To turn a readable message into a secret one</li></ul>
+ </div>
+ <div class="q"><p>8. Encrypt the word SAFE with key 3 (shift each letter forward 3).</p>
+  <p class="letters">A B C D E F G H I J K L M N O P Q R S T U V W X Y Z</p>
+  <input id="t2enc" class="mono" autocapitalize="characters">
+ </div>
+ <span class="lvl l3">Level 3.0 · the learning target</span>
+ <div class="q"><p>9. Decrypt this message. The key is 5. Move each letter BACK 5 places. (A follows Z.)</p>
+  <pre>HTINSL NX KZS</pre><input id="t2dec" class="mono" autocapitalize="characters">
+ </div>
+ <div class="q"><p>10. Crack this message. There is no key. Clue: the last word is DATA.</p>
+  <pre>ACZEPNE JZFC OLEL</pre>
+  <div class="row"><div style="flex:0 1 140px"><label for="t2key">Key I found</label><input id="t2key" inputmode="numeric"></div><div style="flex:3 1 260px"><label for="t2plain">Plaintext</label><input id="t2plain" class="mono" autocapitalize="characters"></div></div>
+ </div>
+ <span class="lvl l4">Level 4.0 · go beyond</span>
+ <div class="q"><p>11. A classmate says, “My Caesar cipher message is safe because nobody knows my key.” Explain how someone could break it without the key. Then describe one change that would make a cipher stronger, and explain why it helps.</p>
+  <textarea id="t2l4" style="min-height:130px"></textarea>
+ </div>
+ <div class="self"><label for="self2" style="margin:0">My level for this target</label><select id="self2" class="rate"></select><small>4 new way · 3 on my own · 2 basics · 1 with help</small></div>
+</div></section>
+
+<!-- ===== Target 3 ===== -->
+<section class="band target"><div class="wrap">
+ <h2>Target 3: Binary and Logic</h2>
+ <div class="tg"><b>Day 3: CS Puzzle Challenge.</b> Learning target: I can use binary numbers and logical reasoning to solve problems.</div>
+ <span class="lvl">Level 2.0 · words and simple steps</span>
+ <div class="q"><p>12. What is a bit?</p>
+  <select id="t3bit"><option value="">Choose</option><option value="A">A. A single 0 or 1</option><option value="B">B. A group of 8 numbers</option><option value="C">C. One letter of the alphabet</option></select>
+ </div>
+ <div class="q"><p>13. In a 6-bit binary number, what is the place value of the leftmost bit?</p><input id="t3left" inputmode="numeric" style="max-width:160px"></div>
+ <div class="q"><p>14. Convert each 6-bit number to decimal. Place values: 32, 16, 8, 4, 2, 1.</p>
+  <div class="row"><div><label for="t3a" class="mono">000110 =</label><input id="t3a" inputmode="numeric"></div><div><label for="t3b" class="mono">001001 =</label><input id="t3b" inputmode="numeric"></div></div>
+ </div>
+ <span class="lvl l3">Level 3.0 · the learning target</span>
+ <div class="q"><p>15. Convert each 6-bit number to decimal.</p>
+  <div class="row"><div><label for="t3c" class="mono">101101 =</label><input id="t3c" inputmode="numeric"></div><div><label for="t3d" class="mono">011010 =</label><input id="t3d" inputmode="numeric"></div></div>
+ </div>
+ <div class="q"><p>16. Encode the number 37 as a 6-bit binary number.</p><input id="t3e" class="mono" inputmode="numeric" maxlength="8" style="max-width:220px"></div>
+ <div class="q"><p>17. Logic lock. Find the 4-digit code.</p>
+  <ul><li>Each digit 1, 2, 3 and 4 is used exactly once.</li><li>The first digit is exactly 1 more than the second digit.</li><li>The first digit is even, but it is not 4.</li><li>The last digit is greater than the third digit.</li></ul>
+  <div class="row"><div style="flex:0 1 160px"><label for="t3lock">The code is</label><input id="t3lock" class="mono" inputmode="numeric" maxlength="4"></div><div style="flex:3 1 280px"><label for="t3why">How I know</label><input id="t3why"></div></div>
+ </div>
+ <span class="lvl l4">Level 4.0 · go beyond</span>
+ <div class="q"><p>18. What is the largest number you can write with 6 bits? How many different values can 6 bits represent? How many could 7 bits represent? Explain why adding one bit changes the count that way.</p>
+  <div class="row"><div><label for="t3n1">Largest with 6 bits</label><input id="t3n1" inputmode="numeric"></div><div><label for="t3n2">Values with 6 bits</label><input id="t3n2" inputmode="numeric"></div><div><label for="t3n3">Values with 7 bits</label><input id="t3n3" inputmode="numeric"></div></div>
+  <label for="t3l4" style="margin-top:10px">Explain</label><textarea id="t3l4"></textarea>
+ </div>
+ <div class="self"><label for="self3" style="margin:0">My level for this target</label><select id="self3" class="rate"></select><small>4 new way · 3 on my own · 2 basics · 1 with help</small></div>
+</div></section>
+
+<!-- ===== Target 4 ===== -->
+<section class="band target"><div class="wrap">
+ <h2>Target 4: Error Detection</h2>
+ <div class="tg"><b>Day 4: Card Flip Magic.</b> Learning target: I can use parity bits to detect and correct an error in data.</div>
+ <span class="lvl">Level 2.0 · words and simple steps</span>
+ <div class="q"><p>19. What is a parity bit?</p>
+  <select id="t4mc"><option value="">Choose</option><option value="A">A. An extra bit added so the total number of 1s is even</option><option value="B">B. The first bit of every letter code</option><option value="C">C. A bit that is always 0</option></select>
+ </div>
+ <div class="q"><p>20. Add the even parity bit to each 7-bit code (make the total number of 1s even).</p>
+  <div class="row"><div><label for="t4p1" class="mono">1010011 + </label><select id="t4p1" class="bit"></select></div><div><label for="t4p2" class="mono">0111000 + </label><select id="t4p2" class="bit"></select></div></div>
+ </div>
+ <span class="lvl l3">Level 3.0 · the learning target</span>
+ <div class="q"><p>21. Parity cards were added to each grid (the last row and the last column, gold rims), then one card was flipped. Tap the flipped card in each grid.</p>
+  <div class="grids">
+   <div><b>Grid A</b><div class="deck" id="gA"></div><p class="prog" id="gAsel">No card chosen</p></div>
+   <div><b>Grid B</b><div class="deck" id="gB"></div><p class="prog" id="gBsel">No card chosen</p></div>
+  </div>
+ </div>
+ <div class="q"><p>22. These 8-bit codes were sent with even parity. Is each one OK or an ERROR?</p>
+  <div class="row" id="codes"></div>
+ </div>
+ <span class="lvl l4">Level 4.0 · go beyond</span>
+ <div class="q"><p>23. Someone flipped TWO cards in this grid. List the odd rows and odd columns. Give two different pairs of cards that could have been flipped to cause exactly this check, and explain why the magician can tell something is wrong but cannot be sure which cards flipped.</p>
+  <div class="deck" id="gE"></div>
+  <div class="row"><div><label for="t4rows">Odd rows</label><input id="t4rows"></div><div><label for="t4cols">Odd columns</label><input id="t4cols"></div></div>
+  <div class="row" style="margin-top:8px"><div><label for="t4pair1">Pair 1 (row, column) and (row, column)</label><input id="t4pair1"></div><div><label for="t4pair2">Pair 2 (row, column) and (row, column)</label><input id="t4pair2"></div></div>
+  <label for="t4l4" style="margin-top:10px">Explain</label><textarea id="t4l4"></textarea>
+ </div>
+ <div class="self"><label for="self4" style="margin:0">My level for this target</label><select id="self4" class="rate"></select><small>4 new way · 3 on my own · 2 basics · 1 with help</small></div>
+</div></section>
+
+<!-- ===== Mission ===== -->
+<section class="band mission"><div class="wrap">
+ <h2>Mission: The Intercepted Message</h2>
+ <div class="tg"><b>Uses all four targets.</b> An agent sent a secret word. Each row is one letter: 6 bits for the letter number (A=1, B=2 … Z=26) and a 7th parity bit (P). The last row is a parity row. Every row and column was sent with even parity, but <b>one bit flipped</b> on the way.</div>
+ <table class="bits" id="ptask" aria-label="Received bits: 6 rows by 7 columns"></table>
+ <p class="letters">A=1 B=2 C=3 D=4 E=5 F=6 G=7 H=8 I=9 J=10 K=11 L=12 M=13 N=14 O=15 P=16 Q=17 R=18 S=19 T=20 U=21 V=22 W=23 X=24 Y=25 Z=26</p>
+ <div class="q"><p>24. Part A (error detection). Which bit flipped?</p>
+  <div class="row"><div><label for="mRow">Row</label><input id="mRow" inputmode="numeric"></div><div><label for="mCol">Column</label><input id="mCol" inputmode="numeric"></div></div>
+ </div>
+ <div class="q"><p>25. Part B (binary). Fix the flipped bit. Then convert the first 6 bits of each row to a number and a letter. Type the five letters in order.</p>
+  <input id="mLetters" class="mono" maxlength="12" autocapitalize="characters" style="max-width:260px">
+ </div>
+ <div class="q"><p>26. Part C (encryption). The key is the binary number 000100. Decrypt the word.</p>
+  <div class="row"><div style="flex:0 1 160px"><label for="mKey">Key in decimal</label><input id="mKey" inputmode="numeric"></div><div style="flex:2 1 220px"><label for="mWord">Secret word</label><input id="mWord" class="mono" autocapitalize="characters"></div></div>
+ </div>
+ <div class="q"><p>27. Part D (algorithms). Write a numbered algorithm another agent could follow to decode ANY message sent this way.</p>
+  <textarea id="mAlg" style="min-height:170px"></textarea>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <div class="sendbox">
+  <h2>Turn it in</h2>
+  <p>Check every section, then submit. You can submit only once. Your answers are saved on this device until they reach Ms. Meyer.</p>
+  <button class="go" id="submit" style="background:var(--gold);border-color:var(--gold);color:var(--plum)">Submit my assessment</button>
+  <p class="msg" id="status" role="status"></p>
+ </div>
+</div></section>
+</main>
+
+<script>
+{
+// Apps Script web app (/exec URL) bound to the CS Foundations Unplugged sheet.
+// Rows go to the "Unplugged Assessment" tab, where Code.gs scores each target.
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzuWukl5P8JW1f9rxBb-5DgcpjkBxl5pJO_9nM6D1G2SfaJ-C1s_BN7ksUAdHEUcGIE0g/exec';
+// SHA-256 of SALT + the access code (uppercase, no spaces). Ms. Meyer gives the code in class.
+const SALT = 'csf-unplugged-assess-', CODE_HASH = '4cd8565317793b71000ebd9849e2f9fd42222d27b668f3dc0fb5199119e807b9';
+const KEY = 'unplugged-assess-v1', QK = 'unplugged-assess-queue';
+
+const $ = id => document.getElementById(id);
+const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let st={}; try{st=JSON.parse(get(KEY)||'{}')}catch(e){st={}}
+st.a=st.a||{};
+const save=()=>put(KEY,JSON.stringify(st));
+
+// ---------- build the form pieces ----------
+const opts=(vals,first='Choose')=>`<option value="">${first}</option>`+vals.map(v=>`<option>${v}</option>`).join('');
+document.querySelectorAll('select.dir').forEach(s=>s.innerHTML=opts(['NORTH','EAST','SOUTH','WEST']));
+document.querySelectorAll('select.bit').forEach(s=>s.innerHTML=opts(['0','1'],'?'));
+document.querySelectorAll('select.rate').forEach(s=>s.innerHTML=opts(['1','2','3','4'],'Pick 1–4'));
+const match=(el,pre,terms,letters)=>{$(el).innerHTML=terms.map((t,i)=>`<b>${t}</b><select id="${pre}${i+1}" aria-label="${t}">${opts(letters,'?')}</select><span></span>`).join('');};
+match('m1','t1v',['Algorithm','Sequence','Bug','Debugging'],['A','B','C','D']);
+match('m2','t2v',['Plaintext','Ciphertext','Encrypt','Decrypt','Key'],['A','B','C','D','E']);
+$('codes').innerHTML=['11001010','10110110','01101100'].map((c,i)=>`<div><label for="t4c${i+1}" class="mono">${c}</label><select id="t4c${i+1}">${opts(['OK','ERROR'])}</select></div>`).join('');
+
+// ---------- maze ----------
+const MAZE=['..#.F','.##..','....#','##.#.','S....'];
+const DIRS={U:[-1,0],D:[1,0],L:[0,-1],R:[0,1]},NAMES={U:'UP',D:'DOWN',L:'LEFT',R:'RIGHT'};
+function drawMaze(){
+ const moves=st.a.t1maze||'';let r=4,c=0;const seen={};
+ [...moves].forEach((m,k)=>{r+=DIRS[m][0];c+=DIRS[m][1];seen[r+','+c]=k+1;});
+ $('maze').innerHTML=MAZE.map((row,i)=>[...row].map((ch,j)=>{
+  const n=seen[i+','+j];const t=ch==='S'?'START':ch==='F'?'FINISH':'';
+  return `<div class="${ch==='#'?'wall':''} ${n&&ch!=='#'&&i>=0?'trail':''}" ${n?`data-n="${n}"`:''}>${t}</div>`;}).join('')).join('');
+ $('mzProg').textContent=moves?[...moves].map((m,k)=>`${k+1}. ${NAMES[m]}`).join('   '):'No moves yet.';
+}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(st.done)return;st.a.t1maze=(st.a.t1maze||'')+b.dataset.m;save();drawMaze();});
+$('mzUndo').onclick=()=>{if(st.done)return;st.a.t1maze=(st.a.t1maze||'').slice(0,-1);save();drawMaze();};
+$('mzClear').onclick=()=>{if(st.done)return;st.a.t1maze='';save();drawMaze();};
+
+// ---------- card grids ----------
+const G={gA:['110101','011011','100101','001100','111001','111100'],gB:['010111','101101','110011','001010','110100','100111'],gE:['101011','001101','110110','001101','100010','101011']};
+function drawGrid(id,tap){
+ const g=G[id],n=g.length,sel=st.a[id];
+ const el=$(id);el.style.gridTemplateColumns=`20px repeat(${n},var(--s))`;
+ let h='<span></span>'+g.map((_,j)=>`<span class="lab">${j+1}</span>`).join('');
+ g.forEach((row,i)=>{h+=`<span class="lab">${i+1}</span>`;[...row].forEach((v,j)=>{
+  const isSel=sel&&sel[0]===i+1&&sel[1]===j+1;
+  h+=`<button class="c ${v==='1'?'dk':''} ${i===n-1||j===n-1?'par':''} ${isSel?'sel':''}" data-i="${i+1}" data-j="${j+1}" aria-label="row ${i+1}, column ${j+1}, ${v==='1'?'dark':'light'}" ${tap?'':'disabled'}></button>`;});});
+ el.innerHTML=h;
+ if(tap){el.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(st.done)return;st.a[id]=[+b.dataset.i,+b.dataset.j];save();drawGrid(id,true);});
+  $(id+'sel').textContent=sel?`You chose row ${sel[0]}, column ${sel[1]}`:'No card chosen';}
+}
+// ---------- mission bits ----------
+const P=['0100001','0100111','0010011','0011011','0001111','0000101'];
+$('ptask').innerHTML='<tr><th></th>'+[1,2,3,4,5,6,'7 (P)'].map(x=>`<th>${x}</th>`).join('')+'</tr>'+P.map((r,i)=>`<tr><th>${i<5?i+1:'P'}</th>`+[...r].map((b,j)=>`<td class="${i===5||j===6?'p':''}">${b}</td>`).join('')+'</tr>').join('');
+
+// ---------- save every field as it changes ----------
+const fields=[...document.querySelectorAll('#test input,#test select,#test textarea')];
+fields.forEach(f=>{if(st.a[f.id]!=null)f.value=st.a[f.id];f.addEventListener('input',()=>{st.a[f.id]=f.value;save();});f.addEventListener('change',()=>{st.a[f.id]=f.value;save();});});
+const status=t=>{$('status').textContent=t;};
+function lock(){fields.forEach(f=>f.disabled=true);document.querySelectorAll('#test button').forEach(b=>{if(b.id!=='submit')b.disabled=true;});
+ $('submit').disabled=true;$('submit').textContent='Submitted';drawGrid('gA',false);drawGrid('gB',false);}
+function render(){drawMaze();drawGrid('gA',!st.done);drawGrid('gB',!st.done);drawGrid('gE',false);if(st.done)lock();}
+
+// ---------- access gate ----------
+$('name').value=st.name||get('csf-student-name');$('period').value=st.period||get('csf-student-period');
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+function open(){$('test').hidden=false;$('start').hidden=true;$('code').parentElement.hidden=true;render();}
+$('start').onclick=async()=>{
+ const n=$('name').value.trim(),p=$('period').value.trim(),c=$('code').value.toUpperCase().replace(/\s+/g,'');
+ if(!n){$('gateMsg').textContent='Type your name first.';$('name').focus();return;}
+ if(!p){$('gateMsg').textContent='Type your class period first.';$('period').focus();return;}
+ let h;try{h=await sha(SALT+c);}catch(e){$('gateMsg').textContent='This browser cannot check the code. Open the page in Chrome.';return;}
+ if(h!==CODE_HASH){$('gateMsg').textContent='That access code is not right. Check with Ms. Meyer.';$('code').select();return;}
+ st.name=n;st.period=p;st.open=true;save();put('csf-student-name',n);put('csf-student-period',p);$('gateMsg').textContent='';open();
+};
+['name','period'].forEach(k=>$(k).addEventListener('input',()=>{if(st.open&&!st.done){st[k]=$(k).value.trim();save();}}));
+if(st.open)open();
+if(st.done)status('You already submitted this assessment.');
+
+// ---------- submit ----------
+const queue=()=>{try{return JSON.parse(get(QK)||'[]')}catch(e){return[]}};
+const at=()=>new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+let busy=false;
+function flush(){
+ if(busy||!ENDPOINT)return;const q=queue();if(!q.length)return;busy=true;
+ fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q[0])})
+ .then(()=>{put(QK,JSON.stringify(queue().slice(1)));busy=false;status('Submitted to Ms. Meyer at '+at()+'. Great work!');flush();})
+ .catch(()=>{busy=false;status('Could not reach Ms. Meyer\'s sheet. Your answers are saved on this device and will be sent the next time you open this page online.');});
+}
+$('submit').onclick=()=>{
+ if(st.done)return;
+ const a=st.a;
+ const blank=['self1','self2','self3','self4'].find(k=>!a[k]);
+ if(blank){status('Rate yourself at the end of every section first.');$(blank).focus();return;}
+ const empty=fields.filter(f=>!f.value.trim()).length+(a.t1maze?0:1)+(a.gA?0:1)+(a.gB?0:1);
+ if(empty&&!confirmEmpty){confirmEmpty=true;status(`You left ${empty} answer${empty>1?'s':''} blank. Press Submit again to turn it in anyway, or go back and try them.`);return;}
+ st.done=Date.now();save();
+ const d={lesson:'unplugged-assessment',name:st.name,period:st.period,a:Object.assign({},a,{gA:(a.gA||[]).join(','),gB:(a.gB||[]).join(',')})};
+ const q=queue();q.push(d);put(QK,JSON.stringify(q));
+ lock();status('Sending…');flush();
+};
+let confirmEmpty=false;
+flush();
+}
+</script>
+</body>
+</html>
