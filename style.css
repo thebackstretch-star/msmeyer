@@ -208,6 +208,21 @@ footer {
 
 .side-box a { color: var(--accent); font-weight: 600; }
 
+/* ---------- Current unit graded assignments ---------- */
+.graded-unit summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+  padding: 4px 0;
+}
+.graded-list { list-style: none; padding: 0; margin: 8px 0 0; }
+.graded-list li {
+  padding: 8px 0 8px 12px;
+  border-left: 3px solid var(--line);
+  margin-bottom: 6px;
+}
+.graded-list li span { display: block; color: var(--muted); font-size: 0.9rem; }
+
 @media (max-width: 800px) {
   .top-row { flex-direction: column; gap: 0; }
   .top-row .side-box { width: 100%; }
