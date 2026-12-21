@@ -13,6 +13,21 @@
     .proj-card summary::after { content: "\25B8"; color: var(--accent); font-size: 1.2em; transition: transform .2s; }
     .proj-card details[open] summary::after { transform: rotate(90deg); }
     .proj-card details[open] summary { margin-bottom: 12px; }
+    .unplugged-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 20px; align-items: start; }
+    .standards h3 { margin: 0 0 8px; font-size: 1rem; color: var(--accent); }
+    .std { border: 1px solid #d6dde3; border-radius: 8px; margin-bottom: 8px; background: #fff; }
+    .std summary { cursor: pointer; padding: 8px 12px; font-weight: 600; list-style: none; display: flex; align-items: center; gap: 8px; }
+    .std summary::-webkit-details-marker { display: none; }
+    .std summary::after { content: "\25B8"; color: var(--accent); margin-left: auto; display: inline-block; transition: transform .2s; }
+    .std[open] summary::after { transform: rotate(90deg); }
+    .std-day { background: var(--accent); color: #fff; border-radius: 4px; padding: 1px 7px; font-size: .8em; }
+    .std-target { margin: 0 12px 8px; font-size: .92rem; }
+    .scale { display: grid; grid-template-columns: 42px 1fr; margin: 0 12px 12px; font-size: .88rem; }
+    .scale dt, .scale dd { margin: 0; padding: 6px 8px; border-top: 1px solid #e3e8ec; }
+    .scale dt { font-weight: 700; text-align: center; }
+    .scale dd ul { margin: 0; padding-left: 16px; }
+    .scale .lv4 { background: #ffe9a8; } .scale .lv3 { background: #cfe8d6; } .scale .lv2 { background: #dbe4f3; } .scale .lv1 { background: #eeeeee; }
+    @media (max-width: 700px) { .unplugged-cols { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body class="theme-foundations">
@@ -39,6 +54,7 @@
       <div class="side-box">
         <section class="card">
           <h2>Unplugged</h2>
+          <div class="unplugged-cols">
           <ul class="resources">
             <li><a href="unplugged/day-1-human-computer.html" target="_blank" rel="noopener">Day 1: Human Computer</a></li>
             <li><a href="unplugged/day-2-caesar-cipher.html" target="_blank" rel="noopener">Day 2: Caesar Cipher</a></li>
@@ -46,6 +62,50 @@
             <li><a href="unplugged/day-4-card-flip-magic.html" target="_blank" rel="noopener">Day 4: Card Flip Magic</a></li>
             <li><a href="unplugged/unplugged-week-assessment.html" target="_blank" rel="noopener">Unplugged Week Assessment</a></li>
           </ul>
+            <div class="standards">
+              <h3>Standards</h3>
+              <details class="std">
+                <summary><span class="std-day">Day 1</span> Algorithms</summary>
+                <p class="std-target"><strong>Learning target:</strong> I can write and follow precise step-by-step instructions (an algorithm), and find and fix bugs.</p>
+                <dl class="scale">
+                  <dt class="lv4">4.0</dt><dd>Goes beyond: design an efficient algorithm that uses a loop (REPEAT) for a new task, and explain how to test it to find bugs.</dd>
+                  <dt class="lv3">3.0</dt><dd><ul><li>Trace an unfamiliar algorithm that includes turns and a loop, and state exactly where it ends and which way it faces.</li><li>Write a precise algorithm that moves a robot from START to FINISH on a new grid.</li><li>Find the line with a bug in an algorithm, say what it does now, and choose the fix.</li></ul></dd>
+                  <dt class="lv2">2.0</dt><dd><ul><li>Recognize and use the vocabulary: algorithm, sequence, bug, debugging, precision.</li><li>Follow a short algorithm with no loop and state where it ends.</li></ul></dd>
+                  <dt class="lv1">1.0</dt><dd>With help, partial success at 2.0 and 3.0.</dd>
+                </dl>
+              </details>
+              <details class="std">
+                <summary><span class="std-day">Day 2</span> Encryption</summary>
+                <p class="std-target"><strong>Learning target:</strong> I can encrypt and decrypt messages with a Caesar cipher and explain why encryption matters.</p>
+                <dl class="scale">
+                  <dt class="lv4">4.0</dt><dd>Goes beyond: explain why the Caesar cipher is easy to break, and propose and justify a change that makes a cipher stronger.</dd>
+                  <dt class="lv3">3.0</dt><dd><ul><li>Decrypt a message when the key is given.</li><li>Crack a message with no key, by using a clue or trying keys, and name the key.</li></ul></dd>
+                  <dt class="lv2">2.0</dt><dd><ul><li>Recognize and use the vocabulary: plaintext, ciphertext, encrypt, decrypt, key, cipher.</li><li>Encrypt a short word with a given key.</li></ul></dd>
+                  <dt class="lv1">1.0</dt><dd>With help, partial success at 2.0 and 3.0.</dd>
+                </dl>
+              </details>
+              <details class="std">
+                <summary><span class="std-day">Day 3</span> Binary and Logic</summary>
+                <p class="std-target"><strong>Learning target:</strong> I can use binary numbers and logical reasoning to solve problems.</p>
+                <dl class="scale">
+                  <dt class="lv4">4.0</dt><dd>Goes beyond: explain how many values a number of bits can represent and why adding one bit doubles that count.</dd>
+                  <dt class="lv3">3.0</dt><dd><ul><li>Convert any 6-bit binary number to decimal.</li><li>Encode a decimal number from 0 to 63 as a 6-bit binary number.</li><li>Use clues to solve a logic puzzle that has one answer.</li></ul></dd>
+                  <dt class="lv2">2.0</dt><dd><ul><li>Recognize and use the vocabulary: bit, binary, place value.</li><li>Recall the 6-bit place values (32, 16, 8, 4, 2, 1) and convert a simple 6-bit number.</li></ul></dd>
+                  <dt class="lv1">1.0</dt><dd>With help, partial success at 2.0 and 3.0.</dd>
+                </dl>
+              </details>
+              <details class="std">
+                <summary><span class="std-day">Day 4</span> Error Detection</summary>
+                <p class="std-target"><strong>Learning target:</strong> I can use parity bits to detect and correct an error in data.</p>
+                <dl class="scale">
+                  <dt class="lv4">4.0</dt><dd>Goes beyond: explain the limits of parity: why two flipped bits can be detected but not located, and show two different pairs of flips that give the same check.</dd>
+                  <dt class="lv3">3.0</dt><dd><ul><li>Find and correct the one flipped card in a new grid that has parity cards.</li><li>Decide whether a received 8-bit code with even parity is OK or has an error.</li></ul></dd>
+                  <dt class="lv2">2.0</dt><dd><ul><li>Recognize and use the vocabulary: parity bit, even, odd, error detection.</li><li>Add the even parity bit to a 7-bit code.</li></ul></dd>
+                  <dt class="lv1">1.0</dt><dd>With help, partial success at 2.0 and 3.0.</dd>
+                </dl>
+              </details>
+            </div>
+          </div>
         </section>
         <section class="card proj-card">
           <details>
