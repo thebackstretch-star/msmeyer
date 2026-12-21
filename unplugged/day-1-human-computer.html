@@ -198,7 +198,15 @@ code{font-family:ui-monospace,Consolas,monospace}
     </div>
    </div>
   </div>
- </div>
+   <div class="panel reassess">
+   <h3>Practicing for a reassessment?</h3>
+   <p class="note">If you are reassessing <b>Target 1: Algorithms</b> from the Unplugged Week Assessment, finish every station above, then send your work here. Ms. Meyer will see it in her sheet and set up your reassessment.</p>
+   <label for="raWhy">What did you practice or fix since the assessment?</label>
+   <textarea id="raWhy"></textarea>
+   <div style="margin-top:12px"><button id="raSubmit" class="go">Submit for reassessment</button></div>
+   <div class="status" id="raStatus" role="status"></div>
+  </div>
+</div>
 </section>
 
 <!-- ESCAPE PATH -->
@@ -550,6 +558,29 @@ $('submit').onclick=()=>{
  $('submit').disabled=true;say('Sending…');flush();
 };
 flush();
+
+// ---------- reassessment: send this day's station work to the sheet ----------
+const RQ='unplugged-reassess-queue';
+const rq=()=>{try{return JSON.parse(get(RQ)||'[]')}catch(e){return[]}};
+let rbusy=false;
+const rsay=t=>{$('raStatus').textContent=t;};
+function rflush(){
+ if(rbusy||!ENDPOINT)return;const q=rq();if(!q.length)return;rbusy=true;
+ fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q[0])})
+ .then(()=>{put(RQ,JSON.stringify(rq().slice(1)));rbusy=false;rsay('Sent to Ms. Meyer at '+at()+' for your reassessment. You can send again if you change your work.');$('raSubmit').disabled=false;rflush();})
+ .catch(()=>{rbusy=false;$('raSubmit').disabled=false;rsay('Could not reach Ms. Meyer\'s sheet. Your work is saved on this device and will be sent the next time you open this page online.');});
+}
+$('raSubmit').onclick=()=>{
+ const name=$('name').value.trim(),period=$('period').value.trim(),why=$('raWhy').value.trim();
+ if(!name){rsay('Type your name at the top first.');$('name').focus();return;}
+ if(!period){rsay('Type your class period at the top first.');$('period').focus();return;}
+ if(why.length<15){rsay('Tell Ms. Meyer what you practiced or fixed, in a full sentence.');$('raWhy').focus();return;}
+ 
+ const p=payload();
+ const q=rq();q.push({lesson:'reassess',day:'Day 1: The Human Computer',target:'Target 1: Algorithms',name,period,why,score:'',work:[`Warm-up:\n${p.warmup}`,`Cup algorithm:\n${p.cups}`,`Cup fix: ${p.cupFix}`,`Robot maze: ${p.maze}`,`First attempt: ${p.first}`,`Revised: ${p.revised}`].join('\n')});put(RQ,JSON.stringify(q));
+ $('raSubmit').disabled=true;rsay('Sending…');rflush();
+};
+rflush();
 }
 </script>
 </body>
