@@ -94,6 +94,7 @@ details.review summary{cursor:pointer;font-weight:700;display:flex;gap:10px;alig
 <body>
 <div class="topbar"><a href="index.html">&larr; Unit 3</a><span class="t">Checkpoint Practice 1</span><span class="meter" aria-hidden="true"><i id="meterFill"></i></span><span class="ml" id="meterLabel"></span></div>
 <main id="main"></main>
+<script src="results/results.js"></script>
 <script>
 var MiniJava=(function(){
   function JErr(kind,msg,line){this.kind=kind;this.msg=msg;this.line=line;}
@@ -569,13 +570,24 @@ function classTests(src,tests,opts){var L=MiniJava.loadClass(src);if(!L.ok)retur
   var checks=tests.map(function(t){var r=L.session(function(rt){rt.resetOut();return t.fn(rt);},{maxSteps:200000});if(!r.ok)return {name:t.name,pass:false,detail:errText(r)};var v=r.value;return {name:t.name,pass:!!(v&&v.pass),detail:v&&!v.pass?v.detail:""};});
   return {checks:checks,L:L};}
 var TEACHER="meyerjo@delawarecityschools.net";
-function sendCard(host,getSubject,getBody,note){var c=el("div","sendcard");c.innerHTML='<h3>Send it to Ms. Meyer</h3><p>'+(note||'Press a button below, then press <b>Send</b> in the email that opens. It goes to <b>'+TEACHER+'</b>.')+'</p>';
-  var row=el("div","row");var gm=el("a","btn","Email with Gmail");gm.target="_blank";gm.rel="noopener";var mt=el("a","btn ghost","Email with another app");var cp=el("button","btn ghost","Copy my results");cp.type="button";row.appendChild(gm);row.appendChild(mt);row.appendChild(cp);c.appendChild(row);
+function sendCard(host,getSubject,getBody,note,subm){var c=el("div","sendcard");var canSubmit=!!(subm&&window.U3Results&&window.U3Results.enabled());var doSubmit=null;
+  c.innerHTML='<h3>'+(canSubmit?'Submit to Ms. Meyer':'Send it to Ms. Meyer')+'</h3>';
+  if(canSubmit){c.appendChild(el("p",null,subm.note||'Press <b>Submit my score</b> to send your score to Ms. Meyer. You can submit again after you improve.'));
+    var srow=el("div","row");var sb=el("button","btn",subm.label||"Submit my score");sb.type="button";var ss=el("span","small");ss.setAttribute("role","status");srow.appendChild(sb);srow.appendChild(ss);c.appendChild(srow);
+    if(subm.sentAt)ss.textContent="Sent "+new Date(subm.sentAt).toLocaleString()+".";
+    doSubmit=function(){var p=subm.payload();if(!p.name||!String(p.name).trim()){ss.textContent="Type your name first.";return Promise.resolve(false);}
+      sb.disabled=true;ss.textContent="Sending...";
+      return window.U3Results.send(p).then(function(){var t=Date.now();ss.textContent="Sent "+new Date(t).toLocaleString()+".";sb.disabled=false;if(subm.onSent)subm.onSent(t);return true;},
+        function(){ss.textContent="That didn't go through. Check your internet and try again, or email your results with a button below.";sb.disabled=false;return false;});};
+    sb.addEventListener("click",doSubmit);
+    c.appendChild(el("p","small",'Submit not working? Email your results instead. It goes to <b>'+TEACHER+'</b>.'));}
+  else c.appendChild(el("p",null,note||'Press a button below, then press <b>Send</b> in the email that opens. It goes to <b>'+TEACHER+'</b>.'));
+  var row=el("div","row");var gm=el("a","btn"+(canSubmit?" ghost":""),"Email with Gmail");gm.target="_blank";gm.rel="noopener";var mt=el("a","btn ghost","Email with another app");var cp=el("button","btn ghost","Copy my results");cp.type="button";row.appendChild(gm);row.appendChild(mt);row.appendChild(cp);c.appendChild(row);
   var ta=el("textarea");ta.rows=6;ta.readOnly=true;c.appendChild(ta);var msg=el("p","small");c.appendChild(msg);
   function upd(){var sub=getSubject(),body=getBody();ta.value=body;gm.href="https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(TEACHER)+"&su="+encodeURIComponent(sub)+"&body="+encodeURIComponent(body.slice(0,6000));mt.href="mailto:"+TEACHER+"?subject="+encodeURIComponent(sub)+"&body="+encodeURIComponent(body.slice(0,1800));}
   gm.addEventListener("click",upd);mt.addEventListener("click",upd);
   cp.addEventListener("click",function(){upd();try{navigator.clipboard.writeText(ta.value).then(function(){msg.textContent="Copied. If the email buttons don't work, paste this into an email to "+TEACHER+".";},function(){ta.select();msg.textContent="Press Ctrl+C (or Cmd+C) to copy.";});}catch(e){ta.select();msg.textContent="Press Ctrl+C (or Cmd+C) to copy.";}});
-  host.appendChild(c);upd();return {update:upd};}
+  host.appendChild(c);upd();return {update:upd,submit:doSubmit};}
 return {TEACHER:TEACHER,sendCard:sendCard,init:init,save:save,st:function(){return st;},esc:esc,el:el,code:code,hlLine:hlLine,norm:norm,nospace:nospace,part:part,add:add,refresh:refresh,onChange:onChange,parts:PARTS,mc:mc,sort:sort,fill:fill,editor:editor,codeTask:codeTask,review:review,errText:errText,V:V,D:D,I:I,S:S,near:near,classTests:classTests};
 })();
 
@@ -662,7 +674,7 @@ var R=el("section","results");main.appendChild(R);
 R.innerHTML='<p class="eyebrow" style="color:#9fb4ff">Results</p><h2>Your checkpoint score</h2><div class="big" id="rs"></div><p id="rmsg"></p><label style="display:block;margin-top:10px;font-weight:700">Your name <input id="nm" style="font:inherit;padding:6px 10px;border-radius:8px;border:0;margin-left:6px"></label>';
 var nm=R.querySelector("#nm");nm.value=K.st().name||"";nm.addEventListener("input",function(){K.st().name=nm.value;K.save();});
 function summary(){var lines=["Unit 3 Checkpoint Practice 1","Name: "+(K.st().name||"(no name)")];K.parts.forEach(function(P){lines.push(P.title+": "+P.score()+" / "+P.max());});var g=0,t=0;K.parts.forEach(function(P){g+=P.score();t+=P.max();});lines.push("Total: "+g+" / "+t);return lines.join("\n");}
-K.sendCard(R,function(){return "Unit 3 Checkpoint Practice 1 - "+(K.st().name||"student");},summary,'If Ms. Meyer asks for your score, send it with a button below.');
+K.sendCard(R,function(){return "Unit 3 Checkpoint Practice 1 - "+(K.st().name||"student");},summary,'If Ms. Meyer asks for your score, send it with a button below.',{payload:function(){var g=0,t=0;K.parts.forEach(function(P){g+=P.score();t+=P.max();});return {activity:"Checkpoint Practice 1",name:K.st().name||"",score:g,max:t,breakdown:K.parts.map(function(P){return P.title+": "+P.score()+"/"+P.max();}).join("; "),details:summary()};},sentAt:K.st().sentAt,onSent:function(t){K.st().sentAt=t;K.save();},note:'When you finish, press <b>Submit my score</b> to send it to Ms. Meyer. Your score counts first tries, and you can submit again later.'});
 K.onChange.push(function(g,t){document.getElementById("rs").textContent=g+" / "+t;var weak=K.parts.filter(function(P){return P.rv&&P.rv.querySelector(".rtag.need");}).map(function(P){return P.title;});document.getElementById("rmsg").textContent=weak.length?"Before the quiz, review: "+weak.join("; ")+".":"First-try points so far. Missed ones open a Review box.";});
 K.refresh();
 
