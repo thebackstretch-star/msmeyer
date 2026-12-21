@@ -2,7 +2,7 @@
    RESULTS_URL is the Apps Script web app URL (Deploy > Manage deployments > Web app URL).
    While it is empty, pages hide the Submit button and show only the email buttons. */
 (function(){
-  var RESULTS_URL = "";
+  var RESULTS_URL = "https://script.google.com/macros/s/AKfycbyuGf3mJwU8kAOmcoriqMf0Vc9fpt3fU0FDiQewCAMKv4iokhMvdw_S2rCLIyfhNeR8Gw/exec";
   window.U3Results = {
     enabled: function(){ return /^https:\/\/script\.google\.com\//.test(RESULTS_URL); },
     send: function(payload){
