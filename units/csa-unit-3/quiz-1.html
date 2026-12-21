@@ -662,7 +662,7 @@ function comboName(set){var r=["I","II","III"].filter(function(_,i){return set[i
 function comboOpts(R,correct){var pool=combos().filter(function(c){return c!==correct;});return R.opts(correct,R.shuffle(pool).slice(0,3));}
 function combos4(){var r=[];for(var m=1;m<16;m++){var s=[0,1,2,3].filter(function(i){return m&(1<<i);}).map(function(i){return ["I","II","III","IV"][i];});r.push(s.length===1?s[0]+" only":s.length===4?"I, II, III, and IV":s.slice(0,-1).join(", ")+(s.length>2?",":"")+" and "+s[s.length-1]+" only");}return r;}
 
-var QUIZ1={key:"csa-u3-quiz1-v1",title:"Quiz 1",covers:"Lessons 1–4",salt:"csa-u3-q1-",hash:"beab0bfee4969e9e048112af6eb8c00a3b21611bd5519e30623fe0450a32518e",nMC:8,frqPts:7,frqLO:"3.4.A, 3.5.A",
+var QUIZ1={key:"csa-u3-quiz1-v1",title:"Quiz 1",covers:"Lessons 1–4",salt:"csa-u3-q1-",hash:"8d76ce2ef1635398c6ae204c23ebda7cf7a521948ef89e565544ef1fe9b8cdf3",nMC:8,frqPts:7,frqLO:"3.4.A, 3.5.A",
  lede:"Impacts of program design, UML, constructors, accessors and mutators, and writing methods. Read every question carefully. Unless a question says otherwise, all code compiles and runs as written.",
  make:function(R){var Q=[];
   /* 1: UML */
