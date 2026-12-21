@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 4: Card Flip Magic</title>
+<link rel="canonical" href="https://msmeyercs.com/unplugged/day-4-card-flip-magic.html">
+<meta name="claude:search" content="A student activity page for an unplugged computer science lesson on parity bits and error detection. A magician adds a row and column of parity cards to a grid of two-sided cards and can then find the one card a student flipped. Students who missed class try the trick, add parity cards, find flipped cards, check parity bits on binary codes and think about two-card flips. Everyone can practice in a Be the Magician game and then submits three exit reflection answers to the teacher.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#10131c);--ink:light-dark(#13172a,#eef0f7);--mute:light-dark(#545b72,#a6adc4);
+--plum:#0f2342;--gold:#ffc83d;--coral:light-dark(#d43d22,#ff7a5c);--teal:light-dark(#0b6e7a,#4cc3cf);
+--panel:light-dark(#f4f3fb,#181a29);--line:light-dark(#d9d6ea,#2f3048);--ok:light-dark(#0b7a43,#4fd18b)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:.1em 0 .3em}
+h2{font-size:clamp(26px,3.6vw,36px);line-height:1.1;margin:0 0 .4em}
+h3{font-size:21px;margin:1.6em 0 .4em}
+p{max-width:68ch}
+.hero{background:var(--plum);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.day{font-weight:700;font-size:17px;color:var(--gold)}
+.back{display:inline-block;color:#fff;font-weight:500;margin-bottom:10px;min-height:32px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.chips span{background:var(--gold);color:var(--plum);padding:4px 12px;border-radius:99px;font-size:15px;font-weight:500}
+.goal{font-size:19px;font-weight:500}
+.hero svg{width:100%;height:auto;display:block;max-width:420px;margin:auto}
+.who{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;margin-top:18px}
+label{display:block;font-weight:500;font-size:15px;margin-bottom:4px}
+input,textarea,select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.hero input{border-color:var(--gold);background:#fff;color:#13172a}
+textarea{min-height:84px;resize:vertical}
+input.code,textarea.code{font-family:ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button{font:inherit;font-weight:500;min-height:44px;padding:8px 18px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.go{background:var(--coral);border-color:var(--coral);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+@media(max-width:520px){.paths{grid-template-columns:minmax(0,1fr)}}
+.paths button{text-align:left;padding:16px 18px;border:3px solid var(--gold);background:#fff;color:#13172a;border-radius:14px}
+.paths button b{display:block;font-size:20px}
+.paths button[aria-pressed=true]{background:var(--gold);color:var(--plum)}
+section[hidden]{display:none}
+.panel{background:var(--panel);border-radius:16px;padding:clamp(16px,3vw,28px);margin-top:18px}
+.panel>h3:first-child{margin-top:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.note{color:var(--mute);font-size:15px}
+.msg{font-weight:500;min-height:1.6em;margin:8px 0 0}
+.msg.ok{color:var(--ok)}.msg.no{color:var(--coral)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:10px}
+.mono{font-family:ui-monospace,Consolas,monospace;letter-spacing:.1em}
+.vocab{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:12px}
+.vocab div{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
+.vocab b{display:block;color:var(--teal);font-size:18px}
+.steps{margin:8px 0 0;padding-left:22px}.steps li{margin-bottom:6px}
+/* cards */
+.deck{--s:clamp(30px,9vw,46px);display:grid;gap:5px;margin:12px 0 4px;width:max-content;max-width:100%}
+.c{width:var(--s);height:var(--s);min-height:0;padding:0;border-radius:8px;border:2px solid #b9bfd3;background:#fff;color:#0f2342;font:700 13px Lexend,system-ui,sans-serif;transition:transform .15s,background .2s}
+.c.dk{background:#0f2342;border-color:#0f2342;background-image:radial-gradient(circle,#ffc83d 0 3px,transparent 3.5px)}
+@media(prefers-color-scheme:dark){.c.dk{border-color:#5a77a6}}
+.c.par{box-shadow:0 0 0 3px var(--gold)}
+.c.hl{outline:4px solid var(--coral);outline-offset:1px}
+.c.sel{transform:scale(1.12);box-shadow:0 0 0 4px var(--teal)}
+.c.found{transform:scale(1.15);box-shadow:0 0 0 5px var(--ok),0 0 18px var(--ok)}
+.c.miss{box-shadow:0 0 0 4px var(--coral)}
+.c:disabled{opacity:1;cursor:default}
+.c.tap{cursor:pointer}
+.cnt{width:var(--s);height:var(--s);display:grid;place-items:center;font:700 15px ui-monospace,Consolas,monospace;color:var(--mute)}
+.cnt.odd{color:#fff;background:var(--coral);border-radius:99px}
+.cnt.even{color:var(--ok)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:15px;color:var(--mute);margin-top:6px;align-items:center}
+.legend i{display:inline-block;width:18px;height:18px;border-radius:4px;vertical-align:-3px;margin-right:6px;border:2px solid #b9bfd3;background:#fff}
+.legend i.dk{background:#0f2342;border-color:#0f2342}
+.legend i.par{box-shadow:0 0 0 3px var(--gold)}
+.grids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px}
+.gcard{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:14px 16px}
+.gcard.done{border-color:var(--ok)}
+.gcard h4{margin:0;font-size:18px}
+.gcard .deck{--s:clamp(28px,8vw,38px)}
+.phase{font-weight:500;color:var(--teal)}
+.bytes{border-collapse:collapse;margin-top:10px}
+.bytes td,.bytes th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}
+.bytes th{font-size:14px;color:var(--mute);font-weight:500}
+.bytes td.b{font:700 22px ui-monospace,Consolas,monospace;letter-spacing:.12em}
+.bytes select{width:auto;padding:6px 8px}
+.bytes input{width:64px;text-align:center;font:700 20px ui-monospace,Consolas,monospace;padding:6px}
+@media(max-width:520px){.bytes td,.bytes th{padding:6px 4px}.bytes td.b{font-size:16px;letter-spacing:.04em}.bytes select{font-size:14px;padding:6px 2px}.bytes input{width:44px}}
+.box{background:var(--plum);color:#fff;border-radius:18px;padding:clamp(16px,3vw,28px);margin-top:18px}
+.box .note{color:#c9dbea}
+.box .msg.ok{color:#7ff0b0}.box .msg.no{color:#ffb19f}
+.box .cnt{color:#c9dbea}
+.gems{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.gems span{min-width:44px;height:44px;border-radius:10px;border:2px solid rgba(255,255,255,.4);display:grid;place-items:center;font:700 16px ui-monospace,Consolas,monospace;padding:0 6px}
+.gems span.open{background:var(--gold);border-color:var(--gold);color:#0f2342}
+.stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:700px){.stage{grid-template-columns:minmax(0,1fr)}}
+.box button{border-color:#fff;background:transparent;color:#fff}
+.box button.go{background:var(--gold);border-color:var(--gold);color:#0f2342}
+.box .c{border-color:#fff;background-color:#fff}
+.box .c.dk{border-color:#5a77a6;background-color:#0f2342}
+.prize{background:var(--gold);color:var(--plum);border-radius:14px;padding:14px 18px;font-weight:500;margin-top:14px}
+.refl{background:light-dark(#0b6e7a,#0c3a40);color:#fff}
+.refl .panel{background:rgba(255,255,255,.1)}
+.refl textarea,.refl input{background:#fff;color:#13172a;border-color:transparent}
+.refl .note{color:#cfe9ec}
+.q{margin-bottom:18px}
+.status{font-weight:500;margin-top:12px}
+@media(prefers-reduced-motion:reduce){.c{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap">
+  <div>
+   <a class="back" href="../cs-foundations.html">← CS Foundations</a>
+   <div class="day">Unplugged · Day 4</div>
+   <h1>Card Flip Magic</h1>
+   <div class="chips"><span>Parity</span><span>Error Detection</span><span>Binary</span><span>Data Transmission</span></div>
+   <p class="goal">Today's goal: use parity bits to detect and fix an error in data, the same way computers catch mistakes.</p>
+   <div class="who">
+    <div><label for="name">Your name</label><input id="name" autocomplete="name"></div>
+    <div><label for="period">Class period</label><input id="period"></div>
+   </div>
+   <div class="paths">
+    <button id="pAbsent" aria-pressed="false"><b>I was absent</b>Learn the trick and do the Day 4 stations here</button>
+    <button id="pClass" aria-pressed="false"><b>I was in class</b>Practice: Be the Magician</button>
+   </div>
+  </div>
+  <svg viewBox="0 0 400 400" role="img" aria-label="A six by six grid of dark and light cards. The second row and third column are highlighted, and the card where they cross is circled: it is the flipped card.">
+    <rect x="140" y="14" width="62" height="342" rx="12" fill="#d43d22" opacity=".5"/>
+    <rect x="28" y="70" width="342" height="62" rx="12" fill="#d43d22" opacity=".5"/>
+    <rect x="34" y="20" width="50" height="50" rx="8" fill="#1c3a63" stroke="#3d5f8f" stroke-width="2"/>
+    <rect x="90" y="20" width="50" height="50" rx="8" fill="#ffffff" stroke="#ffffff" stroke-width="2"/>
+    <rect x="146" y="20" width="50" height="50" rx="8" fill="#1c3a63" stroke="#3d5f8f" stroke-width="2"/>
+    <rect x="202" y="20" width="50" height="50" rx="8" fill="#1c3a63" stroke="#3d5f8f" stroke-width="2"/>
+    <rect x="258" y="20" width="50" height="50" rx="8" fill="#ffffff" stroke="#ffffff" stroke-width="2"/>
+    <rect x="314" y="20" width="50" height="50" rx="8" fill="#1c3a63" stroke="#ffc83d" stroke-width="4"/>
+    <rect x="34" y="76" width="50" height="50" rx="8" fill="#ffffff" stroke="#ffffff" stroke-width="2"/>
+    <rect x="90" y="76" width="50" height="50" rx="8" fill="#1c3a63" stroke="#3d5f8f" stroke-width="2"/>
+    <rect x="146" y="76" width="50" height="50" rx="8" fill="#1c3a63" stroke="#3d5f8f" stroke-width="2"/>
+    <rect x="202" y="76" width="50" height="50" rx="8" fill="#1c3a63" stroke="#3d5f8f" stroke-width="2"/>
+    <rect x="258" y="76" width="50" height="50" rx="8" fill="#1c3a63" stroke="#3d5f8f" stroke-width="2"/>
+    <rect x="314" y="76" width="50" height="50" rx="8" fill="#1c3a63" stroke="#ffc83d" stroke-width="4"/>
+    <rect x="34" y="132" width="50" height="50" rx="8" fill="#1c3a63" stroke="#3d5f8f" stroke-width="2"/>
+    <rect x="90" y="132" width="50" height="50" rx="8" fill="#1c3a63" stroke="#3d5f8f" stroke-width="2"/>
+    <rect x="146" y="132" width="50" height="50" rx="8" fill="#ffffff" stroke="#ffffff" stroke-width="2"/>
+    <rect x="202" y="132" width="50" height="50" rx="8" fill="#ffffff" stroke="#ffffff" stroke-width="2"/>
+    <rect x="258" y="132" width="50" height="50" rx="8" fill="#ffffff" stroke="#ffffff" stroke-width="2"/>
+    <rect x="314" y="132" width="50" height="50" rx="8" fill="#ffffff" stroke="#ffc83d" stroke-width="4"/>
+    <rect x="34" y="188" width="50" height="50" rx="8" fill="#ffffff" stroke="#ffffff" stroke-width="2"/>
+    <rect x="90" y="188" width="50" height="50" rx="8" fill="#ffffff" stroke="#ffffff" stroke-width="2"/>
+    <rect x="146" y="188" width="50" height="50" rx="8" fill="#1c3a63" stroke="#3d5f8f" stroke-width="2"/>
+    <rect x="202" y="188" width="50" height="50" rx="8" fill="#1c3a63" stroke="#3d5f8f" stroke-width="2"/>
+    <rect x="258" y="188" width="50" height="50" rx="8" fill="#1c3a63" stroke="#3d5f8f" stroke-width="2"/>
+    <rect x="314" y="188" width="50" height="50" rx="8" fill="#1c3a63" stroke="#ffc83d" stroke-width="4"/>
+    <rect x="34" y="244" width="50" height="50" rx="8" fill="#1c3a63" stroke="#3d5f8f" stroke-width="2"/>
+    <rect x="90" y="244" width="50" height="50" rx="8" fill="#ffffff" stroke="#ffffff" stroke-width="2"/>
+    <rect x="146" y="244" width="50" height="50" rx="8" fill="#1c3a63" stroke="#3d5f8f" stroke-width="2"/>
+    <rect x="202" y="244" width="50" height="50" rx="8" fill="#ffffff" stroke="#ffffff" stroke-width="2"/>
+    <rect x="258" y="244" width="50" height="50" rx="8" fill="#1c3a63" stroke="#3d5f8f" stroke-width="2"/>
+    <rect x="314" y="244" width="50" height="50" rx="8" fill="#1c3a63" stroke="#ffc83d" stroke-width="4"/>
+    <rect x="34" y="300" width="50" height="50" rx="8" fill="#1c3a63" stroke="#ffc83d" stroke-width="4"/>
+    <rect x="90" y="300" width="50" height="50" rx="8" fill="#ffffff" stroke="#ffc83d" stroke-width="4"/>
+    <rect x="146" y="300" width="50" height="50" rx="8" fill="#1c3a63" stroke="#ffc83d" stroke-width="4"/>
+    <rect x="202" y="300" width="50" height="50" rx="8" fill="#1c3a63" stroke="#ffc83d" stroke-width="4"/>
+    <rect x="258" y="300" width="50" height="50" rx="8" fill="#1c3a63" stroke="#ffc83d" stroke-width="4"/>
+    <rect x="314" y="300" width="50" height="50" rx="8" fill="#ffffff" stroke="#ffc83d" stroke-width="4"/>
+    <rect x="141" y="71" width="60" height="60" rx="11" fill="none" stroke="#ff7a5c" stroke-width="7"/>
+    <text x="202" y="382" fill="#ffc83d" font-family="Lexend,system-ui,sans-serif" font-weight="700" font-size="19" text-anchor="middle">Odd row + odd column = flipped card</text>
+  </svg>
+ </div>
+</header>
+
+<!-- ABSENT PATH -->
+<section id="absent" class="band" hidden>
+ <div class="wrap">
+  <h2>Make-up: Day 4 stations</h2>
+  <p>In class, Ms. Meyer did a magic trick: a student laid out a grid of cards, someone flipped one card while she looked away, and she found it every time. Then partners learned the secret and did the trick themselves. Work through each part below, press Check, then play Be the Magician, answer the exit reflection at the bottom, and press Submit.</p>
+
+  <div class="panel">
+   <h3>Try the trick</h3>
+   <p>Each card has a <b>dark</b> side and a <b>light</b> side. Follow the steps and let the page be the magician.</p>
+   <p class="phase" id="demoStep" aria-live="polite"></p>
+   <div class="deck" id="demo"></div>
+   <div class="legend"><span><i class="dk"></i>dark side up</span><span><i></i>light side up</span><span><i class="par"></i>magician's cards</span></div>
+   <div class="row"><button id="demoNext" class="go"></button><button id="demoReset">Start over</button></div>
+   <div class="msg" id="demoMsg" aria-live="polite"></div>
+  </div>
+
+  <div class="panel">
+   <h3>Mini-lesson: the secret is parity</h3>
+   <p>When the magician "makes it harder" by adding an extra row and column, those cards are not random. The magician chooses each one so that <b>every row and every column has an even number of dark cards</b>. Whether a count is even or odd is called its <b>parity</b>, and the extra cards are <b>parity cards</b> (in a computer, <b>parity bits</b>).</p>
+   <p>When one card is flipped, its row and its column each gain or lose one dark card, so <b>that row and that column become odd</b>. Every other row and column is still even. The flipped card is where the odd row and the odd column cross.</p>
+   <div class="vocab">
+    <div><b>Parity</b>Whether a count is even or odd.</div>
+    <div><b>Parity bit</b>An extra bit added so the number of 1s is even.</div>
+    <div><b>Error detection</b>Noticing that data changed by mistake.</div>
+    <div><b>Error correction</b>Finding the mistake and fixing it.</div>
+   </div>
+   <p style="margin-top:14px">Computers do the same thing. Data travels as bits (dark = 1, light = 0), and a scratch on a disc, static on Wi-Fi or a cosmic ray hitting a memory chip can flip a bit. Parity bits let the computer notice the error, and with a row and a column of them, fix it.</p>
+  </div>
+
+  <div class="panel">
+   <h3>Station 1: Add the parity cards</h3>
+   <p>Here is a 4 × 4 grid. Click the gold-rimmed cards to turn them dark or light so that every row and every column (including the new ones) has an <b>even</b> number of dark cards. Zero counts as even.</p>
+   <div class="deck" id="s1"></div>
+   <div class="row"><button data-check="s1">Check Station 1</button></div>
+   <div class="msg" id="rs1"></div>
+  </div>
+
+  <div class="panel">
+   <h3>Station 2: Find the flipped card</h3>
+   <p>In each grid, the magician's parity cards were added and then <b>one card was flipped</b>. Count the dark cards in each row and column, find the odd row and the odd column, click the flipped card, and press Check. Stuck? Press Show counts.</p>
+   <div class="grids">
+    <div class="gcard" id="g2A"><h4>Grid A</h4><div class="deck" id="s2A"></div><div class="row"><button data-find="A">Check</button><button data-counts="A">Show counts</button></div><div class="msg" id="r2A"></div></div>
+    <div class="gcard" id="g2B"><h4>Grid B</h4><div class="deck" id="s2B"></div><div class="row"><button data-find="B">Check</button><button data-counts="B">Show counts</button></div><div class="msg" id="r2B"></div></div>
+    <div class="gcard" id="g2C"><h4>Grid C</h4><div class="deck" id="s2C"></div><div class="row"><button data-find="C">Check</button><button data-counts="C">Show counts</button></div><div class="msg" id="r2C"></div></div>
+   </div>
+  </div>
+
+  <div class="panel">
+   <h3>Station 3: Parity bits in a computer</h3>
+   <p>Computers store each letter as a code of 7 bits. For example, <b class="mono">1001000</b> is the letter H. Before sending a letter, the computer adds an 8th bit, the <b>parity bit</b>, so the total number of 1s is <b>even</b>.</p>
+   <p><b>Part A.</b> Add the parity bit to each code.</p>
+   <table class="bytes"><tr><th>Letter</th><th>7-bit code</th><th>Parity bit</th></tr>
+    <tr><td>H</td><td class="b">1001000</td><td><input id="pbH" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Parity bit for H"></td></tr>
+    <tr><td>I</td><td class="b">1001001</td><td><input id="pbI" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Parity bit for I"></td></tr>
+   </table>
+   <p style="margin-top:16px"><b>Part B.</b> These 8-bit codes (7 bits + parity bit) just arrived. Which ones were damaged on the way?</p>
+   <table class="bytes" id="rx"></table>
+   <div class="row"><button data-check="s3">Check Station 3</button></div>
+   <div class="msg" id="rs3"></div>
+  </div>
+
+  <div class="panel">
+   <h3>Station 4: What if two cards flip?</h3>
+   <p>This time someone flipped <b>two</b> cards. The counts of dark cards are shown for you. Odd counts are red.</p>
+   <div class="deck" id="s4"></div>
+   <div class="q" style="margin-top:12px"><label for="twoFlip">Which rows and columns are odd? Can the magician tell which two cards were flipped? Explain.</label><textarea id="twoFlip"></textarea></div>
+  </div>
+ </div>
+</section>
+
+<!-- BE THE MAGICIAN (everyone) -->
+<section id="magic" class="band" hidden>
+ <div class="wrap">
+  <h2>Be the Magician</h2>
+  <p>The page lays out the cards, adds the parity cards and flips one card. You find it. Rounds 4 and 5 use a bigger grid. Your results are sent with your reflection.</p>
+  <div class="box">
+   <div class="gems" aria-label="Rounds won"><span id="G1">1</span><span id="G2">2</span><span id="G3">3</span><span id="G4">4</span><span id="G5">5</span></div>
+   <div class="stage">
+    <div class="deck" id="mg"></div>
+    <div>
+     <p class="phase" style="color:var(--gold)" id="mgRound"></p>
+     <p class="note">One card was flipped. Count the dark cards in each row and column. Click the card where the odd row and the odd column cross.</p>
+     <div class="msg" id="mgMsg" aria-live="polite"></div>
+     <div class="row"><button id="mgNext" class="go" hidden>Next round</button></div>
+    </div>
+   </div>
+   <div class="prize" id="prize" hidden role="status"></div>
+  </div>
+ </div>
+</section>
+
+<!-- REFLECTION -->
+<section id="reflect" class="band refl" hidden>
+ <div class="wrap">
+  <h2>Exit Reflection</h2>
+  <p class="note">Answer in complete sentences. Your teacher will see these answers.</p>
+  <div class="panel">
+   <div class="q"><label for="q1">1. How did the parity cards help the magician find the flipped card?</label><textarea id="q1"></textarea></div>
+   <div class="q"><label for="q2">2. What would happen if someone flipped two cards? Could the magician still find them?</label><textarea id="q2"></textarea></div>
+   <div class="q"><label for="q3">3. Name a real situation where a computer needs to catch errors in data. Why does it matter?</label><textarea id="q3"></textarea></div>
+   <button id="submit" class="go">Submit to my teacher</button>
+   <div class="status" id="status" role="status"></div>
+  </div>
+ </div>
+</section>
+<script>
+{
+// Apps Script web app (/exec URL) bound to the "Day 1 Human Computer – Reflections" sheet.
+// Day 4 rows go to the "Day 4 Card Flip Magic" tab. See Code.gs.
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzuWukl5P8JW1f9rxBb-5DgcpjkBxl5pJO_9nM6D1G2SfaJ-C1s_BN7ksUAdHEUcGIE0g/exec';
+
+const $ = id => document.getElementById(id);
+const say = (el,ok,t) => {el.className='msg '+(ok?'ok':'no');el.textContent=t;};
+let path = '';
+
+// ---------- grid helpers ----------
+const parse = rows => rows.map(r=>[...r].map(Number));
+const addParity = data => {const g=data.map(r=>[...r,r.reduce((a,b)=>a+b,0)%2]);
+ g.push(g[0].map((_,j)=>g.reduce((a,r)=>a+r[j],0)%2));return g;};
+const rowCount = (g,i) => g[i].reduce((a,b)=>a+b,0);
+const colCount = (g,j) => g.reduce((a,r)=>a+r[j],0);
+const oddRows = g => g.map((_,i)=>i).filter(i=>rowCount(g,i)%2);
+const oddCols = g => g[0].map((_,j)=>j).filter(j=>colCount(g,j)%2);
+const random = n => Array.from({length:n},()=>Array.from({length:n},()=>Math.random()<.5?1:0));
+const rc = (i,j) => `row ${i+1}, column ${j+1}`;
+// draw(el, g, {par: cards with gold rim from this index on, tap:(i,j)=>{}, counts, hl:{rows,cols}, cls:(i,j)=>''})
+function draw(el,g,o={}){
+ const n=g.length,m=g[0].length,par=o.par??n-1;
+ el.style.gridTemplateColumns=`repeat(${m+(o.counts?1:0)},var(--s))`;
+ let h='';
+ g.forEach((r,i)=>{
+  r.forEach((v,j)=>{
+   const isPar=i>=par||j>=par;
+   const cls=['c',v?'dk':'',isPar?'par':'',o.tap&&(!o.canTap||o.canTap(i,j))?'tap':'',
+    o.hl&&(o.hl.rows.includes(i)||o.hl.cols.includes(j))?'hl':'',o.cls?o.cls(i,j):''].join(' ');
+   h+=`<button class="${cls}" data-i="${i}" data-j="${j}" aria-label="${rc(i,j)}, ${v?'dark':'light'}${isPar?', parity card':''}" ${o.tap&&(!o.canTap||o.canTap(i,j))?'':'disabled'}></button>`;
+  });
+  if(o.counts){const c=rowCount(g,i);h+=`<span class="cnt ${c%2?'odd':'even'}" title="dark cards in row ${i+1}">${c}</span>`;}
+ });
+ if(o.counts){for(let j=0;j<m;j++){const c=colCount(g,j);h+=`<span class="cnt ${c%2?'odd':'even'}" title="dark cards in column ${j+1}">${c}</span>`;}h+='<span></span>';}
+ el.innerHTML=h;
+ if(o.tap) el.querySelectorAll('button.tap').forEach(b=>b.onclick=()=>o.tap(+b.dataset.i,+b.dataset.j));
+}
+
+// ---------- Try the trick ----------
+let demo,demoPhase,demoFlip;
+function demoStart(){demo=random(5);demoPhase='lay';demoFlip=null;$('demoMsg').textContent='';demoShow();}
+function demoShow(){
+ const step=$('demoStep'),next=$('demoNext');
+ if(demoPhase==='lay'){
+  step.textContent='Step 1: You are the volunteer. Click any cards to flip them until you like your 5 × 5 layout.';
+  next.textContent="Add the magician's cards";next.disabled=false;
+  draw($('demo'),demo,{par:5,tap:(i,j)=>{demo[i][j]^=1;demoShow();}});
+ } else if(demoPhase==='flip'){
+  step.textContent=demoFlip?'Step 3: The magician turns back around…':"Step 2: The magician added a row and a column \"to make it harder\" and turned away. Flip any ONE card (even a gold-rimmed one).";
+  next.textContent='Magician, find it!';next.disabled=!demoFlip;
+  draw($('demo'),demo,{tap:(i,j)=>{if(demoFlip&&(demoFlip[0]!==i||demoFlip[1]!==j))return;demo[i][j]^=1;demoFlip=demoFlip?null:[i,j];demoShow();},
+   canTap:(i,j)=>!demoFlip||(demoFlip[0]===i&&demoFlip[1]===j)});
+ } else {
+  step.textContent='Step 4: Found it!';
+  next.textContent='Play again';next.disabled=false;
+  const [fi,fj]=demoFlip;
+  draw($('demo'),demo,{counts:true,hl:{rows:[fi],cols:[fj]},cls:(i,j)=>i===fi&&j===fj?'found':''});
+  say($('demoMsg'),true,`The magician counted the dark cards. Row ${fi+1} and column ${fj+1} are the only odd ones, so the flipped card is where they cross. Every other row and column is still even.`);
+ }
+}
+$('demoNext').onclick=()=>{
+ if(demoPhase==='lay'){demo=addParity(demo);demoPhase='flip';$('demoNext').disabled=true;
+  say($('demoMsg'),true,'Look at the counts in your head: every row and every column now has an even number of dark cards. That is the secret.');}
+ else if(demoPhase==='flip'){if(!demoFlip)return;demoPhase='show';}
+ else {demoStart();return;}
+ demoShow();
+};
+$('demoReset').onclick=demoStart;
+demoStart();
+
+// ---------- Station 1 ----------
+const S1DATA=parse(['1011','0110','1100','0111']);
+const S1KEY=addParity(S1DATA);
+const s1=S1DATA.map(r=>[...r,0]);s1.push([0,0,0,0,0]);
+const drawS1=()=>draw($('s1'),s1,{par:4,tap:(i,j)=>{s1[i][j]^=1;drawS1();},canTap:(i,j)=>i===4||j===4});
+drawS1();
+function checkS1(){
+ const bad=[];
+ for(let i=0;i<4;i++) if(s1[i][4]!==S1KEY[i][4]) bad.push(`Row ${i+1} has ${rowCount(S1DATA,i)} dark cards, so its parity card should be ${S1KEY[i][4]?'dark':'light'}.`);
+ for(let j=0;j<4;j++) if(s1[4][j]!==S1KEY[4][j]) bad.push(`Column ${j+1} has ${colCount(S1DATA,j)} dark cards, so its parity card should be ${S1KEY[4][j]?'dark':'light'}.`);
+ if(s1[4][4]!==S1KEY[4][4]) bad.push('Check the corner card: the new bottom row must be even too.');
+ return bad;
+}
+
+// ---------- Station 2 ----------
+const S2={
+ A:{data:['10110','01011','11000','00111','10101'],flip:[1,2]},
+ B:{data:['01101','11010','00110','10011','01100'],flip:[3,0]},
+ C:{data:['11011','00101','10010','01110','11001'],flip:[2,5]}
+};
+const s2={};
+for(const k in S2){const g=addParity(parse(S2[k].data));const [fi,fj]=S2[k].flip;g[fi][fj]^=1;s2[k]={g,pick:null,counts:false,tries:0,ok:false};drawS2(k);}
+function drawS2(k){const s=s2[k];
+ draw($('s2'+k),s.g,{counts:s.counts,tap:s.ok?null:(i,j)=>{s.pick=[i,j];drawS2(k);},
+  cls:(i,j)=>s.pick&&s.pick[0]===i&&s.pick[1]===j?(s.ok?'found':'sel'):''});}
+document.querySelectorAll('[data-counts]').forEach(b=>b.onclick=()=>{const k=b.dataset.counts;s2[k].counts=!s2[k].counts;b.textContent=s2[k].counts?'Hide counts':'Show counts';drawS2(k);});
+document.querySelectorAll('[data-find]').forEach(b=>b.onclick=()=>{
+ const k=b.dataset.find,s=s2[k],el=$('r2'+k),[fi,fj]=S2[k].flip;
+ if(!s.pick){say(el,false,'Click the card you think was flipped first.');return;}
+ s.tries++;
+ const [i,j]=s.pick;
+ if(i===fi&&j===fj){s.ok=true;$('g2'+k).classList.add('done');b.disabled=true;
+  say(el,true,`Found it! Row ${fi+1} and column ${fj+1} are odd.`+(fj===5?' The flipped card was one of the magician\'s own parity cards. The trick still works!':''));}
+ else{
+  const rOdd=rowCount(s.g,i)%2,cOdd=colCount(s.g,j)%2;
+  say(el,false,rOdd&&!cOdd?`Close: row ${i+1} is odd, but column ${j+1} is even. Look for the odd column.`:
+   !rOdd&&cOdd?`Close: column ${j+1} is odd, but row ${i+1} is even. Look for the odd row.`:
+   `Not that one: row ${i+1} and column ${j+1} both have an even number of dark cards.`);
+ }
+ drawS2(k);
+});
+
+// ---------- Station 3 ----------
+const RX=['01001101','01101011','10110100','11100110'];
+$('rx').innerHTML='<tr><th>Received</th><th>Number of 1s</th><th>Verdict</th></tr>'+RX.map((b,i)=>`<tr><td class="b">${b}</td><td><input id="rxn${i}" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Number of 1s in ${b}"></td><td><select id="rx${i}" aria-label="Verdict for ${b}"><option value="">choose…</option><option value="ok">Arrived OK</option><option value="err">Error!</option></select></td></tr>`).join('');
+const ones=s=>[...s].filter(c=>c==='1').length;
+function checkS3(){
+ const pbH=$('pbH').value.trim()==='0',pbI=$('pbI').value.trim()==='1';
+ const rx=RX.map((b,i)=>$('rx'+i).value===(ones(b)%2?'err':'ok'));
+ return {pbH,pbI,rx,right:(pbH?1:0)+(pbI?1:0)+rx.filter(Boolean).length};
+}
+
+// ---------- Station 4 ----------
+const S4=addParity(parse(S2.A.data));S4[0][1]^=1;S4[0][3]^=1;
+draw($('s4'),S4,{counts:true});
+
+document.querySelectorAll('[data-check]').forEach(b=>b.onclick=()=>{
+ const n=b.dataset.check;
+ if(n==='s1'){const bad=checkS1(),el=$('rs1');
+  if(!bad.length) say(el,true,'Perfect! Every row and every column has an even number of dark cards. The trick is set.');
+  else say(el,false,bad[0]+(bad.length>1?` (${bad.length} cards to fix.)`:''));}
+ if(n==='s3'){const r=checkS3(),el=$('rs3');
+  if(r.right===6) say(el,true,'All 6 correct! An odd number of 1s means a bit was flipped on the way.');
+  else say(el,false,`${r.right} of 6 correct. Count the 1s: even means OK, odd means a bit flipped.`+(r.pbH&&r.pbI?'':' For the parity bits, choose 0 or 1 to make the total number of 1s even.'));}
+});
+
+// ---------- path choice ----------
+function choose(p){
+ path=p;
+ $('pAbsent').setAttribute('aria-pressed',p==='absent');
+ $('pClass').setAttribute('aria-pressed',p==='class');
+ $('absent').hidden=p!=='absent';
+ $('magic').hidden=false;$('reflect').hidden=false;
+ $(p==='absent'?'absent':'magic').scrollIntoView({behavior:'smooth'});
+}
+$('pAbsent').onclick=()=>choose('absent');
+$('pClass').onclick=()=>choose('class');
+
+// ---------- Be the Magician ----------
+const ROUNDS=5,rounds=[];let mg,mgFlip,mgStart,mgDone,mgMisses;
+function mgNew(){
+ const r=rounds.length;
+ if(r>=ROUNDS)return;
+ const n=r<3?5:6;
+ mg=addParity(random(n));mgFlip=[Math.floor(Math.random()*(n+1)),Math.floor(Math.random()*(n+1))];
+ mg[mgFlip[0]][mgFlip[1]]^=1;mgDone=false;mgMisses=[];mgStart=Date.now();
+ $('mgRound').textContent=`Round ${r+1} of ${ROUNDS} · ${n} × ${n} cards + parity`;
+ $('mgMsg').textContent='';$('mgNext').hidden=true;mgDraw();
+}
+function mgDraw(){
+ const [fi,fj]=mgFlip;
+ draw($('mg'),mg,{tap:mgDone?null:mgTap,hl:mgDone?{rows:[fi],cols:[fj]}:null,
+  cls:(i,j)=>mgDone&&i===fi&&j===fj?'found':mgMisses.some(([a,b])=>a===i&&b===j)?'miss':''});
+}
+function mgTap(i,j){
+ if(mgDone)return;
+ const [fi,fj]=mgFlip;
+ if(i===fi&&j===fj){
+  mgDone=true;const secs=Math.round((Date.now()-mgStart)/1000);
+  rounds.push({tries:mgMisses.length+1,secs});
+  $('G'+rounds.length).classList.add('open');
+  say($('mgMsg'),true,`Found it in ${secs} s${mgMisses.length?` after ${mgMisses.length} miss${mgMisses.length>1?'es':''}`:' on the first try'}! Row ${fi+1} and column ${fj+1} were odd.`);
+  if(rounds.length<ROUNDS) $('mgNext').hidden=false;
+  else {const p=$('prize');p.hidden=false;p.textContent=`You are a magician! ${mgSummary()}. Computers use this same parity check to catch and fix flipped bits. Now answer the exit reflection below.`;}
+ } else {
+  mgMisses.push([i,j]);
+  const rOdd=rowCount(mg,i)%2,cOdd=colCount(mg,j)%2;
+  say($('mgMsg'),false,rOdd&&!cOdd?'Right row! But that column is even.':!rOdd&&cOdd?'Right column! But that row is even.':'Not that one. Its row and column are both even.');
+ }
+ mgDraw();
+}
+function mgSummary(){
+ if(!rounds.length)return'';
+ const first=rounds.filter(r=>r.tries===1).length,fast=Math.min(...rounds.map(r=>r.secs));
+ return `${rounds.length}/${ROUNDS} rounds found, ${first} on the first try, fastest ${fast} s`;
+}
+$('mgNext').onclick=mgNew;
+mgNew();
+
+// ---------- submit ----------
+function payload(){
+ const v=id=>$(id).value.trim();
+ const absent=path==='absent';
+ let stations='',score='';
+ if(absent){
+  const s1ok=!checkS1().length,r3=checkS3();
+  const s2ok=Object.keys(S2).filter(k=>s2[k].ok).length;
+  score=`${(s1ok?1:0)+s2ok+r3.right}/10`;
+  stations=[
+   `S1 Add parity (${s1ok?'1/1':'0/1'}): parity column ${s1.slice(0,4).map(r=>r[4]).join('')}, parity row ${s1[4].join('')}`,
+   `S2 Find the flip (${s2ok}/3): `+Object.keys(S2).map(k=>`${k} ${s2[k].ok?'✓':s2[k].pick?'picked '+rc(...s2[k].pick):'not tried'} (${s2[k].tries} ${s2[k].tries===1?'try':'tries'})`).join(', '),
+   `S3 Parity bits (${r3.right}/6): H=${v('pbH')}, I=${v('pbI')}; `+RX.map((b,i)=>`${b}: ${$('rx'+i).value||'-'}`).join(', ')
+  ].join('\n');
+ }
+ return {
+  lesson:'day4-cards',
+  name:v('name'),period:v('period'),
+  path:absent?'Day 4 Card Flip – absent make-up':'Day 4 Card Flip – magician practice',
+  score,stations,
+  twoFlip:absent?v('twoFlip'):'',
+  magician:mgSummary()||'not played',
+  q1:v('q1'),q2:v('q2'),q3:v('q3')
+ };
+}
+// Submissions wait in a queue on this device until they reach the sheet.
+const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const QK='unplugged-d4-queue';
+const queue=()=>{try{return JSON.parse(get(QK)||'[]')}catch(e){return[]}};
+const status=t=>{$('status').textContent=t;};
+const at=()=>new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+let busy=false;
+function flush(){
+ if(busy||!ENDPOINT)return;const q=queue();if(!q.length)return;busy=true;
+ fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q[0])})
+ .then(()=>{put(QK,JSON.stringify(queue().slice(1)));busy=false;status('Submitted to Ms. Meyer at '+at()+'. You can submit again if you change your answers.');$('submit').textContent='Submit again';$('submit').disabled=false;flush();})
+ .catch(()=>{busy=false;$('submit').disabled=false;status('Could not reach Ms. Meyer\'s sheet. Your answers are saved on this device and will be sent the next time you open this page online.');});
+}
+$('name').value=get('csf-student-name');$('period').value=get('csf-student-period');
+$('name').addEventListener('input',()=>put('csf-student-name',$('name').value.trim()));
+$('period').addEventListener('input',()=>put('csf-student-period',$('period').value.trim()));
+$('submit').onclick=()=>{
+ if(!path){status('Choose “I was absent” or “I was in class” at the top first.');return;}
+ const d=payload();
+ if(!d.name){status('Type your name at the top first.');$('name').focus();return;}
+ if(!d.period){status('Type your class period at the top first.');$('period').focus();return;}
+ const short=['q1','q2','q3'].find(q=>d[q].length<15);
+ if(short){status('Answer all three reflection questions in full sentences.');$(short).focus();return;}
+ const q=queue();q.push(d);put(QK,JSON.stringify(q));
+ $('submit').disabled=true;status('Sending…');flush();
+};
+flush();
+}
+</script>
+</body>
+</html>
