@@ -161,16 +161,33 @@ A.patternCards = (el) => {
 A.secretGate = (el) => {
   const ok = w => /(.)\1/i.test(w);
   const tried = S.misc.gate || [];
+  const starters = ['apple', 'book', 'tree', 'happy', 'letter', 'cat', 'house', 'pencil', 'river', 'blue'];
   const quiz = ['balloon', 'kite', 'coffee', 'tea', 'puppy', 'dog', 'yellow', 'red', 'moon', 'sun'];
+  const hints = ['The rule is not about what the word means, and not about how long it is.', 'Compare the spelling of the words. Look at the letters one at a time, left to right.', 'Look for a letter that shows up twice in a row.'];
+  let nHint = 0, answers = {}, shown = false;
+  const all = () => [...tried, ...starters];
   const draw = () => {
-    el.innerHTML = `<div class="gate"><p>Some words can pass through the Secret Gate and some cannot. Type words to test the gate and look for the pattern.</p>
+    const right = Object.keys(answers).filter(i => answers[i]).length, done = Object.keys(answers).length;
+    el.innerHTML = `<div class="gate">
+    <p><b>The puzzle:</b> The Secret Gate follows one hidden rule. Some words are allowed through and some are blocked. The rule is about the <b>letters in the word</b>. Your job is to figure out the rule the way a machine learning model would: by studying labeled examples.</p>
+    <ol><li><b>Study the examples.</b> Ten words are already sorted below. Compare the “Passes” list to the “Blocked” list. What do all the passing words have that the blocked words don’t?</li>
+    <li><b>Test your guess.</b> Think of a word you predict will pass, type it, and press Test it. Try words you think will be blocked too. Each word gets sorted, so you get more labeled examples.</li>
+    <li><b>Check your theory.</b> When you think you know the rule, predict the 10 words at the bottom. Get them all right and you’ve found it.</li></ol>
     <form class="row"><input id="gate-word" aria-label="Word to test" placeholder="type a word" autocomplete="off"><button class="btn">Test it</button></form>
-    <div class="two"><div><h4>Passes</h4><p class="wordlist">${tried.filter(ok).map(esc).join(', ') || '…'}</p></div><div><h4>Blocked</h4><p class="wordlist">${tried.filter(w => !ok(w)).map(esc).join(', ') || '…'}</p></div></div>
-    <h4>Test your theory</h4><p class="small">Predict each word before you check.</p>
-    <div class="gq">${quiz.map((w, i) => `<span>${w} <button class="mini" data-w="${i}" data-a="1">passes</button><button class="mini" data-w="${i}" data-a="0">blocked</button><i></i></span>`).join('')}</div></div>`;
+    <div class="two"><div><h4>✅ Passes</h4><p class="wordlist">${all().filter(ok).map(esc).join(', ')}</p></div><div><h4>⛔ Blocked</h4><p class="wordlist">${all().filter(w => !ok(w)).map(esc).join(', ')}</p></div></div>
+    <div class="row"><button class="btn ghost" data-act="hint" ${nHint >= hints.length ? 'disabled' : ''}>Stuck? Get a hint (${nHint}/${hints.length})</button></div>
+    ${nHint ? `<ul class="small">${hints.slice(0, nHint).map(h => `<li>${h}</li>`).join('')}</ul>` : ''}
+    <h4>Check your theory</h4><p class="small">For each word, predict whether the gate lets it through.</p>
+    <div class="gq">${quiz.map((w, i) => `<span>${w} <button class="mini" data-w="${i}" data-a="1">passes</button><button class="mini" data-w="${i}" data-a="0">blocked</button><i>${i in answers ? (answers[i] ? ' Correct' : ' Not quite') : ''}</i></span>`).join('')}</div>
+    <p class="small">${done ? `${right} of ${quiz.length} correct so far.` : ''} ${right === quiz.length ? '<b>You cracked it!</b>' : ''}</p>
+    ${nHint >= hints.length || done === quiz.length ? `<div class="row"><button class="btn ghost" data-act="show">${shown ? 'Hide' : 'Show'} the rule</button></div>` : ''}
+    ${shown ? `<p><b>The rule:</b> a word passes if it has the <b>same letter twice in a row</b> (a<b>pp</b>le, b<b>oo</b>k, ba<b>ll</b>oon, co<b>ff</b>ee). You figured it out from examples that were labeled “passes” or “blocked”. That is how <b>supervised learning</b> works.</p>` : ''}</div>`;
   };
   el.addEventListener('submit', e => { e.preventDefault(); const w = A.$('#gate-word', el).value.trim().toLowerCase(); if (w && /^[a-z]+$/.test(w)) { tried.unshift(w); S.misc.gate = tried.slice(0, 30); A.save(); draw(); A.$('#gate-word', el).focus(); } });
-  el.addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; const w = quiz[+b.dataset.w], right = ok(w) === (b.dataset.a === '1'); b.parentElement.querySelector('i').textContent = right ? ' Correct' : ' Not quite'; });
+  el.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.act === 'hint') { nHint++; draw(); return; }
+    if (t.dataset.act === 'show') { shown = !shown; draw(); return; }
+    if (t.dataset.w) { answers[t.dataset.w] = ok(quiz[+t.dataset.w]) === (t.dataset.a === '1'); draw(); } });
   draw();
 };
 L({ id: 'lesson-2', n: 2, slug: 'lesson-2-types-of-machine-learning', title: 'Types of Machine Learning', ch: 1, q: 'What are different types of machine learning?', time: '45 min', targets: ['T1'],
