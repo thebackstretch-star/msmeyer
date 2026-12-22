@@ -156,10 +156,11 @@ A.checkUI = (el, lesson) => {
       </div>
       ${at.length ? `<p class="small">Attempts: ${at.map(a => A.fmt(a.lvl)).join(', ')}. Your score is your most recent attempt.</p>` : ''}
       <div class="ckbody"><button class="btn" data-act="start">${at.length ? 'Retake the check' : 'Start the check'}</button></div>
-      ${ck.l4 ? `<div class="l4"><h4>Level 4.0 challenge</h4><p>${ck.l4}</p>
+      ${ck.l4 ? `<div class="l4${ck.l4ref ? ' l4split' : ''}"><div class="l4main"><h4>Level 4.0 challenge</h4><p>${ck.l4}</p>
         ${A.ask('l4', 'Your Level 4 response', { rows: 5 })}
         <button class="btn ghost" data-act="l4">Submit my Level 4.0 answer</button>
-        <p class="small">${S.l4[lesson.id] ? 'Submitted ' + new Date(S.l4[lesson.id].at).toLocaleDateString() + '. Ms. Meyer scores 3.5 and 4.0 from this answer.' : 'Score 3.0 first, then submit. Ms. Meyer scores 3.5 and 4.0 from this answer.'}</p></div>` : ''}`;
+        <p class="small">${S.l4[lesson.id] ? 'Submitted ' + new Date(S.l4[lesson.id].at).toLocaleDateString() + '. Ms. Meyer scores 3.5 and 4.0 from this answer.' : 'Score 3.0 first, then submit. Ms. Meyer scores 3.5 and 4.0 from this answer.'}</p></div>
+        ${ck.l4ref ? `<aside class="l4ref" aria-label="Reference">${typeof ck.l4ref === 'function' ? ck.l4ref() : ck.l4ref}</aside>` : ''}</div>` : ''}`;
   };
   const start = () => {
     const r = A.rng(Date.now() % 1e9);
