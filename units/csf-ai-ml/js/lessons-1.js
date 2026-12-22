@@ -296,45 +296,77 @@ L({ id: 'lesson-4', n: 4, slug: 'lesson-4-patterns-in-data', title: 'Patterns in
 const FOODS = [['apple', 'F', 7, 7], ['banana', 'F', 7, 8], ['grapes', 'F', 8, 9], ['mango', 'F', 9, 4], ['peach', 'F', 8, 6], ['watermelon', 'F', 8, 2], ['pineapple', 'F', 7, 2], ['blueberries', 'F', 7, 9], ['orange', 'F', 6, 4], ['pear', 'F', 7, 6],
   ['broccoli', 'V', 2, 5], ['carrot', 'V', 4, 7], ['potato', 'V', 2, 2], ['onion', 'V', 1, 3], ['spinach', 'V', 1, 6], ['celery', 'V', 2, 7], ['cabbage', 'V', 3, 3], ['green beans', 'V', 3, 6], ['cauliflower', 'V', 2, 4], ['bell pepper', 'V', 4, 6]];
 const MYST = [['sweet potato', 'V', 5, 3], ['cherry', 'F', 8, 8], ['corn', 'V', 5, 5], ['lemon', 'F', 2, 5], ['pumpkin', 'V', 4, 1], ['strawberry', 'F', 7, 8]];
+const BND = [
+  { t: 'Level 1: Fruit or veggie?', intro: 'Start simple. Fruits and veggies sit in two clear groups. Draw a line with every fruit on one side and every veggie on the other.',
+    ax: ['sweetness', 'easy to eat'], A: ['fruit', '#e8590c'], B: ['veggie', '#2b8a3e'], pts: FOODS.map(f => [f[0], f[1] === 'F' ? 'A' : 'B', f[2], f[3]]),
+    myst: MYST.map(m => [m[0], m[2], m[3]]) },
+  { t: 'Level 2: Tricky foods', intro: 'Six tricky foods join the graph: sour fruits and sweet veggies. The groups now sit close together, so a flat or straight-across line will not work. Tilt your line to find the best fit.',
+    ax: ['sweetness', 'easy to eat'], A: ['fruit', '#e8590c'], B: ['veggie', '#2b8a3e'],
+    pts: [...FOODS.map(f => [f[0], f[1] === 'F' ? 'A' : 'B', f[2], f[3]]), ['lemon', 'A', 2, 5], ['lime', 'A', 2, 6], ['cranberries', 'A', 3, 8], ['grapefruit', 'A', 4, 5], ['beet', 'B', 5, 3], ['sweet potato', 'B', 5, 2]],
+    myst: [['tomato', 3, 7], ['corn', 5, 5], ['kiwi', 6, 6]] },
+  { t: 'Level 3: Cat or dog?', intro: 'New data, new features: an animal’s size and how pointy its ears are. Some animals break the pattern (a tiny Chihuahua, a huge Maine Coon). You may not get every one right. Find the line that makes the fewest mistakes.',
+    ax: ['size', 'pointy ears'], A: ['cat', '#7048e8'], B: ['dog', '#1c7ed6'],
+    pts: [['house cat', 'A', 3, 8], ['Siamese', 'A', 3, 9], ['Persian', 'A', 3, 6], ['Bengal', 'A', 4, 8], ['kitten', 'A', 1, 7], ['Sphynx', 'A', 3, 9], ['Ragdoll', 'A', 5, 6], ['tabby', 'A', 4, 7], ['Maine Coon', 'A', 7, 8], ['Scottish Fold', 'A', 3, 2],
+      ['Labrador', 'B', 8, 2], ['Great Dane', 'B', 10, 3], ['beagle', 'B', 5, 2], ['bulldog', 'B', 5, 1], ['German shepherd', 'B', 8, 8], ['golden retriever', 'B', 8, 2], ['poodle', 'B', 5, 2], ['husky', 'B', 7, 7], ['corgi', 'B', 4, 7], ['Chihuahua', 'B', 2, 8], ['boxer', 'B', 7, 4]],
+    myst: [['Pomeranian', 2, 7], ['Shiba Inu', 5, 7], ['Savannah cat', 6, 9]] },
+  { t: 'Level 4: Ripe banana?', intro: 'Bananas are rated by color (0 = green, 10 = brown) and softness. Ripe bananas are in the middle. Green, hard bananas and brown, mushy bananas are both “not ripe”. Get as many right as you can with one straight line, then compare with nearest neighbors.',
+    ax: ['color (green → brown)', 'softness'], A: ['ripe', '#f08c00'], B: ['not ripe', '#495057'],
+    pts: [['b1', 'A', 5, 5], ['b2', 'A', 4, 5], ['b3', 'A', 6, 5], ['b4', 'A', 5, 4], ['b5', 'A', 5, 6], ['b6', 'A', 6, 6], ['b7', 'A', 4, 4], ['b8', 'A', 6, 4], ['b9', 'A', 4, 6],
+      ['g1', 'B', 1, 1], ['g2', 'B', 2, 1], ['g3', 'B', 1, 2], ['g4', 'B', 2, 2], ['g5', 'B', 0, 1], ['m1', 'B', 9, 9], ['m2', 'B', 8, 9], ['m3', 'B', 9, 8], ['m4', 'B', 10, 9], ['m5', 'B', 8, 8]],
+    myst: [['banana X', 5, 5], ['banana Y', 2, 3], ['banana Z', 8, 7]] }
+];
+const bndSide = (L, x, y) => { const v = (L.x2 - L.x1) * (y - L.y1) - (L.y2 - L.y1) * (x - L.x1); return v >= 0 ? 1 : -1; };
+const bndScore = (L, pts) => { let a = 0; pts.forEach(p => { if ((bndSide(L, p[2], p[3]) === 1) === (p[1] === 'A')) a++; }); return Math.max(a, pts.length - a); };
+const bndAside = (L, pts) => { let a = 0; pts.forEach(p => { if ((bndSide(L, p[2], p[3]) === 1) === (p[1] === 'A')) a++; }); return a >= pts.length - a ? 1 : -1; };
+const bndBest = lv => { if (lv.best) return lv.best; const g = []; for (let x = .25; x < 10; x += .5) for (let y = .25; y < 10; y += .5) g.push([x, y]);
+  let best = 0; for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) { const s = bndScore({ x1: g[i][0], y1: g[i][1], x2: g[j][0], y2: g[j][1] }, lv.pts); if (s > best) best = s; }
+  return (lv.best = best); };
+const bndKnn = (lv, x, y, skip) => { const nb = lv.pts.filter(p => p !== skip).map(p => ({ p, d: Math.hypot(p[2] - x, p[3] - y) })).sort((a, b) => a.d - b.d).slice(0, 3); return { v: nb.filter(n => n.p[1] === 'A').length >= 2 ? 'A' : 'B', nb }; };
 A.fruitPlot = (el) => {
-  const st = S.misc.line || { x1: 1, y1: 9, x2: 9, y2: 1 };
+  const sv = S.misc.bnd || (S.misc.bnd = { lvl: 0, lines: {}, done: {} });
+  if (S.misc.line && !sv.lines[0]) sv.lines[0] = S.misc.line;
   let drag = null;
   const W = 420, P = 36, sc = v => P + v / 10 * (W - P - 12), inv = px => Math.max(0, Math.min(10, (px - P) / (W - P - 12) * 10));
-  const side = (x, y) => Math.sign((st.x2 - st.x1) * (y - st.y1) - (st.y2 - st.y1) * (x - st.x1));
   const draw = () => {
-    // which side is fruit: majority of fruits
-    const fs = FOODS.filter(f => f[1] === 'F').map(f => side(f[2], f[3])).reduce((a, b) => a + b, 0) >= 0 ? 1 : -1;
-    const cls = (x, y) => side(x, y) === fs ? 'F' : 'V';
-    const right = FOODS.filter(f => cls(f[2], f[3]) === f[1]).length;
+    const li = sv.lvl, lv = BND[li], st = sv.lines[li] || (sv.lines[li] = { x1: 1, y1: 9, x2: 9, y2: 1 });
+    const n = lv.pts.length, best = bndBest(lv), right = bndScore(st, lv.pts), as = bndAside(st, lv.pts);
+    const cls = (x, y) => bndSide(st, x, y) === as ? 'A' : 'B', nm = c => lv[c][0];
+    if (right >= best && !sv.done[li]) { sv.done[li] = true; A.save(); }
+    const knnRight = lv.pts.filter(p => bndKnn(lv, p[2], p[3], p).v === p[1]).length;
     const svgY = v => W - sc(v) + P - 12;
-    el.innerHTML = `<div class="two"><div><svg viewBox="0 0 ${W} ${W}" class="chart plot" role="img" aria-label="Foods plotted by sweetness and how easy they are to eat">
-      <rect x="${P}" y="0" width="${W - P - 12}" height="${W - P - 12 + P - P}" fill="none"/>
+    el.innerHTML = `<div class="bndtabs row">${BND.map((b, i) => { const open = i === 0 || sv.done[i - 1]; return `<button class="btn ${i === li ? '' : 'ghost'}" data-lvl="${i}" ${open ? '' : 'disabled title="Reach the goal on the level before to unlock"'}>${sv.done[i] ? '★ ' : open ? '' : '🔒 '}Level ${i + 1}</button>`; }).join('')}</div>
+    <h4>${lv.t}</h4><p>${lv.intro}</p>
+    <div class="two"><div><svg viewBox="0 0 ${W} ${W}" class="chart plot" role="img" aria-label="${nm('A')} and ${nm('B')} plotted by ${lv.ax[0]} and ${lv.ax[1]}">
       ${[0, 5, 10].map(v => `<text x="${sc(v)}" y="${W - 6}" class="ax" text-anchor="middle">${v}</text><text x="${P - 8}" y="${svgY(v) + 4}" class="ax" text-anchor="end">${v}</text>`).join('')}
-      <text x="${W / 2}" y="${W - 20}" class="ax" text-anchor="middle">sweetness</text><text x="10" y="${W / 2}" class="ax" transform="rotate(-90 10 ${W / 2})" text-anchor="middle">easy to eat</text>
+      <text x="${W / 2}" y="${W - 20}" class="ax" text-anchor="middle">${lv.ax[0]}</text><text x="10" y="${W / 2}" class="ax" transform="rotate(-90 10 ${W / 2})" text-anchor="middle">${lv.ax[1]}</text>
       <line x1="${sc(st.x1)}" y1="${svgY(st.y1)}" x2="${sc(st.x2)}" y2="${svgY(st.y2)}" stroke="var(--ink)" stroke-width="3"/>
-      ${FOODS.map(f => `<g><circle cx="${sc(f[2])}" cy="${svgY(f[3])}" r="7" fill="${f[1] === 'F' ? '#e8590c' : '#2b8a3e'}" stroke="${cls(f[2], f[3]) === f[1] ? 'none' : 'var(--ink)'}" stroke-width="3"/><title>${f[0]}</title></g>`).join('')}
+      ${lv.pts.map(f => `<g><circle cx="${sc(f[2])}" cy="${svgY(f[3])}" r="7" fill="${lv[f[1]][1]}" stroke="${cls(f[2], f[3]) === f[1] ? 'none' : 'var(--ink)'}" stroke-width="3"/><title>${f[0]} (${nm(f[1])})</title></g>`).join('')}
       ${[1, 2].map(k => `<circle class="handle" data-h="${k}" cx="${sc(st['x' + k])}" cy="${svgY(st['y' + k])}" r="11" fill="var(--bg)" stroke="var(--ink)" stroke-width="2" tabindex="0" aria-label="Line end ${k}. Use arrow keys to move."/>`).join('')}
-    </svg><p class="small">Orange dots are fruits, green dots are veggies. Drag the two round handles (or focus one and use arrow keys) to draw a line that separates them. Dots with a dark ring are on the wrong side.</p></div>
-    <div><p class="accbig"><b>${right}/20</b><span>foods classified correctly by your line</span></p>
-    <h4>Mystery foods</h4><div class="scroll"><table class="data"><thead><tr><th>Food</th><th>Sweet</th><th>Easy</th><th>Your line says</th><th>3 nearest say</th></tr></thead><tbody>
-    ${MYST.map(m => { const nb = FOODS.map(f => ({ f, d: Math.hypot(f[2] - m[2], f[3] - m[3]) })).sort((a, b) => a.d - b.d).slice(0, 3); const v = nb.filter(n => n.f[1] === 'F').length >= 2 ? 'fruit' : 'veggie';
-      return `<tr><td>${m[0]}</td><td>${m[2]}</td><td>${m[3]}</td><td>${cls(m[2], m[3]) === 'F' ? 'fruit' : 'veggie'}</td><td>${v} <span class="small">(${nb.map(n => n.f[0]).join(', ')})</span></td></tr>`; }).join('')}</tbody></table></div>
-    <p class="small">The last column uses <b>nearest neighbors</b>: find the 3 closest known foods and let them vote. The Model Lab uses this method.</p></div></div>`;
+    </svg><p class="small"><span style="color:${lv.A[1]}">●</span> ${nm('A')} &nbsp; <span style="color:${lv.B[1]}">●</span> ${nm('B')}. Drag the two round handles (or focus one and use arrow keys) to move the line. Dots with a dark ring are on the wrong side.</p></div>
+    <div><p class="accbig"><b>${right}/${n}</b><span>classified correctly by your line</span></p>
+    <p><b>Goal:</b> ${best}/${n}${best < n ? ` (the best any straight line can do here)` : ''}. ${right >= best ? `<b>★ Goal reached!</b> ${li < BND.length - 1 ? 'The next level is unlocked.' : 'You finished every level.'}` : `${best - right} to go.`}</p>
+    ${li === 3 ? `<p class="small">Nearest neighbors (3 closest bananas vote) gets <b>${knnRight}/${n}</b> right on these same bananas. A straight line can only split the graph into two halves, but the ripe bananas are in the middle.</p>` : ''}
+    <h4>Mystery ${li === 3 ? 'bananas' : li === 2 ? 'animals' : 'foods'}</h4><div class="scroll"><table class="data"><thead><tr><th>Item</th><th>${lv.ax[0].split(' ')[0]}</th><th>${lv.ax[1].split(' ')[0]}</th><th>Your line says</th><th>3 nearest say</th></tr></thead><tbody>
+    ${lv.myst.map(m => { const k = bndKnn(lv, m[1], m[2]); return `<tr><td>${m[0]}</td><td>${m[1]}</td><td>${m[2]}</td><td>${nm(cls(m[1], m[2]))}</td><td>${nm(k.v)} <span class="small">(${k.nb.map(x => x.p[0]).join(', ')})</span></td></tr>`; }).join('')}</tbody></table></div>
+    <p class="small">The last column uses <b>nearest neighbors</b>: find the 3 closest known items and let them vote. The Model Lab uses this method.</p></div></div>`;
     const svg = A.$('svg', el);
     const pt = e => { const r = svg.getBoundingClientRect(), s = W / r.width; return { x: inv((e.clientX - r.left) * s), y: inv(W - (e.clientY - r.top) * s + P - 12) }; };
     svg.onpointerdown = e => { const h = e.target.dataset?.h; if (h) { drag = h; svg.setPointerCapture(e.pointerId); } };
     svg.onpointermove = e => { if (!drag) return; const p = pt(e); st['x' + drag] = +p.x.toFixed(1); st['y' + drag] = +p.y.toFixed(1); draw(); };
-    svg.onpointerup = () => { if (drag) { drag = null; S.misc.line = st; A.save(); } };
-    svg.onkeydown = e => { const h = e.target.dataset?.h; if (!h) return; const d = { ArrowLeft: [-.5, 0], ArrowRight: [.5, 0], ArrowUp: [0, .5], ArrowDown: [0, -.5] }[e.key]; if (!d) return; e.preventDefault(); st['x' + h] = Math.max(0, Math.min(10, st['x' + h] + d[0])); st['y' + h] = Math.max(0, Math.min(10, st['y' + h] + d[1])); S.misc.line = st; A.save(); draw(); A.$(`[data-h="${h}"]`, el).focus(); };
+    svg.onpointerup = () => { if (drag) { drag = null; A.save(); } };
+    svg.onkeydown = e => { const h = e.target.dataset?.h; if (!h) return; const d = { ArrowLeft: [-.5, 0], ArrowRight: [.5, 0], ArrowUp: [0, .5], ArrowDown: [0, -.5] }[e.key]; if (!d) return; e.preventDefault(); st['x' + h] = Math.max(0, Math.min(10, st['x' + h] + d[0])); st['y' + h] = Math.max(0, Math.min(10, st['y' + h] + d[1])); A.save(); draw(); A.$(`[data-h="${h}"]`, el).focus(); };
   };
+  el.onclick = e => { const b = e.target.closest('[data-lvl]'); if (!b || b.disabled) return; sv.lvl = +b.dataset.lvl; A.save(); draw(); };
   draw();
 };
 L({ id: 'lesson-5', n: 5, slug: 'lesson-5-classification-models', title: 'Classification Models', ch: 1, kind: 'Unplugged', q: 'How do computers learn to classify data?', time: '45 min', targets: ['T1', 'T2'],
   steps: [
     { h: 'Learn: classification', body: `<p><b>Classification</b> means sorting things into groups, like fruit or veggie. A computer cannot taste food, so we give it <b>features</b> it can measure. Here we use two features, each from 0 to 10: how <b>sweet</b> it is and how <b>easy to eat</b> it is.</p>${A.note(13)}
       <p>When each food is a dot on a graph, the computer can learn a <b>boundary</b>: a line with fruits on one side and veggies on the other. New foods are classified by which side they land on.</p>${A.note(14)}` },
-    { h: 'Try it: draw the boundary', body: `<div class="w1"></div>${A.note(15)}${ask('a1', 'How many foods did your best line get right? Which foods were hardest to separate, and why?')}
-      ${ask('a2', 'Look at the mystery foods. Where did your line and the nearest neighbors disagree? Which do you trust more?')}`, mount: el => A.fruitPlot(A.$('.w1', el)) },
+    { h: 'Try it: draw the boundary', body: `<p>There are <b>4 levels</b>, and each one is harder than the last. Reach the goal score on a level to unlock the next one.</p><div class="w1"></div>${A.note(15)}${ask('a1', 'Which level was hardest to separate, and why? Name the points that gave you the most trouble.')}
+      ${ask('a2', 'In Level 3, some animals were on the “wrong” side no matter where you put the line. Why does that happen, and what could you add to the data to fix it?')}
+      ${ask('a4', 'In Level 4, why can’t one straight line get every banana right? Why does nearest neighbors do better?')}
+      ${ask('a3', 'Look at the mystery items. Where did your line and the nearest neighbors disagree? Which do you trust more?')}`, mount: el => A.fruitPlot(A.$('.w1', el)) },
     { h: 'Reflect', body: `${ask('r1', 'If you could add a third feature to help the computer tell fruits from veggies, what would it be and why?')}${ask('r2', 'How is drawing a line on a graph like what a machine learning model does?')}` }
   ],
   check: { targets: ['T1'], groups: [
@@ -345,7 +377,16 @@ L({ id: 'lesson-5', n: 5, slug: 'lesson-5-classification-models', title: 'Classi
       const nb = pts.map(p => ({ p, d: Math.hypot(p[2] - nx, p[3] - ny) })).sort((a, b) => a.d - b.d).slice(0, 3), v = nb.filter(n => n.p[1] === 'fruit').length >= 2 ? 'fruit' : 'veggie';
       return { l: 3, q: `Known foods (sweetness, easy): ${pts.map(p => `${p[0]} ${p[1]} (${p[2]}, ${p[3]})`).join('; ')}. A mystery food is at (${nx}, ${ny}). Using the 3 nearest neighbors, what is it?`, o: ['fruit', 'veggie'], a: v === 'fruit' ? 0 : 1, why: `The 3 nearest are ${nb.map(n => n.p[0]).join(', ')}.` }; }],
     [mc(3, 'A line separates 18 of 20 foods correctly. What is the best next step to improve the model?', ['Add another feature that helps tell the two mixed-up foods apart', 'Delete the two foods so it looks perfect', 'Make the graph bigger', 'Use only one food'], 0, ''),
-     mc(3, 'Why might a food like a tomato be hard for this model?', ['Its features sit near the boundary, between typical fruits and veggies', 'It has no sweetness', 'Tomatoes are not food', 'The graph has no space'], 0, '')]
+     mc(3, 'Why might a food like a tomato be hard for this model?', ['Its features sit near the boundary, between typical fruits and veggies', 'It has no sweetness', 'Tomatoes are not food', 'The graph has no space'], 0, '')],
+    [mc(2, 'On a classification graph, the <b>boundary</b> is…', ['the line that separates one group from the other', 'the title of the graph', 'the biggest dot', 'the numbers on the axes'], 0, ''),
+     mc(2, 'In the cat or dog activity, “cat” and “dog” are the…', ['labels', 'features', 'axes', 'boundaries'], 0, 'Labels are the answers the model learns to predict.')],
+    [r => { const pts = [], k = 4 + Math.floor(r() * 3); for (let i = 0; i < 6; i++) { const x = 1 + Math.floor(r() * 9), y = 1 + Math.floor(r() * 9); pts.push([String.fromCharCode(65 + i), x, y, r() < .8 ? (x > k ? 'fruit' : 'veggie') : (x > k ? 'veggie' : 'fruit')]); }
+      const ok = pts.filter(p => (p[1] > k ? 'fruit' : 'veggie') === p[3]).length, opts = [ok, ...[0, 1, 2, 3, 4, 5, 6].filter(v => v !== ok).sort(() => r() - .5).slice(0, 3)];
+      return { l: 3, q: `A model’s boundary is a straight up-and-down line at sweetness = ${k}. Foods sweeter than ${k} are called fruit, the rest veggie. Labeled foods (sweetness, easy): ${pts.map(p => `${p[0]} ${p[3]} (${p[1]}, ${p[2]})`).join('; ')}. How many of these 6 does the model classify correctly?`, o: opts.map(String), a: 0, why: `Check each food: is its sweetness above ${k}, and does that match its label?` }; }],
+    [r => { const x = 1 + Math.floor(r() * 9); let y = 1 + Math.floor(r() * 9); if (y === x) y = x < 9 ? x + 1 : x - 1;
+      return { l: 3, q: `A tilted boundary goes from (0, 0) to (10, 10), so on this line the pointy-ears number equals the size number. Animals <b>above</b> the line (more pointy ears than size) are predicted <b>cat</b>; animals below are <b>dog</b>. A new animal has size ${x} and pointy ears ${y}. What does the model predict?`, o: ['cat', 'dog'], a: y > x ? 0 : 1, why: `Its pointy-ears number (${y}) is ${y > x ? 'bigger' : 'smaller'} than its size (${x}), so it is ${y > x ? 'above' : 'below'} the line.` }; }],
+    [mc(3, 'Ripe bananas sit in the middle of the graph, with green bananas in one corner and mushy brown bananas in the other. What is true?', ['No single straight line can separate ripe from not ripe, but nearest neighbors can', 'A straight line can always separate any two groups', 'The data must be wrong', 'Bananas cannot be classified by a computer'], 0, 'A straight line only splits the graph into two halves.'),
+     mc(3, 'A tiny Chihuahua sits right in the middle of the cats on a size and ear-shape graph. What is the best way to handle it?', ['Accept one mistake from the line, or add a feature such as “barks” that tells it apart', 'Delete the Chihuahua so the model looks perfect', 'Label it a cat', 'Draw the line so it misses most of the cats instead'], 0, 'Removing or relabeling real data hides a problem instead of fixing it.')]
   ], l4: 'Tomatoes, cucumbers and peppers are fruits to a scientist but veggies to a cook. Explain how the <b>labels</b> in the training data decide what the model learns, and design a feature set that would let a model match the scientist’s labels instead of the cook’s.' } });
 
 /* ---------- Lesson 6 ---------- */
