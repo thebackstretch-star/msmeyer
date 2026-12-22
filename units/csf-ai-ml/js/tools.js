@@ -445,6 +445,7 @@ A.cleaner = (el, o = {}) => {
   const d = { name: src.name, desc: src.desc, cols: src.cols.map(c => ({ ...c })), rows: src.rows.map(r => ({ ...r })) };
   const hist = [];
   const snap = () => hist.push(JSON.stringify(d));
+  const show = v => String(v).replace(/^ +| +$/g, m => '␣'.repeat(m.length));
   const issues = () => {
     const out = [];
     d.cols.forEach(c => {
@@ -453,7 +454,8 @@ A.cleaner = (el, o = {}) => {
       if (blanks) out.push(`${c.name}: ${blanks} blank answer${blanks > 1 ? 's' : ''}`);
       if (c.type === 'cat') {
         const groups = {}; M.values(d.rows, c.name).forEach(v => { const k = String(v).trim().toLowerCase().replace(/[^a-z0-9]/g, ''); (groups[k] = groups[k] || []).push(v); });
-        Object.values(groups).filter(g => g.length > 1).forEach(g => out.push(`${c.name}: ${g.map(v => '“' + v + '”').join(', ')} look like the same answer`));
+        Object.values(groups).filter(g => g.length > 1).forEach(g => { const cnt = v => d.rows.filter(r => String(r[c.name]) === String(v)).length, to = g.slice().sort((a, b) => cnt(b) - cnt(a))[0];
+          out.push({ t: `${c.name}: ${g.map(v => '“' + show(v) + '”').join(', ')} look like the same answer`, merge: { col: c.name, vals: g.map(String), to: String(to).trim() } }); });
         const nums = vals.filter(v => v !== '' && !isNaN(+v)).length;
         if (nums && nums >= vals.filter(v => v !== '').length * .6 && nums < vals.filter(v => v !== '').length) out.push(`${c.name}: mostly numbers, but some answers are words`);
       }
@@ -462,30 +464,37 @@ A.cleaner = (el, o = {}) => {
   };
   const draw = () => {
     const iss = issues();
+    lastIss = iss;
     el.innerHTML = `<div class="cleaner">
-      <div class="panel ${iss.length ? 'warnbox' : 'okbox'}"><h4>Possible problems (${iss.length})</h4>${iss.length ? `<ul>${iss.slice(0, 14).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p>No problems found. This data is ready for the Model Lab.</p>'}</div>
+      <details class="panel" open><summary><b>How to use the Data Cleaner</b></summary><ul class="small">
+        <li>Each <b>box below is one column</b> (one survey question). Each line in a box is one answer, with the number of people who gave it.</li>
+        <li><b>Fix a spelling:</b> type the correct answer in the <b>change to…</b> box next to it, then press <b>Enter</b> or <b>✓</b>. Every row with that answer changes. (␣ marks an extra space.)</li>
+        <li><b>Junk or impossible answers</b> (like “asdf” or 99 free days): press <b>Remove</b> next to that answer. That deletes every row with that answer.</li>
+        <li><b>Numbers typed as words:</b> change “two” to 2, then press <b>Make this a number column</b>.</li>
+        <li>The <b>Possible problems</b> list updates as you work. Its buttons fix the easy ones for you. Made a mistake? Press <b>Undo</b>.</li>
+        <li>When you are done, press <b>Save cleaned dataset</b>.</li></ul></details>
+      <div class="panel ${iss.length ? 'warnbox' : 'okbox'}"><h4>Possible problems (${iss.length})</h4>${iss.length ? `<ul>${iss.slice(0, 14).map((x, i) => typeof x === 'string' ? `<li>${esc(x)}</li>` : `<li>${esc(x.t)} <button class="mini" data-merge="${i}">Change all to “${esc(x.merge.to)}”</button></li>`).join('')}</ul>` : '<p>No problems found. This data is ready for the Model Lab.</p>'}</div>
       <div class="row"><button class="btn ghost" data-act="blank">Remove rows with blank answers</button><button class="btn ghost" data-act="undo" ${hist.length ? '' : 'disabled'}>Undo</button><button class="btn" data-act="save">Save cleaned dataset</button></div>
       <div class="colgrid">${d.cols.map(c => {
         const counts = {}; d.rows.forEach(r => { const v = r[c.name] === '' || r[c.name] == null ? '(blank)' : String(r[c.name]); counts[v] = (counts[v] || 0) + 1; });
         const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
         return `<div class="panel colcard"><h4>${esc(c.name)} <small>${c.type === 'num' ? 'number' : 'category'}</small></h4>
         ${c.type === 'cat' ? `<button class="mini" data-num="${esc(c.name)}">Make this a number column</button>` : ''}
-        <ul class="counts">${entries.slice(0, 16).map(([v, n]) => `<li><span class="v">${esc(v)}</span><span class="n">${n}</span>
-          ${v === '(blank)' ? '' : `<input aria-label="Change ${esc(v)} to" placeholder="change to…" data-col="${esc(c.name)}" data-from="${esc(v)}">`}
-          <button class="mini" data-col="${esc(c.name)}" data-rm="${esc(v)}">Remove rows</button></li>`).join('')}</ul>
+        <ul class="counts">${entries.slice(0, 16).map(([v, n]) => `<li><span class="v">${esc(show(v))}</span><span class="n">${n}</span>
+          ${v === '(blank)' ? '' : `<input aria-label="Change ${esc(v)} to" placeholder="change to…" data-col="${esc(c.name)}" data-from="${esc(v)}"><button class="mini" data-apply="1" aria-label="Apply change">✓</button>`}
+          <button class="mini" data-col="${esc(c.name)}" data-rm="${esc(v)}" title="Remove every row with this answer">Remove</button></li>`).join('')}</ul>
         ${entries.length > 16 ? `<p class="small">${entries.length} different answers. A column with many different answers is hard to learn from.</p>` : ''}
         <button class="mini" data-dropcol="${esc(c.name)}">Delete this column</button></div>`;
       }).join('')}</div></div>`;
   };
-  el.addEventListener('change', e => {
-    const t = e.target; if (!t.dataset.from) return;
-    const to = t.value.trim(); if (!to) return;
-    snap();
-    d.rows.forEach(r => { if (String(r[t.dataset.col]) === t.dataset.from) r[t.dataset.col] = to; });
-    draw();
-  });
+  let lastIss = [];
+  const apply = t => { const to = t.value.trim(); if (!to || t._done) return; t._done = true; snap(); d.rows.forEach(r => { if (String(r[t.dataset.col]) === t.dataset.from) r[t.dataset.col] = to; }); draw(); };
+  el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.from) { e.preventDefault(); apply(e.target); } });
+  el.addEventListener('change', e => { if (e.target.dataset.from) apply(e.target); });
   el.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.apply) { const inp = b.previousElementSibling; if (!inp.value.trim()) { inp.focus(); return A.toast('Type the correct answer in the box first.'); } return apply(inp); }
+    if (b.dataset.merge) { const m = lastIss[+b.dataset.merge].merge; snap(); d.rows.forEach(r => { if (m.vals.includes(String(r[m.col]))) r[m.col] = m.to; }); draw(); return; }
     if (b.dataset.act === 'undo') { Object.assign(d, JSON.parse(hist.pop())); draw(); }
     if (b.dataset.act === 'blank') { snap(); d.rows = d.rows.filter(r => d.cols.every(c => r[c.name] !== '' && r[c.name] != null)); draw(); }
     if (b.dataset.rm) { snap(); const c = b.dataset.col, v = b.dataset.rm; d.rows = d.rows.filter(r => (r[c] === '' || r[c] == null ? '(blank)' : String(r[c])) !== v); draw(); }
