@@ -212,9 +212,18 @@ L({ id: 'lesson-21', n: 21, slug: 'lesson-21-project-design-an-ai-app', title: '
       { t: 'Descriptive questions for every feature.', ok: (a, m) => m.feats.every(f => a.q[f.name] && a.q[f.name] !== f.name) },
       { t: 'Model card information in the app.', ok: a => a.card.acc || a.card.use || a.card.warn },
       { t: 'Optional: if-statements and extra screens.', ok: a => a.rules.length || a.screens.filter(s => s.length).length > 1 }] }) },
-    { h: 'Step 8: test and reflect', body: `<p>Test your app with at least one intended user, ideally someone outside class.</p>
+    { h: 'Step 8: peer test', body: `<p>Before you test with real users, have a classmate test your app <b>without your help</b>.</p>
+      <ol><li>In the App Builder above, press <b>Copy share code</b> and send it to your partner. They paste it on the <a href="../run.html" target="_blank" rel="noopener">Run an app</a> page. (Or let them use your screen.)</li>
+      <li>Ask your partner to use the app <b>at least 3 times</b> with different answers. Don’t explain anything. Just watch.</li>
+      <li>Write down what happened below. Then fix one thing in your app based on what you saw.</li></ol>
+      ${ask('pp1', 'Who tested your app?', { short: true })}
+      ${ask('pp2', 'What answers did your partner try, and what results did the app give? Did the results make sense to them?')}
+      ${ask('pp3', 'Where did your partner get stuck, confused or surprised? Quote what they said if you can.')}
+      ${ask('pp4', 'What one suggestion did your partner give you?')}` },
+    { h: 'Step 9: test with users and reflect', body: `<p>Now test your app with at least one intended user, ideally someone outside class.</p>
+      ${ask('pr', 'Reflect on the peer test: what did you learn from watching a classmate use your app, and what did you change (or would you change) because of it?')}
       ${ask('t1', 'Tester 1: what the app recommended, whether they agreed, and their comments')}${ask('t2', 'Tester 2 (optional): what the app recommended, whether they agreed, and their comments')}
       ${ask('t3', 'With more time, how would you improve the way you collected data?')}${ask('t4', 'With more time, how would you improve the accuracy or results?')}${ask('t5', 'With more time, how would you make the app more user-friendly?')}` },
     { h: 'Rubric and submission', body: `<div class="w5"></div>`, mount: el => A.rubricUI(A.$('.w5', el), 'lesson-21') }
-  ] });
+  ], teacherDemo: 'Let her try it with a few different answers. She will check that it uses your model, has a model card and works from start to finish.' });
 }
