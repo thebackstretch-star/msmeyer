@@ -83,7 +83,7 @@ A.reefBot = (el, o) => {
 L({ id: 'lesson-0', n: 0, slug: 'lesson-0-start-here', title: 'Start Here: Your AI Toolkit', ch: 0, q: 'What tools will I use to build machine learning apps?', time: '30 min', targets: [],
   steps: [
     { h: 'How this unit works', body: `<p>This unit is self-paced. Every lesson page has the same parts:</p>
-      <ul class="steps"><li><b>Learn</b>: short readings and examples.</li><li><b>Try it</b>: hands-on activities right on the page. Nothing to log into.</li><li><b>Reflect</b>: questions you answer in full sentences.</li><li><b>Mastery check</b>: a short check scored on the same 1.0 to 4.0 scale as Unplugged Week.</li></ul>
+      <ul class="steps"><li><b>Learn</b>: short readings and examples.</li><li><b>Try it</b>: hands-on activities right on the page. Nothing to log into.</li><li><b>Reflect</b>: questions you answer in full sentences.</li><li><span class="pen">${A.pencil}1</span> <b>Doodle notes</b>: when you see this pencil and a number, find the same number in your notes and write the definition there. Color and finish the picture too. <a href="../doodle-notes.pdf" target="_blank" rel="noopener">Open the doodle notes to print</a>.</li><li><b>Mastery check</b>: a short check scored on the same 1.0 to 4.0 scale as Unplugged Week.</li></ul>
       <p>Your work saves in this browser automatically. Use the same computer and browser each day. If you switch computers, open <a href="../mastery.html">My Mastery</a> and copy your backup code first.</p>` },
     { h: 'Meet the three tools', body: `<div class="cards3">
       <div class="tool"><h4>Model Lab</h4><p>Pick a dataset, choose what to predict (the <b>label</b>) and the clues to use (the <b>features</b>), then train a model and check its accuracy.</p></div>
@@ -106,13 +106,8 @@ L({ id: 'lesson-0', n: 0, slug: 'lesson-0-start-here', title: 'Start Here: Your 
 /* ---------- Lesson 1 ---------- */
 L({ id: 'lesson-1', n: 1, slug: 'lesson-1-introduction-to-machine-learning', title: 'Introduction to Machine Learning', ch: 1, q: 'How can we use the problem solving process to solve a problem with machine learning?', time: '45 min', targets: ['T1'],
   steps: [
-    { h: 'Learn: what is machine learning?', body: `<p><b>Artificial intelligence (AI)</b> is any computer program that does something we think of as needing human intelligence. <b>Machine learning</b> is one kind of AI. Instead of a programmer writing every rule, the computer <b>learns patterns from examples</b>.</p>
-      <div class="vocab"><dl>
-      <dt>Training data</dt><dd>The examples the computer learns from.</dd>
-      <dt>Label</dt><dd>The answer attached to each example, like “fish” or “not fish”.</dd>
-      <dt>Feature</dt><dd>A detail the computer can measure, like color or tail shape.</dd>
-      <dt>Model</dt><dd>What the computer builds from the training data. It makes predictions.</dd>
-      <dt>Prediction</dt><dd>The model’s best guess for something new it has never seen.</dd></dl></div>
+    { h: 'Learn: what is machine learning?', body: `<p><b>Artificial intelligence (AI)</b> is any computer program that does something we think of as needing human intelligence. <b>Machine learning</b> is one kind of AI. Instead of a programmer writing every rule, the computer <b>learns patterns from examples</b>.</p>${A.note(1, 2)}
+      ${A.note(3, 4, 5, 6, 7)}
       <p>We will use the <b>problem solving process</b>: <b>Define</b> the goal, <b>Prepare</b> the data, <b>Try</b> by training, and <b>Reflect</b> on the results.</p>` },
     { h: 'Try it, part 1: teach Reef Bot to spot fish', body: `<p><b>Define:</b> Reef Bot cleans the reef by collecting trash, but it must never grab a fish. <b>Prepare:</b> you will label pictures. <b>Try:</b> label each picture, then run the bot.</p><div class="w1"></div>
       ${ask('l1a', 'Reflect: how many of the 24 did Reef Bot sort correctly? What would happen if you labeled some pictures wrong on purpose?')}`,
@@ -194,7 +189,7 @@ L({ id: 'lesson-2', n: 2, slug: 'lesson-2-types-of-machine-learning', title: 'Ty
   steps: [
     { h: 'Learn: mental models', body: `<p>When you learn something new, your brain builds a <b>mental model</b>: a pattern you can use again. A machine learning <b>model</b> is the computer version. There are two big ways a model can learn:</p>
       <div class="two"><div class="tool"><h4>Supervised learning</h4><p>The training data has <b>labels</b>. Someone shows the right answers, like flashcards with the answer on the back. The model learns to predict the label.</p></div>
-      <div class="tool"><h4>Unsupervised learning</h4><p>The data has <b>no labels</b>. The model looks for groups or patterns on its own, like sorting a pile of buttons without being told the categories.</p></div></div>` },
+      <div class="tool"><h4>Unsupervised learning</h4><p>The data has <b>no labels</b>. The model looks for groups or patterns on its own, like sorting a pile of buttons without being told the categories.</p></div></div>${A.note(8, 9)}` },
     { h: 'Try it: find patterns without labels', body: `<div class="w1"></div>${ask('a1', 'What strategy did you use to group the cards? Did your groups match the computer’s?')}`, mount: el => A.patternCards(A.$('.w1', el)) },
     { h: 'Try it: the Secret Gate', body: `<div class="w2"></div>${ask('a2', 'What is the rule for passing through the Secret Gate? How did the examples (labels: passes or blocked) help you figure it out?')}${ask('a3', 'Was the Secret Gate more like supervised or unsupervised learning? Why?', { short: true })}`, mount: el => A.secretGate(A.$('.w2', el)) },
     { h: 'Practice: supervised or unsupervised?', body: '<div class="w3"></div>', mount: el => A.practice(A.$('.w3', el), [
@@ -231,7 +226,7 @@ const srch = q => `<a href="https://www.google.com/search?q=${encodeURIComponent
 L({ id: 'lesson-3', n: 3, slug: 'lesson-3-innovations-in-ai', title: 'Innovations in AI', ch: 1, q: 'How is AI helping to solve problems around the world?', time: '45 min', targets: ['T7'],
   steps: [
     { h: 'Learn: AI that helps people see', body: `<p>Some phone apps use computer vision to help people who are blind or have low vision. The camera looks at the world and the app reads text aloud, describes a scene, recognizes money, or tells you who is nearby. The model inside was trained on millions of labeled images.</p>
-      <p>When you study an AI innovation, ask three questions: <b>Who is the user?</b> <b>What problem does it solve for them?</b> <b>Who else is affected, for better or worse?</b></p>
+      <p>When you study an AI innovation, ask three questions: <b>Who is the user?</b> <b>What problem does it solve for them?</b> <b>Who else is affected, for better or worse?</b></p>${A.note(10)}
       ${ask('w1', 'Who benefits from an app like this, and how? Can you think of anyone it might not work well for?')}` },
     { h: 'Research an AI innovation', body: `<p>Choose a research area. Use the search links to get started, then find at least two sources. Look for news sites, science magazines, universities or museums.</p>
       <div class="scroll"><table class="data"><thead><tr><th>Area</th><th>Starter searches</th></tr></thead><tbody>${areas.map(a => `<tr><td>${a[0]}</td><td>${srch(a[1])}<br>${srch(a[2])}</td></tr>`).join('')}</tbody></table></div>
@@ -267,7 +262,7 @@ L({ id: 'lesson-4', n: 4, slug: 'lesson-4-patterns-in-data', title: 'Patterns in
       <label class="field inline">Weather <select class="v2"><option>sunny</option><option>rainy</option><option>snowy</option><option>windy</option></select></label> <p class="v2out"></p>
       ${ask('v2', 'This is better, but how did the programmer decide these rules? What would make the rules better?')}`,
       mount: el => { const s = A.$('.v2', el), o = A.$('.v2out', el); const f = () => o.innerHTML = '<b>' + ({ rainy: 'Wear rain boots!', snowy: 'Wear boots!' }[s.value] || 'Wear sneakers!') + '</b>'; s.onchange = f; f(); } },
-    { h: 'Learn: let the data decide', body: `<p>Instead of guessing rules, we can <b>survey</b> people and look for patterns. 500 people answered five questions and told us what shoes they wore. Each table shows how many people gave each answer and wore each kind of shoe. Darker cells are <b>hot spots</b>: big clusters of answers.</p>
+    { h: 'Learn: let the data decide', body: `<p>Instead of guessing rules, we can <b>survey</b> people and look for patterns. 500 people answered five questions and told us what shoes they wore. Each table shows how many people gave each answer and wore each kind of shoe. Darker cells are <b>hot spots</b>: big clusters of answers.</p>${A.note(11, 12)}
       <div class="tabs-h">${shoeQs.map(([k, q], i) => `<details ${i === 0 ? 'open' : ''} class="panel"><summary>${q}</summary>${A.heatTable(k)}</details>`).join('')}</div>
       ${ask('t1', 'Trend 1: People who answer ____ also tend to wear ____.', { short: true })}${ask('t2', 'Trend 2: People who answer ____ also tend to wear ____.', { short: true })}${ask('t3', 'Trend 3: People who answer ____ also tend to wear ____.', { short: true })}
       ${ask('t4', 'Which question is the least helpful for predicting shoes? Look for a table where every row looks about the same.')}` },
@@ -335,9 +330,9 @@ A.fruitPlot = (el) => {
 };
 L({ id: 'lesson-5', n: 5, slug: 'lesson-5-classification-models', title: 'Classification Models', ch: 1, kind: 'Unplugged', q: 'How do computers learn to classify data?', time: '45 min', targets: ['T1', 'T2'],
   steps: [
-    { h: 'Learn: classification', body: `<p><b>Classification</b> means sorting things into groups, like fruit or veggie. A computer cannot taste food, so we give it <b>features</b> it can measure. Here we use two features, each from 0 to 10: how <b>sweet</b> it is and how <b>easy to eat</b> it is.</p>
-      <p>When each food is a dot on a graph, the computer can learn a <b>boundary</b>: a line with fruits on one side and veggies on the other. New foods are classified by which side they land on.</p>` },
-    { h: 'Try it: draw the boundary', body: `<div class="w1"></div>${ask('a1', 'How many foods did your best line get right? Which foods were hardest to separate, and why?')}
+    { h: 'Learn: classification', body: `<p><b>Classification</b> means sorting things into groups, like fruit or veggie. A computer cannot taste food, so we give it <b>features</b> it can measure. Here we use two features, each from 0 to 10: how <b>sweet</b> it is and how <b>easy to eat</b> it is.</p>${A.note(13)}
+      <p>When each food is a dot on a graph, the computer can learn a <b>boundary</b>: a line with fruits on one side and veggies on the other. New foods are classified by which side they land on.</p>${A.note(14)}` },
+    { h: 'Try it: draw the boundary', body: `<div class="w1"></div>${A.note(15)}${ask('a1', 'How many foods did your best line get right? Which foods were hardest to separate, and why?')}
       ${ask('a2', 'Look at the mystery foods. Where did your line and the nearest neighbors disagree? Which do you trust more?')}`, mount: el => A.fruitPlot(A.$('.w1', el)) },
     { h: 'Reflect', body: `${ask('r1', 'If you could add a third feature to help the computer tell fruits from veggies, what would it be and why?')}${ask('r2', 'How is drawing a line on a graph like what a machine learning model does?')}` }
   ],
@@ -356,7 +351,7 @@ L({ id: 'lesson-5', n: 5, slug: 'lesson-5-classification-models', title: 'Classi
 L({ id: 'lesson-6', n: 6, slug: 'lesson-6-introduction-to-the-model-lab', title: 'Introduction to the Model Lab', ch: 1, q: 'How can we use machine learning to make recommendations?', time: '50 min', targets: ['T3'],
   steps: [
     { h: 'Learn: training a model', body: `<p>In the Model Lab you will:</p><ul class="steps"><li>Choose a <b>dataset</b> (a table of examples).</li><li>Choose the <b>label</b>: the column you want to predict.</li><li>Choose <b>features</b>: the columns the model uses as clues.</li><li><b>Train</b>. The lab trains on 80% of the rows and keeps 20% secret for <b>testing</b>.</li><li>Read the <b>accuracy</b>: the percent of test rows it predicted correctly.</li></ul>
-      <p>The lab uses <b>nearest neighbors</b>, the same idea as the mystery foods: to predict a new row, it finds the most similar rows in the training data and lets them vote.</p>` },
+      <p>The lab uses <b>nearest neighbors</b>, the same idea as the mystery foods: to predict a new row, it finds the most similar rows in the training data and lets them vote.</p>${A.note(16, 17, 18)}` },
     { h: 'Try it: recognizing shapes', body: `<p>Train several models to predict <b>shape</b>. Try the feature combinations below and watch the training log.</p>
       <ul class="small"><li>sides</li><li>fillColor</li><li>borderColor + fillColor</li><li>sides + backgroundColor + size</li><li>all features</li></ul><div class="w1"></div>
       ${ask('s1', 'Which features gave the best accuracy? Which features were useless? Why?')}`, mount: el => A.lab(A.$('.w1', el), { dataset: 'shapes', datasets: ['shapes'], label: 'shape', logKey: 'l6-shapes', save: false }) },
@@ -383,8 +378,8 @@ L({ id: 'lesson-6', n: 6, slug: 'lesson-6-introduction-to-the-model-lab', title:
 /* ---------- Lesson 7 ---------- */
 L({ id: 'lesson-7', n: 7, slug: 'lesson-7-importing-models-into-apps', title: 'Importing Models into Apps', ch: 1, q: 'How can I create an app using machine learning?', time: '50 min', targets: ['T5'],
   steps: [
-    { h: 'Learn: from model to app', body: `<p>A model on its own is just a pattern. An <b>app</b> gives people a way to use it. When you <b>import</b> a model into the App Builder, it creates a question for each feature and a result screen for the label.</p>
-      <p>A good app has a <b>user interface</b> people understand: a welcome screen, friendly questions instead of column names like <code>likesMagic</code>, and a clear result. Each button press is an <b>event</b>; the code runs when the event happens.</p>` },
+    { h: 'Learn: from model to app', body: `<p>A model on its own is just a pattern. An <b>app</b> gives people a way to use it. When you <b>import</b> a model into the App Builder, it creates a question for each feature and a result screen for the label.</p>${A.note(19)}
+      <p>A good app has a <b>user interface</b> people understand: a welcome screen, friendly questions instead of column names like <code>likesMagic</code>, and a clear result. Each button press is an <b>event</b>; the code runs when the event happens.</p>${A.note(20, 21)}` },
     { h: 'Try it: train the Book Recommender', body: `<p>A class surveyed 32 students about books in the class library. Train a model that predicts <b>book</b>. Aim for at least 80%, then save it with the name <b>Book Recommender</b>.</p><div class="w1"></div>`,
       mount: el => A.lab(A.$('.w1', el), { dataset: 'books', datasets: ['books'], label: 'book', goal: 80, logKey: 'l7', name: 'Book Recommender', card: { desc: 'Recommends a book from our class library.', use: 'Help students in our class pick a book from the class library.', warn: '' }, openData: true }) },
     { h: 'Try it: build the app', body: `<p>Import your Book Recommender and complete the tasks.</p><div class="w2"></div>
