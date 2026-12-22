@@ -1,0 +1,41 @@
+/* Shows a lesson's class slides: arrow keys, full screen, teacher notes and examples you can edit in front of the class. */
+{
+const A = window.A, esc = A.esc;
+A.md = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+A.deckSlides = id => {
+  const d = A.slides[id];
+  return [{ k: 'title', min: 1, note: 'Have this slide up as students come in. Read the question of the day aloud. Students will answer it by the end of the lesson.' }, { k: 'warm', ...d.warm }, ...d.ideas.map(i => ({ k: 'idea', ...i })), { k: 'demo', ...d.demo }, { k: 'poll', min: 2, ...d.poll }, { k: 'launch', min: 1, text: d.launch, note: 'Students open the lesson page on the class site and start Step 1. The mastery check is at the end of most lessons. Walk around and check in first with students who missed the quick check.' }];
+};
+A.deckMinutes = id => A.deckSlides(id).reduce((s, x) => s + (x.min || 1), 0);
+const vocabCard = ns => `<aside class="svocab"><p>Write in your doodle notes</p>${ns.map(n => `<div><span class="pen">${A.pencil}${n}</span><b>${A.vocab[n][0]}</b><span>${A.vocab[n][1]}</span></div>`).join('')}</aside>`;
+const view = (s, l) => ({
+  title: () => `<div class="s-title"><p>Lesson ${l.n}</p><h2>${l.title}</h2><p class="s-q">${l.q}</p></div>`,
+  warm: () => `<div class="s-warm"><h2>Warm-up</h2><p>${A.md(s.q)}</p></div>`,
+  idea: () => `<div class="s-idea ${s.vocab ? 'hasv' : ''}"><div><h2>${A.md(s.h)}</h2><ul>${s.points.map(p => `<li>${A.md(p)}</li>`).join('')}</ul></div>${s.vocab ? vocabCard(s.vocab) : ''}</div>`,
+  demo: () => `<div class="s-demo"><h2>${A.md(s.h)}</h2>${s.pic ? `<div class="s-pic">${s.pic}</div>` : '<div class="s-code"><div class="s-ed"></div><div class="s-out"></div></div>'}</div>`,
+  poll: () => `<div class="s-poll"><h2>Quick check</h2><p>${A.md(s.q)}</p><div class="s-opts">${s.o.map((o, i) => `<button type="button" data-o="${i}"><b>${i + 1}</b><span>${A.md(o)}</span></button>`).join('')}</div><p class="s-why" aria-live="polite"></p></div>`,
+  launch: () => `<div class="s-launch"><h2>Your turn</h2><p>${A.md(s.text)}</p><ol>${l.steps.map(x => `<li>${x.h}</li>`).join('')}${l.check ? '<li>Mastery check</li>' : ''}</ol></div>`
+})[s.k]();
+A.deck = (main, l, { decks, unitNav, lessonURL }) => {
+  const slides = A.deckSlides(l.id); let i = 0;
+  main.innerHTML = `<header class="hero band slim deckhead"><div class="wrap">${unitNav()}<div class="row"><h1>Lesson ${l.n} slides</h1><label class="field inline">Go to <select id="dk">${decks.map(d => `<option value="${d.id}" ${d === l ? 'selected' : ''}>Lesson ${d.n}: ${d.title}</option>`).join('')}</select></label></div></div></header>
+  <section class="deck"><div class="stage" tabindex="-1"><div class="slide"></div></div>
+  <div class="deckbar"><button type="button" class="btn" data-d="-1" aria-label="Previous slide">←</button><span class="count"></span><button type="button" class="btn" data-d="1" aria-label="Next slide">→</button><button type="button" class="btn ghost" data-notes aria-pressed="false">Teacher notes</button><button type="button" class="btn ghost" data-full>Full screen</button><a class="btn ghost" href="${lessonURL(l)}">Go to the lesson</a></div>
+  <div class="dnotes panel" hidden></div></section>`;
+  const st = A.$('.stage', main), sl = A.$('.slide', main), deck = A.$('.deck', main), nt = A.$('.dnotes', main);
+  const draw = () => {
+    const s = slides[i]; sl.className = 'slide k-' + s.k; sl.innerHTML = view(s, l);
+    A.$('.count', main).textContent = `${i + 1} of ${slides.length}`; A.$('[data-d="-1"]', main).disabled = !i; A.$('[data-d="1"]', main).disabled = i === slides.length - 1;
+    nt.innerHTML = `<p><b>About ${s.min || 1} ${(s.min || 1) === 1 ? 'minute' : 'minutes'}</b> (whole intro: ${A.deckMinutes(l.id)} minutes)</p><p>${esc(s.note || '')}</p>`;
+    if (s.files) { const files = { ...s.files }, out = A.$('.s-out', sl); const f = document.createElement('iframe'); f.title = 'Result of this code'; out.append(f); const pg = p => A.show(f, files, p, pg); pg('index.html'); A.editor(A.$('.s-ed', sl), { value: files[s.show], file: s.show, label: 'Example code', onInput: v => { files[s.show] = v; pg('index.html'); } }); const cover = A.h('<button type="button" class="s-cover">Predict first, then show the result</button>'); out.append(cover); cover.onclick = () => cover.remove(); }
+  };
+  const move = d => { const n = Math.max(0, Math.min(slides.length - 1, i + d)); if (n !== i) { i = n; draw(); } };
+  const pick = o => { const s = slides[i], b = A.$$('[data-o]', sl); b.forEach((x, k) => x.classList.toggle('yes', k === s.a)); if (s.a != null && o !== s.a) b[o].classList.add('no'); if (s.a == null) b[o].classList.add('yes'); A.$('.s-why', sl).textContent = ''; A.$('.s-why', sl).innerHTML = A.md(s.why); };
+  main.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.d) move(+b.dataset.d); if (b.dataset.o) pick(+b.dataset.o);
+    if ('notes' in b.dataset) { nt.hidden = !nt.hidden; b.setAttribute('aria-pressed', !nt.hidden); }
+    if ('full' in b.dataset) { if (document.fullscreenElement) document.exitFullscreen(); else if (deck.requestFullscreen) deck.requestFullscreen().catch(() => A.toast('Full screen is not available here.')); else A.toast('Full screen is not available here.'); } };
+  A.$('#dk', main).onchange = e => { location.hash = e.target.value; };
+  draw();
+  return e => { if (/TEXTAREA|INPUT|SELECT/.test(e.target.tagName) || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A')) { e.preventDefault(); move(1); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); move(-1); } };
+};
+}
