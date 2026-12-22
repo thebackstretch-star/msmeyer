@@ -23,7 +23,8 @@ code{background:var(--panel);padding:1px 5px;border-radius:5px;font-size:.92em}
 .hero.slim{padding-bottom:28px}
 .unitnav{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin-bottom:14px}
 .unitnav a{color:var(--mint);text-decoration:none;font-weight:500;padding:4px 0}
-.unitnav a:first-child{font-weight:700}
+.unitnav a.unithome{font-weight:700}
+.unitnav a.homelink{font-weight:600;padding-right:18px;border-right:1px solid rgba(184,245,208,.4)}
 .unitnav a:hover{text-decoration:underline}
 .day{font-weight:700;color:var(--mint);margin:0}
 .lede{font-size:19px;max-width:60ch}

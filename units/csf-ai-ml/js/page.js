@@ -5,7 +5,7 @@ const page = document.body.dataset.page, root = document.body.dataset.root || '.
 const lessonURL = l => `${root}lessons/${l.slug}.html`;
 const main = A.$('#main');
 
-const unitNav = () => `<nav class="unitnav" aria-label="Unit tools"><a href="${root}index.html">AI &amp; Machine Learning</a><a href="${root}lab.html">Model Lab</a><a href="${root}builder.html">App Builder</a><a href="${root}survey.html">Survey Builder</a><a href="${root}mastery.html">My Mastery</a></nav>`;
+const unitNav = () => `<nav class="unitnav" aria-label="Unit tools"><a class="homelink" href="${root}../../cs-foundations.html">← CS Foundations</a><a class="unithome" href="${root}index.html">AI &amp; Machine Learning</a><a href="${root}lab.html">Model Lab</a><a href="${root}builder.html">App Builder</a><a href="${root}survey.html">Survey Builder</a><a href="${root}mastery.html">My Mastery</a></nav>`;
 const who = () => { const st = A.student(); return `<div class="who"><label>Your name<input id="who-name" value="${esc(st.name)}" autocomplete="name"></label><label>Class period<input id="who-period" value="${esc(st.period)}" inputmode="numeric"></label></div>`; };
 document.addEventListener('input', e => { if (e.target.id === 'who-name' || e.target.id === 'who-period') A.setStudent(A.$('#who-name').value, A.$('#who-period').value); });
 const status = l => { const at = S.checks[l.id]; if (at?.length) return A.fmt(at[at.length - 1].lvl); const r = S.rubric[l.id]; if (r?.at) return A.fmt(r.lvl) + ' self'; return ''; };
