@@ -232,7 +232,7 @@ A.web = (el, o) => {
   const box = A.h(`<div class="web"><div class="webbar"><b>${o.title || 'Web Lab'}</b><span class="grow"></span>${o.images ? '<button class="mini" type="button" data-w="lib" aria-expanded="false">Image library</button>' : ''}<button class="mini" type="button" data-w="copy">Copy this file</button><button class="mini" type="button" data-w="reset">Start over</button></div>
     <div class="libbox" hidden></div>
     <div class="webgrid"><div class="webcode"><div class="tabs" role="group" aria-label="Files"></div><div class="edbox"></div></div>
-    <div class="webview"><div class="addr"><span class="url"></span><button class="mini" type="button" data-w="phone" aria-pressed="false">Phone size</button></div><div class="viewbox"><iframe title="Your web page"></iframe></div></div></div>
+    <div class="webview"><div class="addr"><span class="url"></span><button class="mini" type="button" data-w="phone" aria-pressed="false">Phone size</button><button class="mini" type="button" data-w="full">See the full page</button></div><div class="viewbox"><iframe title="Your web page"></iframe></div></div></div>
     <div class="probs" aria-live="polite"></div><div class="mapbox"></div>
     ${o.tasks ? '<div class="tasks"><h4>Tasks</h4><ul></ul></div>' : ''}
     ${o.project ? `<div class="row"><button class="btn" type="button" data-w="send">Send my code to Ms. Meyer</button><button class="btn ghost" type="button" data-w="share">Copy a share code</button><span class="small">A classmate can open your share code on the <a href="${document.body.dataset.root}weblab.html#share">Web Lab page</a>.</span></div>` : ''}</div>`);
@@ -244,7 +244,7 @@ A.web = (el, o) => {
   const run = () => {
     if (!(page in files)) page = Object.keys(files).find(f => /\.html?$/i.test(f));
     let sc = 0; try { sc = frame.contentDocument.documentElement.scrollTop; } catch (e) { }
-    A.show(frame, files, page, nav); const ol = frame.onload; frame.onload = () => { ol(); try { frame.contentDocument.documentElement.scrollTop = sc; } catch (e) { } };
+    A.show(frame, files, page, nav); const ol = frame.onload; frame.onload = () => { ol(); try { frame.contentDocument.documentElement.scrollTop = sc; frame.contentDocument.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('viewing')) full(false); }); } catch (e) { } };
     A.$('.url', box).textContent = page || '';
     const c = A.ctx(files), pr = c.probs(cur); ed.bad(pr.filter(p => p[2] !== 'tip').map(p => p[0]));
     const other = Object.keys(files).filter(f => f !== cur && c.probs(f).some(p => p[2] !== 'tip'));
@@ -257,6 +257,15 @@ A.web = (el, o) => {
       box.classList.toggle('alldone', all);
     }
   };
+  // Show the page by itself. The preview stays in place in the document, so it does not reload.
+  let backTo = 0;
+  const onEsc = e => { if (e.key === 'Escape') full(false); };
+  const full = on => {
+    const b = A.$('[data-w="full"]', box); if (on) backTo = scrollY; A.$('.webview', box).classList.toggle('max', on); document.body.classList.toggle('viewing', on);
+    b.textContent = on ? 'Back to my code' : 'See the full page'; b.focus({ preventScroll: true });
+    if (!on) scrollTo({ top: backTo, behavior: 'instant' });
+    document[on ? 'addEventListener' : 'removeEventListener']('keydown', onEsc);
+  };
   const open = f => { cur = f; ed.set(files[f], f); tabs(); if (/\.html?$/i.test(f)) page = f; run(); };
   box.addEventListener('images', run);
   box.addEventListener('click', e => {
@@ -266,7 +275,8 @@ A.web = (el, o) => {
     const w = b.dataset.w, ask = (html, ok) => { A.$('.askbar', box)?.remove(); const f = A.h(`<form class="askbar panel">${html}<button class="mini" type="submit">OK</button><button class="mini" type="button" data-x>Cancel</button></form>`); A.$('.webbar', box).after(f); (A.$('input', f) || A.$('button', f)).focus(); A.$('[data-x]', f).onclick = () => f.remove(); f.onsubmit = ev => { ev.preventDefault(); if (ok(f) !== false) f.remove(); }; };
     if (w === 'lib') { const l = A.$('.libbox', box); if (!l.childElementCount) A.library(l); l.hidden = !l.hidden; b.setAttribute('aria-expanded', !l.hidden); }
     if (w === 'copy') A.copy(files[cur], b);
-    if (w === 'phone') { const on = A.$('.viewbox', box).classList.toggle('phonew'); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Full size' : 'Phone size'; }
+    if (w === 'phone') { const on = A.$('.viewbox', box).classList.toggle('phonew'); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Computer size' : 'Phone size'; }
+    if (w === 'full') full(!A.$('.webview', box).classList.contains('max'));
     if (w === 'reset') ask('<span>Erase your changes here and go back to the starting code?</span>', () => { Object.keys(files).forEach(k => delete files[k]); Object.assign(files, o.files); delete st.all; keep(); open(o.open in files ? o.open : Object.keys(files)[0]); });
     if (w === 'del') ask(`<span>Delete ${esc(cur)}?</span>`, () => { delete files[cur]; keep(); open(Object.keys(files)[0]); });
     if (w === 'add') ask('<label>File name <input placeholder="about.html" autocomplete="off"></label>', f => {
