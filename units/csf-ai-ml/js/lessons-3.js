@@ -52,10 +52,18 @@ L({ id: 'lesson-15', n: 15, slug: 'lesson-15-project-make-a-machine-learning-app
         { t: 'Friendly questions for every feature.', ok: (a, m) => m.feats.every(f => a.q[f.name] && a.q[f.name] !== f.name) },
         { t: 'Model card information in the app.', ok: a => a.card.acc || a.card.use || a.card.warn },
         { t: 'Optional challenge: an if-statement or a second screen.', ok: a => a.rules.length || a.screens.filter(s => s.length).length > 1 }] }) },
-    { h: 'Step 5: reflect and submit', body: `${ask('r1', 'What part of your project are you most proud of? Why?')}${ask('r2', 'If you had more time, what would you change about the data to improve your model?')}
+    { h: 'Step 5: peer test', body: `<p>Real users find problems you can’t see. Have a classmate test your app <b>without your help</b>.</p>
+      <ol><li>In the App Builder above, press <b>Copy share code</b> and send it to your partner. They paste it on the <a href="../run.html" target="_blank" rel="noopener">Run an app</a> page. (Or let them use your screen.)</li>
+      <li>Ask your partner to use the app <b>at least 3 times</b> with different answers. Don’t explain anything. Just watch.</li>
+      <li>Write down what happened below. Then fix one thing in your app based on what you saw.</li></ol>
+      ${ask('p1', 'Who tested your app?', { short: true })}
+      ${ask('p2', 'What answers did your partner try, and what results did the app give? Did the results make sense to them?')}
+      ${ask('p3', 'Where did your partner get stuck, confused or surprised? Quote what they said if you can.')}
+      ${ask('p4', 'What one suggestion did your partner give you?')}` },
+    { h: 'Step 6: reflect and submit', body: `${ask('pr', 'Reflect on the peer test: what did you learn from watching someone else use your app, and what did you change (or would you change) because of it?')}${ask('r1', 'What part of your project are you most proud of? Why?')}${ask('r2', 'If you had more time, what would you change about the data to improve your model?')}
       ${ask('r3', 'If you had more time, what improvements would you make to your app?')}${ask('r4', 'Should other people use your app to help solve a problem? Why or why not?')}
       <h4>Self-assess with the rubric</h4><div class="w3"></div>`, mount: el => A.rubricUI(A.$('.w3', el), 'lesson-15') }
-  ] });
+  ], teacherDemo: 'Let her try it with a few different answers. She will check that it uses your model, has a model card and works from start to finish.' });
 
 /* ---------- Lesson 16 ---------- */
 L({ id: 'lesson-16', n: 16, slug: 'lesson-16-issue-statements', title: 'Issue Statements', ch: 2, q: 'How can machine learning be used to address an issue in your community?', time: '45 min', targets: ['T7'],
