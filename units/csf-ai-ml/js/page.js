@@ -29,18 +29,20 @@ if (page === 'lesson') {
   ${steps.map((s, k) => `<section class="band step ${k % 2 ? 'alt' : ''}" id="${s.id}"><div class="wrap"><h2>${s.h}</h2><div class="body">${s.body || ''}</div></div></section>`).join('')}
   ${l.check ? `<section class="band ckband" id="check"><div class="wrap"><h2>Mastery check</h2><div class="ck"></div></div></section>` : ''}
   <section class="band alt" id="submit"><div class="wrap"><h2>Submit your lesson work</h2>
+    ${l.teacherDemo ? `<div class="tool demo"><p><b>✋ Before you submit: show Ms. Meyer your app.</b> ${l.teacherDemo}</p><label class="radio"><input type="checkbox" id="showed-teacher" ${S.misc['demo-' + l.id] ? 'checked' : ''}> <span>I showed Ms. Meyer my app and she tested it.</span></label></div>` : ''}
     <p>Sends your written answers from this lesson to Ms. Meyer. ${l.check ? 'Mastery check scores send automatically when you finish a check.' : ''} You can submit again after you change your answers.</p>
     <button class="btn" id="send-work">Submit my lesson work</button> <span class="small" id="send-status"></span></div></section>
   <footer class="band pager"><div class="wrap">${prev ? `<a href="${lessonURL(prev)}">← ${prev.n ? 'Lesson ' + prev.n + ': ' : ''}${prev.title}</a>` : '<span></span>'}${next ? `<a href="${lessonURL(next)}">${next.n ? 'Lesson ' + next.n + ': ' : ''}${next.title} →</a>` : `<a href="${root}mastery.html">My Mastery →</a>`}</div></footer>`;
   steps.forEach(s => { if (s.mount) try { s.mount(A.$('#' + s.id + ' .body')); } catch (e) { console.error(e); A.$('#' + s.id + ' .body').insertAdjacentHTML('beforeend', '<p class="warn">This activity could not load. Tell Ms. Meyer.</p>'); } });
   if (l.check) A.checkUI(A.$('.ck'), l);
+  const demo = A.$('#showed-teacher'); if (demo) demo.onchange = () => { S.misc['demo-' + l.id] = demo.checked ? Date.now() : 0; A.save(); };
   A.$('#send-work').onclick = () => {
     const st = A.student();
     if (!st.name) { A.$('#send-status').textContent = 'Type your name at the top first.'; A.$('#who-name').focus(); return; }
     const resp = Object.entries(S.resp).filter(([k, v]) => k.startsWith(l.id + '.') && v.text.trim());
     if (!resp.length) { A.$('#send-status').textContent = 'Answer the questions in the lesson first.'; return; }
     const last = (S.checks[l.id] || []).slice(-1)[0];
-    A.submit({ sheet: 'Lesson Work', lesson: (l.n ? 'Lesson ' + l.n + ': ' : '') + l.title, answered: resp.length, checkScore: last ? A.fmt(last.lvl) : '', work: resp.map(([, v]) => `${v.prompt}\n${v.text}`).join('\n\n') });
+    A.submit({ sheet: 'Lesson Work', lesson: (l.n ? 'Lesson ' + l.n + ': ' : '') + l.title, answered: resp.length, checkScore: last ? A.fmt(last.lvl) : '', ...(l.teacherDemo ? { showedTeacher: S.misc['demo-' + l.id] ? 'yes' : 'not yet' } : {}), work: resp.map(([, v]) => `${v.prompt}\n${v.text}`).join('\n\n') });
     S.done[l.id] = Date.now(); A.save();
     A.$('#send-status').textContent = A.ENDPOINT ? 'Sending…' : 'Saved on this device. It will send when Ms. Meyer connects the class sheet.';
   };
