@@ -390,22 +390,23 @@ L({ id: 'lesson-5', n: 5, slug: 'lesson-5-classification-models', title: 'Classi
   ], l4: 'Tomatoes, cucumbers and peppers are fruits to a scientist but veggies to a cook. Explain how the <b>labels</b> in the training data decide what the model learns, and design a feature set that would let a model match the scientist’s labels instead of the cook’s.' } });
 
 /* ---------- Level Up Assessment: Lessons 1-5 ---------- */
-const LU_PLAN = { T1: { l2: 3, l3: 6 }, T2: { l2: 2, l3: 3 }, T7: { l2: 2, l3: 3 } };
-const luBuild = r => {
-  const out = [];
-  for (const [t, want] of Object.entries(LU_PLAN)) {
-    const pool = A.lessons.filter(l => l.n >= 1 && l.n <= 5 && l.check && l.check.targets.includes(t)).flatMap(l => l.check.groups.map(g => ({ g, l, lvl: A.groupLevel(g) })));
+// Level Up builder: draws Level 2.0 and 3.0 items (never Level 4.0) from the mastery checks of lessons from..to.
+A.levelUp = (from, to, plan) => r => {
+  const out = [], used = new Set();
+  for (const [t, want] of Object.entries(plan)) {
+    const pool = A.lessons.filter(l => l.n >= from && l.n <= to && l.check && l.check.targets.includes(t)).flatMap(l => l.check.groups.map(g => ({ g, l, lvl: A.groupLevel(g) })));
     for (const lv of [2, 3]) {
-      const mine = pool.filter(x => (x.lvl === 2) === (lv === 2));
+      const mine = pool.filter(x => !used.has(x.g) && (x.lvl === 2) === (lv === 2));
       // spread across lessons: shuffle, then take round-robin by lesson
       const byL = {}; mine.sort(() => r() - .5).forEach(x => (byL[x.l.id] = byL[x.l.id] || []).push(x));
       const lists = Object.values(byL), pick = []; let i = 0;
       while (pick.length < want['l' + lv] && lists.some(a => a.length)) { const a = lists[i++ % lists.length]; if (a.length) pick.push(a.shift()); }
-      pick.forEach(x => { const it = A.pickItem(x.g, r); out.push({ ...it, t, q: `<span class="small">Lesson ${x.l.n}</span> ${it.q}` }); });
+      pick.forEach(x => { used.add(x.g); const it = A.pickItem(x.g, r); out.push({ ...it, t, q: `<span class="small">Lesson ${x.l.n}</span> ${it.q}` }); });
     }
   }
   return out.sort(() => r() - .5).sort((a, b) => a.l - b.l);
 };
+const luBuild = A.levelUp(1, 5, { T1: { l2: 3, l3: 6 }, T2: { l2: 2, l3: 3 }, T7: { l2: 2, l3: 3 } });
 L({ id: 'levelup-1', slug: 'level-up-lessons-1-5', title: 'Level Up Assessment: Lessons 1 to 5', day: 'Level Up', icon: '⬆', ch: 1, kind: 'Assessment', q: 'What have I mastered so far, and what do I need to review?', time: '30 min', targets: ['T1', 'T2', 'T7'],
   steps: [
     { h: 'How the Level Up works', body: `<p>This assessment mixes questions from <b>Lessons 1 to 5</b>: what machine learning is, types of learning, AI innovations, patterns in data and classification. It covers three learning targets:</p>
