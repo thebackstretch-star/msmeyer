@@ -143,6 +143,8 @@ const shuffle = (arr, r) => { const a = arr.slice(); for (let i = a.length - 1; 
 // 3.5 and 4.0 come from the teacher scoring the Level 4 answer.
 A.levelFrom = (s2, s3) => s2 >= .75 && s3 >= .75 ? 3 : s2 >= .75 && s3 >= .25 ? 2.5 : s2 >= .75 ? 2 : s2 >= .4 ? 1.5 : 1;
 
+A.pickItem = (g, r) => { const v = typeof g === 'function' ? g(r) : g[Math.floor(r() * g.length)]; return typeof v === 'function' ? v(r) : v; };
+A.groupLevel = g => A.pickItem(g, A.rng(7)).l;
 A.checkUI = (el, lesson) => {
   const ck = lesson.check;
   const attempts = () => S.checks[lesson.id] || [];
@@ -151,7 +153,7 @@ A.checkUI = (el, lesson) => {
     el.innerHTML = `
       <div class="ckhead">
         <div><p class="kick">Learning target: ${ck.targets.map(t => A.T(t).name).join(' · ')}</p>
-        <p>${ck.groups.length} questions. Level 2.0 questions check vocabulary and simpler skills; Level 3.0 questions check the learning target on examples you have not seen. Retake it any time for a new set of questions. Your new score replaces the old one.</p></div>
+        <p>${ck.build ? ck.count() : ck.groups.length} questions${ck.build ? ', mixed from ' + ck.from : ''}. Level 2.0 questions check vocabulary and simpler skills; Level 3.0 questions check the learning target on examples you have not seen. Retake it any time for a new set of questions. Your new score replaces the old one.</p></div>
         <div class="lvlbadge l${Math.floor(last?.lvl || 0)}"><b>${last ? A.fmt(last.lvl) : '–'}</b><span>${last ? A.lvlName(last.lvl) : 'Not yet taken'}</span></div>
       </div>
       ${at.length ? `<p class="small">Attempts: ${at.map(a => A.fmt(a.lvl)).join(', ')}. Your score is your most recent attempt.</p>` : ''}
@@ -164,7 +166,7 @@ A.checkUI = (el, lesson) => {
   };
   const start = () => {
     const r = A.rng(Date.now() % 1e9);
-    const items = ck.groups.map(g => { const v = typeof g === 'function' ? g(r) : g[Math.floor(r() * g.length)]; return typeof v === 'function' ? v(r) : v; })
+    const items = (ck.build ? ck.build(r) : ck.groups.map(g => A.pickItem(g, r)))
       .map(it => it.num ? it : (() => { const order = shuffle(it.o.map((_, i) => i), r); return { ...it, o: order.map(i => it.o[i]), a: order.indexOf(it.a) }; })());
     const body = A.$('.ckbody', el);
     body.innerHTML = `<form class="ckform">${items.map((it, i) => `<fieldset class="ckq"><legend><span class="tag">${it.l}.0</span> ${it.q}</legend>
@@ -184,14 +186,17 @@ A.checkUI = (el, lesson) => {
         A.$('.fb', fs).innerHTML = (ok ? '<b>Correct.</b> ' : `<b>Not this time.</b> ${it.num ? 'The answer is ' + it.a + '. ' : 'The answer is “' + it.o[it.a] + '”. '}`) + (it.why || '');
         log.push({ q: it.q.replace(/<[^>]+>/g, ''), l: it.l, ok: !!ok });
       });
-      const lvl = A.levelFrom(n2 ? c2 / n2 : 1, n3 ? c3 / n3 : 1);
-      (S.checks[lesson.id] = S.checks[lesson.id] || []).push({ at: Date.now(), lvl, s2: `${c2}/${n2}`, s3: `${c3}/${n3}`, log });
+      let lvl = A.levelFrom(n2 ? c2 / n2 : 1, n3 ? c3 / n3 : 1), byT = null;
+      if (ck.build) { byT = {}; ck.targets.forEach(t => { const mine = items.map((it, i) => ({ it, ok: log[i].ok })).filter(x => x.it.t === t); const k2 = mine.filter(x => x.it.l === 2), k3 = mine.filter(x => x.it.l !== 2);
+        byT[t] = { lvl: A.levelFrom(k2.length ? k2.filter(x => x.ok).length / k2.length : 1, k3.length ? k3.filter(x => x.ok).length / k3.length : 1), s2: `${k2.filter(x => x.ok).length}/${k2.length}`, s3: `${k3.filter(x => x.ok).length}/${k3.length}` }; });
+        lvl = Math.min(...Object.values(byT).map(x => x.lvl)); }
+      (S.checks[lesson.id] = S.checks[lesson.id] || []).push({ at: Date.now(), lvl, s2: `${c2}/${n2}`, s3: `${c3}/${n3}`, log, ...(byT ? { byT } : {}) });
       A.save();
-      A.submit({ sheet: 'Mastery Checks', lesson: lesson.title, target: ck.targets.map(t => t + ' ' + A.T(t).name).join('; '), score: A.fmt(lvl), level2: `${c2}/${n2}`, level3: `${c3}/${n3}`, attempt: S.checks[lesson.id].length, detail: log.map((x, i) => `${i + 1}. [${x.l}.0] ${x.ok ? 'correct' : 'missed'}: ${x.q}`).join('\n') });
+      A.submit({ sheet: 'Mastery Checks', lesson: lesson.title, target: ck.targets.map(t => t + ' ' + A.T(t).name).join('; '), score: byT ? Object.entries(byT).map(([t, x]) => `${t} ${A.fmt(x.lvl)}`).join('; ') : A.fmt(lvl), level2: `${c2}/${n2}`, level3: `${c3}/${n3}`, attempt: S.checks[lesson.id].length, detail: log.map((x, i) => `${i + 1}. [${x.l}.0] ${x.ok ? 'correct' : 'missed'}: ${x.q}`).join('\n') });
       A.$$('input', f).forEach(x => x.disabled = true);
       f.querySelector('button[type=submit]').remove();
-      const res = A.h(`<div class="ckres"><p><b>Score ${A.fmt(lvl)}: ${A.lvlName(lvl)}.</b> Level 2.0 questions ${c2}/${n2}, Level 3.0 questions ${c3}/${n3}.</p>
-        <p>${lvl >= 3 ? 'You met the learning target. Try the Level 4.0 challenge to go beyond it.' : 'Look over the feedback above, revisit the lesson steps it mentions, then retake the check for a new set of questions.'}</p>
+      const res = A.h(`<div class="ckres">${byT ? `<p><b>Your new score on each learning target:</b></p><ul>${Object.entries(byT).map(([t, x]) => `<li><b>${t} ${A.T(t).name}: ${A.fmt(x.lvl)} (${A.lvlName(x.lvl)})</b>. Level 2.0 ${x.s2}, Level 3.0 ${x.s3}.</li>`).join('')}</ul><p class="small">These scores replace your earlier scores on these targets in My Mastery.</p>` : `<p><b>Score ${A.fmt(lvl)}: ${A.lvlName(lvl)}.</b> Level 2.0 questions ${c2}/${n2}, Level 3.0 questions ${c3}/${n3}.</p>`}
+        <p>${byT ? (lvl >= 3 ? 'You met every learning target from Lessons 1 to 5. Level up!' : 'Look over the feedback above. For any target under 3.0, go back to its lessons, then retake this assessment for a new set of questions.') : lvl >= 3 ? 'You met the learning target. Try the Level 4.0 challenge to go beyond it.' : 'Look over the feedback above, revisit the lesson steps it mentions, then retake the check for a new set of questions.'}</p>
         <button class="btn" type="button">Done</button></div>`);
       f.append(res);
       A.$('button', res).onclick = () => { render(); A.refreshNav && A.refreshNav(); };
@@ -218,7 +223,7 @@ A.targetLevel = (tid) => {
   let best = null;
   for (const l of A.lessons) {
     if (!l.check || !l.check.targets.includes(tid)) continue;
-    for (const a of (S.checks[l.id] || [])) if (!best || a.at > best.at) best = { ...a, lesson: l };
+    for (const a of (S.checks[l.id] || [])) if (!best || a.at > best.at) best = { ...a, lvl: a.byT?.[tid]?.lvl ?? a.lvl, lesson: l };
   }
   if (tid === 'T8') for (const k of ['lesson-15', 'lesson-21']) {
     const r = S.rubric[k];
