@@ -48,7 +48,12 @@ A.vocab = [null,
   ['Pseudo-class', 'Added to a selector to style a state or position, like :hover.', 9],
   ['Site map', 'A diagram of all the pages in a website and how they connect.', 9],
   ['Wireframe', 'A simple sketch of where everything goes on a page.', 9],
-  ['Iteration', 'Making something better again and again, using feedback.', 9]
+  ['Iteration', 'Making something better again and again, using feedback.', 9],
+  ['Content', 'The words, pictures and video on a web page.', 10],
+  ['Prototype', 'A quick early version you make to test an idea.', 10],
+  ['Pair programming', 'Two people code on one computer. One types, and one checks and plans.', 10],
+  ['Search engine', 'A program that finds web pages that match your words.', 10],
+  ['Relevant', 'Closely connected to your topic or question.', 10]
 ];
 A.pencil = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 20 L5.2 15.2 L16.2 4.2 Q17.4 3 18.6 4.2 L19.8 5.4 Q21 6.6 19.8 7.8 L8.8 18.8 Z M14 6.4 L17.6 10 M5.2 15.2 L8.8 18.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 A.note = (...ns) => {
