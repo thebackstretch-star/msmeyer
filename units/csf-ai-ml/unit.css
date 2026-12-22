@@ -219,3 +219,6 @@ input.good{border-color:var(--ok);background:light-dark(#ebfbee,#123c22)}input.b
 .l4ref h4{margin-top:4px}.l4ref h5{margin:14px 0 6px;font-size:14px}
 .l4ref table{font-size:13px}
 @media (max-width:800px){.l4split{grid-template-columns:1fr}.l4ref{position:static;max-height:none}}
+.zref{position:sticky;top:56px;z-index:2;background:var(--bg);border:2px solid var(--acc);border-radius:12px;padding:6px 12px 2px;margin:16px 0 8px}
+.zref h4{margin:6px 0}.zref table{font-size:14px}.zref td,.zref th{padding:4px 10px}
+@media (max-width:700px){.zref{position:static}}
