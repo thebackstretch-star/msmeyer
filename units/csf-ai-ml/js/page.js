@@ -19,7 +19,7 @@ if (page === 'lesson') {
   main.innerHTML = `
   <header class="hero band"><div class="wrap">
     ${unitNav()}
-    <p class="day">${l.n ? 'Lesson ' + l.n : 'Start here'}${l.kind ? ` · ${l.kind}` : ''} · ${l.time}</p>
+    <p class="day">${l.n ? 'Lesson ' + l.n : l.day || 'Start here'}${l.kind ? ` · ${l.kind}` : ''} · ${l.time}</p>
     <h1>${l.title}</h1>
     <p class="qotd"><span>Question of the day</span>${l.q}</p>
     ${l.targets.length ? `<div class="chips">${l.targets.map(t => `<span>${t} ${A.T(t).name}</span>`).join('')}</div>` : ''}
@@ -55,7 +55,7 @@ if (page === 'index') {
     <p class="lede">Train machine learning models on real-world data, check them for bias, and build apps that use them. Everything happens on these pages: no other logins.</p><p class="printline"><a href="${root}doodle-notes.pdf" target="_blank" rel="noopener">Print your doodle notes (9 pages)</a> before you start. <span class="pen">${A.pencil}1</span> on a lesson page means write that definition in your notes.</p>${who()}</div>
     <div class="heroart" aria-hidden="true">${heroArt()}</div></div></div></header>
   <section class="band"><div class="wrap"><h2>Lessons</h2>
-    ${ch.map(([c, t]) => `<h3>${t}</h3><div class="lessongrid">${A.lessons.filter(l => l.ch === c).map(l => `<a class="lcard" href="${lessonURL(l)}"><span class="n">${l.n || '★'}</span><span class="t"><b>${l.title}</b><small>${l.kind ? l.kind + ' · ' : ''}${l.targets.join(', ') || 'Tools tour'}</small></span><span class="sc">${status(l)}</span></a>`).join('')}</div>`).join('')}
+    ${ch.map(([c, t]) => `<h3>${t}</h3><div class="lessongrid">${A.lessons.filter(l => l.ch === c).map(l => `<a class="lcard" href="${lessonURL(l)}"><span class="n">${l.icon || l.n || '★'}</span><span class="t"><b>${l.title}</b><small>${l.kind ? l.kind + ' · ' : ''}${l.targets.join(', ') || 'Tools tour'}</small></span><span class="sc">${status(l)}</span></a>`).join('')}</div>`).join('')}
   </div></section>
   <section class="band alt"><div class="wrap"><h2>Learning targets</h2><p>3.0 is the learning target. 2.0 is the simpler content you need first, and 4.0 goes beyond what was taught.</p>${A.targets.map(scaleHTML).join('')}</div></section>`;
 }
@@ -92,7 +92,7 @@ if (page === 'mastery') {
   const draw = () => {
     el.innerHTML = `${who()}
     <div class="mgrid">${A.targets.map(t => { const b = A.targetLevel(t.id); const l = b ? b.lvl : 0; return `<details class="panel mt"><summary><span class="lvlbadge l${Math.floor(l)}"><b>${b ? A.fmt(l) : '–'}</b></span><span><b>${t.id} ${t.name}</b><small>${b ? A.lvlName(l) + (b.self ? ' (self-assessed)' : '') + ' · ' + esc(b.lesson.title) : 'Not yet assessed'}</small></span></summary>
-      <p>${t.can}</p>${A.evidence(t.id).map(ev => `<p class="small"><a href="${lessonURL(ev.lesson)}">Lesson ${ev.lesson.n}: ${ev.lesson.title}</a>: ${ev.attempts.length ? ev.attempts.map(a => A.fmt(a.lvl)).join(' → ') : 'not taken'}${ev.l4 ? ' · Level 4.0 answer submitted' : ''}</p>`).join('')}${scaleHTML(t, true)}</details>`; }).join('')}</div>
+      <p>${t.can}</p>${A.evidence(t.id).map(ev => `<p class="small"><a href="${lessonURL(ev.lesson)}">${ev.lesson.n ? 'Lesson ' + ev.lesson.n + ': ' : ''}${ev.lesson.title}</a>: ${ev.attempts.length ? ev.attempts.map(a => A.fmt(a.byT?.[t.id]?.lvl ?? a.lvl)).join(' → ') : 'not taken'}${ev.l4 ? ' · Level 4.0 answer submitted' : ''}</p>`).join('')}${scaleHTML(t, true)}</details>`; }).join('')}</div>
     <div class="row"><button class="btn" id="sendsum">Send my score summary to Ms. Meyer</button><button class="btn ghost" id="copyrep">Copy my report</button></div>
     <p class="small">${A.pending() ? A.pending() + ' submission(s) are waiting on this device to reach Ms. Meyer’s sheet.' : 'Everything you submitted has been sent.'}</p>
     <details class="panel"><summary>Switching computers? Backup and restore</summary><p>Copy your backup code and paste it on the other computer. It holds your answers, scores, models and apps.</p>

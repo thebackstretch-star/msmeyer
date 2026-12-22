@@ -389,6 +389,32 @@ L({ id: 'lesson-5', n: 5, slug: 'lesson-5-classification-models', title: 'Classi
      mc(3, 'A tiny Chihuahua sits right in the middle of the cats on a size and ear-shape graph. What is the best way to handle it?', ['Accept one mistake from the line, or add a feature such as “barks” that tells it apart', 'Delete the Chihuahua so the model looks perfect', 'Label it a cat', 'Draw the line so it misses most of the cats instead'], 0, 'Removing or relabeling real data hides a problem instead of fixing it.')]
   ], l4: 'Tomatoes, cucumbers and peppers are fruits to a scientist but veggies to a cook. Explain how the <b>labels</b> in the training data decide what the model learns, and design a feature set that would let a model match the scientist’s labels instead of the cook’s.' } });
 
+/* ---------- Level Up Assessment: Lessons 1-5 ---------- */
+const LU_PLAN = { T1: { l2: 3, l3: 6 }, T2: { l2: 2, l3: 3 }, T7: { l2: 2, l3: 3 } };
+const luBuild = r => {
+  const out = [];
+  for (const [t, want] of Object.entries(LU_PLAN)) {
+    const pool = A.lessons.filter(l => l.n >= 1 && l.n <= 5 && l.check && l.check.targets.includes(t)).flatMap(l => l.check.groups.map(g => ({ g, l, lvl: A.groupLevel(g) })));
+    for (const lv of [2, 3]) {
+      const mine = pool.filter(x => (x.lvl === 2) === (lv === 2));
+      // spread across lessons: shuffle, then take round-robin by lesson
+      const byL = {}; mine.sort(() => r() - .5).forEach(x => (byL[x.l.id] = byL[x.l.id] || []).push(x));
+      const lists = Object.values(byL), pick = []; let i = 0;
+      while (pick.length < want['l' + lv] && lists.some(a => a.length)) { const a = lists[i++ % lists.length]; if (a.length) pick.push(a.shift()); }
+      pick.forEach(x => { const it = A.pickItem(x.g, r); out.push({ ...it, t, q: `<span class="small">Lesson ${x.l.n}</span> ${it.q}` }); });
+    }
+  }
+  return out.sort(() => r() - .5).sort((a, b) => a.l - b.l);
+};
+L({ id: 'levelup-1', slug: 'level-up-lessons-1-5', title: 'Level Up Assessment: Lessons 1 to 5', day: 'Level Up', icon: '⬆', ch: 1, kind: 'Assessment', q: 'What have I mastered so far, and what do I need to review?', time: '30 min', targets: ['T1', 'T2', 'T7'],
+  steps: [
+    { h: 'How the Level Up works', body: `<p>This assessment mixes questions from <b>Lessons 1 to 5</b>: what machine learning is, types of learning, AI innovations, patterns in data and classification. It covers three learning targets:</p>
+      <ul><li><b>T1 How Machines Learn</b> (Lessons 1, 2 and 5)</li><li><b>T2 Patterns in Data</b> (Lesson 4)</li><li><b>T7 AI in Society and Ethics</b> (Lesson 3)</li></ul>
+      <p>There are Level 2.0 questions (vocabulary and simpler skills) and Level 3.0 questions (the learning target on new examples). There is no Level 4.0 challenge here. You get a separate score for each target, and that score <b>replaces</b> your earlier score for the target in My Mastery.</p>
+      <p><b>Before you start:</b> open <a href="../mastery.html">My Mastery</a> to see where you are. Review any lesson where your score is under 3.0. You can retake the Level Up any time, and you get a new mix of questions each time.</p>` }
+  ],
+  check: { targets: ['T1', 'T2', 'T7'], from: 'Lessons 1 to 5', count: () => luBuild(A.rng(1)).length, build: luBuild } });
+
 /* ---------- Lesson 6 ---------- */
 L({ id: 'lesson-6', n: 6, slug: 'lesson-6-introduction-to-the-model-lab', title: 'Introduction to the Model Lab', ch: 1, q: 'How can we use machine learning to make recommendations?', time: '50 min', targets: ['T3'],
   steps: [
