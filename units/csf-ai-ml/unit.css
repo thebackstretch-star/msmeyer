@@ -225,3 +225,12 @@ input.good{border-color:var(--ok);background:light-dark(#ebfbee,#123c22)}input.b
 .tool.demo{border-color:var(--acc);margin-bottom:12px}
 ul.counts .mini{white-space:nowrap}
 ul.counts input{padding:4px 6px}ul.counts input::placeholder{font-size:12px}
+.ulevels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.ulevel{border-left:6px solid var(--line)}.ulevel.done{border-left-color:var(--acc)}
+.ulhead{display:flex;gap:12px;align-items:center}.ulhead small{display:block;opacity:.75}
+.ulcheck{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:20px}
+.ulevel.done .ulcheck{background:var(--acc);border-color:var(--acc);color:#fff}
+ul.subt{list-style:none;padding:0;margin:4px 0}ul.subt li{display:grid;grid-template-columns:1.4em 1fr;column-gap:4px;font-size:14px;padding:2px 0}
+ul.subt li small{grid-column:2;opacity:.75}ul.subt li.ok>span{color:var(--acc);font-weight:700}
+.signoff{margin-top:10px}
+@media (max-width:700px){.ulevels{grid-template-columns:1fr}}

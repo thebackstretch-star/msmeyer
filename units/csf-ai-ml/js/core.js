@@ -10,7 +10,7 @@ A.h = (html) => { const t = document.createElement('template'); t.innerHTML = ht
 const KEY = 'aiml-unit-v1';
 let S = {};
 try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
-const fill = () => { for (const k of ['resp', 'checks', 'l4', 'done', 'logs', 'surveys', 'rubric', 'misc']) S[k] = S[k] || {}; for (const k of ['models', 'apps', 'datasets']) S[k] = S[k] || []; S.name = S.name || ''; };
+const fill = () => { for (const k of ['resp', 'checks', 'l4', 'done', 'logs', 'surveys', 'rubric', 'misc', 'signoff']) S[k] = S[k] || {}; for (const k of ['models', 'apps', 'datasets']) S[k] = S[k] || []; S.name = S.name || ''; };
 fill();
 A.S = S;
 let saveTimer;
@@ -228,6 +228,8 @@ A.targetLevel = (tid) => {
   if (tid === 'T8') for (const k of ['lesson-15', 'lesson-21']) {
     const r = S.rubric[k];
     if (r && r.at && (!best || r.at > best.at)) best = { at: r.at, lvl: r.lvl, lesson: A.lesson(k), self: true };
+    const so = S.signoff[k];
+    if (so && so.at && (!best || so.at > best.at)) best = { at: so.at, lvl: so.score, lesson: A.lesson(k), teacher: true };
   }
   return best;
 };
@@ -292,4 +294,40 @@ A.relChart = (ds, feat, label) => {
 
 /* Simple hash for report check codes */
 A.hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36).toUpperCase(); };
+/* ---------- Unit levels (separate from the 1.0-4.0 proficiency scale) ---------- */
+A.pct = a => a && a.log && a.log.length ? Math.round(100 * a.log.filter(x => x.ok).length / a.log.length) : 0;
+A.unitLevels = [
+  { n: 1, name: 'Machine Learning Basics', lessons: [1, 2, 3, 4, 5], rule: 'Score 80% or higher on the Level Up Assessment for Lessons 1 to 5.', gate: { type: 'levelup', id: 'levelup-1' } },
+  { n: 2, name: 'Models, Model Cards and Apps', lessons: [6, 7, 8, 9, 10, 11, 12], rule: 'Score 80% or higher on the Level Up Assessment for Lessons 6 to 12.', gate: { type: 'levelup', id: 'levelup-2' } },
+  { n: 3, name: 'Build a Machine Learning App', lessons: [13, 14, 15], rule: 'Ms. Meyer grades your Lesson 15 app.', gate: { type: 'signoff', id: 'lesson-15' } },
+  { n: 4, name: 'Design an AI App for Your Community', lessons: [16, 17, 18, 19, 20, 21], rule: 'Ms. Meyer grades your Lesson 21 final project.', gate: { type: 'signoff', id: 'lesson-21' } }
+];
+A.unitLevelStatus = u => {
+  if (u.gate.type === 'levelup') { const at = S.checks[u.gate.id] || [], best = at.reduce((m, a) => Math.max(m, A.pct(a)), 0); return { done: best >= 80, best, tries: at.length }; }
+  const so = S.signoff[u.gate.id]; return { done: !!(so && so.at), so };
+};
+const sha = async t => { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); };
+// Teacher sign-off: Ms. Meyer types her passcode on the student's device after grading the app.
+A.signoffUI = (el, lessonId, onDone) => {
+  const l = A.lesson(lessonId);
+  const draw = () => {
+    const so = S.signoff[lessonId];
+    el.innerHTML = so && so.at ? `<p class="small">✅ <b>Graded by Ms. Meyer</b> on ${new Date(so.at).toLocaleDateString()}: <b>${A.fmt(so.score)}</b>${so.note ? ' · ' + A.esc(so.note) : ''}</p>`
+      : `<details class="panel signoff"><summary><b>For Ms. Meyer:</b> grade this app</summary>
+        <div class="row"><label class="field inline">Score <select class="so-score">${[4, 3.5, 3, 2.5, 2, 1.5, 1].map(v => `<option value="${v}" ${v === 3 ? 'selected' : ''}>${A.fmt(v)}</option>`).join('')}</select></label>
+        <label class="field inline">Note (optional) <input class="so-note" autocomplete="off"></label>
+        <label class="field inline">Teacher passcode <input class="so-pass" type="password" autocomplete="off"></label>
+        <button class="btn" type="button" data-act="so">Save grade</button></div></details>`;
+  };
+  el.addEventListener('click', async e => {
+    if (e.target.dataset.act !== 'so') return;
+    const pass = A.$('.so-pass', el).value.trim();
+    if (!window.AIML_TEACHER_HASH || await sha('aiml:' + pass) !== window.AIML_TEACHER_HASH) return A.toast('That passcode is not right.');
+    const score = +A.$('.so-score', el).value, note = A.$('.so-note', el).value.trim();
+    S.signoff[lessonId] = { at: Date.now(), score, note }; A.save();
+    A.submit({ sheet: 'Teacher Sign-offs', lesson: (l.n ? 'Lesson ' + l.n + ': ' : '') + l.title, score: A.fmt(score), note });
+    A.toast('Grade saved.'); draw(); onDone && onDone();
+  });
+  draw();
+};
 }
