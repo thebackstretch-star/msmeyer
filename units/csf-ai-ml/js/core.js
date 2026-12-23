@@ -153,9 +153,11 @@ A.checkUI = (el, lesson) => {
     el.innerHTML = `
       <div class="ckhead">
         <div><p class="kick">Learning target: ${ck.targets.map(t => A.T(t).name).join(' · ')}</p>
-        <p>${ck.build ? ck.count() : ck.groups.length} questions${ck.build ? ', mixed from ' + ck.from : ''}. Level 2.0 questions check vocabulary and simpler skills; Level 3.0 questions check the learning target on examples you have not seen. Retake it any time for a new set of questions. Your new score replaces the old one.</p></div>
-        <div class="lvlbadge l${Math.floor(last?.lvl || 0)}"><b>${last ? A.fmt(last.lvl) : '–'}</b><span>${last ? A.lvlName(last.lvl) : 'Not yet taken'}</span></div>
+        <p>${ck.build ? ck.count() : ck.groups.length} questions${ck.build ? ', mixed from ' + ck.from : ''}${ck.write ? ', plus one short written answer that Ms. Meyer reads' : ''}. Level 2.0 questions check vocabulary and simpler skills; Level 3.0 questions check the learning target on examples you have not seen. The check tells you which questions you missed, but not the answers: go back to the lesson to work them out. Retake it any time for a new set of questions. Your new score replaces the old one.</p></div>
+        <div class="lvlbadge l${Math.floor(last?.lvl || 0)}"><b>${last ? A.fmt(last.lvl) : '–'}</b><span>${last ? A.lvlName(last.lvl) + (last.pending ? '<br><i>pending review</i>' : '') : 'Not yet taken'}</span></div>
       </div>
+      ${last && last.pending ? `<p class="small pendnote">Your 3.0 is <b>pending</b> until Ms. Meyer reads your written answer. If it shows your reasoning, the 3.0 is final. If not, it becomes 2.5 and you can retake the check.</p><div class="wreview"></div>` : ''}
+      ${last && last.reviewed ? `<p class="small">${last.reviewed.ok ? '✅ Ms. Meyer accepted your written answer.' : '✏️ Ms. Meyer reviewed your written answer: not yet. Your score is 2.5. Retake the check for a new set of questions.'}${last.reviewed.note ? ' Note: ' + A.esc(last.reviewed.note) : ''}</p>` : ''}
       ${at.length ? `<p class="small">Attempts: ${at.map(a => A.fmt(a.lvl)).join(', ')}. Your score is your most recent attempt.</p>` : ''}
       <div class="ckbody"><button class="btn" data-act="start">${at.length ? 'Retake the check' : 'Start the check'}</button></div>
       ${ck.l4 ? `<div class="l4${ck.l4ref ? ' l4split' : ''}"><div class="l4main"><h4>Level 4.0 challenge</h4><p>${ck.l4}</p>
@@ -168,14 +170,20 @@ A.checkUI = (el, lesson) => {
     const r = A.rng(Date.now() % 1e9);
     const items = (ck.build ? ck.build(r) : ck.groups.map(g => A.pickItem(g, r)))
       .map(it => it.num ? it : (() => { const order = shuffle(it.o.map((_, i) => i), r); return { ...it, o: order.map(i => it.o[i]), a: order.indexOf(it.a) }; })());
+    const wq = !ck.build && ck.write ? (Array.isArray(ck.write) ? ck.write[Math.floor(r() * ck.write.length)] : ck.write) : '';
     const body = A.$('.ckbody', el);
     body.innerHTML = `<form class="ckform">${items.map((it, i) => `<fieldset class="ckq"><legend><span class="tag">${it.l}.0</span> ${it.q}</legend>
       ${it.num ? `<input type="number" step="any" name="q${i}" id="ck-${lesson.id}-${i}" aria-label="Answer">` : it.o.map((o, j) => `<label class="radio"><input type="radio" name="q${i}" value="${j}"> <span>${o}</span></label>`).join('')}
       <p class="fb"></p></fieldset>`).join('')}
+      ${wq ? `<fieldset class="ckq ckw"><legend><span class="tag">3.0</span> <b>Written answer.</b> ${wq}</legend>
+        <textarea name="written" rows="4" required minlength="60" placeholder="Answer in 2 to 4 sentences. Use evidence or an example."></textarea>
+        <p class="small">Required. Ms. Meyer reads this before a 3.0 is final.</p></fieldset>` : ''}
       <button class="btn" type="submit">Submit answers</button></form>`;
     A.$('form', body).addEventListener('submit', e => {
       e.preventDefault();
       const f = e.target; let c2 = 0, n2 = 0, c3 = 0, n3 = 0; const log = [];
+      const wtxt = wq ? f.written.value.trim() : '';
+      if (wq && wtxt.length < 60) { A.toast('Write a fuller answer to the written question (2 to 4 sentences).'); return f.written.focus(); }
       items.forEach((it, i) => {
         let ok;
         if (it.num) { const v = parseFloat(f['q' + i].value); ok = !isNaN(v) && Math.abs(v - it.a) <= (it.tol || 0); }
@@ -183,23 +191,24 @@ A.checkUI = (el, lesson) => {
         if (it.l === 2) { n2++; if (ok) c2++; } else { n3++; if (ok) c3++; }
         const fs = f.querySelectorAll('.ckq')[i];
         fs.classList.add(ok ? 'right' : 'wrong');
-        A.$('.fb', fs).innerHTML = (ok ? '<b>Correct.</b> ' : `<b>Not this time.</b> ${it.num ? 'The answer is ' + it.a + '. ' : 'The answer is “' + it.o[it.a] + '”. '}`) + (it.why || '');
+        A.$('.fb', fs).innerHTML = ok ? '<b>Correct.</b> ' + (it.why || '') : '<b>Not this time.</b> Go back to the lesson and work out why your choice does not fit.';
         log.push({ q: it.q.replace(/<[^>]+>/g, ''), l: it.l, ok: !!ok });
       });
       let lvl = A.levelFrom(n2 ? c2 / n2 : 1, n3 ? c3 / n3 : 1), byT = null;
       if (ck.build) { byT = {}; ck.targets.forEach(t => { const mine = items.map((it, i) => ({ it, ok: log[i].ok })).filter(x => x.it.t === t); const k2 = mine.filter(x => x.it.l === 2), k3 = mine.filter(x => x.it.l !== 2);
         byT[t] = { lvl: A.levelFrom(k2.length ? k2.filter(x => x.ok).length / k2.length : 1, k3.length ? k3.filter(x => x.ok).length / k3.length : 1), s2: `${k2.filter(x => x.ok).length}/${k2.length}`, s3: `${k3.filter(x => x.ok).length}/${k3.length}` }; });
         lvl = Math.min(...Object.values(byT).map(x => x.lvl)); }
-      (S.checks[lesson.id] = S.checks[lesson.id] || []).push({ at: Date.now(), lvl, s2: `${c2}/${n2}`, s3: `${c3}/${n3}`, log, ...(byT ? { byT } : {}) });
+      const pending = !!wq && lvl >= 3;
+      (S.checks[lesson.id] = S.checks[lesson.id] || []).push({ at: Date.now(), lvl, s2: `${c2}/${n2}`, s3: `${c3}/${n3}`, log, ...(byT ? { byT } : {}), ...(wq ? { written: { q: wq.replace(/<[^>]+>/g, ''), text: wtxt } } : {}), ...(pending ? { pending: true } : {}) });
       A.save();
-      A.submit({ sheet: 'Mastery Checks', lesson: lesson.title, target: ck.targets.map(t => t + ' ' + A.T(t).name).join('; '), score: byT ? Object.entries(byT).map(([t, x]) => `${t} ${A.fmt(x.lvl)}`).join('; ') : A.fmt(lvl), level2: `${c2}/${n2}`, level3: `${c3}/${n3}`, attempt: S.checks[lesson.id].length, detail: log.map((x, i) => `${i + 1}. [${x.l}.0] ${x.ok ? 'correct' : 'missed'}: ${x.q}`).join('\n') });
+      A.submit({ sheet: 'Mastery Checks', lesson: lesson.title, target: ck.targets.map(t => t + ' ' + A.T(t).name).join('; '), score: byT ? Object.entries(byT).map(([t, x]) => `${t} ${A.fmt(x.lvl)}`).join('; ') : A.fmt(lvl), level2: `${c2}/${n2}`, level3: `${c3}/${n3}`, attempt: S.checks[lesson.id].length, ...(wq ? { writtenQuestion: wq.replace(/<[^>]+>/g, ''), writtenAnswer: wtxt, status: pending ? '3.0 pending your review' : '' } : {}), detail: log.map((x, i) => `${i + 1}. [${x.l}.0] ${x.ok ? 'correct' : 'missed'}: ${x.q}`).join('\n') });
       A.$$('input', f).forEach(x => x.disabled = true);
       f.querySelector('button[type=submit]').remove();
-      const res = A.h(`<div class="ckres">${byT ? `<p><b>Your new score on each learning target:</b></p><ul>${Object.entries(byT).map(([t, x]) => `<li><b>${t} ${A.T(t).name}: ${A.fmt(x.lvl)} (${A.lvlName(x.lvl)})</b>. Level 2.0 ${x.s2}, Level 3.0 ${x.s3}.</li>`).join('')}</ul><p class="small">These scores replace your earlier scores on these targets in My Mastery.</p>` : `<p><b>Score ${A.fmt(lvl)}: ${A.lvlName(lvl)}.</b> Level 2.0 questions ${c2}/${n2}, Level 3.0 questions ${c3}/${n3}.</p>`}
+      const res = A.h(`<div class="ckres">${byT ? `<p><b>Your new score on each learning target:</b></p><ul>${Object.entries(byT).map(([t, x]) => `<li><b>${t} ${A.T(t).name}: ${A.fmt(x.lvl)} (${A.lvlName(x.lvl)})</b>. Level 2.0 ${x.s2}, Level 3.0 ${x.s3}.</li>`).join('')}</ul><p class="small">These scores replace your earlier scores on these targets in My Mastery.</p>` : `<p><b>Score ${A.fmt(lvl)}: ${A.lvlName(lvl)}.</b> Level 2.0 questions ${c2}/${n2}, Level 3.0 questions ${c3}/${n3}.${pending ? ' <b>Pending:</b> Ms. Meyer will read your written answer before the 3.0 is final.' : ''}</p>`}
         <p>${byT ? (lvl >= 3 ? 'You met every learning target from Lessons 1 to 5. Level up!' : 'Look over the feedback above. For any target under 3.0, go back to its lessons, then retake this assessment for a new set of questions.') : lvl >= 3 ? 'You met the learning target. Try the Level 4.0 challenge to go beyond it.' : 'Look over the feedback above, revisit the lesson steps it mentions, then retake the check for a new set of questions.'}</p>
         <button class="btn" type="button">Done</button></div>`);
       f.append(res);
-      A.$('button', res).onclick = () => { render(); A.refreshNav && A.refreshNav(); };
+      A.$('button', res).onclick = () => { render(); mountReview(); A.refreshNav && A.refreshNav(); };
     });
   };
   el.addEventListener('click', e => {
@@ -210,11 +219,30 @@ A.checkUI = (el, lesson) => {
       const txt = S.resp[lesson.id + '.l4']?.text || '';
       if (!last || last.lvl < 3) return A.toast('Score 3.0 on this check first.');
       if (txt.trim().length < 40) return A.toast('Write a fuller response first.');
-      S.l4[lesson.id] = { at: Date.now(), text: txt }; A.save(); render();
+      S.l4[lesson.id] = { at: Date.now(), text: txt }; A.save(); render(); mountReview();
       A.submit({ sheet: 'Level 4 Answers', lesson: lesson.title, target: ck.targets.join('; '), currentScore: A.fmt(last.lvl), prompt: ck.l4.replace(/<[^>]+>/g, ''), answer: txt });
     }
   });
+  const mountReview = () => {
+    const box = A.$('.wreview', el); if (!box) return;
+    const at = attempts(), last = at[at.length - 1];
+    box.innerHTML = `<details class="panel signoff"><summary><b>For Ms. Meyer:</b> review the written answer</summary>
+      <p class="small"><b>Question:</b> ${A.esc(last.written.q)}</p><blockquote>${A.esc(last.written.text)}</blockquote>
+      <div class="row"><label class="field inline">Decision <select class="wr-ok"><option value="1">Accept: 3.0 is final</option><option value="0">Not yet: change to 2.5</option></select></label>
+      <label class="field inline">Note (optional) <input class="wr-note" autocomplete="off"></label>
+      <label class="field inline">Teacher passcode <input class="wr-pass" type="password" autocomplete="off"></label>
+      <button class="btn" type="button" data-act="wr">Save review</button></div></details>`;
+  };
+  el.addEventListener('click', async e => {
+    if (e.target.dataset.act !== 'wr') return;
+    if (!(await A.teacherOK(A.$('.wr-pass', el).value.trim()))) return A.toast('That passcode is not right.');
+    const at = attempts(), last = at[at.length - 1], ok = A.$('.wr-ok', el).value === '1', note = A.$('.wr-note', el).value.trim();
+    last.reviewed = { at: Date.now(), ok, note }; delete last.pending; if (!ok) last.lvl = 2.5;
+    A.save(); A.submit({ sheet: 'Written Reviews', lesson: lesson.title, decision: ok ? 'Accepted (3.0 final)' : 'Not yet (2.5)', note, question: last.written.q, answer: last.written.text });
+    A.toast('Review saved.'); render(); mountReview(); A.refreshNav && A.refreshNav();
+  });
   render();
+  mountReview();
 };
 
 /* Current level per target: the most recent check result for any lesson on that target.
@@ -298,8 +326,8 @@ A.hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= 
 A.pct = a => a && a.log && a.log.length ? Math.round(100 * a.log.filter(x => x.ok).length / a.log.length) : 0;
 A.unitLevels = [
   { n: 1, name: 'Machine Learning Basics', lessons: [1, 2, 3, 4, 5], rule: 'Score 80% or higher on the Level Up Assessment for Lessons 1 to 5.', gate: { type: 'levelup', id: 'levelup-1' } },
-  { n: 2, name: 'Models, Model Cards and Apps', lessons: [6, 7, 8, 9, 10, 11, 12], rule: 'Score 80% or higher on the Level Up Assessment for Lessons 6 to 12.', gate: { type: 'levelup', id: 'levelup-2' } },
-  { n: 3, name: 'Build a Machine Learning App', lessons: [13, 14, 15], rule: 'Ms. Meyer grades your Lesson 15 app.', gate: { type: 'signoff', id: 'lesson-15' } },
+  { n: 2, name: 'Models, Model Cards and Apps', lessons: [6, 7, 8, 8.5, 9, 10, 11, 12], rule: 'Score 80% or higher on the Level Up Assessment for Lessons 6 to 12.', gate: { type: 'levelup', id: 'levelup-2' } },
+  { n: 3, name: 'Build a Machine Learning App', lessons: [13, 14, 14.5, 15], rule: 'Ms. Meyer grades your Lesson 15 app.', gate: { type: 'signoff', id: 'lesson-15' } },
   { n: 4, name: 'Design an AI App for Your Community', lessons: [16, 17, 18, 19, 20, 21], rule: 'Ms. Meyer grades your Lesson 21 final project.', gate: { type: 'signoff', id: 'lesson-21' } }
 ];
 A.unitLevelStatus = u => {
@@ -308,6 +336,7 @@ A.unitLevelStatus = u => {
 };
 const sha = async t => { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); };
 // Teacher sign-off: Ms. Meyer types her passcode on the student's device after grading the app.
+A.teacherOK = async pass => !!window.AIML_TEACHER_HASH && await sha('aiml:' + pass) === window.AIML_TEACHER_HASH;
 A.signoffUI = (el, lessonId, onDone) => {
   const l = A.lesson(lessonId);
   const draw = () => {

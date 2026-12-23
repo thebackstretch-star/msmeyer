@@ -33,6 +33,9 @@ if (page === 'lesson') {
     <p>Sends your written answers from this lesson to Ms. Meyer. ${l.check ? 'Mastery check scores send automatically when you finish a check.' : ''} You can submit again after you change your answers.</p>
     <button class="btn" id="send-work">Submit my lesson work</button> <span class="small" id="send-status"></span></div></section>
   <footer class="band pager"><div class="wrap">${prev ? `<a href="${lessonURL(prev)}">← ${prev.n ? 'Lesson ' + prev.n + ': ' : ''}${prev.title}</a>` : '<span></span>'}${next ? `<a href="${lessonURL(next)}">${next.n ? 'Lesson ' + next.n + ': ' : ''}${next.title} →</a>` : `<a href="${root}mastery.html">My Mastery →</a>`}</div></footer>`;
+  // Answers in step text were built before the lesson id was known (key ".id"): give them this lesson's key, keeping any earlier answer to the same prompt.
+  A.$$('[data-resp]', main).forEach(x => { const k = x.dataset.resp; if (!k.startsWith('.')) return; const nk = l.id + k, old = S.resp[k]; x.dataset.resp = nk; x.id = 'r-' + nk.replace(/[^a-z0-9]/gi, '-'); const lab = x.previousElementSibling; if (lab && lab.tagName === 'LABEL') lab.htmlFor = x.id;
+    if (!S.resp[nk] && old && old.prompt === x.dataset.prompt && old.text) { S.resp[nk] = { ...old }; A.save(); } x.value = S.resp[nk]?.text || ''; });
   steps.forEach(s => { if (s.mount) try { s.mount(A.$('#' + s.id + ' .body')); } catch (e) { console.error(e); A.$('#' + s.id + ' .body').insertAdjacentHTML('beforeend', '<p class="warn">This activity could not load. Tell Ms. Meyer.</p>'); } });
   if (l.check) A.checkUI(A.$('.ck'), l);
   if (A.$('.so-here')) A.signoffUI(A.$('.so-here'), l.id, () => { const d = A.$('#showed-teacher'); if (d && !d.checked) { d.checked = true; S.misc['demo-' + l.id] = Date.now(); A.save(); } });
@@ -55,7 +58,7 @@ if (page === 'index') {
   main.innerHTML = `
   <header class="hero band"><div class="wrap">${unitNav()}
     <div class="split"><div><p class="day">CS Foundations · Self-paced unit</p><h1>AI and Machine Learning</h1>
-    <p class="lede">Train machine learning models on real-world data, check them for bias, and build apps that use them. Everything happens on these pages: no other logins.</p><p class="printline"><a href="${root}doodle-notes.pdf" target="_blank" rel="noopener">Print your doodle notes (9 pages)</a> before you start. <span class="pen">${A.pencil}1</span> on a lesson page means write that definition in your notes.</p>${who()}</div>
+    <p class="lede">Train machine learning models on real public datasets and sample data, test them against simple guessing, check them for bias, and build apps that use them. Everything happens on these pages: no other logins.</p><p class="printline"><a href="${root}doodle-notes.pdf" target="_blank" rel="noopener">Print your doodle notes (9 pages)</a> before you start. <span class="pen">${A.pencil}1</span> on a lesson page means write that definition in your notes.</p>${who()}</div>
     <div class="heroart" aria-hidden="true">${heroArt()}</div></div></div></header>
   <section class="band"><div class="wrap"><h2>Lessons</h2>
     ${ch.map(([c, t]) => `<h3>${t}</h3><div class="lessongrid">${A.lessons.filter(l => l.ch === c).map(l => `<a class="lcard" href="${lessonURL(l)}"><span class="n">${l.icon || l.n || '★'}</span><span class="t"><b>${l.title}</b><small>${l.kind ? l.kind + ' · ' : ''}${l.targets.join(', ') || 'Tools tour'}</small></span><span class="sc">${status(l)}</span></a>`).join('')}</div>`).join('')}
@@ -103,19 +106,19 @@ if (page === 'mastery') {
         return `<li class="${sent || last ? 'ok' : ''}"><span>${sent || last ? '✓' : '○'}</span><a href="${lessonURL(l)}">Lesson ${l.n}: ${l.title}</a><small>${last ? 'check ' + A.fmt(last.lvl) : ''}${last && sent ? ' · ' : ''}${sent ? 'work submitted' : ''}</small></li>`; }).join('')}</ul>
       ${u.gate.type === 'signoff' && !st.done ? `<div class="so" data-so="${u.gate.id}"></div>` : ''}</div>`; }).join('')}</div>
     <h2>Learning target scores</h2>
-    <div class="mgrid">${A.targets.map(t => { const b = A.targetLevel(t.id); const l = b ? b.lvl : 0; return `<details class="panel mt"><summary><span class="lvlbadge l${Math.floor(l)}"><b>${b ? A.fmt(l) : '–'}</b></span><span><b>${t.id} ${t.name}</b><small>${b ? A.lvlName(l) + (b.self ? ' (self-assessed)' : b.teacher ? ' (graded by Ms. Meyer)' : '') + ' · ' + esc(b.lesson.title) : 'Not yet assessed'}</small></span></summary>
+    <div class="mgrid">${A.targets.map(t => { const b = A.targetLevel(t.id); const l = b ? b.lvl : 0; return `<details class="panel mt"><summary><span class="lvlbadge l${Math.floor(l)}"><b>${b ? A.fmt(l) : '–'}</b></span><span><b>${t.id} ${t.name}</b><small>${b ? A.lvlName(l) + (b.self ? ' (self-assessed)' : b.teacher ? ' (graded by Ms. Meyer)' : b.pending ? ' (pending review of written answer)' : '') + ' · ' + esc(b.lesson.title) : 'Not yet assessed'}</small></span></summary>
       <p>${t.can}</p>${A.evidence(t.id).map(ev => `<p class="small"><a href="${lessonURL(ev.lesson)}">${ev.lesson.n ? 'Lesson ' + ev.lesson.n + ': ' : ''}${ev.lesson.title}</a>: ${ev.attempts.length ? ev.attempts.map(a => A.fmt(a.byT?.[t.id]?.lvl ?? a.lvl)).join(' → ') : 'not taken'}${ev.l4 ? ' · Level 4.0 answer submitted' : ''}</p>`).join('')}${scaleHTML(t, true)}</details>`; }).join('')}</div>
     <div class="row"><button class="btn" id="sendsum">Send my score summary to Ms. Meyer</button><button class="btn ghost" id="copyrep">Copy my report</button></div>
     <p class="small">${A.pending() ? A.pending() + ' submission(s) are waiting on this device to reach Ms. Meyer’s sheet.' : 'Everything you submitted has been sent.'}</p>
     <details class="panel"><summary>Switching computers? Backup and restore</summary><p>Copy your backup code and paste it on the other computer. It holds your answers, scores, models and apps.</p>
       <div class="row"><button class="btn ghost" id="bk">Copy backup code</button></div><label class="field">Paste a backup code to restore<textarea id="rs" rows="3"></textarea></label><button class="btn ghost" id="rsb">Restore</button></details>`;
   };
-  const report = () => { const st = A.student(); return [`AI & Machine Learning: mastery report`, `${st.name || '(name)'} · Period ${st.period || '?'} · ${new Date().toLocaleString()}`, ''].concat(A.targets.map(t => { const b = A.targetLevel(t.id); return `${t.id} ${t.name}: ${b ? A.fmt(b.lvl) + (b.self ? ' (self)' : '') : 'not yet assessed'}`; })).join('\n'); };
+  const report = () => { const st = A.student(); return [`AI & Machine Learning: mastery report`, `${st.name || '(name)'} · Period ${st.period || '?'} · ${new Date().toLocaleString()}`, ''].concat(A.targets.map(t => { const b = A.targetLevel(t.id); return `${t.id} ${t.name}: ${b ? A.fmt(b.lvl) + (b.self ? ' (self)' : b.pending ? ' (pending)' : '') : 'not yet assessed'}`; })).join('\n'); };
   const drawAll = () => { draw(); A.$$('[data-so]', el).forEach(b => A.signoffUI(b, b.dataset.so, drawAll)); };
   drawAll();
   el.addEventListener('click', e => {
     const id = e.target.id;
-    if (id === 'sendsum') { if (!A.student().name) return A.toast('Type your name first.'); const o = { sheet: 'Score Summary' }; A.targets.forEach(t => { const b = A.targetLevel(t.id); o[t.id + ' ' + t.name] = b ? A.fmt(b.lvl) + (b.self ? ' self' : '') : ''; }); A.unitLevels.forEach(u => { o['Unit Level ' + u.n] = A.unitLevelStatus(u).done ? 'done' : ''; }); A.submit(o); drawAll(); }
+    if (id === 'sendsum') { if (!A.student().name) return A.toast('Type your name first.'); const o = { sheet: 'Score Summary' }; A.targets.forEach(t => { const b = A.targetLevel(t.id); o[t.id + ' ' + t.name] = b ? A.fmt(b.lvl) + (b.self ? ' self' : b.pending ? ' pending' : '') : ''; }); A.unitLevels.forEach(u => { o['Unit Level ' + u.n] = A.unitLevelStatus(u).done ? 'done' : ''; }); A.submit(o); drawAll(); }
     if (id === 'copyrep') A.copy(report(), e.target);
     if (id === 'bk') { const s = JSON.stringify(S); A.copy(btoa(unescape(encodeURIComponent(s))), e.target); }
     if (id === 'rsb') { try { const o = JSON.parse(decodeURIComponent(escape(atob(A.$('#rs').value.trim())))); A.replaceState(o); A.toast('Restored.'); drawAll(); } catch (err) { A.toast('That backup code did not work.'); } }

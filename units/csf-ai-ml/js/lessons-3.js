@@ -35,7 +35,7 @@ A.rubricUI = (el, key) => {
 };
 
 /* ---------- Lesson 15 ---------- */
-const PROJ = ['penguins', 'bikes', 'plants', 'dogs', 'games', 'tacos', 'icecream', 'breakfast', 'zoo', 'driver'];
+const PROJ = ['penguins', 'seattle', 'cars', 'bikes', 'plants', 'dogs', 'games', 'tacos', 'icecream', 'breakfast', 'zoo', 'driver'];
 L({ id: 'lesson-15', n: 15, slug: 'lesson-15-project-make-a-machine-learning-app', title: 'Project: Make a Machine Learning App', ch: 1, kind: 'Project', q: 'Can I use real-world data to create an app that uses machine learning?', time: '1 to 2 days', targets: ['T3', 'T5', 'T8'],
   steps: [
     { h: 'Your mission', body: `<p>Design an app that uses machine learning to make a <b>decision</b>, a <b>recommendation</b> or a <b>prediction</b>. Your app will show that you can:</p><ul class="steps"><li>Train a model to make a prediction</li><li>Create a model card</li><li>Create an app that uses machine learning</li></ul>` },
@@ -83,12 +83,12 @@ L({ id: 'lesson-16', n: 16, slug: 'lesson-16-issue-statements', title: 'Issue St
       ${ask('is', 'Your issue statement (who, what, why it matters)', { rows: 3 })}${ask('idea', 'An app idea that could use machine learning to help', { rows: 2 })}` }
   ],
   check: { targets: ['T7'], groups: [
-    [mc(2, 'An <b>issue statement</b> should…', ['describe who is affected, what the problem is and why it matters', 'describe the app you will build', 'list your features', 'be one word'], 0, ''),
-     mc(2, 'The <b>5 Whys</b> strategy helps you…', ['find the root cause of a problem', 'train a model faster', 'pick app colors', 'count survey responses'], 0, '')],
-    [mc(3, 'Which is the strongest issue statement?', ['“Seventh graders who are new to our school don’t know which lunch tables welcome new students, so many eat alone during their first month.”', '“Lunch is a problem.”', '“We will make a lunch app.”', '“Some people eat lunch.”'], 0, ''),
-     mc(3, 'Which is the strongest issue statement?', ['“Students at our school with part-time jobs miss homework help sessions because sessions are only right after school, so they fall behind.”', '“Homework is hard.”', '“Make a homework app.”', '“School is long.”'], 0, '')],
-    [mc(3, 'Problem: “The school garden’s plants keep dying.” Which is the best first “Why?” answer?', ['“They don’t get watered on weekends.”', '“Plants are green.”', '“We need an app.”', '“Gardens are outside.”'], 0, 'Each why should dig into a cause.'),
-     mc(3, 'Which issue is a good fit for a machine learning app?', ['Recommending which club fits a student based on survey answers', 'Turning on the lights', 'Adding two numbers', 'Showing today’s date'], 0, 'Machine learning fits when examples can reveal a pattern for predictions.')]
+    [mc(2, 'An <b>issue statement</b> should…', ['describe who is affected, the problem and why it matters', 'describe the app you plan to build and its features', 'state the solution and why it will work', 'name the data you will collect and from whom'], 0, ''),
+     mc(2, 'The <b>5 Whys</b> strategy helps you…', ['find the root cause of a problem', 'list five possible solutions to a problem', 'check five users’ reactions to an app', 'write five survey questions about a problem'], 0, '')],
+    [mc(3, 'Which is the strongest issue statement?', ['“New seventh graders don’t know which lunch tables welcome them, so many eat alone their first month.”', '“Our app will help new seventh graders find lunch tables where they feel welcome.”', '“Lunch at our school is stressful because the cafeteria is loud and crowded.”', '“Many students eat alone at lunch, so the school should make lunch more fun.”'], 0, ''),
+     mc(3, 'Which is the strongest issue statement?', ['“Students with part-time jobs miss homework help, which is only right after school, so they fall behind.”', '“We will build an app that schedules homework help around students’ work hours.”', '“Homework help sessions at our school are not very popular with most students.”', '“Students who work part-time jobs are busy, so teachers should give less homework.”'], 0, '')],
+    [mc(3, 'Problem: “The school garden’s plants keep dying.” Which is the best first “Why?” answer?', ['“They don’t get watered on weekends.”', '“We should build an app that reminds people to water.”', '“The garden needs better soil and more sunlight.”', '“Students do not care about the garden anymore.”'], 0, 'Each why should dig into a cause.'),
+     mc(3, 'Which issue is a good fit for a machine learning app?', ['Recommending a club for a student from survey answers', 'Reminding students of the bell schedule each day', 'Counting how many students buy lunch each day', 'Showing the lunch menu for the coming week'], 0, 'Machine learning fits when examples can reveal a pattern for predictions.')]
   ], l4: 'Write two different issue statements for the same community problem, each aimed at a different group of stakeholders. Explain how the app idea and the survey data you would need would change for each one.' } });
 
 /* ---------- Lesson 17 ---------- */
@@ -109,14 +109,14 @@ L({ id: 'lesson-17', n: 17, slug: 'lesson-17-survey-planning', title: 'Survey Pl
       { q: '“What is your locker number?”', o: ['Good for a model', 'Needs work'], a: 1, why: 'It has nothing to do with which club someone enjoys.' }]) }
   ],
   check: { targets: ['T6'], groups: [
-    [mc(2, 'In a survey dataset, each person’s response becomes…', ['a row', 'a column', 'the label', 'the accuracy'], 0, ''),
-     mc(2, 'The survey question that becomes the <b>label</b> is…', ['the thing the app will predict', 'the first question', 'the longest question', 'the person’s name'], 0, '')],
-    [mc(2, 'Which survey question has the best answer format for a model?', ['“Do you like performing for others?” Yes / No', '“Tell us about yourself.”', '“Anything else?”', '“Type your favorite things.”'], 0, ''),
-     mc(2, 'Which is a <b>numerical</b> survey question?', ['“How many hours do you read each week?” 0 to 20', '“Favorite season?” spring / summer / fall / winter', '“Do you like dogs?” yes / no', '“Which club?”'], 0, '')],
-    [mc(3, 'Team Spark surveys only the robotics team. What problem will their model have?', ['The data is not representative, so it will recommend Robotics too often', 'It will be perfect', 'It will have too many rows', 'There will be no label'], 0, ''),
-     mc(3, 'Which new question would most likely help predict which club a student enjoys?', ['“Do you like working on a team?” Team / Solo', '“What is your shoe size?”', '“What month were you born?”', '“What is your locker number?”'], 0, '')],
-    [mc(3, 'Why should survey answers use choices instead of typing?', ['Typed answers vary (“yes”, “Yes”, “y”) and the model treats each as different', 'Typing is not allowed online', 'Choices make the survey longer', 'Models cannot read letters'], 0, ''),
-     mc(3, 'A survey has a label question but only one feature question. What should you do?', ['Add more feature questions that relate to the label', 'Remove the label', 'Make it longer with unrelated questions', 'Nothing'], 0, '')]
+    [mc(2, 'In a survey dataset, each person’s response becomes…', ['a row', 'a column', 'the label', 'a feature'], 0, ''),
+     mc(2, 'The survey question that becomes the <b>label</b> is…', ['the thing the app will predict', 'the question with the most answer choices', 'the question most people answered the same', 'the first question that people see'], 0, '')],
+    [mc(2, 'Which survey question has the best answer format for a model?', ['“Do you like performing for others?” Yes / No', '“What do you like to do for fun?” (type an answer)', '“Describe how you feel about performing.”', '“Do you like performing?” (type yes or no)'], 0, ''),
+     mc(2, 'Which is a <b>numerical</b> survey question?', ['“How many hours do you read each week?” 0 to 20', '“Do you read every week?” Yes / No', '“How often do you read?” Never / Sometimes / Often', '“Favorite book genre?” Fantasy / Mystery / Other'], 0, '')],
+    [mc(3, 'Team Spark surveys only the robotics team. What problem will their model have?', ['The data is not representative, so it overpredicts Robotics', 'It will have too few columns to train a model', 'It will have no label column to predict', 'It will be more accurate for students outside robotics'], 0, ''),
+     mc(3, 'Which new question would most likely help predict which club a student enjoys?', ['“Do you like working on a team?” Team / Solo', '“What grade are you in?” 6 / 7 / 8', '“Which month were you born in?” Jan to Dec', '“How many siblings do you have?” 0 to 6'], 0, '')],
+    [mc(3, 'Why should survey answers use choices instead of typing?', ['Typed answers vary, and each spelling becomes a separate value', 'Choices make people answer faster, so more finish', 'Models can only read numbers, not words or letters', 'Typed answers are always longer than choice answers'], 0, ''),
+     mc(3, 'A survey has a label question but only one feature question. What should you do?', ['Add more feature questions that relate to the label', 'Add any extra questions, since more columns always help', 'Make the single feature question the label instead', 'Collect more rows; the one feature is enough then'], 0, '')]
   ], l4: 'Design a complete survey (at least 5 feature questions and a label) for a different recommender app. For each question, explain why you expect it to predict the label, and describe how you would collect responses so the data represents all of your users.' } });
 
 /* ---------- Lesson 18 ---------- */
@@ -140,14 +140,14 @@ L({ id: 'lesson-18', n: 18, slug: 'lesson-18-survey-data-in-the-model-lab', titl
     { h: 'Bring in data from a file', body: `<p>When you collect your own survey with Google Forms, open the responses in Google Sheets, choose <b>File, Download, Comma-separated values (.csv)</b>, and add the file in the Survey Builder’s Data tab. You can also collect responses right in the <a href="../survey.html">Survey Builder</a> by passing a device around.</p>` }
   ],
   check: { targets: ['T6'], groups: [
-    [mc(2, '<b>Clean data</b> means…', ['data where the same answer is always written the same way and errors are fixed', 'data with more columns', 'data that was deleted', 'data with no label'], 0, ''),
-     mc(2, 'A CSV file is…', ['a table saved as text, with commas between values', 'a picture', 'a model', 'a kind of app screen'], 0, '')],
-    [mc(3, 'A column contains “yes”, “Yes”, “YES” and “y”. What should you do before training?', ['Change them all to one value, like “yes”', 'Leave them; the model will understand', 'Delete the column', 'Add more spellings'], 0, ''),
-     mc(3, 'A number column freeDays contains 3, 2, “three” and “a lot”. What is the best fix?', ['Change “three” to 3 and remove or fix “a lot”, then make it a number column', 'Treat everything as text', 'Delete every row', 'Change the label'], 0, '')],
-    [mc(3, 'Why did Isaac’s model have lower accuracy than Kim’s?', ['His messy answers split the same meaning into many different values', 'He had fewer columns', 'His label was wrong', 'Models dislike Isaac'], 0, ''),
-     mc(3, 'One row says favoriteSubject “asdf” and club “Pizza”. What should you do?', ['Remove the row; it is junk data', 'Add a Pizza club', 'Use it to train', 'Make it the label'], 0, '')],
-    [mc(3, 'Which survey design prevents most of Isaac’s problems?', ['Dropdown or multiple-choice answers and number boxes with a range', 'Longer text boxes', 'More questions', 'No label question'], 0, ''),
-     mc(3, 'After cleaning, the club column has “Robotics” and “robotics”. Why does that matter?', ['The model would treat them as two different clubs', 'It does not matter', 'Capital letters are faster', 'It makes the data bigger'], 0, '')]
+    [mc(2, '<b>Clean data</b> means…', ['data where each answer is written one way and errors are fixed', 'data with all rows that have rare answers removed', 'data sorted so the most common answers come first', 'data where every column has been converted into numbers'], 0, ''),
+     mc(2, 'A CSV file is…', ['a table saved as text, with commas between values', 'a spreadsheet saved with its formulas and colors', 'a trained model saved as a file', 'a table where each value is in quotes'], 0, '')],
+    [mc(3, 'A column contains “yes”, “Yes”, “YES” and “y”. What should you do before training?', ['Change them all to one value, like “yes”', 'Leave them; the model sees they mean the same thing', 'Delete every row that does not say “yes” exactly', 'Turn the column into a number column'], 0, ''),
+     mc(3, 'A number column freeDays contains 3, 2, “three” and “a lot”. What is the best fix?', ['Change “three” to 3, fix or drop “a lot”, and keep it numeric', 'Change the column to text so every answer can stay as is', 'Change “a lot” to 10 and keep it a text column', 'Delete the column, since it has messy answers'], 0, '')],
+    [mc(3, 'Why did Isaac’s model have lower accuracy than Kim’s?', ['His messy answers split one meaning into many values', 'He asked fewer people, so his dataset was too small', 'His label column had more possible clubs than hers', 'He used number columns where she used categories'], 0, ''),
+     mc(3, 'One row says favoriteSubject “asdf” and club “Pizza”. What should you do?', ['Remove the row; it is junk data', 'Keep it; deleting rows lowers accuracy', 'Change “asdf” to the most common subject', 'Add “Pizza” as a club so the row fits'], 0, '')],
+    [mc(3, 'Which survey design prevents most of Isaac’s problems?', ['Dropdown answers and number boxes with a set range', 'Open text boxes with an example answer shown above', 'More questions so typos average out', 'A reminder to check spelling before sending'], 0, ''),
+     mc(3, 'After cleaning, the club column has “Robotics” and “robotics”. Why does that matter?', ['The model would treat them as two different clubs', 'It does not matter; capitals are ignored', 'It only matters for number columns, not text', 'It only matters if robotics is a feature'], 0, '')]
   ], l4: 'Write a short guide for Team Spark: “How to collect data that trains a good model.” Include at least four specific rules, and for each rule show an example from Isaac’s data of what goes wrong without it.' } });
 
 /* ---------- Lesson 19 ---------- */
@@ -163,14 +163,14 @@ L({ id: 'lesson-19', n: 19, slug: 'lesson-19-troubleshooting-models', title: 'Tr
       ${ask('f5', 'Write a limitations and warnings section for the Survey B model card.')}` }
   ],
   check: { targets: ['T6', 'T4'], groups: [
-    [mc(2, 'A dataset with only 9 rows…', ['is too small for the model to learn reliable patterns', 'is perfect', 'always gives 100% accuracy', 'has no label'], 0, ''),
-     mc(2, '<b>Representative</b> data…', ['includes people like all the users the app will serve', 'comes only from your friends', 'has one row', 'is always numerical'], 0, '')],
-    [mc(3, '90% of survey responses say “Soccer”. The model is 88% accurate. What is wrong?', ['It may just predict Soccer for everyone, which is useless for non-soccer players', 'Nothing, 88% is great', 'The data has too many clubs', 'Soccer is the label'], 0, ''),
-     mc(3, 'A model trained on “favorite color” and “birth month” to predict club is 17% accurate. What is the problem?', ['The features are not related to the label', 'There are too many rows', 'The label is numerical', 'The colors are misspelled'], 0, '')],
-    [mc(3, 'Everyone answered “yes” to “Do you like having fun?” What does that mean for the model?', ['The question cannot help, because it does not tell people apart', 'It is the best feature', 'It should be the label', 'The model will be 100% accurate'], 0, ''),
-     mc(3, 'The fix for one-sided data is to…', ['collect responses from all the groups the app will serve', 'delete the label', 'add unrelated questions', 'train on fewer rows'], 0, '')],
-    [mc(3, 'Which model card warning best fits a model trained only at soccer practice?', ['“Most training data came from soccer players; recommendations for other students may be poor.”', '“This model is great.”', '“Use any time.”', '“No limitations.”'], 0, ''),
-     mc(3, 'Which is the best way to check whether a model is useful, beyond accuracy?', ['Look at its predictions for different kinds of users and see if they make sense', 'Train it again', 'Make the app prettier', 'Count the columns'], 0, '')]
+    [mc(2, 'A dataset with only 9 rows…', ['is too small for the model to learn reliable patterns', 'is fine as long as accuracy is high', 'will always be biased toward one label', 'needs more columns to make up for few rows'], 0, ''),
+     mc(2, '<b>Representative</b> data…', ['includes people like all the users the app will serve', 'includes the users who answer surveys most often', 'has the same number of rows for every column', 'comes from people who know the topic best'], 0, '')],
+    [mc(3, '90% of survey responses say “Soccer”. The model is 88% accurate. What is wrong?', ['Always guessing Soccer would score 90%, so 88% is worse than guessing', 'Nothing; 88% is high, so the model is useful', 'The model needs more features to get above 90%', 'The test set was too small to measure accuracy'], 0, ''),
+     mc(3, 'A model trained on “favorite color” and “birth month” to predict club is 17% accurate. What is the problem?', ['The features are not related to the label', 'There are too few clubs in the label column', 'The data needs cleaning for misspelled colors', 'Birth month should be a number column instead'], 0, '')],
+    [mc(3, 'Everyone answered “yes” to “Do you like having fun?” What does that mean for the model?', ['It cannot help, because it does not tell people apart', 'It will be the most useful feature for every club', 'It should become the label, since everyone agrees', 'It raises accuracy, since answers are consistent'], 0, ''),
+     mc(3, 'The fix for one-sided data is to…', ['collect responses from every group the app will serve', 'collect many more responses from the same group', 'remove the most common label from the data', 'add more feature questions to the survey'], 0, '')],
+    [mc(3, 'Which model card warning best fits a model trained only at soccer practice?', ['“Data came mostly from soccer players; may fail for other students.”', '“Accuracy was 92% on test rows from the survey.”', '“Results may vary; use your best judgment.”', '“Trained on student survey data collected at our school.”'], 0, ''),
+     mc(3, 'Which is the best way to check whether a model is useful, beyond accuracy?', ['Check its predictions for different kinds of users', 'Retrain it a few times and keep the best accuracy', 'Add more features until accuracy stops going up', 'Compare its accuracy to models from other teams'], 0, '')]
   ], l4: 'Choose one broken survey. Write a complete plan to collect a new dataset that fixes it: the questions (with answer choices), how many responses you need and from whom, and how you will check the data before training. Explain why your plan fixes the problem.' } });
 
 /* ---------- Lesson 20 ---------- */
@@ -188,12 +188,12 @@ L({ id: 'lesson-20', n: 20, slug: 'lesson-20-creating-an-app', title: 'Creating 
       ${ask('v1', 'What did your tester do or say? Where did they get confused?')}${ask('v2', 'What did you change because of their feedback?')}` }
   ],
   check: { targets: ['T5'], groups: [
-    [mc(2, 'A <b>welcome screen</b> should…', ['explain what the app does and how to start', 'show the training data', 'list every feature name', 'show the model’s code'], 0, ''),
-     mc(2, '<b>User experience</b> means…', ['how easy and pleasant the app is for the person using it', 'how many rows the data has', 'the model’s accuracy only', 'the programmer’s experience'], 0, '')],
-    [mc(3, 'A tester keeps asking, “What does freeDays mean?” What is the best fix?', ['Rewrite it as “How many afternoons a week are you free?” with help text “0 to 5”', 'Remove the result screen', 'Make the text bigger', 'Tell them to guess'], 0, ''),
-     mc(3, 'Your app recommends “Garden” with no other information. Which if-statement improves it most?', ['If result is Garden, show “Garden club meets Tuesdays in Room 104. Wear old shoes!”', 'If result is Garden, change the font', 'If result is Garden, restart the app', 'Never show Garden'], 0, '')],
-    [mc(3, 'Why test an app with someone who did not build it?', ['They will find confusing parts you cannot see because you already know how it works', 'To raise the accuracy', 'Testing is not needed', 'So they can copy it'], 0, ''),
-     mc(3, 'Which result screen is best for new students?', ['“You might enjoy: Robotics. Meets Mon and Wed in the lab. Visit once before you join!”', '“Robotics”', '“label: Robotics”', '“Result”'], 0, '')]
+    [mc(2, 'A <b>welcome screen</b> should…', ['explain what the app does and how to start', 'list every feature the model uses', 'show the model’s accuracy and data', 'ask the user’s first survey question right away'], 0, ''),
+     mc(2, '<b>User experience</b> means…', ['how easy and pleasant the app is for the person using it', 'how accurate the model is for the person using it', 'how the app looks, judged by its colors and fonts', 'how many people have used the app so far'], 0, '')],
+    [mc(3, 'A tester keeps asking, “What does freeDays mean?” What is the best fix?', ['Rewrite it as “Free afternoons per week?” with help text “0 to 5”', 'Add a note on the result screen that explains freeDays', 'Rename it to “free_days” so the words are separate', 'Remove the question even if accuracy goes down'], 0, ''),
+     mc(3, 'Your app recommends “Garden” with no other information. Which if-statement improves it most?', ['If result is Garden, show when and where Garden club meets', 'If result is Garden, show the model’s accuracy', 'If result is Garden, show “Garden” in large green text', 'If result is Garden, go back to the welcome screen'], 0, '')],
+    [mc(3, 'Why test an app with someone who did not build it?', ['They find confusing parts you miss because you know how it works', 'Testers raise the model’s accuracy each time they use it', 'Testers check that the code has no syntax errors', 'Testers confirm the training data is clean'], 0, ''),
+     mc(3, 'Which result screen is best for new students?', ['“You might enjoy Robotics. Meets Mon and Wed in the lab.”', '“Result: Robotics. Model accuracy: 92%.”', '“Robotics! Thanks for using our app today.”', '“label: Robotics. Model done.”'], 0, '')]
   ], l4: 'Run a usability test with two people who are not in this class. Record what each did, where they got stuck, and quotes of what they said. Describe the changes you made and argue, with evidence from the tests, which change improved the user experience the most.' } });
 
 /* ---------- Lesson 21 ---------- */
