@@ -90,7 +90,7 @@ A.lab = (el, o = {}) => {
     el.innerHTML = `<div class="lab">
       <div class="lab-top">
         ${opts.length > 1 ? `<label class="field">Dataset <select data-k="ds">${opts.map(([k, n]) => `<option value="${k}" ${k === st.ds ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : `<p class="kick">Dataset: ${esc(d.name)}</p>`}
-        <p>${esc(d.desc || '')} <span class="small">${d.rows.length} rows${d.sample ? ' · sample data made for this unit' : ''}</span></p>
+        <p>${esc(d.desc || '')} <span class="small">${d.rows.length} rows${d.real ? ' · <b>real data</b>. Source: ' + esc(d.source || '') : d.sample ? ' · sample data made for this unit' : ''}</span></p>
       </div>
       <details class="panel" ${o.openData ? 'open' : ''}><summary>Look at the data</summary>${A.tableHTML(d, 30, { label: st.label, feats: st.feats })}</details>
       <div class="lab-grid">
@@ -104,6 +104,9 @@ A.lab = (el, o = {}) => {
             <label><input type="checkbox" data-feat="${esc(c.name)}" ${st.feats.includes(c.name) ? 'checked' : ''}> ${esc(c.name)} <span class="small">${esc(c.desc || '')}</span></label>
             <button class="mini" data-chart="${esc(c.name)}">${st.chart === c.name ? 'Hide chart' : 'Chart'}</button></li>
             ${st.chart === c.name ? `<li class="chartbox">${A.relChart(d, c.name, st.label)}</li>` : ''}`).join('')}</ul>
+          ${o.hypothesis === false ? '' : `<div class="hyp"><h4>Before you train: your hypothesis</h4>
+            <label class="field">Which features will predict <b>${esc(st.label)}</b> best, and why? <textarea data-hyp="text" rows="2" placeholder="I think … because the chart shows …">${esc(hyp().text || '')}</textarea></label>
+            <label class="field inline">Accuracy I expect <input data-hyp="guess" type="number" min="0" max="100" value="${hyp().guess ?? ''}" style="width:5em">%</label></div>`}
           <button class="btn" data-act="train" ${st.feats.length ? '' : 'disabled'}>Train model</button>
           ${o.maxFeats ? `<p class="small">Use at most ${o.maxFeats} features.</p>` : ''}
         </section>
@@ -112,11 +115,30 @@ A.lab = (el, o = {}) => {
       ${log.length ? `<details class="panel" open><summary>Training log (${log.length})</summary><div class="scroll"><table class="data"><thead><tr><th>Label</th><th>Features</th><th>Accuracy</th></tr></thead><tbody>${log.slice(-12).reverse().map(l => `<tr><td>${esc(l.label)}</td><td>${esc(l.feats.join(', '))}</td><td><b>${l.acc}%</b></td></tr>`).join('')}</tbody></table></div></details>` : ''}
     </div>`;
   };
+  const hypKey = () => logKey + ':' + st.ds + ':' + st.label;
+  const hyp = () => ((S.misc.hyp = S.misc.hyp || {})[hypKey()] || {});
+  const baseline = m => {
+    if (m.labelType === 'num') { const avg = m.rows.reduce((t, r) => t + +r[m.label], 0) / m.rows.length; return { acc: Math.round(100 * m.results.filter(x => Math.abs(avg - x.row[m.label]) <= m.tol).length / (m.results.length || 1)), how: `always predict the average, ${Math.round(avg * 10) / 10}` }; }
+    const c = {}; m.rows.forEach(r => c[r[m.label]] = (c[r[m.label]] || 0) + 1); const top = Object.keys(c).sort((a, b) => c[b] - c[a])[0];
+    return { acc: Math.round(100 * m.results.filter(x => String(x.row[m.label]) === top).length / (m.results.length || 1)), how: `always guess the most common label, “${esc(top)}”` };
+  };
+  const confusion = m => {
+    if (m.labelType === 'num' || m.labelValues.length > 6) return '';
+    const v = m.labelValues, t = {}; v.forEach(a => { t[a] = {}; v.forEach(b => t[a][b] = 0); });
+    m.results.forEach(x => { const a = String(x.row[m.label]), b = String(x.pred); if (t[a] && b in t[a]) t[a][b]++; });
+    return `<details><summary>Confusion matrix: which mistakes did it make?</summary><p class="small">Rows are the real label; columns are what the model predicted. The diagonal (green) is correct. Every other cell is a specific kind of mistake.</p>
+      <div class="scroll"><table class="data cm"><thead><tr><th>Real ↓ / Predicted →</th>${v.map(b => `<th>${esc(b)}</th>`).join('')}</tr></thead><tbody>${v.map(a => `<tr><th>${esc(a)}</th>${v.map(b => `<td class="${a === b ? 'diag' : t[a][b] ? 'miss' : ''}">${t[a][b]}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
+  };
   const resultHTML = () => {
     const m = st.model, goal = o.goal;
-    const met = goal ? m.acc >= goal : null;
+    const met = goal ? m.acc >= goal : null, b = baseline(m), h = hyp();
+    const tries = (S.logs[logKey] || []).filter(l => l.ds === ds().name && l.label === m.label).length;
     return `<div class="accbig ${met === false ? 'low' : ''}"><b>${m.acc}%</b><span>accurate on ${m.nTest} test rows${m.labelType === 'num' ? `, counting a prediction as correct when it is within ${m.tol} of the real value` : ''}</span></div>
+      <p class="small baseline"><b>Baseline:</b> a model that would ${b.how} scores <b>${b.acc}%</b> on the same test rows. Yours is ${m.acc - b.acc >= 0 ? `<b>${m.acc - b.acc} points better</b>` : `<b>${b.acc - m.acc} points worse</b>`} than guessing.</p>
+      ${o.hypothesis !== false && h.text ? `<p class="small"><b>Your hypothesis:</b> ${esc(h.text)}${h.guess !== '' && h.guess != null ? ` You expected ${esc(h.guess)}%; the result was ${m.acc}%.` : ''} Was it supported? Use the charts and the confusion matrix to explain why.</p>` : ''}
+      ${tries >= 5 ? `<p class="warn small"><b>Careful:</b> you have now tried ${tries} models on the same ${m.nTest} test rows. When you keep tuning until the test score goes up, the test rows stop being “unseen”, and the best score is partly luck. Report your first good model, or say how many you tried.</p>` : ''}
       ${goal ? `<p class="${met ? 'ok' : 'warn'}">${met ? `Goal met: at least ${goal}%.` : `Goal: at least ${goal}%. Try different features.`}</p>` : ''}
+      ${confusion(m)}
       <details><summary>See test results</summary><div class="scroll"><table class="data"><thead><tr>${m.feats.map(f => `<th>${esc(f.name)}</th>`).join('')}<th>Real</th><th>Predicted</th><th></th></tr></thead><tbody>
       ${m.results.slice(0, 12).map(x => `<tr>${m.feats.map(f => `<td>${esc(x.row[f.name])}</td>`).join('')}<td>${esc(x.row[m.label])}</td><td>${esc(x.pred)}</td><td>${x.ok ? 'Correct' : 'Wrong'}</td></tr>`).join('')}</tbody></table></div></details>
       <h4>Test it</h4>
@@ -132,6 +154,7 @@ A.lab = (el, o = {}) => {
   };
   el.addEventListener('change', e => {
     const t = e.target;
+    if (t.dataset.hyp) { const k = hypKey(); S.misc.hyp = S.misc.hyp || {}; S.misc.hyp[k] = { ...(S.misc.hyp[k] || {}), [t.dataset.hyp]: t.value, at: Date.now() }; A.save(); return; }
     if (t.dataset.k === 'ds') { st.ds = t.value; st.label = o.label || ''; st.feats = []; st.model = null; st.chart = ''; draw(); }
     if (t.dataset.k === 'label') { st.label = t.value; st.feats = []; st.model = null; st.chart = ''; draw(); }
     if (t.dataset.feat) {
@@ -145,6 +168,8 @@ A.lab = (el, o = {}) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.chart) { st.chart = st.chart === b.dataset.chart ? '' : b.dataset.chart; draw(); }
     if (b.dataset.act === 'train') {
+      if (o.hypothesis !== false) { const ta = A.$('[data-hyp=text]', el), g = A.$('[data-hyp=guess]', el); const k = hypKey(); S.misc.hyp = S.misc.hyp || {}; S.misc.hyp[k] = { text: ta.value.trim(), guess: g.value, at: Date.now() };
+        if (ta.value.trim().length < 15 || g.value === '') { A.toast('Write your hypothesis and expected accuracy before you train.'); return ta.focus(); } }
       st.model = M.train(ds(), st.label, st.feats);
       (S.logs[logKey] = S.logs[logKey] || []).push({ label: st.label, feats: st.feats.slice(), acc: st.model.acc, ds: ds().name, at: Date.now() });
       A.save(); draw();

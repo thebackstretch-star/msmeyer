@@ -234,3 +234,20 @@ ul.subt{list-style:none;padding:0;margin:4px 0}ul.subt li{display:grid;grid-temp
 ul.subt li small{grid-column:2;opacity:.75}ul.subt li.ok>span{color:var(--acc);font-weight:700}
 .signoff{margin-top:10px}
 @media (max-width:700px){.ulevels{grid-template-columns:1fr}}
+
+/* Rigor layer */
+.ckw textarea{width:100%;font:inherit;padding:.6em;border-radius:8px;border:1px solid #c9ccd3}
+.pendnote{background:#fff8e1;border-left:4px solid #f0b400;padding:.5em .8em;border-radius:6px}
+.wreview blockquote,.step blockquote{margin:.5em 0;padding:.6em .9em;border-left:4px solid #c9ccd3;background:#f7f7f9;border-radius:6px}
+.hyp{margin:.8em 0;padding:.6em .8em;border:1px dashed #9aa0aa;border-radius:8px}
+.hyp textarea{width:100%}
+.baseline{margin:.3em 0}
+table.cm td,table.cm2 td{text-align:center}
+table.cm td.diag,table.cm2 td.diag{background:#e6f6ee}
+table.cm td.miss,table.cm2 td.miss{background:#fdecec}
+table.cm2 td small{display:block;font-size:.75em;opacity:.8}
+.cmgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1em;align-items:start}
+@media (max-width:640px){.cmgrid{grid-template-columns:1fr}}
+.codetask textarea.code{width:100%;font-family:"Courier Prime",ui-monospace,monospace;font-size:.95em;padding:.6em;border-radius:8px;border:1px solid #c9ccd3;background:#1e2229;color:#e8eaed;tab-size:2}
+.codetask tr.bad td{background:#fdecec}
+.codetask{margin-bottom:1em}
