@@ -411,7 +411,7 @@ L({ id: 'levelup-1', slug: 'level-up-lessons-1-5', title: 'Level Up Assessment: 
   steps: [
     { h: 'How the Level Up works', body: `<p>This assessment mixes questions from <b>Lessons 1 to 5</b>: what machine learning is, types of learning, AI innovations, patterns in data and classification. It covers three learning targets:</p>
       <ul><li><b>T1 How Machines Learn</b> (Lessons 1, 2 and 5)</li><li><b>T2 Patterns in Data</b> (Lesson 4)</li><li><b>T7 AI in Society and Ethics</b> (Lesson 3)</li></ul>
-      <p>There are Level 2.0 questions (vocabulary and simpler skills) and Level 3.0 questions (the learning target on new examples). There is no Level 4.0 challenge here. You get a separate score for each target, and that score <b>replaces</b> your earlier score for the target in My Mastery.</p>
+      <p>Get <b>80% or higher</b> correct to pass. If you score under 80%, revisit the lessons for the questions you missed and retake it.</p>
       <p><b>Before you start:</b> open <a href="../mastery.html">My Mastery</a> to see where you are. Review any lesson where your score is under 3.0. You can retake the Level Up any time, and you get a new mix of questions each time.</p>` }
   ],
   check: { targets: ['T1', 'T2', 'T7'], from: 'Lessons 1 to 5', count: () => luBuild(A.rng(1)).length, build: luBuild } });

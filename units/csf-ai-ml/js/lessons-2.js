@@ -204,7 +204,7 @@ L({ id: 'levelup-2', slug: 'level-up-lessons-6-12', title: 'Level Up Assessment:
   steps: [
     { h: 'How the Level Up works', body: `<p>This assessment mixes questions from <b>Lessons 6 to 12</b>: the Model Lab, models in apps, model cards, saving models, numerical models and numerical data. It covers four learning targets:</p>
       <ul><li><b>T2 Patterns in Data</b> (Lesson 11)</li><li><b>T3 Train and Evaluate Models</b> (Lessons 6, 9 and 12)</li><li><b>T4 Model Cards, Bias and Limits</b> (Lessons 8, 9 and 10)</li><li><b>T5 Build Apps That Use Models</b> (Lessons 7 and 10)</li></ul>
-      <p>There are Level 2.0 questions (vocabulary and simpler skills) and Level 3.0 questions (the learning target on new examples). There is no Level 4.0 challenge here. You get a separate score for each target, and that score <b>replaces</b> your earlier score for the target in My Mastery.</p>
+      <p>Get <b>80% or higher</b> correct to pass. If you score under 80%, revisit the lessons for the questions you missed and retake it.</p>
       <p><b>Before you start:</b> open <a href="../mastery.html">My Mastery</a> to see where you are. Review any lesson where your score is under 3.0. You can retake the Level Up any time, and you get a new mix of questions each time.</p>` }
   ],
   check: { targets: ['T2', 'T3', 'T4', 'T5'], from: 'Lessons 6 to 12', count: () => lu2Build(A.rng(1)).length, build: lu2Build } });
