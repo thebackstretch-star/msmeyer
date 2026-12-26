@@ -150,7 +150,7 @@ A.standards = {
    check: { targets:[ids], groups:[ [item variants] or function(r)=>item ], l4:'extension prompt' }
    item: {l:2|3, q, o:[...], a:index, why} or {l, q, num:true, a:number, tol, why} */
 A.lessons = A.lessons || [];
-A.periods = l => (l.plan || []).length;  // class periods of 40 minutes. The pretest and Start Here share a day with other work.
+A.periods = l => (l.plan || []).length;  // class periods of 40 minutes. Start Here and the pretest are done before class or at home.
 A.lesson = id => A.lessons.find(l => l.id === id);
 
 const shuffle = (arr, r) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
