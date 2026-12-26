@@ -6,13 +6,13 @@ const A = window.A, S = A.S, esc = A.esc;
 /* ---------- Colored code ---------- */
 const span = (c, t) => `<i class="${c}">${esc(t)}</i>`;
 const hiCSS = src => {
-  let out = '', inside = false;
+  let out = '', inside = false, last = '';
   const re = /\/\*[\s\S]*?(?:\*\/|$)|[{}]|"[^"\n]*"|'[^'\n]*'|[^{}/"']+|[\s\S]/g;
   for (const [t] of src.matchAll(re)) {
     if (t.startsWith('/*')) out += span('co', t);
-    else if (t === '{' || t === '}') { inside = t === '{'; out += esc(t); }
+    else if (t === '{' || t === '}') { inside = t === '{' && !/^\s*@/.test(last); last = ''; out += esc(t); }
     else if (/^["']/.test(t)) out += span('st', t);
-    else if (!inside) out += span('se', t);
+    else if (!inside) { last = t; out += span('se', t); }
     else out += t.split(/(;)/).map(d => { const m = d.match(/^(\s*)([\w-]+)(\s*:)([\s\S]*)$/); return m ? esc(m[1]) + span('at', m[2]) + esc(m[3]) + span('st', m[4]) : esc(d); }).join('');
   }
   return out;
@@ -29,7 +29,7 @@ A.code = (src, file = 'x.html') => `<pre class="code">${A.hi(src.trim(), file)}<
 /* ---------- Reading CSS ---------- */
 // Returns [{sel, line, decls: [{p, v, line}]}] and a list of problems a beginner can act on.
 A.parseCSS = src => {
-  const rules = [], probs = [];
+  const rules = [], probs = [], media = [];
   const clean = src.replace(/\/\*[\s\S]*?(\*\/|$)/g, m => { if (!m.endsWith('*/')) probs.push([src.slice(0, src.indexOf(m)).split('\n').length, 'This comment never ends. Add */ after it.']); return m.replace(/[^\n]/g, ' '); });
   const lineAt = i => clean.slice(0, i).split('\n').length;
   let i = 0;
@@ -40,7 +40,12 @@ A.parseCSS = src => {
     const rawSel = clean.slice(i, open), sel = rawSel.trim(), line = lineAt(i + Math.max(0, rawSel.search(/\S/)));
     if (sel.startsWith('@')) { // media query or similar: read the rules inside it, but do not count them as base rules
       let d = 1, j = open + 1; while (j < clean.length && d) { if (clean[j] === '{') d++; if (clean[j] === '}') d--; j++; }
-      if (d) probs.push([line, `${sel} is missing its closing }.`]); i = j; continue;
+      if (d) probs.push([line, `${sel} is missing its closing }.`]);
+      else if (/^@media\b/i.test(sel)) {
+        if (!/\(\s*(max-|min-)?(width|height)\s*[:<>]=?\s*\d+(\.\d+)?(px|em|rem)\s*\)|print|prefers-|orientation|hover/i.test(sel)) probs.push([line, 'Write a media query like @media (max-width: 500px) { ... }']);
+        const kid = A.parseCSS(clean.slice(0, open + 1).replace(/[^\n]/g, ' ') + clean.slice(open + 1, j - 1)); media.push({ cond: sel, rules: kid.rules }); probs.push(...kid.probs);
+      }
+      i = j; continue;
     }
     let end = clean.indexOf('}', open); const nextOpen = clean.indexOf('{', open + 1);
     if (end < 0 || (nextOpen >= 0 && nextOpen < end)) {
@@ -66,7 +71,7 @@ A.parseCSS = src => {
     if (sel) rules.push({ sel, line, decls });
     i = end + (clean[end] === '}' ? 1 : 0);
   }
-  return { rules, probs };
+  return { rules, probs, media };
 };
 const KNOWN = new Set('color background background-color background-image background-size background-position background-repeat border border-color border-width border-style border-radius border-top border-bottom border-left border-right margin margin-top margin-bottom margin-left margin-right padding padding-top padding-bottom padding-left padding-right width height max-width min-width max-height min-height float clear font font-size font-family font-style font-weight text-align text-decoration text-transform text-shadow letter-spacing line-height display flex-direction flex-wrap justify-content align-items align-content align-self order flex flex-grow flex-shrink flex-basis gap opacity box-shadow cursor transition transform list-style list-style-type overflow position top left right bottom z-index box-sizing object-fit'.split(' '));
 const TAGS = new Set('html head body title link meta style h1 h2 h3 h4 h5 h6 p ul ol li a img div span br hr strong em b i u small mark sub sup header footer nav main section article aside figure figcaption table thead tbody tr th td caption blockquote q cite code pre button label input form select option textarea video audio source abbr address time dl dt dd del ins details summary'.split(' '));
@@ -155,6 +160,7 @@ A.ctx = files => {
     n: (f, sel) => c.q(f, sel).length,
     text: (f, sel) => c.q(f, sel).map(x => x.textContent.trim()).filter(Boolean),
     rules: f => f ? sheet(f) : c.css.flatMap(sheet),
+    media: () => c.css.flatMap(f => A.parseCSS(files[f] || '').media),
     // value of one property on one element, using specificity and order
     of: (f, el, p) => { let best = null, bs = -1; for (const s of linked(f)) for (const r of sheet(s)) for (const one of r.sel.split(',')) { let hit = false; try { hit = !/::?(hover|active|focus|visited|before|after)/.test(one) && el.matches(one.trim()); } catch (e) { } if (!hit) continue; for (const d of r.decls) if (d.p === p || (SHORT[p] || []).includes(d.p)) { const k = spec(one); if (k >= bs) { bs = k; best = d.v; } } } return best; },
     val: (f, sel, p) => { for (const el of c.q(f, sel)) { const v = c.of(f, el, p); if (v != null) return v; } return null; },
@@ -226,8 +232,8 @@ const mapHTML = c => {
    o: { key, files, tasks: [[text, c => bool]], images, project (add files, send code), title } */
 A.web = (el, o) => {
   let st = S.labs[o.key]; if (!st || !st.files) st = { files: { ...o.files } };
-  const files = st.files, keep = () => { S.labs[o.key] = st; st.at = Date.now(); A.save(); };
-  let cur = o.open || Object.keys(files)[0], page = Object.keys(files).find(f => f === 'index.html') || Object.keys(files).find(f => /\.html?$/i.test(f)), timer;
+  const files = st.files, lesson = A.cur, keep = () => { S.labs[o.key] = st; st.at = Date.now(); A.save(); };
+  let cur = o.open || Object.keys(files)[0], page = Object.keys(files).find(f => f === 'index.html') || Object.keys(files).find(f => /\.html?$/i.test(f)), timer, allNow = false;
   if (!(cur in files)) cur = Object.keys(files)[0];
   const box = A.h(`<div class="web"><div class="webbar"><b>${o.title || 'Web Lab'}</b><span class="grow"></span>${o.images ? '<button class="mini" type="button" data-w="lib" aria-expanded="false">Image library</button>' : ''}<button class="mini" type="button" data-w="copy">Copy this file</button><button class="mini" type="button" data-w="reset">Start over</button></div>
     <div class="libbox" hidden></div>
@@ -235,6 +241,8 @@ A.web = (el, o) => {
     <div class="webview"><div class="addr"><span class="url"></span><button class="mini" type="button" data-w="phone" aria-pressed="false">Phone size</button><button class="mini" type="button" data-w="full">See the full page</button></div><div class="viewbox"><iframe title="Your web page"></iframe></div></div></div>
     <div class="probs" aria-live="polite"></div><div class="mapbox"></div>
     ${o.tasks ? '<div class="tasks"><h4>Tasks</h4><ul></ul></div>' : ''}
+    ${o.tasks && !o.project && o.collect !== false ? '<p class="small labsent" aria-live="polite"></p>' : ''}
+    ${o.project ? '<details class="panel vlog"><summary>Version log <span class="vcount"></span></summary><p class="small">Save a version each time a part of your page works. Say <b>what</b> you changed and <b>why</b>. If something breaks later, go back to a version that worked.</p><button class="btn ghost" type="button" data-w="version">Save a version</button><ol></ol></details>' : ''}
     ${o.project ? `<div class="row"><button class="btn" type="button" data-w="send">Send my code to Ms. Meyer</button><button class="btn ghost" type="button" data-w="share">Copy a share code</button><span class="small">A classmate can open your share code on the <a href="${document.body.dataset.root}weblab.html#share">Web Lab page</a>.</span></div>` : ''}</div>`);
   el.append(box);
   const frame = A.$('iframe', box);
@@ -251,12 +259,27 @@ A.web = (el, o) => {
     A.$('.probs', box).innerHTML = (pr.length ? `<ul>${pr.slice(0, 5).map(p => `<li class="${p[2] || ''}"><button class="mini" type="button" data-line="${p[0]}">Line ${p[0]}</button> ${esc(p[1])}</li>`).join('')}${pr.length > 5 ? `<li>${pr.length - 5} more. Fix the first one, then look again.</li>` : ''}</ul>` : `<p class="ok">No problems found in ${esc(cur)}.</p>`) + (other.length ? `<p class="small">Also check ${other.map(esc).join(', ')}.</p>` : '');
     A.$('.mapbox', box).innerHTML = o.map === false ? '' : mapHTML(c);
     if (o.tasks) {
+      c.versions = st.versions || [];
       const done = o.tasks.map(t => { try { return !!t[1](c); } catch (e) { return false; } });
       A.$('.tasks ul', box).innerHTML = o.tasks.map((t, i) => `<li class="${done[i] ? 'done' : ''}"><span>${done[i] ? '✓ Done' : 'To do'}</span><div>${t[0]}</div></li>`).join('');
-      const all = done.every(Boolean); if (all && !st.all) { st.all = Date.now(); keep(); A.toast('All tasks done.'); }
-      box.classList.toggle('alldone', all);
+      const all = done.every(Boolean); if (all && !st.all) { st.all = Date.now(); keep(); A.toast('All tasks done.'); if (lesson) A.proofDone(lesson); }
+      box.classList.toggle('alldone', all); allNow = all; sendPractice();
     }
   };
+  // Practice code goes to Ms. Meyer one time, when every task is done, so she can see code behind each 3.0.
+  const codeText = () => Object.entries(files).map(([f, v]) => `FILE: ${f}\n${v}`).join('\n\n').slice(0, 45000);
+  const sendPractice = again => {
+    const note = A.$('.labsent', box); if (!note) return;
+    if (!lesson || !A.lesson(lesson)) return;
+    if (allNow && (!st.sent || again)) {
+      if (A.student().name) { const l = A.lesson(lesson); st.sent = Date.now(); keep(); A.submit({ sheet: 'Practice Code', lesson: (l.n ? 'Lesson ' + l.n + ': ' : '') + l.title, activity: o.title || '', tasks: `${o.tasks.length} of ${o.tasks.length}`, code: codeText() }); }
+      else { note.textContent = 'All tasks done. Type your name at the top of the page so your code can go to Ms. Meyer.'; return; }
+    }
+    note.innerHTML = st.sent ? `Your finished code went to Ms. Meyer on ${new Date(st.sent).toLocaleDateString()}.${allNow ? ' <button class="mini" type="button" data-w="again">Send it again</button>' : ''}` : 'When every task is done, your code goes to Ms. Meyer by itself.';
+  };
+  document.addEventListener('change', e => { if (e.target.id === 'who-name') sendPractice(); });
+  const versions = () => { const v = st.versions || []; if (!o.project) return; A.$('.vcount', box).textContent = v.length ? `(${v.length} saved)` : '(none saved yet)'; A.$('.vlog ol', box).innerHTML = v.map((x, i) => `<li><b>${new Date(x.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</b>: ${esc(x.note)} <button class="mini" type="button" data-back="${i}">Go back to this version</button></li>`).join(''); };
+  const saveVersion = note => { st.versions = [...(st.versions || []), { at: Date.now(), note, files: { ...files } }].slice(-20); keep(); versions(); };
   // Show the page by itself. The preview stays in place in the document, so it does not reload.
   let backTo = 0;
   const onEsc = e => { if (e.key === 'Escape') full(false); };
@@ -272,21 +295,24 @@ A.web = (el, o) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.file) return open(b.dataset.file);
     if (b.dataset.line) { const n = +b.dataset.line, v = ed.ta.value.split('\n'), at = v.slice(0, n - 1).join('\n').length + (n > 1 ? 1 : 0); ed.ta.focus(); ed.ta.setSelectionRange(at, at + (v[n - 1] || '').length); ed.ta.scrollTop = Math.max(0, (n - 5) * 21); return; }
+    if (b.dataset.back) { const v = st.versions[+b.dataset.back]; if (JSON.stringify(files) !== JSON.stringify(st.versions[st.versions.length - 1].files)) saveVersion(`Saved by itself before going back to an older version`); Object.keys(files).forEach(k => delete files[k]); Object.assign(files, v.files); keep(); open(cur in files ? cur : Object.keys(files)[0]); A.toast('You are back on that version.'); return; }
     const w = b.dataset.w, ask = (html, ok) => { A.$('.askbar', box)?.remove(); const f = A.h(`<form class="askbar panel">${html}<button class="mini" type="submit">OK</button><button class="mini" type="button" data-x>Cancel</button></form>`); A.$('.webbar', box).after(f); (A.$('input', f) || A.$('button', f)).focus(); A.$('[data-x]', f).onclick = () => f.remove(); f.onsubmit = ev => { ev.preventDefault(); if (ok(f) !== false) f.remove(); }; };
     if (w === 'lib') { const l = A.$('.libbox', box); if (!l.childElementCount) A.library(l); l.hidden = !l.hidden; b.setAttribute('aria-expanded', !l.hidden); }
+    if (w === 'again') sendPractice(true);
+    if (w === 'version') ask('<label>What did you change, and why? <input class="vnote" placeholder="Made the cards wrap so they fit on a phone" autocomplete="off"></label>', f => { const n = A.$('input', f).value.trim(); if (n.length < 12) { A.toast('Say what you changed and why.'); return false; } saveVersion(n); A.$('.vlog', box).open = true; run(); });
     if (w === 'copy') A.copy(files[cur], b);
     if (w === 'phone') { const on = A.$('.viewbox', box).classList.toggle('phonew'); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Computer size' : 'Phone size'; }
     if (w === 'full') full(!A.$('.webview', box).classList.contains('max'));
-    if (w === 'reset') ask('<span>Erase your changes here and go back to the starting code?</span>', () => { Object.keys(files).forEach(k => delete files[k]); Object.assign(files, o.files); delete st.all; keep(); open(o.open in files ? o.open : Object.keys(files)[0]); });
+    if (w === 'reset') ask('<span>Erase your changes here and go back to the starting code?</span>', () => { Object.keys(files).forEach(k => delete files[k]); Object.assign(files, o.files); if (!st.sent) delete st.all; keep(); if (lesson) A.proofDone(lesson); open(o.open in files ? o.open : Object.keys(files)[0]); });
     if (w === 'del') ask(`<span>Delete ${esc(cur)}?</span>`, () => { delete files[cur]; keep(); open(Object.keys(files)[0]); });
     if (w === 'add') ask('<label>File name <input placeholder="about.html" autocomplete="off"></label>', f => {
       const n = A.$('input', f).value.trim(); if (!/^[a-z0-9_-]+\.(html|css)$/.test(n)) { A.toast('Use lowercase letters, numbers and dashes, and end with .html or .css'); return false; } if (n in files) { A.toast('You already have a file with that name.'); return false; }
       const sheet = Object.keys(files).find(k => /\.css$/.test(k)) || 'style.css';
       files[n] = /css$/.test(n) ? '/* Styles go here */\n' : `<!DOCTYPE html>\n<html>\n  <head>\n    <title>${n.replace('.html', '')}</title>\n    <link rel="stylesheet" href="${sheet}">\n  </head>\n  <body>\n    \n  </body>\n</html>\n`; keep(); open(n); });
-    if (w === 'send') { if (!A.student().name) return A.toast('Type your name at the top of the page first.'); const c = A.ctx(files); A.submit({ sheet: 'Project Code', lesson: o.lesson || '', project: o.title || '', tasks: o.tasks ? `${o.tasks.filter(t => { try { return t[1](c); } catch (x) { return false; } }).length} of ${o.tasks.length}` : '', code: Object.entries(files).map(([f, v]) => `FILE: ${f}\n${v}`).join('\n\n').slice(0, 45000) }); }
+    if (w === 'send') { if (!A.student().name) return A.toast('Type your name at the top of the page first.'); const c = A.ctx(files); c.versions = st.versions || []; A.submit({ sheet: 'Project Code', lesson: o.lesson || '', project: o.title || '', tasks: o.tasks ? `${o.tasks.filter(t => { try { return t[1](c); } catch (x) { return false; } }).length} of ${o.tasks.length}` : '', versions: (st.versions || []).map(v => `${new Date(v.at).toLocaleString()}: ${v.note}`).join('\n'), code: codeText() }); }
     if (w === 'share') A.copy(A.pack(files), b);
   });
-  tabs(); run();
+  versions(); tabs(); run();
   return { files, run, open };
 };
 }

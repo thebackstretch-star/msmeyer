@@ -187,6 +187,37 @@ A.siteMap = el => {
   draw();
 };
 
+/* ---------- Lesson 4: what a site records by itself ---------- */
+const TRACK = [
+  ['Open the store’s home page', [['Cookie saved', 'id = 8f3k2'], ['Device', 'phone, English, 14% battery'], ['City, guessed from internet address', 'Dayton, Ohio']], 'This browser now has an ID. The store knows roughly where it is.'],
+  ['Look at running shoes for women', [['Page', 'running shoes, women, size 8'], ['Time on page', '3 minutes 40 seconds']], 'Probably a runner. Probably an adult woman, or someone shopping for one.'],
+  ['Type “knee pain,” then erase it', [['Search box', 'k-n-e-e p-a-i-n (never sent)']], 'May have an injury. The visitor never pressed Search.'],
+  ['Put shoes in the cart and leave', [['Cart', '1 pair, $89, not bought'], ['Sent to AdLink', 'id 8f3k2 wants running shoes']], 'Wants the shoes, but may be waiting for a lower price.'],
+  ['Read a news site the next day', [['AdLink, on the news site', 'id 8f3k2 is back, 11:52 p.m.'], ['Ad shown', 'the same running shoes, 10% off']], 'A different site, but the same ad company and the same ID. Now the profile covers both sites. Often online late at night.']
+];
+A.trackLab = el => {
+  const did = [];
+  const draw = () => { el.innerHTML = `<div class="two track"><div><h4>You are visiting Maple Street Shoes</h4><div class="feed">${TRACK.map((t, i) => `<button type="button" class="post ${did.includes(i) ? 'fine' : ''}" data-i="${i}" ${did.includes(i) || i > did.length ? 'disabled' : ''}><b>${i + 1}. ${t[0]}</b></button>`).join('')}</div></div>
+    <div class="dossier" aria-live="polite"><h4>What was recorded</h4>${did.length ? `<dl class="tlog">${did.flatMap(i => TRACK[i][1]).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><h4>What a company could work out</h4><ul>${did.map(i => `<li>${TRACK[i][2]}</li>`).join('')}</ul>` : '<p>Nothing yet. Press the first button.</p>'}${did.length === TRACK.length ? '<p><b>The visitor never typed a name.</b> Everything here was collected without asking.</p>' : ''}</div></div>`; };
+  el.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; did.push(+b.dataset.i); draw(); (A.$(`[data-i="${did.length}"]`, el) || A.$('.dossier', el)).focus?.(); });
+  draw();
+};
+
+/* ---------- Lessons 14 and 20: color contrast (WCAG ratio) ---------- */
+A.contrastOf = (a, b) => {
+  const rgb = v => { const g = document.createElement('canvas').getContext('2d'); g.fillStyle = '#000'; g.fillStyle = v; const h = g.fillStyle; return h[0] === '#' ? [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)) : h.match(/[\d.]+/g).slice(0, 3).map(Number); };
+  const lum = v => { const [r, g, bl] = rgb(v).map(x => { x /= 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * bl; };
+  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05);
+};
+A.contrast = el => {
+  el.innerHTML = `<div class="panel contrast"><div class="row"><label class="field inline">Text color<input data-c="t" value="gray" autocomplete="off" spellcheck="false"></label><label class="field inline">Background color<input data-c="b" value="white" autocomplete="off" spellcheck="false"></label></div><p class="csample">Can everyone read this sentence?</p><p class="fb" aria-live="polite"></p></div>`;
+  const run = () => { const [t, b] = A.$$('[data-c]', el).map(i => i.value.trim()), bad = [t, b].find(v => !v || !CSS.supports('color', v)), fb = A.$('.fb', el);
+    if (bad != null) { fb.innerHTML = `“${esc(bad)}” is not a color. Use a name, like navy, or a hex code, like #2a9d8f.`; return; }
+    const r = Math.floor(A.contrastOf(t, b) * 10) / 10, p = A.$('.csample', el); p.style.color = t; p.style.background = b;
+    fb.innerHTML = `Contrast: <b>${r.toFixed(1)} to 1</b>. ${r >= 4.5 ? '<span class="ok">Passes for all text.</span>' : r >= 3 ? '<span class="warn">Passes only for large headings. Normal text needs 4.5.</span>' : '<span class="warn">Too low. Normal text needs 4.5, and large headings need 3.</span>'}`; };
+  el.addEventListener('input', run); run();
+};
+
 /* ---------- Project rubrics ---------- rows: [part, 4, 3, 2, 1] */
 A.rubricUI = (el, key, rows) => {
   const st = S.rubric[key] || (S.rubric[key] = { picks: {} });

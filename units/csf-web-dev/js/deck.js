@@ -4,9 +4,13 @@ const A = window.A, esc = A.esc;
 A.md = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
 A.deckSlides = id => {
   const d = A.slides[id];
-  return [{ k: 'title', min: 1, note: 'Have this slide up as students come in. Read the question of the day aloud. Students will answer it by the end of the lesson.' }, { k: 'warm', ...d.warm }, ...d.ideas.map(i => ({ k: 'idea', ...i })), { k: 'demo', ...d.demo }, { k: 'poll', min: 2, ...d.poll }, { k: 'launch', min: 1, text: d.launch, note: 'Students open the lesson page on the class site and start Step 1. The mastery check is at the end of most lessons. Walk around and check in first with students who missed the quick check.' }];
+  // Slides marked day: 2 or later open that class period. Everything else is the Day 1 intro. Each day is 8 minutes or less.
+  const plan = A.lesson(id).plan || [], all = [...d.ideas.map(i => ({ k: 'idea', ...i })), { k: 'demo', ...d.demo }, ...(d.poll ? [{ k: 'poll', min: 2, ...d.poll }] : [])], on = n => all.filter(s => (s.day || 1) === n).map(s => ({ ...s, day: n }));
+  const out = [{ k: 'title', day: 1, min: 0, note: 'Have this slide up as students come in. They copy today’s doodle-note definitions while you take attendance. Read the question of the day aloud. Students will answer it by the end of the lesson.' }, { k: 'warm', day: 1, ...d.warm }, ...on(1), { k: 'launch', day: 1, min: 1, text: d.launch, note: `Students open the lesson page on the class site and start Step 1. Today’s goal: ${plan[0]}.${plan.length > 1 ? ' Stop here on Day 1. The next slide opens Day 2.' : ''}` }];
+  for (let n = 2; n <= plan.length; n++) out.push({ k: 'day', day: n, min: 1, text: plan[n - 1], note: `Start here on Day ${n}. Read today’s goal aloud, then ask one student what the class finished last time.` }, ...on(n));
+  return out;
 };
-A.deckMinutes = id => A.deckSlides(id).reduce((s, x) => s + (x.min || 1), 0);
+A.deckMinutes = (id, day) => A.deckSlides(id).filter(s => s.day === day).reduce((s, x) => s + (x.min ?? 1), 0);
 const vocabCard = ns => `<aside class="svocab"><p>Write in your doodle notes</p>${ns.map(n => `<div><span class="pen">${A.pencil}${n}</span><b>${A.vocab[n][0]}</b><span>${A.vocab[n][1]}</span></div>`).join('')}</aside>`;
 const view = (s, l) => ({
   title: () => `<div class="s-title"><p>Lesson ${l.n}</p><h2>${l.title}</h2><p class="s-q">${l.q}</p></div>`,
@@ -14,6 +18,7 @@ const view = (s, l) => ({
   idea: () => `<div class="s-idea ${s.vocab ? 'hasv' : ''}"><div><h2>${A.md(s.h)}</h2><ul>${s.points.map(p => `<li>${A.md(p)}</li>`).join('')}</ul></div>${s.vocab ? vocabCard(s.vocab) : ''}</div>`,
   demo: () => `<div class="s-demo"><h2>${A.md(s.h)}</h2>${s.pic ? `<div class="s-pic">${s.pic}</div>` : '<div class="s-code"><div class="s-ed"></div><div class="s-out"></div></div>'}</div>`,
   poll: () => `<div class="s-poll"><h2>Quick check</h2><p>${A.md(s.q)}</p><div class="s-opts">${s.o.map((o, i) => `<button type="button" data-o="${i}"><b>${i + 1}</b><span>${A.md(o)}</span></button>`).join('')}</div><p class="s-why" aria-live="polite"></p></div>`,
+  day: () => `<div class="s-warm s-day"><h2>Day ${s.day}</h2><p>${A.md(s.text)}.</p></div>`,
   launch: () => `<div class="s-launch"><h2>Your turn</h2><p>${A.md(s.text)}</p><ol>${l.steps.map(x => `<li>${x.h}</li>`).join('')}${l.check ? '<li>Mastery check</li>' : ''}</ol></div>`
 })[s.k]();
 A.deck = (main, l, { decks, unitNav, lessonURL }) => {
@@ -26,7 +31,7 @@ A.deck = (main, l, { decks, unitNav, lessonURL }) => {
   const draw = () => {
     const s = slides[i]; sl.className = 'slide k-' + s.k; sl.innerHTML = view(s, l);
     A.$('.count', main).textContent = `${i + 1} of ${slides.length}`; A.$('[data-d="-1"]', main).disabled = !i; A.$('[data-d="1"]', main).disabled = i === slides.length - 1;
-    nt.innerHTML = `<p><b>About ${s.min || 1} ${(s.min || 1) === 1 ? 'minute' : 'minutes'}</b> (whole intro: ${A.deckMinutes(l.id)} minutes)</p><p>${esc(s.note || '')}</p>`;
+    nt.innerHTML = `<p><b>${s.min === 0 ? 'Before class starts' : `About ${s.min || 1} ${(s.min || 1) === 1 ? 'minute' : 'minutes'}`}</b> (Day ${s.day} intro: ${A.deckMinutes(l.id, s.day)} minutes)</p><p>${esc(s.note || '')}</p>`;
     if (s.files) { const files = { ...s.files }, out = A.$('.s-out', sl); const f = document.createElement('iframe'); f.title = 'Result of this code'; out.append(f); const pg = p => A.show(f, files, p, pg); pg('index.html'); A.editor(A.$('.s-ed', sl), { value: files[s.show], file: s.show, label: 'Example code', onInput: v => { files[s.show] = v; pg('index.html'); } }); const cover = A.h('<button type="button" class="s-cover">Predict first, then show the result</button>'); out.append(cover); cover.onclick = () => cover.remove(); }
   };
   const move = d => { const n = Math.max(0, Math.min(slides.length - 1, i + d)); if (n !== i) { i = n; draw(); } };

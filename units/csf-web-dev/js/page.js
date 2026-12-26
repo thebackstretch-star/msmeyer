@@ -9,8 +9,10 @@ const unitNav = () => `<nav class="unitnav" aria-label="Unit tools"><a class="ho
 const who = () => { const st = A.student(); return `<div class="who"><label>Your name<input id="who-name" value="${esc(st.name)}" autocomplete="name"></label><label>Class period<input id="who-period" value="${esc(st.period)}" inputmode="numeric"></label></div>`; };
 document.addEventListener('input', e => { if (e.target.id === 'who-name' || e.target.id === 'who-period') A.setStudent(A.$('#who-name').value, A.$('#who-period').value); });
 const deckURL = l => `${root}slides.html#${l.id}`;
-const status = l => { const at = S.checks[l.id]; if (at?.length) return A.fmt(at[at.length - 1].lvl); const r = S.rubric[l.id]; if (r?.at) return A.fmt(r.lvl) + ' self'; return ''; };
+const status = l => { const at = S.checks[l.id]; if (at?.length) { const a = at[at.length - 1]; return l.check?.build ? A.pct(a) + '%' : A.fmt(A.eff(l, a.lvl)); } const r = S.rubric[l.id]; if (r?.at) return A.fmt(r.lvl) + ' self'; return ''; };
 
+const time = l => l.plan ? `${l.plan.length} class ${l.plan.length === 1 ? 'period' : 'periods'}` : l.time;
+const stdList = l => l.std && l.std.length ? `<details class="stds"><summary>Ohio standards: ${l.std.join(', ')}</summary><ul>${l.std.map(c => `<li><b>${c}</b> ${A.standards[c]}</li>`).join('')}</ul></details>` : '';
 /* ---------- Lesson page ---------- */
 if (page === 'lesson') {
   const l = A.lesson(document.body.dataset.lesson); A.cur = l.id;
@@ -21,15 +23,17 @@ if (page === 'lesson') {
   main.innerHTML = `
   <header class="hero band"><div class="wrap">
     ${unitNav()}
-    <p class="day">${l.n ? 'Lesson ' + l.n : l.day || 'Start here'}${l.kind ? ` · ${l.kind}` : ''} · ${l.time}</p>
+    <p class="day">${l.n ? 'Lesson ' + l.n : l.day || 'Start here'}${l.kind ? ` · ${l.kind}` : ''} · ${time(l)}</p>
     <h1>${l.title}</h1>
     <p class="qotd"><span>Question of the day</span>${l.q}</p>
     ${l.targets.length ? `<div class="chips">${l.targets.map(t => `<span>${t} ${A.T(t).name}</span>`).join('')}</div>` : ''}
+    ${stdList(l)}
     ${who()}
   </div></header>
   <nav class="steplinks band scroll" aria-label="Lesson steps">${deck ? '<a href="#intro">Class intro</a>' : ''}${steps.map(s => `<a href="#${s.id}">${s.h}</a>`).join('')}${l.check ? '<a href="#check">Mastery check</a>' : ''}<a href="#submit">Submit</a></nav>
+  ${l.plan && l.plan.length > 1 ? `<section class="band dayplan"><div class="wrap"><h2>Plan for ${l.plan.length} class periods</h2><ol>${l.plan.map((d, k) => `<li><b>Day ${k + 1}</b><span>${d}.</span></li>`).join('')}</ol></div></section>` : ''}
   ${deck ? `<section class="band introband" id="intro"><div class="wrap introgrid"><div><h2>Start together</h2><p>Ms. Meyer opens this lesson with a short set of slides. Were you absent? Go through them yourself, then start Step 1.</p><p><a class="btn" href="${deckURL(l)}">Open the class slides</a></p></div><div>${ask('warmup', `<b>Warm-up:</b> ${A.md(deck.warm.q)}`)}</div></div></section>` : ''}
-  ${steps.map((s, k) => `<section class="band step ${k % 2 ? 'alt' : ''}" id="${s.id}"><div class="wrap"><h2>${s.h}</h2><div class="body">${s.body || ''}</div></div></section>`).join('')}
+  ${steps.map((s, k) => `${l.days && l.days[k] ? `<aside class="band stopband"><div class="wrap"><p><b>Stop here at the end of Day ${l.days[k] - 1}.</b> Your work is saved on this computer. Day ${l.days[k]} starts with ${s.h}.</p></div></aside>` : ''}<section class="band step ${k % 2 ? 'alt' : ''}" id="${s.id}"><div class="wrap"><h2>${s.h}</h2><div class="body">${s.body || ''}</div></div></section>`).join('')}
   ${l.check ? `<section class="band ckband" id="check"><div class="wrap"><h2>Mastery check</h2><div class="ck"></div></div></section>` : ''}
   <section class="band alt" id="submit"><div class="wrap"><h2>Submit your lesson work</h2>
     ${l.teacherDemo ? `<div class="tool demo"><p><b>✋ Before you submit: show Ms. Meyer your work.</b> ${l.teacherDemo}</p><label class="radio"><input type="checkbox" id="showed-teacher" ${S.misc['demo-' + l.id] ? 'checked' : ''}> <span>I showed Ms. Meyer my work and answered her questions.</span></label><div class="so-here"></div></div>` : ''}
@@ -46,8 +50,9 @@ if (page === 'lesson') {
     const resp = Object.entries(S.resp).filter(([k, v]) => k.startsWith(l.id + '.') && v.text.trim());
     if (!resp.length) { A.$('#send-status').textContent = 'Answer the questions in the lesson first.'; return; }
     const last = (S.checks[l.id] || []).slice(-1)[0];
-    A.submit({ sheet: 'Lesson Work', lesson: (l.n ? 'Lesson ' + l.n + ': ' : '') + l.title, answered: resp.length, checkScore: last ? A.fmt(last.lvl) : '', ...(l.teacherDemo ? { showedTeacher: S.misc['demo-' + l.id] ? 'yes' : 'not yet' } : {}), work: resp.map(([, v]) => `${v.prompt}\n${v.text}`).join('\n\n') });
     S.done[l.id] = Date.now(); A.save();
+    A.submit({ sheet: 'Lesson Work', lesson: (l.n ? 'Lesson ' + l.n + ': ' : '') + l.title, answered: resp.length, checkScore: last ? (l.check?.build ? A.pct(last) + '%' : A.fmt(A.eff(l, last.lvl))) : '', ...(l.teacherDemo ? { showedTeacher: S.misc['demo-' + l.id] ? 'yes' : 'not yet' } : {}), work: resp.map(([, v]) => `${v.prompt}\n${v.text}`).join('\n\n') });
+    A.proofDone(l.id);
     A.$('#send-status').textContent = A.ENDPOINT ? 'Sending…' : 'Saved on this device. It will send when Ms. Meyer connects the class sheet.';
   };
 }
@@ -58,12 +63,13 @@ if (page === 'index') {
   main.innerHTML = `
   <header class="hero band"><div class="wrap">${unitNav()}
     <div class="split"><div><p class="day">CS Foundations</p><h1>Web Development</h1>
-    <p class="lede">Build web pages with HTML and CSS, then work with a team to make a website for a purpose. You write and test all of your code on these pages, with no other logins.</p><p class="printline"><a href="${root}doodle-notes.pdf" target="_blank" rel="noopener">Print your doodle notes (10 pages)</a> and <a href="${root}reference-sheets.pdf" target="_blank" rel="noopener">reference sheets (8 pages)</a> before you start. <span class="pen">${A.pencil}1</span> on a lesson page means write that definition in your notes.</p>${who()}</div>
+    <p class="lede">Build web pages with HTML and CSS, then work with a team to make a website for a purpose. You write and test all of your code on these pages, with no other logins.</p><p class="printline"><a href="${root}doodle-notes.pdf" target="_blank" rel="noopener">Print your doodle notes (11 pages)</a> and <a href="${root}reference-sheets.pdf" target="_blank" rel="noopener">reference sheets (9 pages)</a> before you start. <span class="pen">${A.pencil}1</span> on a lesson page means write that definition in your notes.</p>${who()}</div>
     <div class="heroart" aria-hidden="true">${heroArt()}</div></div></div></header>
-  <section class="band"><div class="wrap"><h2>Lessons</h2>
-    ${ch.map(([c, t]) => `<h3>${t}</h3><div class="lessongrid">${A.lessons.filter(l => l.ch === c).map(l => `<div class="lwrap"><a class="lcard" href="${lessonURL(l)}"><span class="n">${l.icon || l.n || '★'}</span><span class="t"><b>${l.title}</b><small>${l.kind ? l.kind + ' · ' : ''}${l.targets.join(', ') || 'Tools tour'}</small></span><span class="sc">${status(l)}</span></a>${A.slides[l.id] ? `<a class="slink" href="${deckURL(l)}" aria-label="Class slides for Lesson ${l.n}">Slides</a>` : ''}</div>`).join('')}</div>`).join('')}
+  <section class="band"><div class="wrap"><h2>Lessons</h2><p>The whole unit takes about <b>${A.lessons.reduce((s, l) => s + A.periods(l), 0)} class periods</b> of 40 minutes.</p>
+    ${ch.map(([c, t]) => `<h3>${t}</h3><div class="lessongrid">${A.lessons.filter(l => l.ch === c).map(l => `<div class="lwrap"><a class="lcard" href="${lessonURL(l)}"><span class="n">${l.icon || l.n || '★'}</span><span class="t"><b>${l.title}</b><small>${l.kind ? l.kind + ' · ' : ''}${l.targets.join(', ') || 'Tools tour'}${l.plan ? ' · ' + time(l) : ''}</small></span><span class="sc">${status(l)}</span></a>${A.slides[l.id] ? `<a class="slink" href="${deckURL(l)}" aria-label="Class slides for Lesson ${l.n}">Slides</a>` : ''}</div>`).join('')}</div>`).join('')}
   </div></section>
-  <section class="band alt"><div class="wrap"><h2>Learning targets</h2><p>3.0 is the learning target. 2.0 is the simpler content you need first, and 4.0 goes beyond what was taught.</p>${A.targets.map(scaleHTML).join('')}</div></section>`;
+  <section class="band alt"><div class="wrap"><h2>Learning targets</h2><p>3.0 is the learning target. 2.0 is the simpler content you need first, and 4.0 goes beyond what was taught.</p>${A.targets.map(t => scaleHTML(t)).join('')}</div></section>
+  <section class="band"><div class="wrap"><h2>Ohio standards in this unit</h2><p>From Ohio’s Learning Standards for Computer Science (2022), grades 9 to 12, Foundational level.</p><div class="scroll"><table class="data"><thead><tr><th>Standard</th><th>What it says</th><th>Lessons</th></tr></thead><tbody>${Object.entries(A.standards).map(([c, t]) => `<tr><td><b>${c}</b></td><td class="wraptd">${t}</td><td class="wraptd">${A.lessons.filter(l => l.std?.includes(c)).map(l => l.n).join(', ')}</td></tr>`).join('')}</tbody></table></div><p class="small">Lesson 16, on judging sources, prepares students for the project. It does not match a Foundational computer science standard by itself.</p></div></section>`;
 }
 
 /* ---------- Tools ---------- */
@@ -74,7 +80,7 @@ if (page === 'weblab') {
   A.$('#open').onclick = () => { let o; try { o = A.unpack(A.$('#code').value); } catch (e) { return A.toast('That code did not work. Copy the whole code again.'); } const b = A.$('#appbox'); b.innerHTML = ''; delete S.labs.visitor; A.web(b, { key: 'visitor', title: o.by ? `${esc(o.by)}’s site` : 'A classmate’s site', files: o.files }); b.scrollIntoView(); };
 }
 if (page === 'mastery') {
-  const el = toolPage('My Mastery', 'Your score on each learning target is your most recent mastery check. Retake any check to raise it.');
+  const el = toolPage('My Mastery', 'Your score on each learning target is your lowest lesson score. Go back to that lesson, finish the work and retake the check to raise it.');
   const draw = () => {
     const ul = A.unitLevels.map(u => ({ u, st: A.unitLevelStatus(u) })), reached = ul.filter(x => x.st.done).length;
     el.innerHTML = `${who()}
@@ -83,17 +89,17 @@ if (page === 'mastery') {
       return `<div class="panel ulevel ${st.done ? 'done' : ''}"><div class="ulhead"><span class="ulcheck" aria-label="${st.done ? 'Done' : 'Not done yet'}">${st.done ? '✓' : ''}</span><div><b>Unit Level ${u.n}: ${u.name}</b><small>${st.done ? 'Done!' : 'Not done yet'}</small></div></div>
       <p class="small"><b>To check it off:</b> ${u.rule} ${u.gate.type === 'levelup' ? (st.tries ? `Your best: <b>${st.best}%</b> in ${st.tries} ${st.tries === 1 ? 'try' : 'tries'}.` : 'Not taken yet.') + ` <a href="${lessonURL(gl)}">Go to the Level Up Assessment</a>` : (st.done ? `Graded ${new Date(st.so.at).toLocaleDateString()}: <b>${A.fmt(st.so.score)}</b>.` : `Show Ms. Meyer your work on the <a href="${lessonURL(gl)}#submit">Lesson ${gl.n} page</a>.`)}</p>
       <p class="small"><b>Sub learning targets</b></p><ul class="subt">${sub.map(l => { const at = S.checks[l.id] || [], last = at[at.length - 1], sent = S.done[l.id];
-        return `<li class="${sent || last ? 'ok' : ''}"><span>${sent || last ? '✓' : '○'}</span><a href="${lessonURL(l)}">Lesson ${l.n}: ${l.title}</a><small>${last ? 'check ' + A.fmt(last.lvl) : ''}${last && sent ? ' · ' : ''}${sent ? 'work submitted' : ''}</small></li>`; }).join('')}</ul>
+        return `<li class="${sent || last ? 'ok' : ''}"><span>${sent || last ? '✓' : '○'}</span><a href="${lessonURL(l)}">Lesson ${l.n}: ${l.title}</a><small>${last ? 'score ' + A.fmt(A.eff(l, last.lvl)) + (last.lvl >= 3 && !A.proof(l).ok ? ' (finish the work for 3.0)' : '') : ''}${last && sent ? ' · ' : ''}${sent ? 'work submitted' : ''}</small></li>`; }).join('')}</ul>
       ${u.gate.type === 'signoff' && !st.done ? `<div class="so" data-so="${u.gate.id}"></div>` : ''}</div>`; }).join('')}</div>
     <h2>Learning target scores</h2>
-    <div class="mgrid">${A.targets.map(t => { const b = A.targetLevel(t.id); const l = b ? b.lvl : 0; return `<details class="panel mt"><summary><span class="lvlbadge l${Math.floor(l)}"><b>${b ? A.fmt(l) : '–'}</b></span><span><b>${t.id} ${t.name}</b><small>${b ? A.lvlName(l) + (b.self ? ' (self-assessed)' : b.teacher ? ' (graded by Ms. Meyer)' : '') + ' · ' + esc(b.lesson.title) : 'Not yet assessed'}</small></span></summary>
-      <p>${t.can}</p>${A.evidence(t.id).map(ev => `<p class="small"><a href="${lessonURL(ev.lesson)}">${ev.lesson.n ? 'Lesson ' + ev.lesson.n + ': ' : ''}${ev.lesson.title}</a>: ${ev.attempts.length ? ev.attempts.map(a => A.fmt(a.byT?.[t.id]?.lvl ?? a.lvl)).join(' → ') : 'not taken'}${ev.l4 ? ' · Level 4.0 answer submitted' : ''}</p>`).join('')}${scaleHTML(t, true)}</details>`; }).join('')}</div>
+    <div class="mgrid">${A.targets.map(t => { const b = A.targetLevel(t.id); const l = b ? b.lvl : 0; return `<details class="panel mt"><summary><span class="lvlbadge l${Math.floor(l)}"><b>${b ? A.fmt(l) : '–'}</b></span><span><b>${t.id} ${t.name}</b><small>${b ? A.lvlName(l) + (b.self ? ' (self-assessed)' : b.teacher ? ' (graded by Ms. Meyer)' : '') + ' · ' + (b.of ? `lowest: Lesson ${b.lesson.n} · ${b.scored} of ${b.of} lessons scored` : esc(b.lesson.title)) : 'Not yet assessed'}</small></span></summary>
+      <p>${t.can}</p>${A.evidence(t.id).map(ev => `<p class="small"><a href="${lessonURL(ev.lesson)}">${ev.lesson.n ? 'Lesson ' + ev.lesson.n + ': ' : ''}${ev.lesson.title}</a>: ${ev.attempts.length ? ev.lesson.check.build ? ev.attempts.map(a => A.pct(a) + '%').join(' → ') : ev.attempts.map(a => A.fmt(a.lvl)).join(' → ') + (A.eff(ev.lesson, ev.attempts.slice(-1)[0].lvl) < ev.attempts.slice(-1)[0].lvl ? ' on the questions. <b>Finish the lesson work to count it as 3.0.</b>' : '') : 'not taken'}${ev.l4 ? ' · Level 4.0 answer submitted' : ''}</p>`).join('')}${scaleHTML(t, true)}</details>`; }).join('')}</div>
     <div class="row"><button class="btn" id="sendsum">Send my score summary to Ms. Meyer</button><button class="btn ghost" id="copyrep">Copy my report</button></div>
     <p class="small">${A.pending() ? A.pending() + ' submission(s) are waiting on this device to reach Ms. Meyer’s sheet.' : 'Everything you submitted has been sent.'}</p>
     <details class="panel"><summary>Switching computers? Backup and restore</summary><p>Copy your backup code and paste it on the other computer. It holds your answers, scores and web pages.</p>
       <div class="row"><button class="btn ghost" id="bk">Copy backup code</button></div><label class="field">Paste a backup code to restore<textarea id="rs" rows="3"></textarea></label><button class="btn ghost" id="rsb">Restore</button></details>`;
   };
-  const report = () => { const st = A.student(); return [`Web Development: mastery report`, `${st.name || '(name)'} · Period ${st.period || '?'} · ${new Date().toLocaleString()}`, ''].concat(A.targets.map(t => { const b = A.targetLevel(t.id); return `${t.id} ${t.name}: ${b ? A.fmt(b.lvl) + (b.self ? ' (self)' : '') : 'not yet assessed'}`; })).join('\n'); };
+  const report = () => { const st = A.student(); return [`Web Development: mastery report`, `${st.name || '(name)'} · Period ${st.period || '?'} · ${new Date().toLocaleString()}`, ''].concat(A.targets.map(t => { const b = A.targetLevel(t.id); return `${t.id} ${t.name}: ${b ? A.fmt(b.lvl) + (b.self ? ' (self)' : '') + (b.of ? ` (${b.scored} of ${b.of} lessons)` : '') : 'not yet assessed'}`; })).join('\n'); };
   const drawAll = () => { draw(); A.$$('[data-so]', el).forEach(b => A.signoffUI(b, b.dataset.so, drawAll)); };
   drawAll();
   el.addEventListener('click', e => {
@@ -108,7 +114,7 @@ if (page === 'mastery') {
 /* ---------- Class slides ---------- */
 if (page === 'slides') {
   const decks = A.lessons.filter(l => A.slides[l.id]);
-  const list = () => { main.innerHTML = `<header class="hero band slim"><div class="wrap">${unitNav()}<h1>Class slides</h1><p class="lede">A short, teacher-led start for every lesson: a warm-up, the big idea, an example and a quick check.</p></div></header><section class="band"><div class="wrap"><div class="lessongrid">${decks.map(l => `<a class="lcard" href="#${l.id}"><span class="n">${l.n}</span><span class="t"><b>${l.title}</b><small>${A.deckMinutes(l.id)} minutes</small></span><span></span></a>`).join('')}</div></div></section>`; };
+  const list = () => { main.innerHTML = `<header class="hero band slim"><div class="wrap">${unitNav()}<h1>Class slides</h1><p class="lede">A short, teacher-led start for every lesson: a warm-up, the big idea, an example and a quick check.</p></div></header><section class="band"><div class="wrap"><div class="lessongrid">${decks.map(l => `<a class="lcard" href="#${l.id}"><span class="n">${l.n}</span><span class="t"><b>${l.title}</b><small>${l.plan.map((_, k) => (l.plan.length > 1 ? `Day ${k + 1}: ` : '') + A.deckMinutes(l.id, k + 1)).join(' · ')} min</small></span><span></span></a>`).join('')}</div></div></section>`; };
   let keys = null;
   const go = () => { const l = A.lesson(location.hash.slice(1)); if (keys) removeEventListener('keydown', keys); keys = null; document.title = (l ? `Slides: ${l.title}` : 'Class slides') + ' | Web Development'; if (l && A.slides[l.id]) { A.cur = l.id; keys = A.deck(main, l, { decks, unitNav, lessonURL }); addEventListener('keydown', keys); } else list(); };
   addEventListener('hashchange', go); go();
