@@ -9,7 +9,7 @@ const unitNav = () => `<nav class="unitnav" aria-label="Unit tools"><a class="ho
 const who = () => { const st = A.student(); return `<div class="who"><label>Your name<input id="who-name" value="${esc(st.name)}" autocomplete="name"></label><label>Class period<input id="who-period" value="${esc(st.period)}" inputmode="numeric"></label></div>`; };
 document.addEventListener('input', e => { if (e.target.id === 'who-name' || e.target.id === 'who-period') A.setStudent(A.$('#who-name').value, A.$('#who-period').value); });
 const deckURL = l => `${root}slides.html#${l.id}`;
-const status = l => { const at = S.checks[l.id]; if (at?.length) { const a = at[at.length - 1]; return l.check?.build ? A.pct(a) + '%' : A.fmt(A.eff(l, a.lvl)); } const r = S.rubric[l.id]; if (r?.at) return A.fmt(r.lvl) + ' self'; return ''; };
+const status = l => { const at = S.checks[l.id]; if (at?.length) { const a = at[at.length - 1]; return l.check?.build ? A.pct(a) + '%' : A.fmt(a.lvl); } const r = S.rubric[l.id]; if (r?.at) return A.fmt(r.lvl) + ' self'; return ''; };
 
 const time = l => l.plan ? `${l.plan.length} class ${l.plan.length === 1 ? 'period' : 'periods'}` : l.time;
 const stdList = l => l.std && l.std.length ? `<details class="stds"><summary>Ohio standards: ${l.std.join(', ')}</summary><ul>${l.std.map(c => `<li><b>${c}</b> ${A.standards[c]}</li>`).join('')}</ul></details>` : '';
@@ -51,8 +51,7 @@ if (page === 'lesson') {
     if (!resp.length) { A.$('#send-status').textContent = 'Answer the questions in the lesson first.'; return; }
     const last = (S.checks[l.id] || []).slice(-1)[0];
     S.done[l.id] = Date.now(); A.save();
-    A.submit({ sheet: 'Lesson Work', lesson: (l.n ? 'Lesson ' + l.n + ': ' : '') + l.title, answered: resp.length, checkScore: last ? (l.check?.build ? A.pct(last) + '%' : A.fmt(A.eff(l, last.lvl))) : '', ...(l.teacherDemo ? { showedTeacher: S.misc['demo-' + l.id] ? 'yes' : 'not yet' } : {}), work: resp.map(([, v]) => `${v.prompt}\n${v.text}`).join('\n\n') });
-    A.proofDone(l.id);
+    A.submit({ sheet: 'Lesson Work', lesson: (l.n ? 'Lesson ' + l.n + ': ' : '') + l.title, answered: resp.length, checkScore: last ? (l.check?.build ? A.pct(last) + '%' : A.fmt(last.lvl)) : '', ...(l.teacherDemo ? { showedTeacher: S.misc['demo-' + l.id] ? 'yes' : 'not yet' } : {}), work: resp.map(([, v]) => `${v.prompt}\n${v.text}`).join('\n\n') });
     A.$('#send-status').textContent = A.ENDPOINT ? 'Sending…' : 'Saved on this device. It will send when Ms. Meyer connects the class sheet.';
   };
 }
@@ -80,7 +79,7 @@ if (page === 'weblab') {
   A.$('#open').onclick = () => { let o; try { o = A.unpack(A.$('#code').value); } catch (e) { return A.toast('That code did not work. Copy the whole code again.'); } const b = A.$('#appbox'); b.innerHTML = ''; delete S.labs.visitor; A.web(b, { key: 'visitor', title: o.by ? `${esc(o.by)}’s site` : 'A classmate’s site', files: o.files }); b.scrollIntoView(); };
 }
 if (page === 'mastery') {
-  const el = toolPage('My Mastery', 'Your score on each learning target is your lowest lesson score. Go back to that lesson, finish the work and retake the check to raise it.');
+  const el = toolPage('My Mastery', 'Your score on each learning target is your lowest lesson score. Get 80% or higher correct on a lesson’s check for a 3.0. Go back to your lowest lesson and retake its check to raise your score.');
   const draw = () => {
     const ul = A.unitLevels.map(u => ({ u, st: A.unitLevelStatus(u) })), reached = ul.filter(x => x.st.done).length;
     el.innerHTML = `${who()}
@@ -89,11 +88,11 @@ if (page === 'mastery') {
       return `<div class="panel ulevel ${st.done ? 'done' : ''}"><div class="ulhead"><span class="ulcheck" aria-label="${st.done ? 'Done' : 'Not done yet'}">${st.done ? '✓' : ''}</span><div><b>Unit Level ${u.n}: ${u.name}</b><small>${st.done ? 'Done!' : 'Not done yet'}</small></div></div>
       <p class="small"><b>To check it off:</b> ${u.rule} ${u.gate.type === 'levelup' ? (st.tries ? `Your best: <b>${st.best}%</b> in ${st.tries} ${st.tries === 1 ? 'try' : 'tries'}.` : 'Not taken yet.') + ` <a href="${lessonURL(gl)}">Go to the Level Up Assessment</a>` : (st.done ? `Graded ${new Date(st.so.at).toLocaleDateString()}: <b>${A.fmt(st.so.score)}</b>.` : `Show Ms. Meyer your work on the <a href="${lessonURL(gl)}#submit">Lesson ${gl.n} page</a>.`)}</p>
       <p class="small"><b>Sub learning targets</b></p><ul class="subt">${sub.map(l => { const at = S.checks[l.id] || [], last = at[at.length - 1], sent = S.done[l.id];
-        return `<li class="${sent || last ? 'ok' : ''}"><span>${sent || last ? '✓' : '○'}</span><a href="${lessonURL(l)}">Lesson ${l.n}: ${l.title}</a><small>${last ? 'score ' + A.fmt(A.eff(l, last.lvl)) + (last.lvl >= 3 && !A.proof(l).ok ? ' (finish the work for 3.0)' : '') : ''}${last && sent ? ' · ' : ''}${sent ? 'work submitted' : ''}</small></li>`; }).join('')}</ul>
+        return `<li class="${sent || last ? 'ok' : ''}"><span>${sent || last ? '✓' : '○'}</span><a href="${lessonURL(l)}">Lesson ${l.n}: ${l.title}</a><small>${last ? 'score ' + A.fmt(last.lvl) : ''}${last && sent ? ' · ' : ''}${sent ? 'work submitted' : ''}</small></li>`; }).join('')}</ul>
       ${u.gate.type === 'signoff' && !st.done ? `<div class="so" data-so="${u.gate.id}"></div>` : ''}</div>`; }).join('')}</div>
     <h2>Learning target scores</h2>
     <div class="mgrid">${A.targets.map(t => { const b = A.targetLevel(t.id); const l = b ? b.lvl : 0; return `<details class="panel mt"><summary><span class="lvlbadge l${Math.floor(l)}"><b>${b ? A.fmt(l) : '–'}</b></span><span><b>${t.id} ${t.name}</b><small>${b ? A.lvlName(l) + (b.self ? ' (self-assessed)' : b.teacher ? ' (graded by Ms. Meyer)' : '') + ' · ' + (b.of ? `lowest: Lesson ${b.lesson.n} · ${b.scored} of ${b.of} lessons scored` : esc(b.lesson.title)) : 'Not yet assessed'}</small></span></summary>
-      <p>${t.can}</p>${A.evidence(t.id).map(ev => `<p class="small"><a href="${lessonURL(ev.lesson)}">${ev.lesson.n ? 'Lesson ' + ev.lesson.n + ': ' : ''}${ev.lesson.title}</a>: ${ev.attempts.length ? ev.lesson.check.build ? ev.attempts.map(a => A.pct(a) + '%').join(' → ') : ev.attempts.map(a => A.fmt(a.lvl)).join(' → ') + (A.eff(ev.lesson, ev.attempts.slice(-1)[0].lvl) < ev.attempts.slice(-1)[0].lvl ? ' on the questions. <b>Finish the lesson work to count it as 3.0.</b>' : '') : 'not taken'}${ev.l4 ? ' · Level 4.0 answer submitted' : ''}</p>`).join('')}${scaleHTML(t, true)}</details>`; }).join('')}</div>
+      <p>${t.can}</p>${A.evidence(t.id).map(ev => `<p class="small"><a href="${lessonURL(ev.lesson)}">${ev.lesson.n ? 'Lesson ' + ev.lesson.n + ': ' : ''}${ev.lesson.title}</a>: ${ev.attempts.length ? ev.lesson.check.build ? ev.attempts.map(a => A.pct(a) + '%').join(' → ') : ev.attempts.map(a => A.fmt(a.lvl)).join(' → ') : 'not taken'}${ev.l4 ? ' · Level 4.0 answer submitted' : ''}</p>`).join('')}${scaleHTML(t, true)}</details>`; }).join('')}</div>
     <div class="row"><button class="btn" id="sendsum">Send my score summary to Ms. Meyer</button><button class="btn ghost" id="copyrep">Copy my report</button></div>
     <p class="small">${A.pending() ? A.pending() + ' submission(s) are waiting on this device to reach Ms. Meyer’s sheet.' : 'Everything you submitted has been sent.'}</p>
     <details class="panel"><summary>Switching computers? Backup and restore</summary><p>Copy your backup code and paste it on the other computer. It holds your answers, scores and web pages.</p>

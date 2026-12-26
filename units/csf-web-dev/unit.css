@@ -258,7 +258,7 @@ td.wraptd{white-space:normal!important}
 .stds{margin:0 0 14px;max-width:80ch;font-size:15px}.stds summary{font-weight:500;overflow-wrap:anywhere}.stds ul{margin:6px 0;padding-left:1.2em}
 .dayplan{background:var(--panel);padding-block:20px}.dayplan h2{font-size:22px}.dayplan ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}.dayplan li{display:grid;grid-template-columns:4.5em minmax(0,1fr);max-width:none}
 .stopband{background:#ffd43b;color:#241b00;padding-block:12px}.stopband p{margin:0;max-width:none}
-ul.proof{list-style:none;padding:0;margin:6px 0 12px}ul.proof li{display:grid;grid-template-columns:1.6em minmax(0,1fr);padding:2px 0}ul.proof li.ok{color:inherit;font-weight:400}ul.proof li.ok span{color:var(--ok);font-weight:700}
+
 .vlog ol{padding-left:1.3em}.vlog li{margin:6px 0}.askbar input.vnote{width:min(100%,420px)}
 .tlog{margin:0;display:grid;gap:6px}.tlog div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:10px;border-bottom:1px solid var(--line);padding-bottom:4px;font-size:15px}.tlog dt{color:var(--mute)}.tlog dd{margin:0;font-weight:500}.post:disabled:not(.fine){opacity:.5;cursor:default}
 .csample{padding:12px 16px;border-radius:10px;font-size:18px}.contrast .field input{width:160px}

@@ -262,7 +262,7 @@ A.web = (el, o) => {
       c.versions = st.versions || [];
       const done = o.tasks.map(t => { try { return !!t[1](c); } catch (e) { return false; } });
       A.$('.tasks ul', box).innerHTML = o.tasks.map((t, i) => `<li class="${done[i] ? 'done' : ''}"><span>${done[i] ? '✓ Done' : 'To do'}</span><div>${t[0]}</div></li>`).join('');
-      const all = done.every(Boolean); if (all && !st.all) { st.all = Date.now(); keep(); A.toast('All tasks done.'); if (lesson) A.proofDone(lesson); }
+      const all = done.every(Boolean); if (all && !st.all) { st.all = Date.now(); keep(); A.toast('All tasks done.'); }
       box.classList.toggle('alldone', all); allNow = all; sendPractice();
     }
   };
@@ -303,7 +303,7 @@ A.web = (el, o) => {
     if (w === 'copy') A.copy(files[cur], b);
     if (w === 'phone') { const on = A.$('.viewbox', box).classList.toggle('phonew'); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Computer size' : 'Phone size'; }
     if (w === 'full') full(!A.$('.webview', box).classList.contains('max'));
-    if (w === 'reset') ask('<span>Erase your changes here and go back to the starting code?</span>', () => { Object.keys(files).forEach(k => delete files[k]); Object.assign(files, o.files); if (!st.sent) delete st.all; keep(); if (lesson) A.proofDone(lesson); open(o.open in files ? o.open : Object.keys(files)[0]); });
+    if (w === 'reset') ask('<span>Erase your changes here and go back to the starting code?</span>', () => { Object.keys(files).forEach(k => delete files[k]); Object.assign(files, o.files); if (!st.sent) delete st.all; keep(); open(o.open in files ? o.open : Object.keys(files)[0]); });
     if (w === 'del') ask(`<span>Delete ${esc(cur)}?</span>`, () => { delete files[cur]; keep(); open(Object.keys(files)[0]); });
     if (w === 'add') ask('<label>File name <input placeholder="about.html" autocomplete="off"></label>', f => {
       const n = A.$('input', f).value.trim(); if (!/^[a-z0-9_-]+\.(html|css)$/.test(n)) { A.toast('Use lowercase letters, numbers and dashes, and end with .html or .css'); return false; } if (n in files) { A.toast('You already have a file with that name.'); return false; }

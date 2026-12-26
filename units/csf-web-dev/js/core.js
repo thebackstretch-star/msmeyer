@@ -160,59 +160,30 @@ A.levelFrom = (s2, s3) => s2 >= .75 && s3 >= .75 ? 3 : s2 >= .75 && s3 >= .25 ? 
 
 A.pickItem = (g, r) => { const v = typeof g === 'function' ? g(r) : g[Math.floor(r() * g.length)]; return typeof v === 'function' ? v(r) : v; };
 A.groupLevel = g => A.pickItem(g, A.rng(7)).l;
-/* ---------- Proof for a 3.0 ----------
-   Questions alone can show 2.5 at most. A 3.0 also needs finished work from the lesson:
-   check.proof = { labs: [[lab key, name]], asks: [[answer id, name]] }.
-   A lab counts once every task was done. An answer counts once it has 40 or more characters and the lesson work was submitted. */
-// Passing the multiple choice pretest stands in for the code in Lessons 2 and 3, because those students skip both lessons.
-const PRETEST = { 'lesson-2': 1, 'lesson-3': 1 };
-A.proof = l => {
-  const p = l.check && l.check.proof; if (!p) return { ok: true, need: [] };
-  if (PRETEST[l.id] && (S.checks.pretest || []).some(A.luPass)) return { ok: true, need: [{ ok: true, text: 'Pass the pretest' }] };
-  const need = (p.labs || []).map(([k, name]) => ({ ok: !!S.labs[k]?.all, text: `Finish every task in the Web Lab “${name}”` }));
-  if (p.asks) {
-    const left = p.asks.filter(([id]) => (S.resp[l.id + '.' + id]?.text || '').trim().length < 40);
-    need.push({ ok: !left.length && !!S.done[l.id], text: `Write full answers and submit your lesson work: ${p.asks.map(a => a[1]).join(', ')}` });
-  }
-  return { ok: need.every(n => n.ok), need };
-};
-A.eff = (l, lvl) => lvl >= 3 && !A.proof(l).ok ? 2.5 : lvl;
-// When the finished work arrives after the questions, the score goes up and Ms. Meyer gets a new row.
-A.proofDone = id => {
-  const l = A.lesson(id); if (!l || !l.check) return;
-  const last = (S.checks[l.id] || []).slice(-1)[0];
-  if (last && last.capped && A.proof(l).ok) {
-    delete last.capped; A.save();
-    A.submit({ sheet: 'Mastery Checks', lesson: l.title, target: l.check.targets.map(t => t + ' ' + A.T(t).name).join('; '), score: A.fmt(last.lvl), level2: last.s2, level3: last.s3, attempt: S.checks[l.id].length, finishedWork: 'yes', detail: 'Score went up: the student finished the work this lesson needs for a 3.0.' });
-    A.toast('You finished the work for this lesson. Your score is now 3.0.');
-  }
-  document.dispatchEvent(new CustomEvent('proof'));
-};
+// Percent correct on a lesson's mastery check that earns a 3.0. Below it, the score is 2.5 at most.
+A.PASS = 80;
 
 A.checkUI = (el, lesson) => {
   const ck = lesson.check;
   const attempts = () => S.checks[lesson.id] || [];
   const badge = last => { if (ck.build) { const p = last ? A.pct(last) : 0, ok = last && A.luPass(last); return `<div class="lvlbadge l${last ? (ok ? 3 : 1) : 0}"><b>${last ? p + '%' : '–'}</b><span>${last ? (ok ? 'Passed' : 'Need to revisit') : 'Not yet taken'}</span></div>`; }
-    const v = last ? A.eff(lesson, last.lvl) : 0; return `<div class="lvlbadge l${Math.floor(v)}"><b>${last ? A.fmt(v) : '–'}</b><span>${last ? A.lvlName(v) : 'Not yet taken'}</span></div>`; };
-  const proofBox = last => { if (!ck.proof) return ''; const p = A.proof(lesson), q = last && last.lvl >= 3; return `<p><b>A 3.0 on this lesson needs both:</b></p><ul class="proof"><li class="${q ? 'ok' : ''}"><span>${q ? '✓' : '○'}</span>Score 3.0 on the questions below</li>${p.need.map(n => `<li class="${n.ok ? 'ok' : ''}"><span>${n.ok ? '✓' : '○'}</span>${n.text}</li>`).join('')}</ul>${q && !p.ok ? '<p class="small">Your answers are at 3.0. Your score shows 2.5 until the work is finished, then it goes up by itself.</p>' : ''}`; };
+    const v = last ? last.lvl : 0; return `<div class="lvlbadge l${Math.floor(v)}"><b>${last ? A.fmt(v) : '–'}</b><span>${last ? A.lvlName(v) : 'Not yet taken'}</span></div>`; };
   const render = () => {
     const at = attempts(), last = at[at.length - 1];
     el.innerHTML = `
       <div class="ckhead">
         <div><p class="kick">Learning target: ${ck.targets.map(t => A.T(t).name).join(' · ')}</p>
-        <p>${ck.build ? ck.count() : ck.groups.length} questions${ck.build ? ', mixed from ' + ck.from : ''}. ${ck.build ? `Get <b>80% or higher</b> correct to pass${ck.targets.length > 1 ? ', with at least 60% on each learning target' : ''}. It tells you which questions you missed, but not the answers. Retake it any time for a new set of questions.` : 'Level 2.0 questions check vocabulary and simpler skills. Level 3.0 questions check the learning target on examples you have not seen. The check tells you which questions you missed, but not the answers: go back to the lesson to work them out. Retake it any time. Your new score replaces the old one.'}</p></div>
+        <p>${ck.build ? ck.count() : ck.groups.length} questions${ck.build ? ', mixed from ' + ck.from : ''}. ${ck.build ? `Get <b>80% or higher</b> correct to pass${ck.targets.length > 1 ? ', with at least 60% on each learning target' : ''}. It tells you which questions you missed, but not the answers. Retake it any time for a new set of questions.` : `Get <b>${A.PASS}% or higher</b> correct for a 3.0. ` + 'Level 2.0 questions check vocabulary and simpler skills. Level 3.0 questions check the learning target on examples you have not seen. The check tells you which questions you missed, but not the answers: go back to the lesson to work them out. Retake it any time. Your new score replaces the old one.'}</p></div>
         <div class="ckbadge">${badge(last)}</div>
       </div>
-      <div class="ckproof">${proofBox(last)}</div>
       ${at.length ? `<p class="small">Attempts: ${at.map(a => ck.build ? A.pct(a) + '%' : A.fmt(a.lvl)).join(', ')}.${ck.build ? '' : ' Your question score is your most recent attempt.'}</p>` : ''}
       <div class="ckbody"><button class="btn" data-act="start">${at.length ? 'Retake the check' : 'Start the check'}</button></div>
       ${ck.l4 ? `<div class="l4${ck.l4ref ? ' l4split' : ''}"><div class="l4main"><h4>Level 4.0 challenge</h4><p>${ck.l4}</p>
         ${A.ask('l4', 'Your Level 4 response', { rows: 5 })}
         <button class="btn ghost" data-act="l4">Submit my Level 4.0 answer</button>
-        <p class="small">${S.l4[lesson.id] ? 'Submitted ' + new Date(S.l4[lesson.id].at).toLocaleDateString() + '. Ms. Meyer scores 3.5 and 4.0 from this answer.' : 'Reach a 3.0 on this lesson first, then submit. Ms. Meyer scores 3.5 and 4.0 from this answer.'}</p></div>
+        ${S.l4[lesson.id] ? `<p class="small">Submitted ${new Date(S.l4[lesson.id].at).toLocaleDateString()}.</p>` : ''}</div>
         ${ck.l4ref ? `<aside class="l4ref" aria-label="Reference">${typeof ck.l4ref === 'function' ? ck.l4ref() : ck.l4ref}</aside>` : ''}</div>` : ''}`;
   };
-  document.addEventListener('proof', () => { const last = attempts().slice(-1)[0]; A.$('.ckbadge', el).innerHTML = badge(last); A.$('.ckproof', el).innerHTML = proofBox(last); });
   const start = () => {
     const r = A.rng(Date.now() % 1e9);
     // A retake uses the version of each question that the student did not see last time.
@@ -238,18 +209,19 @@ A.checkUI = (el, lesson) => {
         log.push({ q: it.q.replace(/<[^>]+>/g, ''), l: it.l, ok: !!ok });
       });
       let lvl = A.levelFrom(n2 ? c2 / n2 : 1, n3 ? c3 / n3 : 1), byT = null;
+      if (!ck.build) lvl = 100 * (c2 + c3) / items.length >= A.PASS ? 3 : Math.min(lvl, 2.5);
       if (ck.build) { byT = {}; ck.targets.forEach(t => { const mine = items.map((it, i) => ({ it, ok: log[i].ok })).filter(x => x.it.t === t); const k2 = mine.filter(x => x.it.l === 2), k3 = mine.filter(x => x.it.l !== 2);
         byT[t] = { lvl: A.levelFrom(k2.length ? k2.filter(x => x.ok).length / k2.length : 1, k3.length ? k3.filter(x => x.ok).length / k3.length : 1), s2: `${k2.filter(x => x.ok).length}/${k2.length}`, s3: `${k3.filter(x => x.ok).length}/${k3.length}` }; });
         lvl = Math.min(...Object.values(byT).map(x => x.lvl)); }
       (S.checks[lesson.id] = S.checks[lesson.id] || []).push({ at: Date.now(), lvl, s2: `${c2}/${n2}`, s3: `${c3}/${n3}`, log, ...(v ? { v } : {}), ...(byT ? { byT } : {}) });
-      const now = attempts().slice(-1)[0], got = byT ? lvl : A.eff(lesson, lvl), pass = byT && A.luPass(now); if (got < lvl) now.capped = true;
-      A.save(); setTimeout(() => document.dispatchEvent(new CustomEvent('proof')));
-      A.submit({ sheet: 'Mastery Checks', lesson: lesson.title, ...(byT ? { percent: A.pct(now) + '%', result: pass ? 'Passed' : 'Need to revisit' } : {}), target: ck.targets.map(t => t + ' ' + A.T(t).name).join('; '), score: byT ? Object.entries(byT).map(([t, x]) => `${t} ${A.fmt(x.lvl)}`).join('; ') : A.fmt(got), ...(ck.proof ? { finishedWork: A.proof(lesson).ok ? 'yes' : 'not yet' } : {}), level2: `${c2}/${n2}`, level3: `${c3}/${n3}`, attempt: S.checks[lesson.id].length, detail: log.map((x, i) => `${i + 1}. [${x.l}.0] ${x.ok ? 'correct' : 'missed'}: ${x.q}`).join('\n') });
+      const now = attempts().slice(-1)[0], pass = byT && A.luPass(now);
+      A.save(); A.$('.ckbadge', el).innerHTML = badge(now);
+      A.submit({ sheet: 'Mastery Checks', lesson: lesson.title, ...(byT ? { percent: A.pct(now) + '%', result: pass ? 'Passed' : 'Need to revisit' } : {}), target: ck.targets.map(t => t + ' ' + A.T(t).name).join('; '), score: byT ? Object.entries(byT).map(([t, x]) => `${t} ${A.fmt(x.lvl)}`).join('; ') : A.fmt(lvl), ...(byT ? {} : { percent: A.pct(now) + '%' }), level2: `${c2}/${n2}`, level3: `${c3}/${n3}`, attempt: S.checks[lesson.id].length, detail: log.map((x, i) => `${i + 1}. [${x.l}.0] ${x.ok ? 'correct' : 'missed'}: ${x.q}`).join('\n') });
       A.$$('input', f).forEach(x => x.disabled = true);
       f.querySelector('button[type=submit]').remove();
       const right = log.filter(x => x.ok).length;
       const res = A.h(`<div class="ckres">${byT ? `<p class="${pass ? 'ok' : 'warn'}"><b>${pass ? 'Passed!' : 'Need to revisit.'}</b> You got ${right} of ${log.length} correct (${A.pct(now)}%).${pass ? (ck.passText ? ' ' + ck.passText : '') : ` You need 80% or higher${ck.targets.length > 1 ? ', with at least 60% on each learning target' : ''}. Review the lessons for the questions you missed, then retake it.`}</p><ul>${A.byTarget(now).map(x => `<li>${x.t} ${A.T(x.t).name}: ${x.right} of ${x.n} correct${x.right / x.n < .6 ? ' <b class="warn">(review this one)</b>' : ''}</li>`).join('')}</ul>`
-        : `<p><b>Score ${A.fmt(got)}: ${A.lvlName(got)}.</b> Level 2.0 questions ${c2}/${n2}, Level 3.0 questions ${c3}/${n3}.</p><p>${got >= 3 ? 'You met the learning target. Try the Level 4.0 challenge to go beyond it.' : lvl >= 3 ? 'Your answers are at 3.0. Finish the work listed at the top of this check, and your score goes up to 3.0.' : 'Go back to the lesson steps for the questions you missed, then retake the check for a new set of questions.'}</p>`}
+        : `<p><b>Score ${A.fmt(lvl)}: ${A.lvlName(lvl)}.</b> You got ${right} of ${log.length} correct (${A.pct(now)}%).${lvl < 3 ? ` You need ${A.PASS}% for a 3.0.` : ''} Level 2.0 questions ${c2}/${n2}, Level 3.0 questions ${c3}/${n3}.</p><p>${lvl >= 3 ? 'You met the learning target. Try the Level 4.0 challenge to go beyond it.' : 'Go back to the lesson steps for the questions you missed, then retake the check for a new set of questions.'}</p>`}
         <button class="btn" type="button">Done</button></div>`);
       f.append(res);
       A.$('button', res).onclick = () => { render(); A.refreshNav && A.refreshNav(); };
@@ -261,7 +233,7 @@ A.checkUI = (el, lesson) => {
     if (b.dataset.act === 'l4') {
       const at = attempts(), last = at[at.length - 1];
       const txt = S.resp[lesson.id + '.l4']?.text || '';
-      if (!last || A.eff(lesson, last.lvl) < 3) return A.toast('Reach a 3.0 on this lesson first.');
+      if (!last || last.lvl < 3) return A.toast('Reach a 3.0 on this lesson first.');
       if (txt.trim().length < 40) return A.toast('Write a fuller response first.');
       S.l4[lesson.id] = { at: Date.now(), text: txt }; A.save(); render();
       A.submit({ sheet: 'Level 4 Answers', lesson: lesson.title, target: ck.targets.join('; '), currentScore: A.fmt(last.lvl), prompt: ck.l4.replace(/<[^>]+>/g, ''), answer: txt });
@@ -275,7 +247,7 @@ A.lessonScore = (l, tid) => {
   let a = (S.checks[l.id] || []).slice(-1)[0] || null, lvl = a ? a.lvl : null;
   for (const u of A.lessons) if (u.check?.build && u.check.covers && l.n >= u.check.covers[0] && l.n <= u.check.covers[1])
     for (const x of (S.checks[u.id] || [])) if (x.byT?.[tid] && (!a || x.at > a.at)) { a = x; lvl = x.byT[tid].lvl; }
-  return a ? { at: a.at, lvl: A.eff(l, lvl), lesson: l } : null;
+  return a ? { at: a.at, lvl, lesson: l } : null;
 };
 /* Current level per target: the LOWEST lesson score, so one strong lesson cannot hide a gap in another.
    T8 is the most recent project. Ms. Meyer's grade counts over a self-score for the same project. */
