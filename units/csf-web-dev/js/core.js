@@ -164,10 +164,11 @@ A.groupLevel = g => A.pickItem(g, A.rng(7)).l;
    Questions alone can show 2.5 at most. A 3.0 also needs finished work from the lesson:
    check.proof = { labs: [[lab key, name]], asks: [[answer id, name]] }.
    A lab counts once every task was done. An answer counts once it has 40 or more characters and the lesson work was submitted. */
+// Passing the multiple choice pretest stands in for the code in Lessons 2 and 3, because those students skip both lessons.
 const PRETEST = { 'lesson-2': 1, 'lesson-3': 1 };
 A.proof = l => {
   const p = l.check && l.check.proof; if (!p) return { ok: true, need: [] };
-  if (PRETEST[l.id] && S.labs.pretest?.all) return { ok: true, need: [{ ok: true, text: 'Finish the Pretest build' }] };
+  if (PRETEST[l.id] && (S.checks.pretest || []).some(A.luPass)) return { ok: true, need: [{ ok: true, text: 'Pass the pretest' }] };
   const need = (p.labs || []).map(([k, name]) => ({ ok: !!S.labs[k]?.all, text: `Finish every task in the Web Lab “${name}”` }));
   if (p.asks) {
     const left = p.asks.filter(([id]) => (S.resp[l.id + '.' + id]?.text || '').trim().length < 40);

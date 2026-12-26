@@ -30,21 +30,21 @@ if (page === 'lesson') {
     ${stdList(l)}
     ${who()}
   </div></header>
-  <nav class="steplinks band scroll" aria-label="Lesson steps">${deck ? '<a href="#intro">Class intro</a>' : ''}${steps.map(s => `<a href="#${s.id}">${s.h}</a>`).join('')}${l.check ? '<a href="#check">Mastery check</a>' : ''}<a href="#submit">Submit</a></nav>
+  ${steps.length ? `<nav class="steplinks band scroll" aria-label="Lesson steps">${deck ? '<a href="#intro">Class intro</a>' : ''}${steps.map(s => `<a href="#${s.id}">${s.h}</a>`).join('')}${l.check ? '<a href="#check">Mastery check</a>' : ''}<a href="#submit">Submit</a></nav>` : ''}
   ${l.plan && l.plan.length > 1 ? `<section class="band dayplan"><div class="wrap"><h2>Plan for ${l.plan.length} class periods</h2><ol>${l.plan.map((d, k) => `<li><b>Day ${k + 1}</b><span>${d}.</span></li>`).join('')}</ol></div></section>` : ''}
   ${deck ? `<section class="band introband" id="intro"><div class="wrap introgrid"><div><h2>Start together</h2><p>Ms. Meyer opens this lesson with a short set of slides. Were you absent? Go through them yourself, then start Step 1.</p><p><a class="btn" href="${deckURL(l)}">Open the class slides</a></p></div><div>${ask('warmup', `<b>Warm-up:</b> ${A.md(deck.warm.q)}`)}</div></div></section>` : ''}
   ${steps.map((s, k) => `${l.days && l.days[k] ? `<aside class="band stopband"><div class="wrap"><p><b>Stop here at the end of Day ${l.days[k] - 1}.</b> Your work is saved on this computer. Day ${l.days[k]} starts with ${s.h}.</p></div></aside>` : ''}<section class="band step ${k % 2 ? 'alt' : ''}" id="${s.id}"><div class="wrap"><h2>${s.h}</h2><div class="body">${s.body || ''}</div></div></section>`).join('')}
   ${l.check ? `<section class="band ckband" id="check"><div class="wrap"><h2>Mastery check</h2><div class="ck"></div></div></section>` : ''}
-  <section class="band alt" id="submit"><div class="wrap"><h2>Submit your lesson work</h2>
+  ${steps.length ? `<section class="band alt" id="submit"><div class="wrap"><h2>Submit your lesson work</h2>
     ${l.teacherDemo ? `<div class="tool demo"><p><b>✋ Before you submit: show Ms. Meyer your work.</b> ${l.teacherDemo}</p><label class="radio"><input type="checkbox" id="showed-teacher" ${S.misc['demo-' + l.id] ? 'checked' : ''}> <span>I showed Ms. Meyer my work and answered her questions.</span></label><div class="so-here"></div></div>` : ''}
     <p>Sends your written answers from this lesson to Ms. Meyer. ${l.check ? 'Mastery check scores send automatically when you finish a check.' : ''} You can submit again after you change your answers.</p>
-    <button class="btn" id="send-work">Submit my lesson work</button> <span class="small" id="send-status"></span></div></section>
+    <button class="btn" id="send-work">Submit my lesson work</button> <span class="small" id="send-status"></span></div></section>` : ''}
   <footer class="band pager"><div class="wrap">${prev ? `<a href="${lessonURL(prev)}">← ${prev.n ? 'Lesson ' + prev.n + ': ' : ''}${prev.title}</a>` : '<span></span>'}${next ? `<a href="${lessonURL(next)}">${next.n ? 'Lesson ' + next.n + ': ' : ''}${next.title} →</a>` : `<a href="${root}mastery.html">My Mastery →</a>`}</div></footer>`;
   steps.forEach(s => { if (s.mount) try { s.mount(A.$('#' + s.id + ' .body')); } catch (e) { console.error(e); A.$('#' + s.id + ' .body').insertAdjacentHTML('beforeend', '<p class="warn">This activity could not load. Tell Ms. Meyer.</p>'); } });
   if (l.check) A.checkUI(A.$('.ck'), l);
   if (A.$('.so-here')) A.signoffUI(A.$('.so-here'), l.id, () => { const d = A.$('#showed-teacher'); if (d && !d.checked) { d.checked = true; S.misc['demo-' + l.id] = Date.now(); A.save(); } });
   const demo = A.$('#showed-teacher'); if (demo) demo.onchange = () => { S.misc['demo-' + l.id] = demo.checked ? Date.now() : 0; A.save(); };
-  A.$('#send-work').onclick = () => {
+  if (A.$('#send-work')) A.$('#send-work').onclick = () => {
     const st = A.student();
     if (!st.name) { A.$('#send-status').textContent = 'Type your name at the top first.'; A.$('#who-name').focus(); return; }
     const resp = Object.entries(S.resp).filter(([k, v]) => k.startsWith(l.id + '.') && v.text.trim());
