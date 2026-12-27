@@ -60,6 +60,8 @@ A.vocab = [null,
   ['Semantic tag', 'A tag whose name says what the part is for, like header, main or footer.', 11]
 ];
 A.pencil = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 20 L5.2 15.2 L16.2 4.2 Q17.4 3 18.6 4.2 L19.8 5.4 Q21 6.6 19.8 7.8 L8.8 18.8 Z M14 6.4 L17.6 10 M5.2 15.2 L8.8 18.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+// Points to a doodle-notes page that is a chart, with no numbered words.
+A.notePage = (p, text) => `<aside class="notes" aria-label="Write in your doodle notes"><p class="notes-h">${text} in your <a href="${document.body.dataset.root || './'}doodle-notes.pdf#page=${p}" target="_blank" rel="noopener">doodle notes, page ${p}</a></p></aside>`;
 A.note = (...ns) => {
   const root = document.body.dataset.root || './', pgs = [...new Set(ns.map(n => A.vocab[n][2]))];
   return `<aside class="notes" aria-label="Write in your doodle notes"><p class="notes-h">Write ${ns.length > 1 ? 'these definitions' : 'this definition'} in your <a href="${root}doodle-notes.pdf#page=${pgs[0]}" target="_blank" rel="noopener">doodle notes, page ${pgs.join(' and ')}</a></p>
