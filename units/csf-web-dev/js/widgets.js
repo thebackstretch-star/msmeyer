@@ -86,9 +86,11 @@ A.sleuth = el => {
 /* ---------- Lesson 7: Creative Commons license chooser ---------- */
 const CC = { BY: ['Attribution', 'You must credit the creator.'], NC: ['NonCommercial', 'You may not use it to make money.'], SA: ['ShareAlike', 'If you change it, share your version under the same license.'], ND: ['NoDerivatives', 'You may share it, but not a changed version.'] };
 const WISH = [
+  ['Lena recorded a song. Anyone may use it, even in ads, as long as they name Lena.', 'BY'],
   ['Omar drew a comic. People may share and remix it with credit, but nobody may sell it.', 'BY-NC'],
   ['A science club wrote a guide. Anyone may use and change it with credit, but changed versions must stay just as free for others.', 'BY-SA'],
-  ['Priya took a photo of a protest. News sites may use it with credit, but nobody may crop or edit it.', 'BY-ND']
+  ['Priya took a photo of a protest. News sites may use it with credit, but nobody may crop or edit it.', 'BY-ND'],
+  ['Sam made worksheets. Teachers may change them with credit, nobody may sell them, and changed versions must keep the same license.', 'BY-NC-SA']
 ];
 A.licenses = el => {
   let on = { BY: true }, w = 0, msg = '';
