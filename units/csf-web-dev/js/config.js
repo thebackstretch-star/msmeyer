@@ -3,3 +3,5 @@
 window.WEBDEV_ENDPOINT = 'https://script.google.com/macros/s/AKfycby0E6JYl-D0v2mI1tKCoeWoCqGblSGvyvyypudAkblzonmRjMvA_4q9P2zXDWzruUbq/exec';
 /* The teacher passcode is the same one as in the AI & Machine Learning unit. */
 window.WEBDEV_TEACHER_HASH = '6cdb84a49d4b1c77de70655512e943d5ddcbfb96c67de102f14baa65183dd0b9';
+/* The student gallery. Leave this false until the sheet's code has the gallery part in it (see the setup doc). */
+window.WEBDEV_GALLERY = false;

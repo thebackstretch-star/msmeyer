@@ -117,30 +117,35 @@ A.htmlProblems = (src, files = {}, imgs = {}) => {
 
 /* ---------- Building the preview ---------- */
 const pics = () => { const o = {}; for (const k in A.images) o[k] = A.images[k].url; return Object.assign(o, S.myimgs); };
-A.buildPage = (files, page) => {
-  const imgs = pics(), d = new DOMParser().parseFromString(files[page] || '', 'text/html');
+A.buildPage = (files, page, imgs = pics()) => {
+  const d = new DOMParser().parseFromString(files[page] || '', 'text/html');
   d.querySelectorAll('script, base, iframe, object, embed, meta[http-equiv]').forEach(x => x.remove());
   const css = src => src.replace(/@import[^;]*;?/gi, '').replace(/url\(\s*["']?([^"')]*)["']?\s*\)/gi, (m, u) => imgs[u] ? `url("${imgs[u]}")` : 'none').replace(/<\/style/gi, '');
   d.querySelectorAll('link').forEach(l => { const f = l.getAttribute('href'); if (/stylesheet/i.test(l.getAttribute('rel') || '') && f in files) { const s = d.createElement('style'); s.textContent = css(files[f]); l.replaceWith(s); } else l.remove(); });
   d.querySelectorAll('[style]').forEach(x => x.setAttribute('style', css(x.getAttribute('style'))));
   d.querySelectorAll('img, source, video, audio, input').forEach(x => { x.removeAttribute('srcset'); x.removeAttribute('poster'); if (x.hasAttribute('src')) x.setAttribute('src', imgs[x.getAttribute('src')] || 'data:,'); });
+  // Nothing on a student page may load from, or send to, another address.
+  const lock = d.createElement('meta'); lock.setAttribute('http-equiv', 'Content-Security-Policy'); lock.setAttribute('content', "default-src 'none'; img-src data:; media-src data:; style-src 'unsafe-inline'"); d.head.prepend(lock);
   return '<!DOCTYPE html>' + d.documentElement.outerHTML;
 };
 // Puts a page in a frame and makes its links move between the student's own files.
-A.show = (frame, files, page, onNav) => {
+// posted: { imgs } for a site in the gallery, where links to other websites really open.
+A.show = (frame, files, page, onNav, posted) => {
   frame.setAttribute('sandbox', 'allow-same-origin');
   frame.onload = () => {
     const d = frame.contentDocument; if (!d) return;
+    d.addEventListener('auxclick', e => { if (e.target.closest && e.target.closest('a')) e.preventDefault(); });
     d.addEventListener('click', e => {
       const a = e.target.closest && e.target.closest('a'); if (!a) return;
-      const h = a.getAttribute('href') || ''; e.preventDefault();
+      const h = (a.getAttribute('href') || '').trim(); e.preventDefault();
       if (h.startsWith('#')) { const t = h.length > 1 && d.getElementById(h.slice(1)); if (t) t.scrollIntoView(); return; }
+      if (posted && /^https?:/i.test(h)) return void open(h, '_blank', 'noopener,noreferrer');
       if (/^https?:/i.test(h)) return A.toast('This link works. On a published site it opens ' + h.slice(0, 80));
       const f = h.split('#')[0]; if (f in files && /\.html?$/i.test(f)) onNav && onNav(f); else A.toast(`Page not found: “${h}”`);
     });
     d.addEventListener('submit', e => e.preventDefault());
   };
-  frame.srcdoc = A.buildPage(files, page);
+  frame.srcdoc = A.buildPage(files, page, posted && posted.imgs);
 };
 A.live = (el, files, page = Object.keys(files)[0]) => { const f = A.h('<iframe class="liveframe" title="Result of this code"></iframe>'); el.append(f); const go = p => A.show(f, files, p, go); go(page); return f; };
 
@@ -221,6 +226,32 @@ A.library = el => {
 A.pack = files => btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, by: A.student().name.split(' ')[0] || '', files }))));
 A.unpack = t => { const o = JSON.parse(decodeURIComponent(escape(atob(t.trim())))); if (!o.files || typeof o.files !== 'object') throw Error('bad'); for (const k in o.files) o.files[k] = String(o.files[k]); return o; };
 
+/* ---------- Student gallery ----------
+   A site goes to the "Gallery" tab of Ms. Meyer's sheet. It is online only while its "Post it" box is ticked there. */
+A.GALLERY = !!window.WEBDEV_GALLERY && !!window.WEBDEV_ENDPOINT;
+A.galleryURL = id => new URL(`${document.body.dataset.root}../../gallery/${id ? '?site=' + id : ''}`, location.href).href;
+// Things a teacher should look at before a site goes online.
+A.galleryFlags = (files, full = '') => {
+  const all = Object.values(files).join('\n'), text = all.replace(/<[^>]*>/g, ' '), out = [];
+  const last = full.trim().split(/\s+/).slice(1).pop() || '';
+  if (last.length > 2 && new RegExp(`(^|[^\\p{L}])${last.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'iu').test(all)) out.push('your last name');
+  if (/[\w.+-]+@[\w-]+\.\w{2,}/.test(all)) out.push('an email address');
+  if (/(^|\D)(\(\d{3}\)\s*|\d{3}[-. ])\d{3}[-. ]\d{4}(?!\d)/.test(text)) out.push('a phone number');
+  if (/\b\d{1,5}\s+([A-Z][a-z]+\s+){1,3}(Street|St|Avenue|Ave|Road|Rd|Drive|Dr|Lane|Ln|Court|Ct|Boulevard|Blvd)\b/.test(text)) out.push('a street address');
+  return out;
+};
+const usedUploads = files => { const all = Object.values(files).join('\n'); return Object.fromEntries(Object.entries(S.myimgs).filter(([f]) => all.includes(f))); };
+const MAXSITE = 780000;  // characters, uploaded pictures included. The sheet's code has the same limit.
+A.sendToGallery = async ({ files, title, by, project, colors }) => {
+  // Letters outside plain English are written as codes, so nothing breaks when the sheet splits the text into cells.
+  const data = JSON.stringify({ files, imgs: usedUploads(files) }).replace(/[\u0080-\uffff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+  if (data.length > MAXSITE) throw Error('big');
+  const st = A.student(), up = usedUploads(files);
+  const flags = A.galleryFlags(files, st.name).map(f => f.replace(/^your /, 'the student’s ')).concat(Object.keys(up).length ? [`${Object.keys(up).length} uploaded ${Object.keys(up).length === 1 ? 'picture' : 'pictures'}`] : []);
+  const r = await fetch(A.ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ gallery: 1, name: st.name, period: st.period, title, by, project, colors, flags: flags.join(', '), data }) });
+  const o = await r.json(); if (!o.ok || !o.id) throw Error(o.error || 'no'); return o.id;
+};
+
 /* ---------- Site map drawn from the links in the student's code ---------- */
 const mapHTML = c => {
   if (c.html.length < 2) return '';
@@ -243,7 +274,7 @@ A.web = (el, o) => {
     ${o.tasks ? '<div class="tasks"><h4>Tasks</h4><ul></ul></div>' : ''}
     ${o.tasks && !o.project && o.collect !== false ? '<p class="small labsent" aria-live="polite"></p>' : ''}
     ${o.project ? '<details class="panel vlog"><summary>Version log <span class="vcount"></span></summary><p class="small">Save a version each time a part of your page works. Say <b>what</b> you changed and <b>why</b>. If something breaks later, go back to a version that worked.</p><button class="btn ghost" type="button" data-w="version">Save a version</button><ol></ol></details>' : ''}
-    ${o.project ? `<div class="row"><button class="btn" type="button" data-w="send">Send my code to Ms. Meyer</button><button class="btn ghost" type="button" data-w="share">Copy a share code</button><span class="small">A classmate can open your share code on the <a href="${document.body.dataset.root}weblab.html#share">Web Lab page</a>.</span></div>` : ''}</div>`);
+    ${o.project ? `<div class="row"><button class="btn" type="button" data-w="send">Send my code to Ms. Meyer</button><button class="btn ghost" type="button" data-w="share">Copy a share code</button><span class="small">A classmate can open your share code on the <a href="${document.body.dataset.root}weblab.html#share">Web Lab page</a>.</span></div>${A.GALLERY ? '<div class="galbox"></div>' : ''}` : ''}</div>`);
   el.append(box);
   const frame = A.$('iframe', box);
   const ed = A.editor(A.$('.edbox', box), { value: files[cur], file: cur, onInput: v => { files[cur] = v; keep(); clearTimeout(timer); timer = setTimeout(run, 250); } });
@@ -312,6 +343,33 @@ A.web = (el, o) => {
     if (w === 'send') { if (!A.student().name) return A.toast('Type your name at the top of the page first.'); const c = A.ctx(files); c.versions = st.versions || []; A.submit({ sheet: 'Project Code', lesson: o.lesson || '', project: o.title || '', tasks: o.tasks ? `${o.tasks.filter(t => { try { return t[1](c); } catch (x) { return false; } }).length} of ${o.tasks.length}` : '', versions: (st.versions || []).map(v => `${new Date(v.at).toLocaleString()}: ${v.note}`).join('\n'), code: codeText() }); }
     if (w === 'share') A.copy(A.pack(files), b);
   });
+  // Send to the student gallery
+  const gal = A.$('.galbox', box);
+  const drawGal = () => { const g = st.gallery; gal.innerHTML = `<div class="row"><button class="btn ghost" type="button" data-w="gallery">${g ? 'Send a new version to the gallery' : 'Send to the student gallery'}</button><span class="small">${g ? `Sent ${new Date(g.at).toLocaleDateString()}. Ms. Meyer looks at each site before it goes online. Once she posts it, your link is <a href="${A.galleryURL(g.id)}" target="_blank" rel="noopener">${esc(A.galleryURL(g.id))}</a>` : 'Ms. Meyer looks at each site before it goes online.'}</span></div>`; };
+  const askGal = () => {
+    if (!A.student().name) return A.toast('Type your name at the top of the page first.');
+    if (!files['index.html']) return A.toast('Your site needs a page named index.html.');
+    const c = A.ctx(files), flags = A.galleryFlags(files, A.student().name), first = A.student().name.trim().split(/\s+/)[0];
+    const f = A.h(`<form class="panel galform"><h4>Send this site to the student gallery</h4><p>Anyone on the internet can see a site once it is posted.</p>
+      ${flags.length ? `<p class="warn">Look again: your site seems to have ${flags.join(' and ')} in it. Take it out if it is real.</p>` : ''}
+      <label class="field">Name of your site<input name="t" maxlength="60" required value="${esc((c.text('index.html', 'title')[0] || '').slice(0, 60))}"></label>
+      <label class="field">Name to show (first name or nickname only)<input name="b" maxlength="40" required value="${esc(first)}"></label>
+      <label class="check"><input type="checkbox" name="ok" required> My site has no last names, school name, addresses, phone numbers or pictures of people, and I may use every picture in it.</label>
+      <div class="row"><button class="btn" type="submit">Send to the gallery</button><button class="btn ghost" type="button" data-x>Cancel</button></div><p class="fb" aria-live="polite"></p></form>`);
+    gal.innerHTML = ''; gal.append(f); f.t.focus(); A.$('[data-x]', f).onclick = drawGal;
+    f.onsubmit = async e => {
+      e.preventDefault(); const go = A.$('[type=submit]', f), fb = A.$('.fb', f), title = f.t.value.trim(), by = f.b.value.trim();
+      const last = A.student().name.trim().split(/\s+/).slice(1).pop();
+      if (!title || !by) return fb.textContent = 'Fill in both names first.';
+      if (last && last.length > 1 && by.toLowerCase().split(/[^\p{L}]+/u).includes(last.toLowerCase())) return fb.textContent = 'Use only your first name or a nickname.';
+      go.disabled = true; fb.textContent = 'Sending. This can take a few seconds.';
+      try { const id = await A.sendToGallery({ files: { ...files }, title, by, project: `${o.lesson ? o.lesson + ': ' : ''}${o.title || ''}`, colors: siteColors() }); st.gallery = { id, at: Date.now() }; keep(); drawGal(); A.toast('Sent. Ms. Meyer will look at it.'); }
+      catch (err) { go.disabled = false; fb.textContent = err.message === 'big' ? 'Your site is too big to send. Delete an uploaded picture from the site, or use a smaller one.' : 'It did not send. Your site is still saved here. Check your internet connection and try again.'; }
+    };
+  };
+  // The site's own colors, for its card in the gallery
+  const siteColors = () => { try { const d = frame.contentDocument, w = d.defaultView, bg = w.getComputedStyle(d.body).backgroundColor, h = d.querySelector('h1,h2,p') || d.body; return [/, 0\)$/.test(bg) ? 'rgb(255, 255, 255)' : bg, w.getComputedStyle(h).color].join('|'); } catch (e) { return ''; } };
+  if (gal) { drawGal(); gal.addEventListener('click', e => { if (e.target.dataset?.w === 'gallery') askGal(); }); }
   versions(); tabs(); run();
   return { files, run, open };
 };

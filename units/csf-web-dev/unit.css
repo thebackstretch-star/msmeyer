@@ -278,3 +278,17 @@ td.wraptd{white-space:normal!important}
 .vlog ol{padding-left:1.3em}.vlog li{margin:6px 0}.askbar input.vnote{width:min(100%,420px)}
 .tlog{margin:0;display:grid;gap:6px}.tlog div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:10px;border-bottom:1px solid var(--line);padding-bottom:4px;font-size:15px}.tlog dt{color:var(--mute)}.tlog dd{margin:0;font-weight:500}.post:disabled:not(.fine){opacity:.5;cursor:default}
 .csample{padding:12px 16px;border-radius:10px;font-size:18px}.contrast .field input{width:160px}
+
+/* Student gallery */
+.galform{max-width:640px}.galform h4{margin-top:0}
+.galgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px;margin-top:20px}
+.galcard{display:block;border:1px solid var(--line);border-radius:14px;overflow:hidden;color:var(--ink);background:var(--bg);text-decoration:none}
+.galcard:hover{border-color:var(--acc)}
+.galcard svg{display:block;width:100%;border-bottom:1px solid var(--line)}
+.galcard span{display:block;padding:12px 16px 14px}.galcard b{display:block;font-size:18px;line-height:1.25;overflow-wrap:anywhere}.galcard small{color:var(--mute);font-size:14px}
+.sitepage{height:100dvh;display:flex;flex-direction:column}
+.sitepage main{flex:1;display:flex;flex-direction:column;min-height:0}
+.sitebar{background:var(--hero);color:var(--heroInk);display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;padding:8px 16px;font-size:15px}
+.sitebar a{color:var(--mint);font-weight:500}
+.sitepage iframe{flex:1;width:100%;border:0;background:#fff}
+.reviewbar{background:light-dark(#fff9db,#2e2710);padding:10px 16px;font-size:15px;border-bottom:1px solid var(--line);max-height:35vh;overflow:auto}.reviewbar p{margin:4px 0;max-width:none}.reviewbar a{overflow-wrap:anywhere}
