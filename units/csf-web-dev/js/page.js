@@ -5,7 +5,14 @@ const page = document.body.dataset.page, root = document.body.dataset.root || '.
 const lessonURL = l => `${root}lessons/${l.slug}.html`;
 const main = A.$('#main'), ask = A.ask;
 
-const unitNav = () => `<nav class="unitnav" aria-label="Unit tools"><a class="homelink" href="${root}../../cs-foundations.html">← CS Foundations</a><a class="unithome" href="${root}index.html">Web Development</a><a href="${root}weblab.html">Web Lab</a><a href="${root}slides.html">Class Slides</a><a href="${root}mastery.html">My Mastery</a><a href="${root}doodle-notes.pdf" target="_blank" rel="noopener">Doodle Notes</a><a href="${root}reference-sheets.pdf" target="_blank" rel="noopener">Reference Sheets</a></nav>`;
+const chapters = [[0, 'Get started'], [1, 'Chapter 1: Creating Web Pages'], [2, 'Chapter 2: Multi-Page Websites']];
+// The "Go to a lesson" drop-down, on every page of the unit. It lists every lesson, project, pretest and Level Up.
+const jump = up => { const here = page === 'lesson' && document.body.dataset.lesson;
+  return `<details class="jump ${up ? 'up' : ''}"><summary>Go to a lesson</summary><div class="jumplist">${chapters.map(([c, t]) => `<p>${t}</p><ul>${A.lessons.filter(l => l.ch === c).map(l => `<li><a href="${lessonURL(l)}"${l.id === here ? ' aria-current="page"' : ''}><b>${l.n || l.icon || '★'}</b><span>${l.title}</span></a></li>`).join('')}</ul>`).join('')}</div></details>`; };
+document.addEventListener('click', e => A.$$('.jump[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') A.$$('.jump[open]').forEach(d => { d.open = false; A.$('summary', d).focus(); }); });
+document.addEventListener('toggle', e => { if (e.target.matches?.('.jump[open]')) { const b = A.$('.jumplist', e.target), at = A.$('[aria-current]', b); if (at) b.scrollTop = at.offsetTop - b.clientHeight / 2; } }, true);
+const unitNav = () => `<nav class="unitnav" aria-label="Unit tools"><a class="homelink" href="${root}../../cs-foundations.html">← CS Foundations</a><a class="unithome" href="${root}index.html">Web Development</a>${jump()}<a href="${root}weblab.html">Web Lab</a><a href="${root}slides.html">Class Slides</a><a href="${root}mastery.html">My Mastery</a><a href="${root}doodle-notes.pdf" target="_blank" rel="noopener">Doodle Notes</a><a href="${root}reference-sheets.pdf" target="_blank" rel="noopener">Reference Sheets</a></nav>`;
 const who = () => { const st = A.student(); return `<div class="who"><label>Your name<input id="who-name" value="${esc(st.name)}" autocomplete="name"></label><label>Class period<input id="who-period" value="${esc(st.period)}" inputmode="numeric"></label></div>`; };
 document.addEventListener('input', e => { if (e.target.id === 'who-name' || e.target.id === 'who-period') A.setStudent(A.$('#who-name').value, A.$('#who-period').value); });
 const deckURL = l => `${root}slides.html#${l.id}`;
@@ -39,7 +46,7 @@ if (page === 'lesson') {
     ${l.teacherDemo ? `<div class="tool demo"><p><b>✋ Before you submit: show Ms. Meyer your work.</b> ${l.teacherDemo}</p><label class="radio"><input type="checkbox" id="showed-teacher" ${S.misc['demo-' + l.id] ? 'checked' : ''}> <span>I showed Ms. Meyer my work and answered her questions.</span></label><div class="so-here"></div></div>` : ''}
     <p>Sends your written answers from this lesson to Ms. Meyer. ${l.check ? 'Mastery check scores send automatically when you finish a check.' : ''} You can submit again after you change your answers.</p>
     <button class="btn" id="send-work">Submit my lesson work</button> <span class="small" id="send-status"></span></div></section>` : ''}
-  <footer class="band pager"><div class="wrap">${prev ? `<a href="${lessonURL(prev)}">← ${prev.n ? 'Lesson ' + prev.n + ': ' : ''}${prev.title}</a>` : '<span></span>'}${next ? `<a href="${lessonURL(next)}">${next.n ? 'Lesson ' + next.n + ': ' : ''}${next.title} →</a>` : `<a href="${root}mastery.html">My Mastery →</a>`}</div></footer>`;
+  <footer class="band pager"><div class="wrap">${prev ? `<a href="${lessonURL(prev)}">← ${prev.n ? 'Lesson ' + prev.n + ': ' : ''}${prev.title}</a>` : '<span></span>'}${jump(true)}${next ? `<a href="${lessonURL(next)}">${next.n ? 'Lesson ' + next.n + ': ' : ''}${next.title} →</a>` : `<a href="${root}mastery.html">My Mastery →</a>`}</div></footer>`;
   steps.forEach(s => { if (s.mount) try { s.mount(A.$('#' + s.id + ' .body')); } catch (e) { console.error(e); A.$('#' + s.id + ' .body').insertAdjacentHTML('beforeend', '<p class="warn">This activity could not load. Tell Ms. Meyer.</p>'); } });
   if (l.check) A.checkUI(A.$('.ck'), l);
   if (A.$('.so-here')) A.signoffUI(A.$('.so-here'), l.id, () => { const d = A.$('#showed-teacher'); if (d && !d.checked) { d.checked = true; S.misc['demo-' + l.id] = Date.now(); A.save(); } });
@@ -58,14 +65,13 @@ if (page === 'lesson') {
 
 /* ---------- Unit home ---------- */
 if (page === 'index') {
-  const ch = [[0, 'Get started'], [1, 'Chapter 1: Creating Web Pages'], [2, 'Chapter 2: Multi-Page Websites']];
   main.innerHTML = `
   <header class="hero band"><div class="wrap">${unitNav()}
     <div class="split"><div><p class="day">CS Foundations</p><h1>Web Development</h1>
     <p class="lede">Build web pages with HTML and CSS, then work with a team to make a website for a purpose. You write and test all of your code on these pages, with no other logins.</p><p class="printline"><a href="${root}doodle-notes.pdf" target="_blank" rel="noopener">Print your doodle notes (11 pages)</a> and <a href="${root}reference-sheets.pdf" target="_blank" rel="noopener">reference sheets (9 pages)</a> before you start. <span class="pen">${A.pencil}1</span> on a lesson page means write that definition in your notes.</p>${who()}</div>
     <div class="heroart" aria-hidden="true">${heroArt()}</div></div></div></header>
   <section class="band"><div class="wrap"><h2>Lessons</h2><p>The whole unit takes about <b>${A.lessons.reduce((s, l) => s + A.periods(l), 0)} class periods</b> of 40 minutes.</p>
-    ${ch.map(([c, t]) => `<h3>${t}</h3><div class="lessongrid">${A.lessons.filter(l => l.ch === c).map(l => `<div class="lwrap"><a class="lcard" href="${lessonURL(l)}"><span class="n">${l.icon || l.n || '★'}</span><span class="t"><b>${l.title}</b><small>${l.kind ? l.kind + ' · ' : ''}${l.targets.join(', ') || 'Tools tour'}${l.plan ? ' · ' + time(l) : ''}</small></span><span class="sc">${status(l)}</span></a>${A.slides[l.id] ? `<a class="slink" href="${deckURL(l)}" aria-label="Class slides for Lesson ${l.n}">Slides</a>` : ''}</div>`).join('')}</div>`).join('')}
+    ${chapters.map(([c, t]) => `<h3>${t}</h3><div class="lessongrid">${A.lessons.filter(l => l.ch === c).map(l => `<div class="lwrap"><a class="lcard" href="${lessonURL(l)}"><span class="n">${l.icon || l.n || '★'}</span><span class="t"><b>${l.title}</b><small>${l.kind ? l.kind + ' · ' : ''}${l.targets.join(', ') || 'Tools tour'}${l.plan ? ' · ' + time(l) : ''}</small></span><span class="sc">${status(l)}</span></a>${A.slides[l.id] ? `<a class="slink" href="${deckURL(l)}" aria-label="Class slides for Lesson ${l.n}">Slides</a>` : ''}</div>`).join('')}</div>`).join('')}
   </div></section>
   <section class="band alt"><div class="wrap"><h2>Learning targets</h2><p>3.0 is the learning target. 2.0 is the simpler content you need first, and 4.0 goes beyond what was taught.</p>${A.targets.map(t => scaleHTML(t)).join('')}</div></section>
   <section class="band"><div class="wrap"><h2>Ohio standards in this unit</h2><p>From Ohio’s Learning Standards for Computer Science (2022), grades 9 to 12, Foundational level.</p><div class="scroll"><table class="data"><thead><tr><th>Standard</th><th>What it says</th><th>Lessons</th></tr></thead><tbody>${Object.entries(A.standards).map(([c, t]) => `<tr><td><b>${c}</b></td><td class="wraptd">${t}</td><td class="wraptd">${A.lessons.filter(l => l.std?.includes(c)).map(l => l.n).join(', ')}</td></tr>`).join('')}</tbody></table></div><p class="small">Lesson 16, on judging sources, prepares students for the project. It does not match a Foundational computer science standard by itself.</p></div></section>`;

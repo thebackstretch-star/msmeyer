@@ -41,6 +41,6 @@ A.deck = (main, l, { decks, unitNav, lessonURL }) => {
     if ('full' in b.dataset) { if (document.fullscreenElement) document.exitFullscreen(); else if (deck.requestFullscreen) deck.requestFullscreen().catch(() => A.toast('Full screen is not available here.')); else A.toast('Full screen is not available here.'); } };
   A.$('#dk', main).onchange = e => { location.hash = e.target.value; };
   draw();
-  return e => { if (/TEXTAREA|INPUT|SELECT/.test(e.target.tagName) || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A')) { e.preventDefault(); move(1); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); move(-1); } };
+  return e => { if (/TEXTAREA|INPUT|SELECT/.test(e.target.tagName) || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !/^(BUTTON|A|SUMMARY)$/.test(e.target.tagName))) { e.preventDefault(); move(1); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); move(-1); } };
 };
 }
