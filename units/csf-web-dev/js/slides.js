@@ -3,7 +3,7 @@
    demo.files is a tiny live site. demo.show names the file on the slide. demo.pic is a drawing used in place of code. */
 {
 const A = window.A = window.A || {};
-const box = (css, n = 3, kids = '') => ({ 'index.html': `<link rel="stylesheet" href="style.css">\n<div class="row">\n${[...Array(n)].map((_, i) => `  <div class="item item-${i + 1}">${i + 1}</div>`).join('\n')}\n</div>`, 'style.css': css + `\n\n.item {\n  background-color: seagreen;\n  color: white;\n  padding: 18px;\n  margin: 4px;\n}` + kids });
+const box = (css, n = 3, kids = '', own = '') => ({ 'index.html': `<link rel="stylesheet" href="style.css">\n<div class="row">\n${[...Array(n)].map((_, i) => `  <div class="item item-${i + 1}">${i + 1}</div>`).join('\n')}\n</div>`, 'style.css': css + `\n\n.item {\n  background-color: seagreen;\n  color: white;\n  padding: 18px;\n  margin: 4px;${own}\n}` + kids });
 A.slides = {
 'lesson-1': {
   warm: { q: 'Think of a website or app that annoys you. What were you trying to do, and what got in your way?', min: 2, note: 'Give one minute to write, then have students share with a partner. Collect three or four answers on the board. Sort them as they come in: too slow, too hard to find something, too much clutter. Keep the list for the next slide.' },
@@ -115,8 +115,12 @@ A.slides = {
   launch: 'You will solve flex puzzles, then turn a long stack of clubs into a card layout.' },
 'lesson-13': {
   warm: { q: 'In a class photo, everyone lines up the same way, but one person needs to stand somewhere else. How would you tell only that person?', min: 2, note: 'Connect it: the photographer’s “everyone” is a container rule. A tap on one shoulder is a child property.' },
-  ideas: [{ h: 'Rules for one item', points: ['`order` changes its place in line. Everyone starts at 0.', '`align-self` lines it up differently from the others.', '`flex-grow` lets it take the extra space.', '`flex-shrink: 0;` stops it from getting smaller.'], min: 3, note: 'Act out order: three students stand in line, each holding a 0. Give one a card that says -1 and ask where they go. Then swap it for a 5.' }],
-  demo: { h: 'Change only item 2', files: box('.row {\n  display: flex;\n}\n\n.item-2 {\n  flex-grow: 1;\n}'), show: 'style.css', min: 2, note: 'Ask what will happen if you add order: -1; to item 2. It moves to the front and still fills the space. Then set flex-grow: 1; on every item and ask who gets the space now.' },
+  ideas: [{ h: 'Rules for one item', points: ['`order` changes its place in line. Everyone starts at 0.', '`align-self` lines it up differently from the others.', '`flex-grow` lets it take the extra space.', '`flex-shrink: 0;` stops it from getting smaller.'], min: 1, note: 'Read the four rules aloud. Each one has its own example next, so keep this quick.' }],
+  demo: [
+    { h: '`order`: change its place in line', files: box('.row {\n  display: flex;\n}\n\n.item-3 {\n  order: -1;\n}'), show: 'style.css', min: 1, note: 'Item 3 moves to the front, because -1 is less than 0 and the others are still 0. Students can act it out: three stand in line, each holding a 0. Give one a card that says -1 and ask where they go. Then swap it for a 5. Common mistake: thinking that 1 means “first.”' },
+    { h: '`align-self`: line up one item', files: box('.row {\n  display: flex;\n  height: 160px;\n}\n\n.item-2 {\n  align-self: flex-end;\n}'), show: 'style.css', min: 1, note: 'Only item 2 drops to the bottom of the row. The others stretch from top to bottom, because that is what items do if you write nothing. The row has a height so there is room to move. Change flex-end to center and ask where item 2 goes.' },
+    { h: '`flex-grow`: take the extra space', files: box('.row {\n  display: flex;\n}\n\n.item-2 {\n  flex-grow: 1;\n}'), show: 'style.css', min: 1, note: 'Item 2 stretches to fill the empty space, because the others are still 0. Set flex-grow: 1; on every item and ask who gets the space now.' },
+    { h: '`flex-shrink`: do not get smaller', files: box('.row {\n  display: flex;\n}\n\n.item-2 {\n  flex-shrink: 0;\n}', 3, '', '\n  width: 40%;'), show: 'style.css', min: 1, note: 'Each item asks for 40% of the row, and three of those do not fit. Items 1 and 3 get smaller, but item 2 keeps its full width. Delete flex-shrink: 0; and ask what changes. All three shrink by the same amount.' }],
   launch: 'You will predict layouts, fine-tune a news page. Finished early? Try the harder puzzles.' },
 'lesson-14': {
   warm: { q: 'What is the difference between making something for yourself and making something for someone else?', min: 2, note: 'Listen for “I have to ask them” and “I might not like what they like.” That is what this project is about.' },
