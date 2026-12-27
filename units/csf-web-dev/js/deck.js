@@ -5,7 +5,7 @@ A.md = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)
 A.deckSlides = id => {
   const d = A.slides[id];
   // Slides marked day: 2 or later open that class period. Everything else is the Day 1 intro. Each day is 8 minutes or less.
-  const plan = A.lesson(id).plan || [], all = [...d.ideas.map(i => ({ k: 'idea', ...i })), { k: 'demo', ...d.demo }, ...(d.poll ? [{ k: 'poll', min: 2, ...d.poll }] : [])], on = n => all.filter(s => (s.day || 1) === n).map(s => ({ ...s, day: n }));
+  const plan = A.lesson(id).plan || [], all = [...d.ideas.map(i => ({ k: 'idea', ...i })), ...(d.demo ? [{ k: 'demo', ...d.demo }] : []), ...(d.poll ? [{ k: 'poll', min: 2, ...d.poll }] : [])], on = n => all.filter(s => (s.day || 1) === n).map(s => ({ ...s, day: n }));
   const out = [{ k: 'title', day: 1, min: 0, note: 'Have this slide up as students come in. They copy today’s doodle-note definitions while you take attendance. Read the question of the day aloud. Students will answer it by the end of the lesson.' }, { k: 'warm', day: 1, ...d.warm }, ...on(1), { k: 'launch', day: 1, min: 1, text: d.launch, note: `Students open the lesson page on the class site and start Step 1. Today’s goal: ${plan[0]}.${plan.length > 1 ? ' Stop here on Day 1. The next slide opens Day 2.' : ''}` }];
   for (let n = 2; n <= plan.length; n++) out.push({ k: 'day', day: n, min: 1, text: plan[n - 1], note: `Start here on Day ${n}. Read today’s goal aloud, then ask one student what the class finished last time.` }, ...on(n));
   return out;
