@@ -26,7 +26,7 @@ A.slides = {
     { h: 'Bugs are normal', points: ['**Describe** what you expected and what happened.', '**Find** the line that could cause it.', '**Fix** one thing.', '**Check** that it worked.'], vocab: [9, 10, 11], min: 1, note: 'Tell the class about a mistake you made this week, in code or not. Explain why you change only one thing at a time: if you change five things and it works, you do not know which one fixed it.' }],
   demo: { h: 'Find the bug', files: { 'index.html': '<h1>Smoothie</h1>\n<h2>You need</h2>\n<ul>\n  <li>Banana</li>\n  <li>Milk<li>\n  <li>Ice</li>\n</ul>' }, show: 'index.html', min: 3, note: 'Count the bullets: there are four, but only three ingredients. Walk through the four steps out loud. The second <li> on the Milk line needs a slash. Fix it on the class site and watch the extra bullet go away.' },
   poll: { day: 2, q: 'You are writing directions from the gym to the library. Which list should you use?', o: ['`<ul>` with bullets', '`<ol>` with numbers'], a: 1, why: 'The order matters, so use an ordered list.', note: 'Follow up: when would bullets be the better choice?' },
-  launch: 'You will hunt five bugs, then build a how-to page with a partner. Drivers type and navigators guide. Switch every five minutes.' },
+  launch: 'You will hunt five bugs, then build a how-to page with a partner.' },
 'lesson-4': {
   warm: { q: 'Without saying what it is: is there something online about you that you did not post yourself?', min: 1, note: 'Show of hands only. Do not ask for details. Many students will think of team pages, family photos or tags. The point is that other people add to your footprint too. If a student shares something worrying, follow up in private.' },
   ideas: [
