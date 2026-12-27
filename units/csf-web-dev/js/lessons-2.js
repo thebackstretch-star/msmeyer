@@ -5,7 +5,7 @@ const x = s => `<code>${esc(s)}</code>`;
 const L = o => A.lessons.push(o);
 const css = s => cd(s, 'x.css');
 
-L({ id: 'lesson-8', n: 8, slug: 'lesson-08-using-images', title: 'Using Images', ch: 1, q: 'How do I add a picture to my page and give its creator credit?', plan: ['Class intro and Steps 1 and 2', 'Step 3 and the mastery check'], days: { 2: 2 }, std: ['ATP.M.9-12.F.b'], targets: ['T5'],
+L({ id: 'lesson-8', n: 8, slug: 'lesson-08-using-images', title: 'Using Images', ch: 1, q: 'How do I add a picture to my page and give its creator credit?', plan: ['Class intro, Steps 1 to 3 and the mastery check'], std: ['ATP.M.9-12.F.b'], targets: ['T5'],
   steps: [
     { h: 'The image tag', body: `${cd('<img src="cat.svg" alt="An orange cat sitting on a windowsill">')}<p>${x('<img>')} has no closing tag, because it has no words inside. Instead it uses <b>attributes</b>: extra information inside the tag. Each one has a name, an equals sign and a value in quotation marks.</p>${A.note(23, 24, 25)}<div class="w"></div>`,
       mount: el => A.anatomy(A.$('.w', el), { parts: [['<img', 'tag'], [' ', ''], ['src', 'an src'], ['=', ''], ['"bike.svg"', 'v1'], [' ', ''], ['alt', 'an2 alt'], ['=', ''], ['"A blue bike"', 'v2'], ['>', '']], ask: [['tag name', 'tag'], ['attribute that chooses the picture', 'src'], ['file name', 'v1'], ['words a screen reader says out loud', 'v2']] }) },
