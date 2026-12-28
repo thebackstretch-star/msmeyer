@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini Project: Keyboard Reaction Duel</title>
+<link rel="canonical" href="https://msmeyercs.com/projects/keyboard-reaction-duel.html">
+<link rel="stylesheet" href="../style.css?v=8">
+<style>
+.doc{max-width:960px}
+.doc h2{margin-top:40px;padding-top:12px;border-top:1px solid var(--line)}
+.doc h3{margin:24px 0 6px}
+.doc a{color:var(--accent)}
+.table{overflow-x:auto;margin:10px 0 18px}
+.doc table{border-collapse:collapse;width:100%;font-size:.95rem;background:var(--card)}
+.doc th,.doc td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.doc th{background:#f3f1ea}
+.doc pre{background:#11161c;color:#e6e9ef;border-radius:10px;padding:14px 16px;overflow:auto;font-size:.88rem;line-height:1.45;margin:0}
+.doc code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}
+.doc p code,.doc li code,.doc td code{background:#f1efe8;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.jump{display:flex;gap:8px 18px;flex-wrap:wrap;margin:6px 0 20px}
+.jump a{font-weight:700}
+.code{margin:10px 0 18px}
+.code-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.code-bar span{font-weight:600}
+.btn{padding:6px 14px;border:1px solid var(--accent);border-radius:8px;background:var(--card);color:var(--accent);font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--accent);color:#fff}
+.doc .btn:hover{color:#fff}
+.btn:focus-visible,#stage:focus-visible{outline:3px solid #f0a202;outline-offset:2px}
+.full pre{max-height:560px}
+#stage{height:320px;border-radius:10px;background:#5b2a86;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.6rem;font-weight:700;white-space:pre-line;padding:16px;cursor:pointer;user-select:none;touch-action:manipulation}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.pads .btn{padding:14px;font-size:1rem;touch-action:manipulation}
+.name-line{display:none}
+.pts{white-space:nowrap;font-weight:700}
+@media (max-width:640px){#stage{font-size:1.25rem;height:260px}}
+@media print{
+  header,footer,.jump,.code-bar .btn,.no-print{display:none!important}
+  .doc pre{white-space:pre-wrap;max-height:none!important;background:#fff;color:#000;border:1px solid #999}
+  .card{border:0;padding:0}
+  tr{break-inside:avoid}
+  body.rubric-only main>*:not(#rubric){display:none}
+  body.rubric-only .name-line{display:block}
+}
+</style>
+</head>
+<body class="theme-languages">
+  <header>
+    <div class="header-inner">
+      <h1 class="site-title"><a href="../index.html">Ms. Meyer</a></h1>
+      <p class="tagline">Computer Science &amp; Math</p>
+      <nav class="tabs">
+        <a href="../index.html">Home</a>
+        <a href="../cs-foundations.html">CS Foundations</a>
+        <a href="../ap-csp.html">AP CSP</a>
+        <a href="../cs-languages.html" class="active">CS Languages</a>
+        <a href="../ap-csa.html">AP CSA</a>
+        <a href="../houk.html">Houk</a>
+      </nav>
+    </div>
+  </header>
+  <main class="doc">
+    <p class="no-print"><a href="../cs-languages.html">&larr; CS Languages</a></p>
+    <h2 style="border:0;margin-top:0;padding-top:0">Mini Project: Keyboard Reaction Duel</h2>
+    <p>The screen turns red. After a random wait it turns green, and the first of two players to hit their key wins the round. In teams of three, you'll build this game in Python and run it on a Raspberry Pi.</p>
+    <div class="jump"><a href="#play">Try the game</a><a href="#handout">Handout</a><a href="#lesson">Tkinter mini-lesson</a><a href="#starter">Starter code</a><a href="#tests">Test your game</a><a href="#rubric">Rubric (100 points)</a></div>
+
+    <section class="card no-print" id="play">
+      <h2 style="border:0;margin-top:0;padding-top:0">Try the game</h2>
+      <p>This is how your finished game should behave. Click the purple box, then press the <strong>space bar</strong> to start. Player 1 uses <strong>A</strong> and Player 2 uses <strong>L</strong>. Pressing before green loses the round.</p>
+      <div id="stage" tabindex="0" role="application" aria-label="Reaction duel demo. Space starts a round. A is player 1, L is player 2."><span id="msg" aria-live="polite">Click here, then press SPACE</span></div>
+      <div class="pads"><button class="btn" type="button" data-key="a">Player 1 (A)</button><button class="btn" type="button" data-key="l">Player 2 (L)</button></div>
+      <p id="best" style="margin-bottom:0">Fastest time on this page: none yet</p>
+    </section>
+
+    <section class="card" id="handout">
+      <h2 style="border:0;margin-top:0;padding-top:0">Handout</h2>
+      <h3>What your game must do</h3>
+      <ol>
+        <li>Open a window with the game's title and tell players how to start.</li>
+        <li>When someone presses the space bar, turn the screen red and wait a <strong>random</strong> time from 2 to 5 seconds.</li>
+        <li>Turn the screen green and start timing.</li>
+        <li>Give the win to the first player who presses their key, and show their time in seconds with 3 decimal places.</li>
+        <li>If a player presses during red, that's a <strong>false start</strong>, and the other player wins.</li>
+        <li>Save every winning time to a file. A false start has no time to save.</li>
+        <li>Show the five fastest times, including ones from earlier runs of the program.</li>
+        <li>Let players start another round without closing the window.</li>
+      </ol>
+
+      <h3>The four states</h3>
+      <p>The same key means different things at different moments, so the game keeps track of its <strong>state</strong>. This table is your plan for <code>on_key()</code>.</p>
+      <div class="table"><table>
+        <thead><tr><th>State</th><th>Screen</th><th>Space bar</th><th>A player's key</th></tr></thead>
+        <tbody>
+          <tr><td><code>"ready"</code></td><td>Title and instructions</td><td>Start a round</td><td>Ignore</td></tr>
+          <tr><td><code>"waiting"</code></td><td>Red</td><td>Ignore</td><td>False start: cancel the timer, and the other player wins</td></tr>
+          <tr><td><code>"go"</code></td><td>Green</td><td>Ignore</td><td>This player wins: work out the time and save it</td></tr>
+          <tr><td><code>"over"</code></td><td>Winner and fastest times</td><td>Start a new round</td><td>Ignore</td></tr>
+        </tbody>
+      </table></div>
+      <p>Ignore every other key in every state.</p>
+
+      <h3>Team jobs</h3>
+      <p>Each person writes their functions on their own computer in VS Code, then the team combines them on the Pi. Switch who is typing on the Pi about every 15 minutes. Everyone should be able to explain all of the code.</p>
+      <div class="table"><table>
+        <thead><tr><th>Job</th><th>You write</th><th>You also</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Rounds</strong></td><td><code>start_round()</code>, <code>turn_green()</code>, <code>finish_round()</code></td><td>Choose the colors and messages</td></tr>
+          <tr><td><strong>Keys</strong></td><td><code>on_key()</code></td><td>Combine everyone's code into one file</td></tr>
+          <tr><td><strong>Scores</strong></td><td><code>save_score()</code>, <code>load_scores()</code>, <code>top_five_text()</code></td><td>Run the test table</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Three-day plan</h3>
+      <div class="table"><table>
+        <thead><tr><th>Day</th><th>Work on</th><th>Done when</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Raspberry Pi basics, the Tkinter mini-lesson, then run the starter code</td><td>The starter window runs on your Pi and shows the keys you press</td></tr>
+          <tr><td>2</td><td>TODO 1 to 4: rounds, keys, timing and false starts</td><td>Two people can play a full round, and a false start loses</td></tr>
+          <tr><td>3</td><td>TODO 5 to 7: high scores, then testing and the class tournament</td><td>Every row of the test table passes</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Raspberry Pi basics</h3>
+      <p>A Raspberry Pi is a small computer. For this project it does the same job as your laptop, with no wiring.</p>
+      <ol>
+        <li>Plug in the monitor, keyboard and mouse <strong>first</strong>. The Pi 4 has two small HDMI ports. Use <strong>HDMI0</strong>, the one next to the power port.</li>
+        <li>Plug in the power last. The Pi has no power button and starts by itself.</li>
+        <li>At the desktop, click the raspberry menu in the corner, then <strong>Programming</strong>, then <strong>Thonny</strong>. Thonny is a simple Python editor.</li>
+        <li>Open your file and click <strong>Run</strong>. Error messages appear in the Shell at the bottom.</li>
+        <li>When you finish, choose <strong>Shutdown</strong> from the raspberry menu. Wait for the small green light to stop blinking before you unplug it. Pulling the plug early can damage the files on the SD card.</li>
+      </ol>
+    </section>
+
+    <section id="lesson">
+      <h2>Tkinter mini-lesson</h2>
+      <p>Tkinter is Python's built-in tool for making windows. The four examples below cover everything the game needs. Type or copy each one into its own file, run it, then do the "Try it" change.</p>
+      <p>Working in VS Code? Check that Tkinter is installed by typing <code>python -m tkinter</code> in the terminal. A small test window should open. Don't name any file <code>tkinter.py</code>, or Python will import your file instead of the real one.</p>
+
+      <h3>1. Open a window</h3>
+      <div class="code"><div class="code-bar"><span>window.py</span><button class="btn" type="button" data-copy>Copy</button></div><pre><code>import tkinter as tk
+
+window = tk.Tk()
+window.title("My first window")
+window.geometry("500x300")
+window.config(bg="navy")
+
+message = tk.Label(window, text="Hello!", font=("Arial", 30),
+                   fg="white", bg="navy")
+message.pack(expand=True)
+
+window.mainloop()</code></pre></div>
+      <ul>
+        <li><code>tk.Tk()</code> makes the window, and <code>tk.Label</code> puts text in it.</li>
+        <li><code>.pack()</code> places the label. If you forget it, the label never appears.</li>
+        <li><code>.config()</code> changes something that already exists, such as a color or the text.</li>
+        <li><code>window.mainloop()</code> keeps the window open and listening. It goes last, because code after it doesn't run until the window closes.</li>
+      </ul>
+      <p><strong>Try it:</strong> change the title, color and message. The window and the label each have their own <code>bg</code>, so change both.</p>
+
+      <h3>2. React to a key</h3>
+      <p>Until now, your programs stopped at <code>input()</code> and waited. A window program works differently: you tell Tkinter which function to run when something happens. That is called an <strong>event</strong>.</p>
+      <div class="code"><div class="code-bar"><span>keys.py</span><button class="btn" type="button" data-copy>Copy</button></div><pre><code>import tkinter as tk
+
+window = tk.Tk()
+window.geometry("500x300")
+message = tk.Label(window, text="Press r or b", font=("Arial", 30))
+message.pack(expand=True)
+
+
+def change_color(event):
+    key = event.keysym.lower()
+    if key == "r":
+        window.config(bg="red")
+    elif key == "b":
+        window.config(bg="blue")
+    else:
+        message.config(text="That was " + key)
+
+
+window.bind("&lt;KeyPress&gt;", change_color)
+window.mainloop()</code></pre></div>
+      <ul>
+        <li><code>window.bind("&lt;KeyPress&gt;", change_color)</code> means "when any key is pressed, run <code>change_color</code>."</li>
+        <li>Write <code>change_color</code> with <strong>no parentheses</strong>. With parentheses, Python would run it right away instead of waiting for a key.</li>
+        <li>Tkinter gives your function an <code>event</code>. <code>event.keysym</code> is the key's name, such as <code>"a"</code> or <code>"space"</code>.</li>
+        <li><code>.lower()</code> makes it work when Caps Lock is on.</li>
+      </ul>
+      <p><strong>Try it:</strong> make the space bar turn the window black.</p>
+
+      <h3>3. Do something later</h3>
+      <p>Don't use <code>time.sleep()</code> in a window program. It freezes the whole window, so key presses aren't handled until it ends. Use <code>window.after()</code> instead.</p>
+      <div class="code"><div class="code-bar"><span>later.py</span><button class="btn" type="button" data-copy>Copy</button></div><pre><code>import tkinter as tk
+
+window = tk.Tk()
+window.geometry("500x300")
+message = tk.Label(window, text="Toast is cooking. Press c to cancel.",
+                   font=("Arial", 18))
+message.pack(expand=True)
+
+toaster = {"timer": None}
+
+
+def toast_done():
+    message.config(text="Ding! Toast is ready.")
+
+
+def cancel_toast(event):
+    window.after_cancel(toaster["timer"])
+    message.config(text="Canceled")
+
+
+toaster["timer"] = window.after(4000, toast_done)
+window.bind("c", cancel_toast)
+window.mainloop()</code></pre></div>
+      <ul>
+        <li><code>window.after(4000, toast_done)</code> runs <code>toast_done</code> after 4000 <strong>milliseconds</strong>, which is 4 seconds. The window keeps working while it waits.</li>
+        <li><code>after()</code> returns an ID for the timer. Save it, and <code>window.after_cancel()</code> can stop that timer.</li>
+        <li>The ID is stored in a dictionary so that every function can read it and change it.</li>
+      </ul>
+      <p><strong>Try it:</strong> make the toast take a random time from 1 to 6 seconds. Then answer this: in the game, what would go wrong if a player false started and nobody canceled the timer?</p>
+
+      <h3>4. Measure time</h3>
+      <div class="code"><div class="code-bar"><span>stopwatch.py</span><button class="btn" type="button" data-copy>Copy</button></div><pre><code>import time
+import tkinter as tk
+
+window = tk.Tk()
+window.geometry("500x300")
+message = tk.Label(window, text="Press any key twice", font=("Arial", 24))
+message.pack(expand=True)
+
+watch = {"start": None}
+
+
+def tap(event):
+    now = time.perf_counter()
+    if watch["start"] is None:
+        watch["start"] = now
+        message.config(text="Press again!")
+    else:
+        seconds = now - watch["start"]
+        message.config(text=f"{seconds:.3f} seconds apart")
+        watch["start"] = None
+
+
+window.bind("&lt;KeyPress&gt;", tap)
+window.mainloop()</code></pre></div>
+      <ul>
+        <li><code>time.perf_counter()</code> is a very precise clock. One reading means nothing by itself. Subtract two readings to get the seconds between them.</li>
+        <li><code>:.3f</code> inside an f-string shows 3 decimal places.</li>
+      </ul>
+      <p><strong>Try it:</strong> make the window turn gold if the two presses are less than 0.2 seconds apart.</p>
+    </section>
+
+    <section id="starter">
+      <h2>Starter code</h2>
+      <p>The window already works. Run it before you change anything, press some keys, and check that their names appear. Then write the seven TODO parts. Replace each <code>pass</code> with your code.</p>
+      <div class="code full"><div class="code-bar"><span>keyboard_reaction_duel_starter.py</span><button class="btn" type="button" data-copy>Copy</button><a class="btn" href="keyboard_reaction_duel_starter.py" download>Download</a></div><pre><code># Keyboard Reaction Duel - STARTER CODE
+# Team members:
+#
+# Run this file first. A window opens and shows the name of each key you press.
+# Everything marked TODO is yours to write.
+
+import random
+import time
+import tkinter as tk
+
+# ---------- Settings (change these to fit your team) ----------
+PLAYERS = {"a": "Player 1", "l": "Player 2"}   # key : player name
+SCORE_FILE = "high_scores.txt"
+
+# ---------- Game data that changes while the game runs ----------
+# state is always one of: "ready", "waiting", "go", "over"
+game = {"state": "ready", "go_time": 0, "timer": None}
+
+
+# ---------- The window (this part already works) ----------
+window = tk.Tk()
+window.title("Keyboard Reaction Duel")
+window.geometry("800x600")
+
+message = tk.Label(window, font=("Arial", 24), fg="white", wraplength=700)
+message.pack(expand=True)
+
+
+def show(color, text):
+    """Change the background color and the message on the screen."""
+    window.config(bg=color)
+    message.config(bg=color, text=text)
+
+
+# ---------- Game logic (your job) ----------
+def start_round():
+    """Begin a round: red screen, then green after a random delay."""
+    # TODO 1: set the state to "waiting" and show a red screen.
+    #         Pick a random delay, then use window.after() to call
+    #         turn_green later. Save what after() returns in game["timer"].
+    pass
+
+
+def turn_green():
+    """The delay is over, so the race is on."""
+    # TODO 2: set the state to "go", show a green screen, and save the
+    #         current time in game["go_time"].
+    pass
+
+
+def on_key(event):
+    """Tkinter runs this every time any key is pressed."""
+    key = event.keysym.lower()
+    show("purple", "You pressed: " + key)
+    # TODO 3: replace the show() line above with the real rules.
+    #         What should happen depends on the key AND on game["state"].
+    #         Use the state table in the handout.
+
+
+def finish_round(winner, reason):
+    """End the round and announce the winner."""
+    # TODO 4: set the state to "over" and show the winner, the reason,
+    #         and how to play again.
+    pass
+
+
+# ---------- High scores (your job) ----------
+def save_score(name, seconds, filename):
+    """Add one line to the file, like this: Maya,0.243"""
+    # TODO 5
+    pass
+
+
+def load_scores(filename):
+    """Return a list of (seconds, name) tuples, fastest first.
+    Return an empty list if the file does not exist yet."""
+    # TODO 6
+    return []
+
+
+def top_five_text(scores):
+    """Return one string that lists the five fastest times."""
+    # TODO 7
+    return ""
+
+
+# ---------- Start the program (this part already works) ----------
+show("purple", "Keyboard Reaction Duel\n\nPress any key to test the window")
+window.bind("&lt;KeyPress&gt;", on_key)
+window.focus_force()
+window.mainloop()</code></pre></div>
+      <h3>Hints</h3>
+      <ul>
+        <li>Test after every TODO. Don't write all seven and then run it.</li>
+        <li><strong>TODO 5 and 6:</strong> you did this in the File Handling Lab. Use <code>"a"</code> to add a line, end each line with <code>\n</code>, and use <code>try</code> / <code>except FileNotFoundError</code> when you read.</li>
+        <li><strong>TODO 6:</strong> numbers read from a file are strings. Convert the time with <code>float()</code>. Then <code>.sort()</code> puts a list of <code>(seconds, name)</code> tuples in order by seconds, because it compares the first item first.</li>
+        <li><strong>TODO 7:</strong> a slice like <code>my_list[:5]</code> gives up to five items and doesn't crash if there are fewer.</li>
+        <li>If keys do nothing, click the game window once. Only the window you clicked last hears the keyboard.</li>
+      </ul>
+      <h3>Finished early?</h3>
+      <ul>
+        <li>Play best of five, and keep score on the screen.</li>
+        <li>Ask for the players' names when the program starts.</li>
+        <li>Add a fake-out color, such as orange, that appears before green.</li>
+        <li>Keep the program from crashing if someone puts a bad line in the score file.</li>
+      </ul>
+    </section>
+
+    <section id="tests">
+      <h2>Test your game</h2>
+      <p>Run every test. Write what really happened, even if it isn't what you wanted, then fix it and test again.</p>
+      <div class="table"><table>
+        <thead><tr><th>#</th><th>Do this</th><th>This should happen</th><th style="min-width:150px">What happened?</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Delete the score file, then run the game</td><td>It starts without crashing</td><td></td></tr>
+          <tr><td>2</td><td>Start three rounds</td><td>The red screen lasts a different time each round</td><td></td></tr>
+          <tr><td>3</td><td>Player 1 presses first on green</td><td>Player 1 wins, and a time shows</td><td></td></tr>
+          <tr><td>4</td><td>Player 2 presses first on green</td><td>Player 2 wins, and a time shows</td><td></td></tr>
+          <tr><td>5</td><td>Player 1 presses on red, then everyone waits 6 seconds</td><td>Player 2 wins, and the screen never turns green</td><td></td></tr>
+          <tr><td>6</td><td>Press other keys during red and green</td><td>Nothing happens</td><td></td></tr>
+          <tr><td>7</td><td>Both players press on green</td><td>One winner, and one new line in the score file</td><td></td></tr>
+          <tr><td>8</td><td>Turn on Caps Lock and play a round</td><td>The game still works</td><td></td></tr>
+          <tr><td>9</td><td>Close the game and run it again, then play a round</td><td>Times from before are still in the top five</td><td></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="rubric">
+      <h2>Rubric: Keyboard Reaction Duel</h2>
+      <p class="name-line">Team: ______________________________________________ &nbsp; Total: ________ /100</p>
+      <p class="no-print"><button class="btn" type="button" id="print-rubric">Print the rubric</button></p>
+      <div class="table"><table>
+        <thead><tr><th>Points</th><th>Part</th><th>Full points when</th></tr></thead>
+        <tbody>
+          <tr><td class="pts">_____/10</td><td><strong>Window and screens</strong></td><td>The window has a title and instructions. Each state has its own color or message, and players can start another round.</td></tr>
+          <tr><td class="pts">_____/15</td><td><strong>Random delay</strong></td><td>The wait is random, from 2 to 5 seconds. It uses <code>window.after()</code>, not <code>time.sleep()</code>.</td></tr>
+          <tr><td class="pts">_____/15</td><td><strong>Key events</strong></td><td>Both players' keys work, other keys are ignored, and only the first press on green counts.</td></tr>
+          <tr><td class="pts">_____/10</td><td><strong>Reaction time</strong></td><td>The time is measured from green to the key press with <code>time.perf_counter()</code> and shown with 3 decimal places.</td></tr>
+          <tr><td class="pts">_____/15</td><td><strong>Winner and false starts</strong></td><td>The correct player is always announced. A false start gives the other player the win and cancels the timer.</td></tr>
+          <tr><td class="pts">_____/10</td><td><strong>Saving scores</strong></td><td>Each winning name and time is added to the file without erasing the old ones.</td></tr>
+          <tr><td class="pts">_____/10</td><td><strong>Loading scores</strong></td><td>The five fastest times are shown in order. A missing file doesn't crash the game.</td></tr>
+          <tr><td class="pts">_____/10</td><td><strong>Readable code</strong></td><td>Each function does one job, names make sense, comments explain why, and leftover TODO notes are gone.</td></tr>
+          <tr><td class="pts">_____/5</td><td><strong>Testing</strong></td><td>All 9 tests are filled in with what really happened.</td></tr>
+        </tbody>
+        <tfoot><tr><td class="pts">_____/100</td><td colspan="2"><strong>Total</strong></td></tr></tfoot>
+      </table></div>
+      <p>A part that works some of the time, or is missing a piece, earns part of its points.</p>
+    </section>
+  </main>
+  <footer>Ms. Meyer &middot; Computer Science &amp; Math</footer>
+<script>
+(function () {
+  // Copy buttons
+  document.querySelectorAll("[data-copy]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var pre = b.closest(".code").querySelector("pre"), old = "Copy";
+      function done(t) { b.textContent = t; setTimeout(function () { b.textContent = old; }, 1600); }
+      function select() {
+        var r = document.createRange(); r.selectNodeContents(pre);
+        var s = getSelection(); s.removeAllRanges(); s.addRange(r);
+        done("Selected: press Ctrl+C");
+      }
+      if (navigator.clipboard) navigator.clipboard.writeText(pre.textContent).then(function () { done("Copied"); }, select);
+      else select();
+    });
+  });
+
+  // Print only the rubric
+  document.getElementById("print-rubric").addEventListener("click", function () {
+    document.body.classList.add("rubric-only");
+    window.print();
+  });
+  window.addEventListener("afterprint", function () { document.body.classList.remove("rubric-only"); });
+
+  // Demo game
+  var stage = document.getElementById("stage"), msg = document.getElementById("msg"), best = document.getElementById("best");
+  var players = { a: "Player 1", l: "Player 2" }, state = "ready", timer = null, goTime = 0, record = null;
+  function show(color, text) { stage.style.background = color; msg.textContent = text; }
+  function start() {
+    state = "waiting";
+    show("#b3261e", "Wait for green...");
+    timer = setTimeout(function () {
+      state = "go"; show("#1e7b34", "GO!"); goTime = performance.now();
+    }, 2000 + Math.random() * 3000);
+  }
+  function finish(winner, reason) {
+    state = "over";
+    show("#1d4f91", winner + " wins!\n" + reason + "\n\nPress SPACE to play again");
+  }
+  function press(key) {
+    if (key === " ") { if (state === "ready" || state === "over") start(); return; }
+    if (!players[key]) return;
+    if (state === "waiting") {
+      clearTimeout(timer);
+      finish(players[key === "a" ? "l" : "a"], players[key] + " pressed too early");
+    } else if (state === "go") {
+      var s = (performance.now() - goTime) / 1000;
+      if (record === null || s < record) { record = s; best.textContent = "Fastest time on this page: " + s.toFixed(3) + " seconds (" + players[key] + ")"; }
+      finish(players[key], s.toFixed(3) + " seconds");
+    }
+  }
+  stage.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var k = e.key.toLowerCase();
+    if (k === " ") e.preventDefault();
+    if (!e.repeat) press(k);
+  });
+  // Touch screens: tap the box to start, tap the buttons to play
+  stage.addEventListener("pointerdown", function (e) {
+    stage.focus({ preventScroll: true });
+    if (e.pointerType === "touch") press(" ");
+    else if (state === "ready") msg.textContent = "Press SPACE to start";
+  });
+  document.querySelectorAll("[data-key]").forEach(function (b) {
+    b.addEventListener("pointerdown", function (e) { e.preventDefault(); stage.focus({ preventScroll: true }); press(b.dataset.key); });
+  });
+})();
+</script>
+</body>
+</html>
