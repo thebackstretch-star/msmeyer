@@ -6,7 +6,7 @@
 <title>Unity Unit: Build a House, Room by Room | Ms. Meyer</title>
 <link rel="canonical" href="https://msmeyercs.com/units/unity/">
 <link rel="stylesheet" href="../../style.css?v=8">
-<link rel="stylesheet" href="unity.css?v=3">
+<link rel="stylesheet" href="unity.css?v=4">
 </head>
 <body class="theme-languages">
   <header>
@@ -31,7 +31,10 @@
 
     <section id="plan">
       <h2 class="first">60-day plan</h2>
-      <div class="table"><table><thead><tr><th>Class days</th><th>How many</th><th>Lesson</th><th>You'll learn</th><th>You'll finish with</th></tr></thead><tbody><tr><td><span class="nowrap">1 to 7</span></td><td>7</td><td><a href="lesson-1-playground.html"><strong>Lesson 1: The Playground</strong></a></td><td>The Unity Editor, 3D space, Move and Rotate</td><td>A mural of your own</td></tr><tr><td><span class="nowrap">8 to 17</span></td><td>10</td><td><a href="lesson-2-kids-bedroom.html"><strong>Lesson 2: The Kid's Bedroom</strong></a></td><td>Objects, physics, prefabs, lights and camera</td><td>A bedroom with a chain reaction</td></tr><tr><td><span class="nowrap">18 to 24</span></td><td>7</td><td><a href="lesson-3-kitchen.html"><strong>Lesson 3: The Kitchen</strong></a></td><td>Music, sound effects and 3D sound</td><td>A soundscape that tells a story</td></tr><tr><td><span class="nowrap">25 to 42</span></td><td>18</td><td><a href="lesson-4-living-room.html"><strong>Lesson 4: The Living Room</strong></a></td><td>Python to C#, scripts, triggers and score</td><td>A collecting game with your own rule</td></tr><tr><td><span class="nowrap">43 to 52</span></td><td>10</td><td><a href="lesson-5-2d-room.html"><strong>Lesson 5: The 2D Room</strong></a></td><td>Sprites, layers, 2D physics and animation</td><td>A puzzle room for a classmate</td></tr><tr><td><span class="nowrap">53 to 60</span></td><td>8</td><td><a href="lesson-6-publish.html"><strong>Lesson 6: Put It Together</strong></a></td><td>Menus, web builds and publishing</td><td>A published portfolio</td></tr><tr><td><span class="nowrap">After day 60</span></td><td>To come</td><td><strong>Capstone</strong></td><td>Your own individual project</td><td>Details to come</td></tr></tbody></table></div>
+      <p class="name-line no-print"><label>First name and last initial: <input type="text" id="name" data-name autocomplete="off" maxlength="40"></label></p>
+      <p class="where" data-where="1-60" aria-live="polite"></p>
+      <progress id="bar" class="no-print" max="60" value="0" aria-label="Days done"></progress>
+      <div class="table"><table><thead><tr><th>Class days</th><th>How many</th><th>Lesson</th><th>You'll learn</th><th>You'll finish with</th><th>Your days</th></tr></thead><tbody><tr><td><span class="nowrap">1 to 7</span></td><td>7</td><td><a href="lesson-1-playground.html"><strong>Lesson 1: The Playground</strong></a></td><td>The Unity Editor, 3D space, Move and Rotate</td><td>A mural of your own</td><td><span class="nowrap" data-days="1-7" data-href="lesson-1-playground.html"></span></td></tr><tr><td><span class="nowrap">8 to 17</span></td><td>10</td><td><a href="lesson-2-kids-bedroom.html"><strong>Lesson 2: The Kid's Bedroom</strong></a></td><td>Objects, physics, prefabs, lights and camera</td><td>A bedroom with a chain reaction</td><td><span class="nowrap" data-days="8-17" data-href="lesson-2-kids-bedroom.html"></span></td></tr><tr><td><span class="nowrap">18 to 24</span></td><td>7</td><td><a href="lesson-3-kitchen.html"><strong>Lesson 3: The Kitchen</strong></a></td><td>Music, sound effects and 3D sound</td><td>A soundscape that tells a story</td><td><span class="nowrap" data-days="18-24" data-href="lesson-3-kitchen.html"></span></td></tr><tr><td><span class="nowrap">25 to 42</span></td><td>18</td><td><a href="lesson-4-living-room.html"><strong>Lesson 4: The Living Room</strong></a></td><td>Python to C#, scripts, triggers and score</td><td>A collecting game with your own rule</td><td><span class="nowrap" data-days="25-42" data-href="lesson-4-living-room.html"></span></td></tr><tr><td><span class="nowrap">43 to 52</span></td><td>10</td><td><a href="lesson-5-2d-room.html"><strong>Lesson 5: The 2D Room</strong></a></td><td>Sprites, layers, 2D physics and animation</td><td>A puzzle room for a classmate</td><td><span class="nowrap" data-days="43-52" data-href="lesson-5-2d-room.html"></span></td></tr><tr><td><span class="nowrap">53 to 60</span></td><td>8</td><td><a href="lesson-6-publish.html"><strong>Lesson 6: Put It Together</strong></a></td><td>Menus, web builds and publishing</td><td>A published portfolio</td><td><span class="nowrap" data-days="53-60" data-href="lesson-6-publish.html"></span></td></tr><tr><td><span class="nowrap">After day 60</span></td><td>To come</td><td><strong>Capstone</strong></td><td>Your own individual project</td><td>Details to come</td><td></td></tr></tbody></table></div>
 
       <p>Each lesson page has a day-by-day schedule, with a day to catch up before the final challenge.</p>
     </section>
@@ -50,7 +53,7 @@
 
     <section id="progress">
       <h2>How you'll show progress</h2>
-      <div class="table"><table><thead><tr><th>What</th><th>When</th><th>What it's for</th></tr></thead><tbody><tr><td><strong>Progress check</strong></td><td>After most parts of a lesson</td><td>Three quick questions and how sure you feel, so Ms. Meyer knows who needs help. Send it again after you review.</td></tr><tr><td><strong>Extra practice</strong></td><td>Any time</td><td>Debugging puzzles with instant feedback, and small builds to try. Not graded.</td></tr><tr><td><strong>Done early?</strong></td><td>After your checkpoints</td><td>Challenges from 10 minutes to a whole class.</td></tr><tr><td><strong>Quiz</strong></td><td>End of each lesson</td><td>Six to ten questions and one written answer, without notes.</td></tr><tr><td><strong>Lesson rubric</strong></td><td>End of each lesson</td><td>A grade for what you built.</td></tr></tbody></table></div>
+      <div class="table"><table><thead><tr><th>What</th><th>When</th><th>What it's for</th></tr></thead><tbody><tr><td><strong>Daily checkmark</strong></td><td>Every day</td><td>A box on the lesson's schedule. Check it when you reach that day's goal, so you and Ms. Meyer can see where you are.</td></tr><tr><td><strong>Progress check</strong></td><td>After most parts of a lesson</td><td>Three quick questions and how sure you feel, so Ms. Meyer knows who needs help. Send it again after you review.</td></tr><tr><td><strong>Extra practice</strong></td><td>Any time</td><td>Debugging puzzles with instant feedback, and small builds to try. Not graded.</td></tr><tr><td><strong>Done early?</strong></td><td>After your checkpoints</td><td>Challenges from 10 minutes to a whole class.</td></tr><tr><td><strong>Quiz</strong></td><td>End of each lesson</td><td>Six to ten questions and one written answer, without notes.</td></tr><tr><td><strong>Lesson rubric</strong></td><td>End of each lesson</td><td>A grade for what you built.</td></tr></tbody></table></div>
 
     </section>
 
@@ -76,5 +79,6 @@
     </section>
   </main>
   <footer>Ms. Meyer &middot; Computer Science &amp; Math</footer>
+<script src="unity.js?v=3"></script>
 </body>
 </html>

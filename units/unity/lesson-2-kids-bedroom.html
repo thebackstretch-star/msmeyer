@@ -6,7 +6,7 @@
 <title>Unity Lesson 2: The Kid's Bedroom | Ms. Meyer</title>
 <link rel="canonical" href="https://msmeyercs.com/units/unity/lesson-2-kids-bedroom.html">
 <link rel="stylesheet" href="../../style.css?v=8">
-<link rel="stylesheet" href="unity.css?v=3">
+<link rel="stylesheet" href="unity.css?v=4">
 </head>
 <body class="theme-languages">
   <header>
@@ -34,7 +34,10 @@
 
     <section class="card" id="schedule">
       <h2>Schedule: days 8 to 17</h2>
-      <div class="table"><table><thead><tr><th>Day</th><th>Work on</th><th>Done when</th></tr></thead><tbody><tr><td>8</td><td>Intro slides, warm-up, Part 1</td><td>The room has a bed, a rug and one more piece, with a corner left empty</td></tr><tr><td>9</td><td>Part 2: the ball</td><td>The ball falls and bounces off the ramp</td></tr><tr><td>10</td><td>Bounce experiment, finish Part 2</td><td>Your bounce table is filled in</td></tr><tr><td>11</td><td>Part 3: the tower</td><td>The ball knocks over a tower made of prefabs</td></tr><tr><td>12</td><td>Part 3: prefab and mass experiments</td><td>You've written down what a prefab edit and a heavier ball changed</td></tr><tr><td>13</td><td>Part 4: camera and lighting</td><td>The camera shows the action, and the lighting sets a mood</td></tr><tr><td>14</td><td>Catch-up and extra practice</td><td>Your checkpoints and progress checks are done</td></tr><tr><td>15</td><td>Make it yours, day 1</td><td>Your theme is clear, and the chain reaction has two steps</td></tr><tr><td>16</td><td>Make it yours, day 2</td><td>Every item on the challenge list is checked</td></tr><tr><td>17</td><td>Gallery walk, quiz</td><td>You've visited two rooms, and your quiz is turned in</td></tr></tbody></table></div>
+      <p class="no-print">Each day, check the box when the "Done when" part is true. Ms. Meyer sees which days you've checked.</p>
+      <p class="where" data-where="8-17" aria-live="polite"></p>
+      <div class="table"><table class="days"><thead><tr><th class="dcol">Done</th><th>Day</th><th>Work on</th><th>Done when</th></tr></thead><tbody><tr data-day="8"><td class="dcol"><input type="checkbox" data-day-box="8" aria-label="Day 8 is done"></td><td>8</td><td>Intro slides, warm-up, Part 1</td><td>The room has a bed, a rug and one more piece, with a corner left empty</td></tr><tr data-day="9"><td class="dcol"><input type="checkbox" data-day-box="9" aria-label="Day 9 is done"></td><td>9</td><td>Part 2: the ball</td><td>The ball falls and bounces off the ramp</td></tr><tr data-day="10"><td class="dcol"><input type="checkbox" data-day-box="10" aria-label="Day 10 is done"></td><td>10</td><td>Bounce experiment, finish Part 2</td><td>Your bounce table is filled in</td></tr><tr data-day="11"><td class="dcol"><input type="checkbox" data-day-box="11" aria-label="Day 11 is done"></td><td>11</td><td>Part 3: the tower</td><td>The ball knocks over a tower made of prefabs</td></tr><tr data-day="12"><td class="dcol"><input type="checkbox" data-day-box="12" aria-label="Day 12 is done"></td><td>12</td><td>Part 3: prefab and mass experiments</td><td>You've written down what a prefab edit and a heavier ball changed</td></tr><tr data-day="13"><td class="dcol"><input type="checkbox" data-day-box="13" aria-label="Day 13 is done"></td><td>13</td><td>Part 4: camera and lighting</td><td>The camera shows the action, and the lighting sets a mood</td></tr><tr data-day="14"><td class="dcol"><input type="checkbox" data-day-box="14" aria-label="Day 14 is done"></td><td>14</td><td>Catch-up and extra practice</td><td>Your checkpoints and progress checks are done</td></tr><tr data-day="15"><td class="dcol"><input type="checkbox" data-day-box="15" aria-label="Day 15 is done"></td><td>15</td><td>Make it yours, day 1</td><td>Your theme is clear, and the chain reaction has two steps</td></tr><tr data-day="16"><td class="dcol"><input type="checkbox" data-day-box="16" aria-label="Day 16 is done"></td><td>16</td><td>Make it yours, day 2</td><td>Every item on the challenge list is checked</td></tr><tr data-day="17"><td class="dcol"><input type="checkbox" data-day-box="17" aria-label="Day 17 is done"></td><td>17</td><td>Gallery walk, quiz</td><td>You've visited two rooms, and your quiz is turned in</td></tr></tbody></table></div>
+      <div class="no-print"><p class="status" id="day-status" role="status"></p></div>
 
       <h3>Warm-up</h3>
       <p>Look around the classroom and pick one object, such as a chair.</p>
@@ -226,7 +229,7 @@ ball["Rigidbody"] = {"mass": 1, "use_gravity": True}   # now it can fall</code><
     </section>
   </main>
   <footer>Ms. Meyer &middot; Computer Science &amp; Math</footer>
-<script src="unity.js?v=2"></script>
+<script src="unity.js?v=3"></script>
 <script>
 (function () {
   // Bounce demo: 3 m drop, floor bounciness 0. Hits slower than 2 m/s don't bounce.

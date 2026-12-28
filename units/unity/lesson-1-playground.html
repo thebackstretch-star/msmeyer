@@ -6,7 +6,7 @@
 <title>Unity Lesson 1: The Playground | Ms. Meyer</title>
 <link rel="canonical" href="https://msmeyercs.com/units/unity/lesson-1-playground.html">
 <link rel="stylesheet" href="../../style.css?v=8">
-<link rel="stylesheet" href="unity.css?v=3">
+<link rel="stylesheet" href="unity.css?v=4">
 </head>
 <body class="theme-languages">
   <header>
@@ -34,7 +34,10 @@
 
     <section class="card" id="schedule">
       <h2>Schedule: days 1 to 7</h2>
-      <div class="table"><table><thead><tr><th>Day</th><th>Work on</th><th>Done when</th></tr></thead><tbody><tr><td>1</td><td>Setup: sign in, open the project, save</td><td>The project opens on your laptop, and you know where it's saved</td></tr><tr><td>2</td><td>Intro slides, warm-up, Part 1</td><td>You can name the five main areas of the Editor and you've played the starter scene</td></tr><tr><td>3</td><td>Part 2: find the four numbers</td><td>The code works and the fireworks go off</td></tr><tr><td>4</td><td>Part 2: flying test, then coordinates</td><td>You flew through every ring</td></tr><tr><td>5</td><td>Part 3: the mural</td><td>The mural matches the reference picture</td></tr><tr><td>6</td><td>Catch-up and extra practice</td><td>Your checkpoints and progress checks are done</td></tr><tr><td>7</td><td>Make it yours, quiz</td><td>Your own mural is saved and your quiz is turned in</td></tr></tbody></table></div>
+      <p class="no-print">Each day, check the box when the "Done when" part is true. Ms. Meyer sees which days you've checked.</p>
+      <p class="where" data-where="1-7" aria-live="polite"></p>
+      <div class="table"><table class="days"><thead><tr><th class="dcol">Done</th><th>Day</th><th>Work on</th><th>Done when</th></tr></thead><tbody><tr data-day="1"><td class="dcol"><input type="checkbox" data-day-box="1" aria-label="Day 1 is done"></td><td>1</td><td>Setup: sign in, open the project, save</td><td>The project opens on your laptop, and you know where it's saved</td></tr><tr data-day="2"><td class="dcol"><input type="checkbox" data-day-box="2" aria-label="Day 2 is done"></td><td>2</td><td>Intro slides, warm-up, Part 1</td><td>You can name the five main areas of the Editor and you've played the starter scene</td></tr><tr data-day="3"><td class="dcol"><input type="checkbox" data-day-box="3" aria-label="Day 3 is done"></td><td>3</td><td>Part 2: find the four numbers</td><td>The code works and the fireworks go off</td></tr><tr data-day="4"><td class="dcol"><input type="checkbox" data-day-box="4" aria-label="Day 4 is done"></td><td>4</td><td>Part 2: flying test, then coordinates</td><td>You flew through every ring</td></tr><tr data-day="5"><td class="dcol"><input type="checkbox" data-day-box="5" aria-label="Day 5 is done"></td><td>5</td><td>Part 3: the mural</td><td>The mural matches the reference picture</td></tr><tr data-day="6"><td class="dcol"><input type="checkbox" data-day-box="6" aria-label="Day 6 is done"></td><td>6</td><td>Catch-up and extra practice</td><td>Your checkpoints and progress checks are done</td></tr><tr data-day="7"><td class="dcol"><input type="checkbox" data-day-box="7" aria-label="Day 7 is done"></td><td>7</td><td>Make it yours, quiz</td><td>Your own mural is saved and your quiz is turned in</td></tr></tbody></table></div>
+      <div class="no-print"><p class="status" id="day-status" role="status"></p></div>
 
       <h3>Warm-up</h3>
       <p>Think of a video game you've played.</p>
@@ -163,7 +166,7 @@ star = (4, 2, 0)     # one unit lower: only y changed</code></pre>
     </section>
   </main>
   <footer>Ms. Meyer &middot; Computer Science &amp; Math</footer>
-<script src="unity.js?v=2"></script>
+<script src="unity.js?v=3"></script>
 <script>
 (function () {
   // Coordinate demo: a box on a 5 by 5 floor, with a shelf at (3, 2, 1)

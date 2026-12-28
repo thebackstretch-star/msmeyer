@@ -6,7 +6,7 @@
 <title>Unity Lesson 3: The Kitchen | Ms. Meyer</title>
 <link rel="canonical" href="https://msmeyercs.com/units/unity/lesson-3-kitchen.html">
 <link rel="stylesheet" href="../../style.css?v=8">
-<link rel="stylesheet" href="unity.css?v=3">
+<link rel="stylesheet" href="unity.css?v=4">
 </head>
 <body class="theme-languages">
   <header>
@@ -34,7 +34,10 @@
 
     <section class="card" id="schedule">
       <h2>Schedule: days 18 to 24</h2>
-      <div class="table"><table><thead><tr><th>Day</th><th>Work on</th><th>Done when</th></tr></thead><tbody><tr><td>18</td><td>Intro slides, listening warm-up, Part 1</td><td>The pot bubbles, and it gets louder as you walk up to it</td></tr><tr><td>19</td><td>Part 2: music and birds</td><td>Music plays quietly, and birds call from outside</td></tr><tr><td>20</td><td>Part 3: mix it</td><td>You can hear every sound, and none covers the others</td></tr><tr><td>21</td><td>Catch-up and extra practice</td><td>Your checkpoints and progress checks are done</td></tr><tr><td>22</td><td>Make it yours, day 1</td><td>Your story is planned, and three 3D sounds are in place</td></tr><tr><td>23</td><td>Make it yours, day 2</td><td>Your own soundscape tells a story</td></tr><tr><td>24</td><td>Listening walk, quiz</td><td>Two classmates have listened, and your quiz is turned in</td></tr></tbody></table></div>
+      <p class="no-print">Each day, check the box when the "Done when" part is true. Ms. Meyer sees which days you've checked.</p>
+      <p class="where" data-where="18-24" aria-live="polite"></p>
+      <div class="table"><table class="days"><thead><tr><th class="dcol">Done</th><th>Day</th><th>Work on</th><th>Done when</th></tr></thead><tbody><tr data-day="18"><td class="dcol"><input type="checkbox" data-day-box="18" aria-label="Day 18 is done"></td><td>18</td><td>Intro slides, listening warm-up, Part 1</td><td>The pot bubbles, and it gets louder as you walk up to it</td></tr><tr data-day="19"><td class="dcol"><input type="checkbox" data-day-box="19" aria-label="Day 19 is done"></td><td>19</td><td>Part 2: music and birds</td><td>Music plays quietly, and birds call from outside</td></tr><tr data-day="20"><td class="dcol"><input type="checkbox" data-day-box="20" aria-label="Day 20 is done"></td><td>20</td><td>Part 3: mix it</td><td>You can hear every sound, and none covers the others</td></tr><tr data-day="21"><td class="dcol"><input type="checkbox" data-day-box="21" aria-label="Day 21 is done"></td><td>21</td><td>Catch-up and extra practice</td><td>Your checkpoints and progress checks are done</td></tr><tr data-day="22"><td class="dcol"><input type="checkbox" data-day-box="22" aria-label="Day 22 is done"></td><td>22</td><td>Make it yours, day 1</td><td>Your story is planned, and three 3D sounds are in place</td></tr><tr data-day="23"><td class="dcol"><input type="checkbox" data-day-box="23" aria-label="Day 23 is done"></td><td>23</td><td>Make it yours, day 2</td><td>Your own soundscape tells a story</td></tr><tr data-day="24"><td class="dcol"><input type="checkbox" data-day-box="24" aria-label="Day 24 is done"></td><td>24</td><td>Listening walk, quiz</td><td>Two classmates have listened, and your quiz is turned in</td></tr></tbody></table></div>
+      <div class="no-print"><p class="status" id="day-status" role="status"></p></div>
 
       <h3>Warm-up</h3>
       <p>Close your eyes and listen to the classroom for 30 seconds.</p>
@@ -172,7 +175,7 @@ print(heard(10))   # 0.1</code></pre>
     </section>
   </main>
   <footer>Ms. Meyer &middot; Computer Science &amp; Math</footer>
-<script src="unity.js?v=2"></script>
+<script src="unity.js?v=3"></script>
 <script>
 (function () {
   // Distance demo, a simple model of default rolloff: full volume to Min Distance, then min / distance
