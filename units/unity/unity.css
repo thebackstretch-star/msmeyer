@@ -1,0 +1,48 @@
+/* Shared styles for the Unity unit pages */
+.doc{max-width:960px}
+.doc h2{margin-top:40px;padding-top:12px;border-top:1px solid var(--line)}
+.doc h2.first,.doc .card>h2{border:0;margin-top:0;padding-top:0}
+.doc h3{margin:24px 0 6px}
+.doc a{color:var(--accent)}
+.table{overflow-x:auto;margin:10px 0 18px}
+.doc table{border-collapse:collapse;width:100%;font-size:.95rem;background:var(--card)}
+.doc th,.doc td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.doc th{background:#f3f1ea}
+.doc td input[type=text]{width:100%;min-width:110px;font:inherit;padding:4px 6px;border:1px solid #8b8797;border-radius:6px}
+.doc pre{background:#11161c;color:#e6e9ef;border-radius:10px;padding:14px 16px;overflow:auto;font-size:.88rem;line-height:1.45}
+.doc code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}
+.doc p code,.doc li code,.doc td code{background:#f1efe8;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.jump{display:flex;gap:8px 18px;flex-wrap:wrap;margin:6px 0 20px}
+.jump a{font-weight:700}
+.btn{padding:6px 14px;border:1px solid var(--accent);border-radius:8px;background:var(--card);color:var(--accent);font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--accent);color:#fff}
+.doc a.btn{display:inline-block}
+.doc a.btn:hover{color:#fff}
+.btn:focus-visible,.doc input:focus-visible,.doc textarea:focus-visible{outline:3px solid #f0a202;outline-offset:2px}
+.pts,.nowrap{white-space:nowrap;font-weight:700}
+.doc label.q{display:block;font-weight:600;margin:16px 0 4px}
+.doc textarea{display:block;width:100%;min-height:64px;font:inherit;padding:8px 10px;border:1px solid #8b8797;border-radius:8px;resize:vertical;background:#fff;color:var(--ink)}
+.checks{list-style:none;padding:0}
+.checks label{display:flex;gap:10px;align-items:flex-start;padding:4px 0}
+.checks input{width:18px;height:18px;margin-top:4px;flex:none;accent-color:var(--accent)}
+.demo-controls{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin:12px 0}
+.demo-controls label{font-weight:600}
+.demo-controls select{font:inherit;padding:4px 8px}
+#drop{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#f4eefa}
+.name-line input{font:inherit;padding:4px 8px;border:1px solid #8b8797;border-radius:6px}
+.doc fieldset{border:0;padding:0;margin:18px 0 0;min-width:0}
+.doc legend{font-weight:600;padding:0;margin-bottom:4px}
+.check fieldset label{display:flex;gap:10px;align-items:flex-start;padding:4px 0}
+.check input[type=radio]{width:18px;height:18px;margin-top:4px;flex:none;accent-color:var(--accent)}
+.check{margin-top:28px;border-left:6px solid var(--accent)}
+.status{font-weight:600;margin:10px 0 0}
+.status:empty{display:none}
+.status.bad{color:#a3261d}
+.status.good{color:#1f6b35}
+.prac .btn{margin:4px 4px 4px 0}
+.prac .btn[aria-pressed=true]{background:var(--accent);color:#fff}
+@media print{
+  header,footer,.jump,.no-print{display:none!important}
+  .card{border:0;padding:0}
+  tr,textarea{break-inside:avoid}
+}
