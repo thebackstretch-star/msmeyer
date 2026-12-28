@@ -6,7 +6,7 @@
 <title>Unity Lesson 2: The Kid's Bedroom | Ms. Meyer</title>
 <link rel="canonical" href="https://msmeyercs.com/units/unity/lesson-2-kids-bedroom.html">
 <link rel="stylesheet" href="../../style.css?v=8">
-<link rel="stylesheet" href="unity.css?v=2">
+<link rel="stylesheet" href="unity.css?v=3">
 </head>
 <body class="theme-languages">
   <header>
@@ -27,22 +27,15 @@
     <p class="no-print"><a href="index.html">&larr; Unity unit</a></p>
     <h1 style="margin:0 0 8px;font-size:1.7rem">Lesson 2: The Kid's Bedroom</h1>
     <p>Fill an empty bedroom with furniture, then make a ball bounce off a ramp and knock over a tower of blocks. By the end, the room should be your own design.</p>
+    <p class="no-print"><a class="btn" href="https://docs.google.com/presentation/d/1s2jvWSuHkmQLnPJJyMb9gfA7uRJ--A8kI51THMuONjc/present" target="_blank" rel="noopener">Open the intro slides</a></p>
     <p class="name-line"><label>First name and last initial: <input type="text" id="name" data-name autocomplete="off" maxlength="40"></label></p>
-    <div class="jump no-print"><a href="#schedule">Schedule</a><a href="#words">Vocabulary</a><a href="#p1">1. Furniture</a><a href="#p2">2. Ball</a><a href="#p3">3. Tower</a><a href="#p4">4. Lights</a><a href="#practice">Extra practice</a><a href="#yours">Make it yours</a><a href="#quiz">Quiz</a><a href="#rubric">Rubric</a></div>
+    <div class="jump no-print"><a href="#schedule">Schedule</a><a href="#words">Vocabulary</a><a href="#p1">1. Furniture</a><a href="#p2">2. Ball</a><a href="#p3">3. Tower</a><a href="#p4">4. Lights</a><a href="#practice">Extra practice</a><a href="#early">Done early?</a><a href="#yours">Make it yours</a><a href="#quiz">Quiz</a><a href="#rubric">Rubric</a></div>
     <p class="no-print">Your notes and check marks save in this browser, on this laptop only. Progress checks go to Ms. Meyer when you press Send. When you finish, print this page or save it as a PDF to turn it in.</p>
 
     <section class="card" id="schedule">
-      <h2>Schedule</h2>
-      <div class="table"><table>
-        <thead><tr><th>Day</th><th>Work on</th><th>Done when</th></tr></thead>
-        <tbody>
-          <tr><td>1</td><td>Warm-up and Part 1</td><td>The room has a bed, a rug and one more piece, with a corner left empty</td></tr>
-          <tr><td>2</td><td>Part 2</td><td>The ball falls and bounces off the ramp</td></tr>
-          <tr><td>3</td><td>Part 3</td><td>The ball knocks over a tower made of prefabs</td></tr>
-          <tr><td>4</td><td>Part 4</td><td>The camera shows the action, and the lighting sets a mood</td></tr>
-          <tr><td>5 to 6</td><td>Make it yours, gallery walk, quiz</td><td>Your room meets every item on the challenge list, and your quiz is turned in</td></tr>
-        </tbody>
-      </table></div>
+      <h2>Schedule: days 6 to 13</h2>
+      <div class="table"><table><thead><tr><th>Day</th><th>Work on</th><th>Done when</th></tr></thead><tbody><tr><td>6</td><td>Intro slides, warm-up, Part 1</td><td>The room has a bed, a rug and one more piece, with a corner left empty</td></tr><tr><td>7</td><td>Part 2: the ball</td><td>The ball falls and bounces off the ramp</td></tr><tr><td>8</td><td>Bounce experiment, finish Part 2</td><td>Your bounce table is filled in</td></tr><tr><td>9</td><td>Part 3: the tower</td><td>The ball knocks over a tower made of prefabs</td></tr><tr><td>10</td><td>Prefab and mass experiments, Part 4</td><td>The camera shows the action, and the lighting sets a mood</td></tr><tr><td>11</td><td>Make it yours, day 1</td><td>Your theme is clear, and the chain reaction has two steps</td></tr><tr><td>12</td><td>Make it yours, day 2</td><td>Every item on the challenge list is checked</td></tr><tr><td>13</td><td>Gallery walk, quiz</td><td>You've visited two rooms, and your quiz is turned in</td></tr></tbody></table></div>
+
       <h3>Warm-up</h3>
       <p>Look around the classroom and pick one object, such as a chair.</p>
       <label class="q" for="w1">What would a computer need to know to draw it in the right place? List at least four facts.</label><textarea id="w1" data-save></textarea>
@@ -169,7 +162,7 @@ ball["Rigidbody"] = {"mass": 1, "use_gravity": True}   # now it can fall</code><
 
     <section id="practice">
       <h2>Extra practice</h2>
-      <p>Use this if a progress check felt shaky, or if you finished early. It isn't graded.</p>
+      <p>Use this if a progress check felt shaky. It isn't graded.</p>
       <h3>Debug it</h3>
       <p>Pick the most likely cause or fix. You'll see right away whether you got it.</p>
       <fieldset class="prac" data-answer="a"><legend>1. The tower shakes and bursts apart the moment you press Play.</legend><button class="btn" type="button" data-v="a">The blocks overlap</button> <button class="btn" type="button" data-v="b">The blocks are too light</button> <button class="btn" type="button" data-v="c">The sun is too bright</button> <p class="why" hidden>Overlapping colliders push each other apart. Look from the side and leave the blocks just touching.</p><p class="status" role="status"></p></fieldset>
@@ -186,6 +179,12 @@ ball["Rigidbody"] = {"mass": 1, "use_gravity": True}   # now it can fall</code><
         <li><strong>Next step: bouncy or not.</strong> Drop three balls from the same height with three different Physics Materials. Guess the order they stop in first.</li>
         <li><strong>Challenge: marble run.</strong> Get a ball from the top of a dresser to the rug using at least three ramps, without touching it after you press Play.</li>
       </ul>
+    </section>
+
+    <section id="early">
+      <h2>Done early?</h2>
+      <p>Pick any challenge once your checkpoints are done. Copy your scene first (select it in the Project window and press <strong>Ctrl+D</strong>), so your finished work stays safe.</p>
+      <div class="table"><table><thead><tr><th>Challenge</th><th>Time</th><th>What to do</th></tr></thead><tbody><tr><td><strong>Perfect tower</strong></td><td><span class="nowrap">10 min</span></td><td>Hold <strong>V</strong> while you drag a block to snap its corner to another block. Build a tower with no gaps.</td></tr><tr><td><strong>Picture on the wall</strong></td><td><span class="nowrap">20 min</span></td><td>Hang your own framed picture. It's the expert challenge in Unity's <a href="https://learn.unity.com/pathway/unity-essentials/unit/3d-essentials/tutorial/3d-essentials-more-things-to-try?version=6.3" target="_blank" rel="noopener">More things to try</a>.</td></tr><tr><td><strong>Night version</strong></td><td><span class="nowrap">20 min</span></td><td>Duplicate the scene and turn day into night with the light, the sky and one lamp.</td></tr><tr><td><strong>Longest chain reaction</strong></td><td><span class="nowrap">1 class</span></td><td>Make a chain reaction that lasts at least ten seconds from one ball. Time it, then beat your time.</td></tr></tbody></table></div>
     </section>
 
     <section class="card" id="yours">

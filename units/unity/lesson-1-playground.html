@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unity Lesson 1: The Playground | Ms. Meyer</title>
+<link rel="canonical" href="https://msmeyercs.com/units/unity/lesson-1-playground.html">
+<link rel="stylesheet" href="../../style.css?v=8">
+<link rel="stylesheet" href="unity.css?v=3">
+</head>
+<body class="theme-languages">
+  <header>
+    <div class="header-inner">
+      <p class="site-title"><a href="../../index.html">Ms. Meyer</a></p>
+      <p class="tagline">Computer Science &amp; Math</p>
+      <nav class="tabs">
+        <a href="../../index.html">Home</a>
+        <a href="../../cs-foundations.html">CS Foundations</a>
+        <a href="../../ap-csp.html">AP CSP</a>
+        <a href="../../cs-languages.html" class="active">CS Languages</a>
+        <a href="../../ap-csa.html">AP CSA</a>
+        <a href="../../houk.html">Houk</a>
+      </nav>
+    </div>
+  </header>
+  <main class="doc">
+    <p class="no-print"><a href="index.html">&larr; Unity unit</a></p>
+    <h1 style="margin:0 0 8px;font-size:1.7rem">Lesson 1: The Playground</h1>
+    <p>Learn your way around the Unity Editor, fly through a playground and build a mural from giant puzzle pieces. These are the moves you'll use every day of this unit.</p>
+    <p class="no-print"><a class="btn" href="https://docs.google.com/presentation/d/1R18CWpxm1Ga610Ar0gw-tYBV8Pr6diXVTS8YopTcX-4/present" target="_blank" rel="noopener">Open the intro slides</a></p>
+    <p class="name-line"><label>First name and last initial: <input type="text" id="name" data-name autocomplete="off" maxlength="40"></label></p>
+    <div class="jump no-print"><a href="#schedule">Schedule</a><a href="#words">Vocabulary</a><a href="#p1">1. Editor</a><a href="#p2">2. Navigation</a><a href="#p3">3. Move and rotate</a><a href="#practice">Extra practice</a><a href="#early">Done early?</a><a href="#yours">Make it yours</a><a href="#quiz">Quiz</a><a href="#rubric">Rubric</a></div>
+    <p class="no-print">Your notes and check marks save in this browser, on this laptop only. Progress checks go to Ms. Meyer when you press Send. When you finish, print this page or save it as a PDF to turn it in.</p>
+
+    <section class="card" id="schedule">
+      <h2>Schedule: days 1 to 5</h2>
+      <div class="table"><table><thead><tr><th>Day</th><th>Work on</th><th>Done when</th></tr></thead><tbody><tr><td>1</td><td>Intro slides, warm-up, Part 1</td><td>You can name the five main areas of the Editor and you've played the starter scene</td></tr><tr><td>2</td><td>Part 2: find the four numbers</td><td>The code works and the fireworks go off</td></tr><tr><td>3</td><td>Part 2: flying test, then coordinates</td><td>You flew through every ring</td></tr><tr><td>4</td><td>Part 3: the mural</td><td>The mural matches the reference picture</td></tr><tr><td>5</td><td>Make it yours, quiz</td><td>Your own mural is saved and your quiz is turned in</td></tr></tbody></table></div>
+
+      <h3>Warm-up</h3>
+      <p>Think of a video game you've played.</p>
+      <label class="q" for="w1">Name three things on the screen that the game has to keep track of, such as where the player is.</label><textarea id="w1" data-save></textarea>
+<label class="q" for="w2">How would you tell a friend, over the phone, exactly where to hang a picture in your room?</label><textarea id="w2" data-save></textarea>
+
+    </section>
+
+    <section id="words">
+      <h2>Vocabulary</h2>
+      <div class="table"><table><thead><tr><th>Word</th><th>What it means</th></tr></thead><tbody><tr><td><strong>Scene</strong></td><td>One place in your project, such as a level, a room or a menu.</td></tr><tr><td><strong>Hierarchy</strong></td><td>The list of everything in the open scene.</td></tr><tr><td><strong>Project window</strong></td><td>All the files you can use, whether or not they're in the scene.</td></tr><tr><td><strong>Inspector</strong></td><td>The details of whatever you've selected.</td></tr><tr><td><strong>Scene view</strong></td><td>Where you build. You can look from anywhere.</td></tr><tr><td><strong>Game view</strong></td><td>What the player sees through the camera.</td></tr><tr><td><strong>Play mode</strong></td><td>Running the game to test it. Changes you make here are lost when you stop.</td></tr><tr><td><strong>Origin</strong></td><td>The point (0, 0, 0). Every position is measured from here.</td></tr><tr><td><strong>Parent and child</strong></td><td>A child object is inside a parent in the Hierarchy and moves with it.</td></tr></tbody></table></div>
+
+      <h3>Think of it in Python</h3><p>A position is like a tuple of three numbers. Changing one number moves the object along one line.</p><pre><code>star = (4, 3, 0)     # x, y, z
+star = (4, 2, 0)     # one unit lower: only y changed</code></pre>
+
+    </section>
+
+    <section id="p1">
+      <h2>Part 1: Explore the Editor</h2>
+      <p class="no-print"><a class="btn" href="https://learn.unity.com/pathway/unity-essentials/unit/editor-essentials/tutorial/open-the-unity-essentials-project?version=6.3" target="_blank" rel="noopener">Unity tutorial: Open the Unity Essentials project (10 min)</a></p><p class="no-print"><a class="btn" href="https://learn.unity.com/pathway/unity-essentials/unit/editor-essentials/tutorial/explore-the-editor-interface-1-1?version=6.3" target="_blank" rel="noopener">Unity tutorial: Explore the Editor interface (20 min)</a></p>
+      <p><strong>Watch for:</strong> the asterisk (*) beside the scene name. It means you have changes you haven't saved.</p>
+      <label class="q" for="a1">You want to change a star's position. Which window do you use to select it by name, and which one shows the numbers?</label><textarea id="a1" data-save></textarea>
+<label class="q" for="a2">What's the difference between the Hierarchy and the Project window?</label><textarea id="a2" data-save></textarea>
+
+      
+      
+      <h3>Checkpoint</h3>
+      <ul class="checks"><li><label><input type="checkbox" id="c11" data-save><span>The project opens and I'm using the Default layout.</span></label></li><li><label><input type="checkbox" id="c12" data-save><span>I played the starter scene and reached the star.</span></label></li><li><label><input type="checkbox" id="c13" data-save><span>I moved the star with numbers in the Inspector, then saved the scene.</span></label></li></ul>
+
+      <p><strong>Stuck?</strong> If your windows look different from the tutorial, set the Editor layout back to <strong>Default</strong>.</p>
+      <form class="card check" data-check="L1-A" data-done="c1"><h3 style="margin-top:0">Progress check: Part 1</h3><p>Three quick questions, to show Ms. Meyer how it's going. This isn't a test. You can review and send it again.</p><fieldset data-q="1"><legend>1. Where do you find a list of everything in the open scene?</legend><label><input type="radio" name="L1-A-1" value="a"> <span>Inspector</span></label><label><input type="radio" name="L1-A-1" value="b"> <span>Game view</span></label><label><input type="radio" name="L1-A-1" value="c"> <span>Hierarchy</span></label><label><input type="radio" name="L1-A-1" value="d"> <span>Project window</span></label></fieldset><fieldset data-q="2"><legend>2. You select a tree. Which window shows its position numbers?</legend><label><input type="radio" name="L1-A-2" value="a"> <span>Project window</span></label><label><input type="radio" name="L1-A-2" value="b"> <span>Hierarchy</span></label><label><input type="radio" name="L1-A-2" value="c"> <span>Console</span></label><label><input type="radio" name="L1-A-2" value="d"> <span>Inspector</span></label></fieldset><fieldset data-q="3"><legend>3. There's an asterisk (*) beside your scene's name. What does it mean?</legend><label><input type="radio" name="L1-A-3" value="a"> <span>The scene is broken</span></label><label><input type="radio" name="L1-A-3" value="b"> <span>You have unsaved changes</span></label><label><input type="radio" name="L1-A-3" value="c"> <span>The scene has a star in it</span></label><label><input type="radio" name="L1-A-3" value="d"> <span>You're in Play mode</span></label></fieldset><fieldset data-conf><legend>How sure do you feel about this part?</legend><label><input type="radio" name="L1-A-conf" value="1"> <span>1: I'm lost</span></label><label><input type="radio" name="L1-A-conf" value="2"> <span>2: I need some help</span></label><label><input type="radio" name="L1-A-conf" value="3"> <span>3: I've mostly got it</span></label><label><input type="radio" name="L1-A-conf" value="4"> <span>4: I could teach it</span></label></fieldset><label class="q" for="L1-A-text">Anything you&#39;re stuck on? (optional)</label><textarea id="L1-A-text" data-text></textarea><p class="no-print" style="margin:14px 0 0"><button class="btn" type="submit">Send my progress check</button></p><p class="status" role="status"></p></form>
+    </section>
+
+    <section id="p2">
+      <h2>Part 2: Move through 3D space</h2>
+      <p class="no-print"><a class="btn" href="https://learn.unity.com/pathway/unity-essentials/unit/editor-essentials/tutorial/master-3d-scene-navigation?version=6.3" target="_blank" rel="noopener">Unity tutorial: Master 3D scene navigation (30 min)</a></p><p class="no-print"><a class="btn" href="https://learn.unity.com/pathway/unity-essentials/unit/editor-essentials/tutorial/pass-the-scene-view-flying-test?version=6.3" target="_blank" rel="noopener">Unity tutorial: Pass the Scene view flying test (15 min)</a></p>
+      <p><strong>Watch for:</strong> how often you press <strong>F</strong>. When you're lost, select something in the Hierarchy and press F with your mouse over the Scene view.</p>
+      <label class="q" for="b1">When is it better to frame and orbit an object, and when is it better to fly?</label><textarea id="b1" data-save></textarea>
+<label class="q" for="b2">Fill in your flying test: first time, best time, and what you did differently.</label><textarea id="b2" data-save></textarea>
+
+      <h3>Try it: where is (x, y, z)?</h3>
+      <p>Move the box with the three sliders. Then use them to put it on top of the shelf.</p>
+      <div class="card no-print">
+        <canvas id="axes" width="880" height="440" role="img" aria-label="A box you can move along the x, y and z axes, and a shelf"></canvas>
+        <div class="demo-controls">
+          <label>X <input type="range" id="ax" min="0" max="4" step="1" value="0"> <output id="axo">0</output></label>
+          <label>Y (up) <input type="range" id="ay" min="0" max="3" step="1" value="0"> <output id="ayo">0</output></label>
+          <label>Z <input type="range" id="az" min="0" max="4" step="1" value="0"> <output id="azo">0</output></label>
+        </div>
+        <p id="axr" aria-live="polite" style="margin-bottom:0">The box is at (0, 0, 0), the origin.</p>
+      </div>
+      
+      <h3>Checkpoint</h3>
+      <ul class="checks"><li><label><input type="checkbox" id="c21" data-save><span>I found all four numbers and entered the code.</span></label></li><li><label><input type="checkbox" id="c22" data-save><span>I can frame, orbit and zoom without looking up the keys.</span></label></li><li><label><input type="checkbox" id="c23" data-save><span>I flew through every ring.</span></label></li><li><label><input type="checkbox" id="c24" data-save><span>I turned Perspective back on and hid the rings.</span></label></li></ul>
+
+      <p><strong>Stuck?</strong> If W, A, S and D switch tools instead of flying, hold the <strong>right mouse button</strong> down first.</p>
+      <form class="card check" data-check="L1-B" data-done="c2"><h3 style="margin-top:0">Progress check: Part 2</h3><p>Three quick questions, to show Ms. Meyer how it's going. This isn't a test. You can review and send it again.</p><fieldset data-q="1"><legend>1. You're lost in the Scene view and the grill is selected. Which key brings it back into view?</legend><label><input type="radio" name="L1-B-1" value="a"> <span>G</span></label><label><input type="radio" name="L1-B-1" value="b"> <span>Esc</span></label><label><input type="radio" name="L1-B-1" value="c"> <span>W</span></label><label><input type="radio" name="L1-B-1" value="d"> <span>F</span></label></fieldset><fieldset data-q="2"><legend>2. How do you fly through the scene?</legend><label><input type="radio" name="L1-B-2" value="a"> <span>Drag the scene in the Hierarchy</span></label><label><input type="radio" name="L1-B-2" value="b"> <span>Hold the right mouse button and use W, A, S and D</span></label><label><input type="radio" name="L1-B-2" value="c"> <span>Press Play and click the ground</span></label><label><input type="radio" name="L1-B-2" value="d"> <span>Hold Ctrl and scroll</span></label></fieldset><fieldset data-q="3"><legend>3. An object moves from (1, 0, 2) to (1, 3, 2). Which way did it go?</legend><label><input type="radio" name="L1-B-3" value="a"> <span>Up</span></label><label><input type="radio" name="L1-B-3" value="b"> <span>Sideways along the floor</span></label><label><input type="radio" name="L1-B-3" value="c"> <span>It didn't move</span></label><label><input type="radio" name="L1-B-3" value="d"> <span>Down</span></label></fieldset><fieldset data-conf><legend>How sure do you feel about this part?</legend><label><input type="radio" name="L1-B-conf" value="1"> <span>1: I'm lost</span></label><label><input type="radio" name="L1-B-conf" value="2"> <span>2: I need some help</span></label><label><input type="radio" name="L1-B-conf" value="3"> <span>3: I've mostly got it</span></label><label><input type="radio" name="L1-B-conf" value="4"> <span>4: I could teach it</span></label></fieldset><label class="q" for="L1-B-text">Anything you&#39;re stuck on? (optional)</label><textarea id="L1-B-text" data-text></textarea><p class="no-print" style="margin:14px 0 0"><button class="btn" type="submit">Send my progress check</button></p><p class="status" role="status"></p></form>
+    </section>
+
+    <section id="p3">
+      <h2>Part 3: Build a mural</h2>
+      <p class="no-print"><a class="btn" href="https://learn.unity.com/pathway/unity-essentials/unit/editor-essentials/tutorial/design-a-mural-in-scene-view?version=6.3" target="_blank" rel="noopener">Unity tutorial: Design a mural in the Scene view (25 min)</a></p>
+      <p><strong>Watch for:</strong> your view. From straight above, it's easy to line up pieces. From an angle, a piece can look lined up when it isn't.</p>
+      <label class="q" for="d1">Why does the tutorial have you look straight down before moving the pieces?</label><textarea id="d1" data-save></textarea>
+<label class="q" for="d2">What's the difference between Global and Local when you move an object?</label><textarea id="d2" data-save></textarea>
+
+      
+      
+      <h3>Checkpoint</h3>
+      <ul class="checks"><li><label><input type="checkbox" id="c31" data-save><span>Every piece is in place, with no gaps or overlaps.</span></label></li><li><label><input type="checkbox" id="c32" data-save><span>I used W and E to switch between Move and Rotate.</span></label></li><li><label><input type="checkbox" id="c33" data-save><span>I hid the reference picture and turned Perspective back on.</span></label></li><li><label><input type="checkbox" id="c34" data-save><span>I saved the scene.</span></label></li></ul>
+
+      <p><strong>Stuck?</strong> If a piece slides in a direction you didn't expect, check whether the toolbar says <strong>Global</strong> or <strong>Local</strong>.</p>
+      <form class="card check" data-check="L1-C" data-done="c3"><h3 style="margin-top:0">Progress check: Part 3</h3><p>Three quick questions, to show Ms. Meyer how it's going. This isn't a test. You can review and send it again.</p><fieldset data-q="1"><legend>1. Which key switches to the Move tool?</legend><label><input type="radio" name="L1-C-1" value="a"> <span>M</span></label><label><input type="radio" name="L1-C-1" value="b"> <span>W</span></label><label><input type="radio" name="L1-C-1" value="c"> <span>F</span></label><label><input type="radio" name="L1-C-1" value="d"> <span>E</span></label></fieldset><fieldset data-q="2"><legend>2. You want to turn a triangle without moving it. Which tool do you use?</legend><label><input type="radio" name="L1-C-2" value="a"> <span>Rotate</span></label><label><input type="radio" name="L1-C-2" value="b"> <span>Hand</span></label><label><input type="radio" name="L1-C-2" value="c"> <span>Move</span></label><label><input type="radio" name="L1-C-2" value="d"> <span>Scale</span></label></fieldset><fieldset data-q="3"><legend>3. You moved the wrong piece. What's the fastest fix?</legend><label><input type="radio" name="L1-C-3" value="a"> <span>Close Unity without saving</span></label><label><input type="radio" name="L1-C-3" value="b"> <span>Press Ctrl+Z</span></label><label><input type="radio" name="L1-C-3" value="c"> <span>Delete the piece</span></label><label><input type="radio" name="L1-C-3" value="d"> <span>Press Play</span></label></fieldset><fieldset data-conf><legend>How sure do you feel about this part?</legend><label><input type="radio" name="L1-C-conf" value="1"> <span>1: I'm lost</span></label><label><input type="radio" name="L1-C-conf" value="2"> <span>2: I need some help</span></label><label><input type="radio" name="L1-C-conf" value="3"> <span>3: I've mostly got it</span></label><label><input type="radio" name="L1-C-conf" value="4"> <span>4: I could teach it</span></label></fieldset><label class="q" for="L1-C-text">Anything you&#39;re stuck on? (optional)</label><textarea id="L1-C-text" data-text></textarea><p class="no-print" style="margin:14px 0 0"><button class="btn" type="submit">Send my progress check</button></p><p class="status" role="status"></p></form>
+    </section>
+
+    <section id="practice">
+      <h2>Extra practice</h2>
+      <p>Use this if a progress check felt shaky. It isn't graded.</p>
+      <h3>Debug it</h3>
+      <p>Pick the most likely cause or fix. You'll see right away whether you got it.</p>
+      <fieldset class="prac" data-answer="c"><legend>1. You want to add a bench that isn't in the scene yet. Where do you look?</legend><button class="btn" type="button" data-v="a">The Game view</button> <button class="btn" type="button" data-v="b">The Hierarchy</button> <button class="btn" type="button" data-v="c">The Project window</button> <p class="why" hidden>The Hierarchy only lists what's already in the scene. The Project window holds everything you could add.</p><p class="status" role="status"></p></fieldset>
+<fieldset class="prac" data-answer="c"><legend>2. You changed ten things, pressed Stop, and all ten went back.</legend><button class="btn" type="button" data-v="a">You forgot to press F</button> <button class="btn" type="button" data-v="b">The scene was locked</button> <button class="btn" type="button" data-v="c">You made them in Play mode</button> <p class="why" hidden>Play mode is for testing. Stop first, then edit.</p><p class="status" role="status"></p></fieldset>
+<fieldset class="prac" data-answer="b"><legend>3. You press W to fly forward, but the Move tool turns on.</legend><button class="btn" type="button" data-v="a">Restart Unity</button> <button class="btn" type="button" data-v="b">Hold the right mouse button</button> <button class="btn" type="button" data-v="c">Press Play</button> <p class="why" hidden>W only flies while the right mouse button is held down.</p><p class="status" role="status"></p></fieldset>
+<fieldset class="prac" data-answer="c"><legend>4. A swing is a child of the swing set. You move the swing set. What happens to the swing?</legend><button class="btn" type="button" data-v="a">It's deleted</button> <button class="btn" type="button" data-v="b">It stays put</button> <button class="btn" type="button" data-v="c">It moves too</button> <p class="why" hidden>Children move with their parent.</p><p class="status" role="status"></p></fieldset>
+<fieldset class="prac" data-answer="a"><legend>5. Two objects look like they touch from the front, but not from the side.</legend><button class="btn" type="button" data-v="a">They're at different depths</button> <button class="btn" type="button" data-v="b">One is a child</button> <button class="btn" type="button" data-v="c">One has no color</button> <p class="why" hidden>One view can't show depth. Always check from a second angle.</p><p class="status" role="status"></p></fieldset>
+
+      <h3>Build it</h3>
+      <ul><li><strong>Warm-up: tour guide.</strong> Frame five different playground objects in 60 seconds, using only the Hierarchy and F.</li><li><strong>Next step: predict and check.</strong> Change one position number at a time in the Inspector. Say which way the object will go before you press Enter.</li><li><strong>Challenge: partner directions.</strong> Describe a spot in the scene using only coordinates. Your partner places an object there without seeing your screen.</li></ul>
+    </section>
+
+    <section id="early">
+      <h2>Done early?</h2>
+      <p>Pick any challenge once your checkpoints are done. Copy your scene first (select it in the Project window and press <strong>Ctrl+D</strong>), so your finished work stays safe.</p>
+      <div class="table"><table><thead><tr><th>Challenge</th><th>Time</th><th>What to do</th></tr></thead><tbody><tr><td><strong>Beat your time</strong></td><td><span class="nowrap">10 min</span></td><td>Fly the rings course again. Write down three times and what helped.</td></tr><tr><td><strong>Tube slide</strong></td><td><span class="nowrap">20 min</span></td><td>Put the slide back together. It's the expert challenge in Unity's <a href="https://learn.unity.com/pathway/unity-essentials/unit/editor-essentials/tutorial/editor-essentials-more-things-to-try?version=6.3" target="_blank" rel="noopener">More things to try</a>.</td></tr><tr><td><strong>Hide and seek</strong></td><td><span class="nowrap">15 min</span></td><td>Hide the star somewhere tricky but reachable. Have a classmate find it in Play mode.</td></tr><tr><td><strong>Redesign the playground</strong></td><td><span class="nowrap">1 class</span></td><td>Rearrange the playground so every area can be seen from the entrance. Keep related objects under one parent.</td></tr></tbody></table></div>
+    </section>
+
+    <section class="card" id="yours">
+      <h2>Make it yours: your own mural</h2>
+      <p>Design a new mural that means something to you: a letter, an animal, a symbol or a skyline.</p>
+      <label class="q" for="y1">What is your mural, and why did you choose it?</label><textarea id="y1" data-save></textarea>
+
+      <h3>It must have</h3>
+      <ul class="checks"><li><label><input type="checkbox" id="cy1" data-save><span>It uses all of the puzzle pieces, or at least seven</span></label></li><li><label><input type="checkbox" id="cy2" data-save><span>Someone else can tell what it is without a hint</span></label></li><li><label><input type="checkbox" id="cy3" data-save><span>No gaps or overlaps you didn't plan</span></label></li><li><label><input type="checkbox" id="cy4" data-save><span>All the pieces are under one parent with a clear name</span></label></li><li><label><input type="checkbox" id="cy5" data-save><span>It's saved</span></label></li></ul>
+
+      
+    </section>
+
+    <section id="quiz">
+      <h2>Quiz</h2>
+      <p>When you're finished, close this page and take the quiz without your notes. It has eight questions and one written answer.</p>
+      <p class="no-print"><a class="btn" href="quiz-1-playground.html">Go to the quiz</a></p>
+    </section>
+
+    <section id="rubric">
+      <h2>Rubric: The Playground</h2>
+      <div class="table"><table><thead><tr><th>Points</th><th>Part</th><th>Full points when</th></tr></thead><tbody>
+<tr><td class="pts">_____/20</td><td><strong>Navigation</strong></td><td>You can frame, orbit, zoom and fly smoothly, and you finished the code hunt and the rings.</td></tr>
+<tr><td class="pts">_____/20</td><td><strong>First mural</strong></td><td>It matches the reference, with pieces lined up.</td></tr>
+<tr><td class="pts">_____/30</td><td><strong>Your own mural</strong></td><td>It's recognizable, uses at least seven pieces and looks planned.</td></tr>
+<tr><td class="pts">_____/15</td><td><strong>Organization</strong></td><td>Objects have clear names and sit under a parent, and the scene is saved.</td></tr>
+<tr><td class="pts">_____/10</td><td><strong>Notes</strong></td><td>Every notes question is answered.</td></tr>
+<tr><td class="pts">_____/5</td><td><strong>Progress checks</strong></td><td>All three were sent.</td></tr>
+</tbody><tfoot><tr><td class="pts">_____/100</td><td colspan="2"><strong>Total</strong></td></tr></tfoot></table></div>
+      <p>A part that works some of the time, or is missing a piece, earns part of its points. The quiz has its own grade.</p>
+      <p class="no-print"><button class="btn" type="button" id="print">Print or save as PDF</button> <button class="btn" type="button" id="clear">Clear my answers</button></p>
+    </section>
+  </main>
+  <footer>Ms. Meyer &middot; Computer Science &amp; Math</footer>
+<script src="unity.js?v=2"></script>
+<script>
+(function () {
+  // Coordinate demo: a box on a 5 by 5 floor, with a shelf at (3, 2, 1)
+  var c = document.getElementById("axes"), x = c.getContext("2d"), ins = ["ax", "ay", "az"].map(function (i) { return document.getElementById(i); });
+  function P(a, b, d) { return [440 + (d - a) * 52, 185 + (a + d) * 24 - b * 48]; }
+  function poly(pts, f) { x.beginPath(); pts.forEach(function (p, i) { i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]); }); x.closePath(); x.fillStyle = f; x.fill(); x.strokeStyle = "rgba(31,36,48,.35)"; x.lineWidth = 1; x.stroke(); }
+  function box(a, b, d, w, h, l, cs) {
+    poly([P(a, b + h, d), P(a + w, b + h, d), P(a + w, b + h, d + l), P(a, b + h, d + l)], cs[0]);
+    poly([P(a, b, d + l), P(a + w, b, d + l), P(a + w, b + h, d + l), P(a, b + h, d + l)], cs[1]);
+    poly([P(a + w, b, d), P(a + w, b, d + l), P(a + w, b + h, d + l), P(a + w, b + h, d)], cs[2]);
+  }
+  function axis(p, q, col, t) { x.strokeStyle = col; x.lineWidth = 4; x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(q[0], q[1]); x.stroke(); x.fillStyle = col; x.font = "bold 18px system-ui,sans-serif"; x.fillText(t, q[0] + 8, q[1] + 4); }
+  function draw() {
+    var v = ins.map(function (i) { return +i.value; });
+    ins.forEach(function (i, k) { document.getElementById(i.id + "o").textContent = v[k]; });
+    x.clearRect(0, 0, c.width, c.height);
+    for (var i = 0; i < 5; i++) for (var j = 0; j < 5; j++) poly([P(i, 0, j), P(i + 1, 0, j), P(i + 1, 0, j + 1), P(i, 0, j + 1)], (i + j) % 2 ? "#f4eefa" : "#e9def5");
+    axis(P(0, 0, 0), P(5.4, 0, 0), "#b3261e", "X"); axis(P(0, 0, 0), P(0, 3.4, 0), "#1f7a37", "Y"); axis(P(0, 0, 0), P(0, 0, 5.4), "#1d4f91", "Z");
+    var shelf = function () { box(3, 0, 1, 1, 2, 1, ["#d9b382", "#c19a68", "#a98352"]); };
+    var b = function () {
+      poly([P(v[0] + .1, 0, v[2] + .1), P(v[0] + .9, 0, v[2] + .1), P(v[0] + .9, 0, v[2] + .9), P(v[0] + .1, 0, v[2] + .9)], "rgba(31,36,48,.25)");
+    };
+    var cube = function () { box(v[0] + .1, v[1], v[2] + .1, .8, .8, .8, ["#a678d8", "#8350bd", "#6a3d9a"]); };
+    b();
+    var inside = v[0] === 3 && v[2] === 1, front = v[0] + v[2] > 4 || (inside && v[1] >= 2) || (v[0] + v[2] === 4 && !inside);
+    if (front) { shelf(); if (!inside) b(); cube(); } else { cube(); shelf(); }
+    var s = "The box is at (" + v.join(", ") + ")";
+    if (inside && v[1] === 2) s += ". It's on the shelf!";
+    else if (inside && v[1] < 2) s += ". It's inside the shelf, so you can't see all of it. Which number is wrong?";
+    else if (inside) s += ". Right spot, but it's floating above the shelf.";
+    else if (!v[0] && !v[1] && !v[2]) s += ", the origin.";
+    else s += v[1] ? ". It's floating above the floor." : ". It's on the floor.";
+    document.getElementById("axr").textContent = s;
+  }
+  ins.forEach(function (i) { i.addEventListener("input", draw); }); draw();
+})();
+</script>
+</body>
+</html>

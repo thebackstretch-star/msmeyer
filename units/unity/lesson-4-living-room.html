@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unity Lesson 4: The Living Room | Ms. Meyer</title>
+<link rel="canonical" href="https://msmeyercs.com/units/unity/lesson-4-living-room.html">
+<link rel="stylesheet" href="../../style.css?v=8">
+<link rel="stylesheet" href="unity.css?v=3">
+</head>
+<body class="theme-languages">
+  <header>
+    <div class="header-inner">
+      <p class="site-title"><a href="../../index.html">Ms. Meyer</a></p>
+      <p class="tagline">Computer Science &amp; Math</p>
+      <nav class="tabs">
+        <a href="../../index.html">Home</a>
+        <a href="../../cs-foundations.html">CS Foundations</a>
+        <a href="../../ap-csp.html">AP CSP</a>
+        <a href="../../cs-languages.html" class="active">CS Languages</a>
+        <a href="../../ap-csa.html">AP CSA</a>
+        <a href="../../houk.html">Houk</a>
+      </nav>
+    </div>
+  </header>
+  <main class="doc">
+    <p class="no-print"><a href="index.html">&larr; Unity unit</a></p>
+    <h1 style="margin:0 0 8px;font-size:1.7rem">Lesson 4: The Living Room</h1>
+    <p>You already know how to program. Now you'll do it in C#, the language Unity uses. You'll drive a character around a living room, collect things and write your own rule for winning.</p>
+    <p class="no-print"><a class="btn" href="https://docs.google.com/presentation/d/1dD8kXuIpFCQytXrgFXfbtD052CaQgufCbUYyooxpklw/present" target="_blank" rel="noopener">Open the intro slides</a></p>
+    <p class="name-line"><label>First name and last initial: <input type="text" id="name" data-name autocomplete="off" maxlength="40"></label></p>
+    <div class="jump no-print"><a href="#schedule">Schedule</a><a href="#words">Vocabulary</a><a href="#p1">1. Scripts and variables</a><a href="#p2">2. Update and deltaTime</a><a href="#p3">3. Triggers</a><a href="#p4">4. Writing C#</a><a href="#practice">Extra practice</a><a href="#early">Done early?</a><a href="#yours">Make it yours</a><a href="#quiz">Quiz</a><a href="#rubric">Rubric</a></div>
+    <p class="no-print">Your notes and check marks save in this browser, on this laptop only. Progress checks go to Ms. Meyer when you press Send. When you finish, print this page or save it as a PDF to turn it in.</p>
+
+    <section class="card" id="schedule">
+      <h2>Schedule: days 19 to 31</h2>
+      <div class="table"><table><thead><tr><th>Day</th><th>Work on</th><th>Done when</th></tr></thead><tbody><tr><td>19</td><td>Intro slides, warm-up, Python to C#</td><td>You've translated all six lines</td></tr><tr><td>20</td><td>Python to C# practice</td><td>You can spot what's wrong in a broken C# line</td></tr><tr><td>21</td><td>Part 1: drive the player</td><td>Your character moves with the arrow keys</td></tr><tr><td>22</td><td>Part 1: read the script, tune the feel</td><td>You can say what each public variable does</td></tr><tr><td>23</td><td>Part 2: a rotating collectible</td><td>A collectible spins, and you wrote the line that spins it</td></tr><tr><td>24</td><td>Part 2: frames and seconds</td><td>It spins at the same speed on any computer</td></tr><tr><td>25</td><td>Part 3: collect it</td><td>The collectible disappears with an effect</td></tr><tr><td>26</td><td>Part 3: a path of collectibles</td><td>Only the player can collect them</td></tr><tr><td>27</td><td>Part 4: keep score</td><td>The Console counts up and prints a win</td></tr><tr><td>28</td><td>Part 4: beat the clock</td><td>The timer runs out and stops</td></tr><tr><td>29</td><td>Make it yours, day 1</td><td>Your new rule works in a rough form</td></tr><tr><td>30</td><td>Make it yours, day 2</td><td>A classmate can play it without help</td></tr><tr><td>31</td><td>Code tour, quiz</td><td>You've explained your script, and your quiz is turned in</td></tr></tbody></table></div>
+
+      <h3>Warm-up</h3>
+      Here is Python you could have written this fall:<pre><code>score = 0
+
+def add_point():
+    global score
+    score = score + 1
+    if score &gt;= 5:
+        print("You win!")</code></pre>
+
+      <label class="q" for="w1">What does it do, in one sentence?</label><textarea id="w1" data-save></textarea>
+<label class="q" for="w2">In a game, what might cause this function to run?</label><textarea id="w2" data-save></textarea>
+
+    </section>
+
+    <section id="words">
+      <h2>Vocabulary</h2>
+      <div class="table"><table><thead><tr><th>Word</th><th>What it means</th></tr></thead><tbody><tr><td><strong>Script</strong></td><td>A C# file. Attach it to a GameObject and it becomes a component.</td></tr><tr><td><strong>Class</strong></td><td>The container for a script's code. Its name must match the file name.</td></tr><tr><td><strong>MonoBehaviour</strong></td><td>What makes a class work as a Unity component.</td></tr><tr><td><strong>Method</strong></td><td>C#'s word for a function.</td></tr><tr><td><strong>Start()</strong></td><td>Runs once, at the beginning.</td></tr><tr><td><strong>Update()</strong></td><td>Runs once every frame, many times a second.</td></tr><tr><td><strong>public</strong></td><td>Shows up in the Inspector, and other scripts can use it.</td></tr><tr><td><strong>private</strong></td><td>Only this script can use it.</td></tr><tr><td><strong>Trigger</strong></td><td>A Collider that objects pass through. It reports when something enters.</td></tr><tr><td><strong>Tag</strong></td><td>A label, such as Player, that your code can check.</td></tr></tbody></table></div>
+
+      <h3>Python to C#</h3><div class="table"><table><thead><tr><th>What</th><th>Python</th><th>C#</th></tr></thead><tbody><tr><td>Whole number</td><td><code>score = 0</code></td><td><code>int score = 0;</code></td></tr><tr><td>Decimal number</td><td><code>speed = 2.5</code></td><td><code>float speed = 2.5f;</code></td></tr><tr><td>Text</td><td><code>pet = "Milo"</code></td><td><code>string pet = "Milo";</code></td></tr><tr><td>True or false</td><td><code>is_open = True</code></td><td><code>bool isOpen = true;</code></td></tr><tr><td>Nothing yet</td><td><code>target = None</code></td><td><code>GameObject target = null;</code></td></tr><tr><td>Decision</td><td><code>if score &gt;= 5:</code></td><td><code>if (score &gt;= 5) { ... }</code></td></tr><tr><td>And, or, not</td><td><code>and   or   not</code></td><td><code>&amp;&amp;   ||   !</code></td></tr><tr><td>Function</td><td><code>def add_point():</code></td><td><code>void AddPoint() { ... }</code></td></tr><tr><td>Print</td><td><code>print(score)</code></td><td><code>Debug.Log(score);</code></td></tr><tr><td>Comment</td><td><code># note</code></td><td><code>// note</code></td></tr><tr><td>Repeat 5 times</td><td><code>for i in range(5):</code></td><td><code>for (int i = 0; i &lt; 5; i++) { ... }</code></td></tr></tbody></table></div>
+<p><strong>Three habits to build:</strong> end each statement with a semicolon, give every variable a type, and use curly braces where Python uses indentation. Keep indenting anyway, so people can read it.</p>
+      <h3>Translate it</h3>
+      <p>Write each line in C# on paper or in your notes, then check it.</p>
+      <ol><li><code>lives = 3</code><details class="no-print"><summary>Check</summary><code>int lives = 3;</code></details></li><li><code>height = 1.5</code><details class="no-print"><summary>Check</summary><code>float height = 1.5f;</code></details></li><li><code>has_key = False</code><details class="no-print"><summary>Check</summary><code>bool hasKey = false;</code></details></li><li><code>if lives == 0:</code><details class="no-print"><summary>Check</summary><code>if (lives == 0) { }</code></details></li><li><code>print("Hello")</code><details class="no-print"><summary>Check</summary><code>Debug.Log("Hello");</code></details></li><li><code>if has_key and lives &gt; 0:</code><details class="no-print"><summary>Check</summary><code>if (hasKey &amp;&amp; lives &gt; 0) { }</code></details></li></ol>
+    </section>
+
+    <section id="p1">
+      <h2>Part 1: Drive the player</h2>
+      <p class="no-print"><a class="btn" href="https://learn.unity.com/pathway/unity-essentials/unit/programming-essentials/tutorial/add-a-movement-script?version=6.3" target="_blank" rel="noopener">Unity tutorial: Add a movement script (25 min)</a></p>
+      <p><strong>Watch for:</strong> the name. The file and the class must both be called <strong>PlayerController</strong>, spelled exactly the same way.</p>
+      <label class="q" for="a1">Find the two public variables in the script. What does each one control, and what type is it?</label><textarea id="a1" data-save></textarea>
+<label class="q" for="a2">Pick any three lines of the script. Explain each one as if to a Python programmer.</label><textarea id="a2" data-save></textarea>
+
+      <h3>Experiment: how should it feel?</h3><p>Change the numbers in the Inspector during Play mode. Write down what works, because they go back when you stop.</p><div class="table"><table><thead><tr><th>Speed</th><th>Rotation Speed</th><th>How it felt</th></tr></thead><tbody><tr><td><input type="text" id="s1a" aria-label="Try 1 speed" data-save></td><td><input type="text" id="s1b" aria-label="Try 1 rotation speed" data-save></td><td><input type="text" id="s1c" aria-label="Try 1 how it felt" data-save></td></tr><tr><td><input type="text" id="s2a" aria-label="Try 2 speed" data-save></td><td><input type="text" id="s2b" aria-label="Try 2 rotation speed" data-save></td><td><input type="text" id="s2c" aria-label="Try 2 how it felt" data-save></td></tr><tr><td><input type="text" id="s3a" aria-label="Try 3 speed" data-save></td><td><input type="text" id="s3b" aria-label="Try 3 rotation speed" data-save></td><td><input type="text" id="s3c" aria-label="Try 3 how it felt" data-save></td></tr></tbody></table></div>
+
+      
+      <h3>Checkpoint</h3>
+      <ul class="checks"><li><label><input type="checkbox" id="c11" data-save><span>My script is on the Player, and its variables show in the Inspector.</span></label></li><li><label><input type="checkbox" id="c12" data-save><span>The arrow keys or WASD move and turn the character.</span></label></li><li><label><input type="checkbox" id="c13" data-save><span>The camera follows from behind.</span></label></li><li><label><input type="checkbox" id="c14" data-save><span>I typed my best values in again after leaving Play mode, then saved.</span></label></li></ul>
+
+      <p><strong>Stuck?</strong> If the character won't move, click the Game view first. Then check the Console for red errors, and check that the Player has a <strong>Rigidbody</strong>.</p>
+      <form class="card check" data-check="L4-A" data-done="c1"><h3 style="margin-top:0">Progress check: Part 1</h3><p>Three quick questions, to show Ms. Meyer how it's going. This isn't a test. You can review and send it again.</p><fieldset data-q="1"><legend>1. Which C# line makes a decimal variable?</legend><label><input type="radio" name="L4-A-1" value="a"> <span><code>float speed = 2.5f;</code></span></label><label><input type="radio" name="L4-A-1" value="b"> <span><code>speed = 2.5</code></span></label><label><input type="radio" name="L4-A-1" value="c"> <span><code>int speed = 2.5;</code></span></label><label><input type="radio" name="L4-A-1" value="d"> <span><code>float speed = 2.5</code></span></label></fieldset><fieldset data-q="2"><legend>2. You want to change a number in the Inspector without opening the script. How should you declare the variable?</legend><label><input type="radio" name="L4-A-2" value="a"> <span>As private</span></label><label><input type="radio" name="L4-A-2" value="b"> <span>Inside Update()</span></label><label><input type="radio" name="L4-A-2" value="c"> <span>As public</span></label><label><input type="radio" name="L4-A-2" value="d"> <span>As a comment</span></label></fieldset><fieldset data-q="3"><legend>3. Unity won't let you add your script. The file is called PlayerControler and the class is PlayerController. What's wrong?</legend><label><input type="radio" name="L4-A-3" value="a"> <span>The class must be private</span></label><label><input type="radio" name="L4-A-3" value="b"> <span>The names don't match</span></label><label><input type="radio" name="L4-A-3" value="c"> <span>Scripts can't have two words</span></label><label><input type="radio" name="L4-A-3" value="d"> <span>It needs a Collider first</span></label></fieldset><fieldset data-conf><legend>How sure do you feel about this part?</legend><label><input type="radio" name="L4-A-conf" value="1"> <span>1: I'm lost</span></label><label><input type="radio" name="L4-A-conf" value="2"> <span>2: I need some help</span></label><label><input type="radio" name="L4-A-conf" value="3"> <span>3: I've mostly got it</span></label><label><input type="radio" name="L4-A-conf" value="4"> <span>4: I could teach it</span></label></fieldset><label class="q" for="L4-A-text">Anything you&#39;re stuck on? (optional)</label><textarea id="L4-A-text" data-text></textarea><p class="no-print" style="margin:14px 0 0"><button class="btn" type="submit">Send my progress check</button></p><p class="status" role="status"></p></form>
+    </section>
+
+    <section id="p2">
+      <h2>Part 2: Make it spin</h2>
+      <p class="no-print"><a class="btn" href="https://learn.unity.com/pathway/unity-essentials/unit/programming-essentials/tutorial/create-a-rotating-collectible?version=6.3" target="_blank" rel="noopener">Unity tutorial: Create a rotating collectible (25 min)</a></p>
+      <p><strong>Watch for:</strong> where your line goes. Code in <code>Start()</code> runs once. Code in <code>Update()</code> runs every frame.</p>
+      <label class="q" for="b1">What would you see if the Rotate line were in Start() instead of Update()?</label><textarea id="b1" data-save></textarea>
+
+      <h3>Try it: the same code on two computers</h3>
+      <p>A fast computer might run 120 frames a second, and a slow one 30. Drag the slider and watch both arrows.</p>
+      <div class="card no-print">
+        <canvas id="fps" width="880" height="260" role="img" aria-label="Two arrows spinning. One depends on the frame rate and one doesn't."></canvas>
+        <div class="demo-controls">
+          <label>Frames per second <input type="range" id="ff" min="10" max="120" step="10" value="60"> <output id="ffo">60</output></label>
+          <button class="btn" type="button" id="fgo">Start</button>
+        </div>
+        <p id="fres" aria-live="polite" style="margin-bottom:0"></p>
+      </div>
+      <p><code>Time.deltaTime</code> is the number of seconds since the last frame. Multiply by it, and your speed is per second instead of per frame. Change your line in <code>Update()</code>:</p><pre><code>transform.Rotate(0, rotationSpeed * Time.deltaTime, 0);</code></pre>
+<p>Now <code>rotationSpeed</code> means degrees per second, so a value of 0.5 is almost too slow to see. Try 90.</p>
+      <label class="q" for="b2">With deltaTime and a speed of 90, how long does one full turn take? Work it out, then time it.</label><textarea id="b2" data-save></textarea>
+
+      <h3>Checkpoint</h3>
+      <ul class="checks"><li><label><input type="checkbox" id="c21" data-save><span>My collectible spins.</span></label></li><li><label><input type="checkbox" id="c22" data-save><span>rotationSpeed is public, and I set it in the Inspector.</span></label></li><li><label><input type="checkbox" id="c23" data-save><span>I used Time.deltaTime, and one full turn takes the time I worked out.</span></label></li></ul>
+
+      <p><strong>Stuck?</strong> A red error in the Console stops every script from updating. Double-click the error to jump to its line, and look for a missing semicolon there or on the line above.</p>
+      <form class="card check" data-check="L4-B" data-done="c2"><h3 style="margin-top:0">Progress check: Part 2</h3><p>Three quick questions, to show Ms. Meyer how it's going. This isn't a test. You can review and send it again.</p><fieldset data-q="1"><legend>1. Which method runs once every frame?</legend><label><input type="radio" name="L4-B-1" value="a"> <span><code>Start()</code></span></label><label><input type="radio" name="L4-B-1" value="b"> <span><code>Update()</code></span></label><label><input type="radio" name="L4-B-1" value="c"> <span><code>Rotate()</code></span></label><label><input type="radio" name="L4-B-1" value="d"> <span><code>OnTriggerEnter()</code></span></label></fieldset><fieldset data-q="2"><legend>2. Why multiply by Time.deltaTime?</legend><label><input type="radio" name="L4-B-2" value="a"> <span>So the speed is the same at any frame rate</span></label><label><input type="radio" name="L4-B-2" value="b"> <span>So the object spins faster</span></label><label><input type="radio" name="L4-B-2" value="c"> <span>So the code runs only once</span></label><label><input type="radio" name="L4-B-2" value="d"> <span>So the variable shows in the Inspector</span></label></fieldset><fieldset data-q="3"><legend>3. What's wrong with <code>transform.Rotate(0, 0.5, 0);</code>?</legend><label><input type="radio" name="L4-B-3" value="a"> <span>It must be in Start()</span></label><label><input type="radio" name="L4-B-3" value="b"> <span>The decimal needs an f, as in 0.5f</span></label><label><input type="radio" name="L4-B-3" value="c"> <span>Rotate only takes one number</span></label><label><input type="radio" name="L4-B-3" value="d"> <span>It needs a colon at the end</span></label></fieldset><fieldset data-conf><legend>How sure do you feel about this part?</legend><label><input type="radio" name="L4-B-conf" value="1"> <span>1: I'm lost</span></label><label><input type="radio" name="L4-B-conf" value="2"> <span>2: I need some help</span></label><label><input type="radio" name="L4-B-conf" value="3"> <span>3: I've mostly got it</span></label><label><input type="radio" name="L4-B-conf" value="4"> <span>4: I could teach it</span></label></fieldset><label class="q" for="L4-B-text">Anything you&#39;re stuck on? (optional)</label><textarea id="L4-B-text" data-text></textarea><p class="no-print" style="margin:14px 0 0"><button class="btn" type="submit">Send my progress check</button></p><p class="status" role="status"></p></form>
+    </section>
+
+    <section id="p3">
+      <h2>Part 3: Collect it</h2>
+      <p class="no-print"><a class="btn" href="https://learn.unity.com/pathway/unity-essentials/unit/programming-essentials/tutorial/collect-the-collectible?version=6.3" target="_blank" rel="noopener">Unity tutorial: Collect the collectible (30 min)</a></p>
+      <p><strong>Watch for:</strong> <strong>Is Trigger</strong>. Without it, the player bumps into the collectible. With it, the player passes through and your code hears about it.</p>
+      <label class="q" for="d1">What is the parameter <code>other</code> in OnTriggerEnter(Collider other)?</label><textarea id="d1" data-save></textarea>
+<label class="q" for="d2">Why check the tag before you destroy the collectible?</label><textarea id="d2" data-save></textarea>
+<label class="q" for="d3">Destroy and Instantiate are opposites. What does each one do here?</label><textarea id="d3" data-save></textarea>
+
+      
+      
+      <h3>Checkpoint</h3>
+      <ul class="checks"><li><label><input type="checkbox" id="c31" data-save><span>The collectible disappears when the player touches it, and an effect plays.</span></label></li><li><label><input type="checkbox" id="c32" data-save><span>At least five collectibles make a path.</span></label></li><li><label><input type="checkbox" id="c33" data-save><span>Only an object tagged Player can collect them.</span></label></li><li><label><input type="checkbox" id="c34" data-save><span>They're grouped under one parent.</span></label></li></ul>
+
+      <p><strong>Stuck?</strong> If nothing happens on contact, check three things: <strong>Is Trigger</strong> is on, the Player has a <strong>Rigidbody</strong>, and the Player's <strong>Tag</strong> is set to Player.</p>
+      <form class="card check" data-check="L4-C" data-done="c3"><h3 style="margin-top:0">Progress check: Part 3</h3><p>Three quick questions, to show Ms. Meyer how it's going. This isn't a test. You can review and send it again.</p><fieldset data-q="1"><legend>1. What does turning on Is Trigger do?</legend><label><input type="radio" name="L4-C-1" value="a"> <span>Destroys the object on contact</span></label><label><input type="radio" name="L4-C-1" value="b"> <span>Makes the object fall</span></label><label><input type="radio" name="L4-C-1" value="c"> <span>Lets objects pass through and reports it to your code</span></label><label><input type="radio" name="L4-C-1" value="d"> <span>Makes the object invisible</span></label></fieldset><fieldset data-q="2"><legend>2. Which line removes this object from the scene?</legend><label><input type="radio" name="L4-C-2" value="a"> <span><code>print(gameObject);</code></span></label><label><input type="radio" name="L4-C-2" value="b"> <span><code>Instantiate(gameObject);</code></span></label><label><input type="radio" name="L4-C-2" value="c"> <span><code>gameObject = 0;</code></span></label><label><input type="radio" name="L4-C-2" value="d"> <span><code>Destroy(gameObject);</code></span></label></fieldset><fieldset data-q="3"><legend>3. A ball rolls into your coin and collects it. How do you stop that?</legend><label><input type="radio" name="L4-C-3" value="a"> <span>Check that the tag is Player first</span></label><label><input type="radio" name="L4-C-3" value="b"> <span>Turn off Is Trigger</span></label><label><input type="radio" name="L4-C-3" value="c"> <span>Make the coin bigger</span></label><label><input type="radio" name="L4-C-3" value="d"> <span>Move the code to Start()</span></label></fieldset><fieldset data-conf><legend>How sure do you feel about this part?</legend><label><input type="radio" name="L4-C-conf" value="1"> <span>1: I'm lost</span></label><label><input type="radio" name="L4-C-conf" value="2"> <span>2: I need some help</span></label><label><input type="radio" name="L4-C-conf" value="3"> <span>3: I've mostly got it</span></label><label><input type="radio" name="L4-C-conf" value="4"> <span>4: I could teach it</span></label></fieldset><label class="q" for="L4-C-text">Anything you&#39;re stuck on? (optional)</label><textarea id="L4-C-text" data-text></textarea><p class="no-print" style="margin:14px 0 0"><button class="btn" type="submit">Send my progress check</button></p><p class="status" role="status"></p></form>
+    </section>
+
+    <section id="p4">
+      <h2>Part 4: Write your own rule</h2>
+      
+      <p><strong>Watch for:</strong> this part has no Unity tutorial. You know everything you need from Python and Parts 1 to 3.</p>
+      
+      <h3>Keep score</h3><ol><li>Create an empty GameObject and name it <strong>GameManager</strong>.</li><li>Create a script called <strong>ScoreKeeper</strong>, attach it to GameManager and paste in this starter.</li><li>Write the three TODOs. The warm-up has the same idea in Python.</li></ol><pre><code>using UnityEngine;
+
+public class ScoreKeeper : MonoBehaviour
+{
+    public int itemsToWin = 5;
+    private int score = 0;
+
+    public void AddPoint()
+    {
+        // TODO 1: add 1 to score
+        // TODO 2: print the score in the Console
+        // TODO 3: if score has reached itemsToWin, print "You win!"
+    }
+}</code></pre>
+<h3>Connect it</h3><p>Your collectible has to tell the ScoreKeeper. Add this near the top of <strong>Collectible</strong>, with your other variables:</p><pre><code>public ScoreKeeper scoreKeeper;</code></pre>
+<p>Then add this inside your tag check, just before <code>Destroy</code>:</p><pre><code>scoreKeeper.AddPoint();</code></pre>
+<p>In the Hierarchy, select <strong>all</strong> your collectibles at once. Then drag GameManager onto the Score Keeper box in the Inspector.</p><h3>Beat the clock</h3><p>Make one more script, <strong>CountdownTimer</strong>, and attach it to GameManager too.</p><pre><code>using UnityEngine;
+
+public class CountdownTimer : MonoBehaviour
+{
+    public float timeLeft = 30f;
+    private bool finished = false;
+
+    void Update()
+    {
+        if (finished) { return; }
+        // TODO 4: subtract Time.deltaTime from timeLeft
+        // TODO 5: when timeLeft reaches 0, set finished to true
+        //         and print "Time's up!"
+    }
+}</code></pre>
+
+      <label class="q" for="f1">Why is score private and itemsToWin public?</label><textarea id="f1" data-save></textarea>
+<label class="q" for="f2">What would happen without the finished variable?</label><textarea id="f2" data-save></textarea>
+
+      <h3>Checkpoint</h3>
+      <ul class="checks"><li><label><input type="checkbox" id="c41" data-save><span>The Console shows the score going up by 1 each time.</span></label></li><li><label><input type="checkbox" id="c42" data-save><span>"You win!" prints at the right number.</span></label></li><li><label><input type="checkbox" id="c43" data-save><span>"Time's up!" prints once, not over and over.</span></label></li><li><label><input type="checkbox" id="c44" data-save><span>I can explain every line I wrote.</span></label></li></ul>
+
+      <p><strong>Stuck?</strong> If the Console says a reference is <strong>not set</strong> or <strong>unassigned</strong>, one of your collectibles has an empty Score Keeper box.</p>
+      <form class="card check" data-check="L4-D" data-done="c4"><h3 style="margin-top:0">Progress check: Part 4</h3><p>Three quick questions, to show Ms. Meyer how it's going. This isn't a test. You can review and send it again.</p><fieldset data-q="1"><legend>1. Your script runs <code>score = score + 1;</code> in Update(). What happens?</legend><label><input type="radio" name="L4-D-1" value="a"> <span>Unity shows an error</span></label><label><input type="radio" name="L4-D-1" value="b"> <span>Nothing, because it's private</span></label><label><input type="radio" name="L4-D-1" value="c"> <span>The score climbs many times a second</span></label><label><input type="radio" name="L4-D-1" value="d"> <span>The score goes up once</span></label></fieldset><fieldset data-q="2"><legend>2. Which line prints to the Console?</legend><label><input type="radio" name="L4-D-2" value="a"> <span><code>Debug.Log(score);</code></span></label><label><input type="radio" name="L4-D-2" value="b"> <span><code>print[score];</code></span></label><label><input type="radio" name="L4-D-2" value="c"> <span><code>Console(score);</code></span></label><label><input type="radio" name="L4-D-2" value="d"> <span><code>score.Show();</code></span></label></fieldset><fieldset data-q="3"><legend>3. The Console says the Score Keeper reference isn't assigned. What do you do?</legend><label><input type="radio" name="L4-D-3" value="a"> <span>Rename the script</span></label><label><input type="radio" name="L4-D-3" value="b"> <span>Drag GameManager onto the empty box in the Inspector</span></label><label><input type="radio" name="L4-D-3" value="c"> <span>Turn off Is Trigger</span></label><label><input type="radio" name="L4-D-3" value="d"> <span>Add a Rigidbody to GameManager</span></label></fieldset><fieldset data-conf><legend>How sure do you feel about this part?</legend><label><input type="radio" name="L4-D-conf" value="1"> <span>1: I'm lost</span></label><label><input type="radio" name="L4-D-conf" value="2"> <span>2: I need some help</span></label><label><input type="radio" name="L4-D-conf" value="3"> <span>3: I've mostly got it</span></label><label><input type="radio" name="L4-D-conf" value="4"> <span>4: I could teach it</span></label></fieldset><label class="q" for="L4-D-text">Anything you&#39;re stuck on? (optional)</label><textarea id="L4-D-text" data-text></textarea><p class="no-print" style="margin:14px 0 0"><button class="btn" type="submit">Send my progress check</button></p><p class="status" role="status"></p></form>
+    </section>
+
+    <section id="practice">
+      <h2>Extra practice</h2>
+      <p>Use this if a progress check felt shaky. It isn't graded.</p>
+      <h3>Fix it</h3>
+      <p>Pick the most likely cause or fix. You'll see right away whether you got it.</p>
+      <fieldset class="prac" data-answer="b"><legend>1. <code>int score = 0</code> gives an error. What's missing?</legend><button class="btn" type="button" data-v="a">A colon at the end</button> <button class="btn" type="button" data-v="b">A semicolon at the end</button> <button class="btn" type="button" data-v="c">Quotation marks</button> <p class="why" hidden>C# statements end with a semicolon.</p><p class="status" role="status"></p></fieldset>
+<fieldset class="prac" data-answer="c"><legend>2. <code>if (score = 5)</code> gives an error. Why?</legend><button class="btn" type="button" data-v="a">It needs no parentheses</button> <button class="btn" type="button" data-v="b">5 needs an f</button> <button class="btn" type="button" data-v="c">It needs == to compare</button> <p class="why" hidden>Just like Python: one equals sign stores a value, and two compare.</p><p class="status" role="status"></p></fieldset>
+<fieldset class="prac" data-answer="b"><legend>3. <code>bool isOpen = True;</code> gives an error. Why?</legend><button class="btn" type="button" data-v="a">bool should be int</button> <button class="btn" type="button" data-v="b">C# uses lowercase true</button> <button class="btn" type="button" data-v="c">It needs quotation marks</button> <p class="why" hidden>In C#, it's true and false, all lowercase.</p><p class="status" role="status"></p></fieldset>
+<fieldset class="prac" data-answer="a"><legend>4. <code>void update()</code> gives no error, but the code never runs.</legend><button class="btn" type="button" data-v="a">It should be Update, with a capital U</button> <button class="btn" type="button" data-v="b">It should be public</button> <button class="btn" type="button" data-v="c">It needs a semicolon</button> <p class="why" hidden>Unity looks for the exact name. C# cares about capital letters.</p><p class="status" role="status"></p></fieldset>
+<fieldset class="prac" data-answer="a"><legend>5. The spin is smooth at home but twice as fast on a friend's computer.</legend><button class="btn" type="button" data-v="a">Multiply by Time.deltaTime</button> <button class="btn" type="button" data-v="b">Move the line to Start()</button> <button class="btn" type="button" data-v="c">Make the variable private</button> <p class="why" hidden>Without deltaTime, more frames mean more turns.</p><p class="status" role="status"></p></fieldset>
+<fieldset class="prac" data-answer="a"><legend>6. You try to write <code>float speed = 2.5;</code> and get an error.</legend><button class="btn" type="button" data-v="a">Write 2.5f</button> <button class="btn" type="button" data-v="b">Write float(2.5)</button> <button class="btn" type="button" data-v="c">Write "2.5"</button> <p class="why" hidden>In C#, a plain 2.5 is a different type called double. The f makes it a float.</p><p class="status" role="status"></p></fieldset>
+
+      <h3>Build it</h3>
+      <ul><li><strong>Warm-up: spin three ways.</strong> Make three objects rotate around three different axes, each with its own speed set in the Inspector.</li><li><strong>Next step: bonus item.</strong> Make one collectible worth 3 points. Hint: give AddPoint a parameter.</li><li><strong>Challenge: trap.</strong> Make an object that takes a point away and sends the player back to the start.</li></ul>
+    </section>
+
+    <section id="early">
+      <h2>Done early?</h2>
+      <p>Pick any challenge once your checkpoints are done. Copy your scene first (select it in the Project window and press <strong>Ctrl+D</strong>), so your finished work stays safe.</p>
+      <div class="table"><table><thead><tr><th>Challenge</th><th>Time</th><th>What to do</th></tr></thead><tbody><tr><td><strong>Jump</strong></td><td><span class="nowrap">15 min</span></td><td>Add a jump to your player. It's the easy challenge in Unity's <a href="https://learn.unity.com/pathway/unity-essentials/unit/programming-essentials/tutorial/programming-essentials-more-things-to-try?version=6.3" target="_blank" rel="noopener">More things to try</a>.</td></tr><tr><td><strong>Automatic door</strong></td><td><span class="nowrap">25 min</span></td><td>Open the living room door when the player comes near. It's the expert challenge on the same page.</td></tr><tr><td><strong>Score on screen</strong></td><td><span class="nowrap">30 min</span></td><td>Show the score to the player. Add <strong>UI &gt; Text - TextMeshPro</strong>, put <code>using TMPro;</code> at the top of ScoreKeeper, add <code>public TMP_Text scoreText;</code>, then set <code>scoreText.text</code> in AddPoint.</td></tr><tr><td><strong>Power-up</strong></td><td><span class="nowrap">1 class</span></td><td>Make a collectible that doubles the player's speed for five seconds. Plan it in comments before you write any code.</td></tr></tbody></table></div>
+    </section>
+
+    <section class="card" id="yours">
+      <h2>Make it yours: your own rule</h2>
+      <p>Add a rule nobody gave you the code for. Ideas: a time limit that ends the game, traps, a bonus item, a locked area that opens at a certain score.</p>
+      <label class="q" for="y1">Describe your rule in one sentence. Then plan it in comments or Python before you write C#.</label><textarea id="y1" data-save></textarea>
+
+      <h3>It must have</h3>
+      <ul class="checks"><li><label><input type="checkbox" id="cy1" data-save><span>A rule you wrote yourself, in at least one script</span></label></li><li><label><input type="checkbox" id="cy2" data-save><span>A clear way to win or lose</span></label></li><li><label><input type="checkbox" id="cy3" data-save><span>At least one public variable a designer could change</span></label></li><li><label><input type="checkbox" id="cy4" data-save><span>Comments that say why, not just what</span></label></li><li><label><input type="checkbox" id="cy5" data-save><span>No red errors in the Console</span></label></li><li><label><input type="checkbox" id="cy6" data-save><span>A classmate can play it without your help</span></label></li></ul>
+
+      <h3>Code tour</h3><p>Sit with two classmates in turn. Show your game, then explain your script line by line. The visitor asks one question.</p><label class="q" for="g1">Visitor 1: name, their question, my answer</label><textarea id="g1" data-save></textarea>
+<label class="q" for="g2">Visitor 2: name, their question, my answer</label><textarea id="g2" data-save></textarea>
+
+    </section>
+
+    <section id="quiz">
+      <h2>Quiz</h2>
+      <p>When you're finished, close this page and take the quiz without your notes. It has ten questions and one written answer.</p>
+      <p class="no-print"><a class="btn" href="quiz-4-living-room.html">Go to the quiz</a></p>
+    </section>
+
+    <section id="rubric">
+      <h2>Rubric: The Living Room</h2>
+      <div class="table"><table><thead><tr><th>Points</th><th>Part</th><th>Full points when</th></tr></thead><tbody>
+<tr><td class="pts">_____/15</td><td><strong>Player and camera</strong></td><td>The character moves well, and the camera shows what the player needs to see.</td></tr>
+<tr><td class="pts">_____/15</td><td><strong>Collectibles</strong></td><td>They spin at a steady speed, disappear with an effect, and only the player can collect them.</td></tr>
+<tr><td class="pts">_____/20</td><td><strong>Score and timer</strong></td><td>Both work, print the right messages, and print them once.</td></tr>
+<tr><td class="pts">_____/25</td><td><strong>Your own rule</strong></td><td>You wrote it, it works, and it changes how the game is played.</td></tr>
+<tr><td class="pts">_____/10</td><td><strong>Readable code</strong></td><td>Names make sense, indentation is clean, and comments explain why.</td></tr>
+<tr><td class="pts">_____/10</td><td><strong>Notes and code tour</strong></td><td>Every notes question is answered, and you can explain any line you wrote.</td></tr>
+<tr><td class="pts">_____/5</td><td><strong>Progress checks</strong></td><td>All four were sent.</td></tr>
+</tbody><tfoot><tr><td class="pts">_____/100</td><td colspan="2"><strong>Total</strong></td></tr></tfoot></table></div>
+      <p>A part that works some of the time, or is missing a piece, earns part of its points. The quiz has its own grade.</p>
+      <p class="no-print"><button class="btn" type="button" id="print">Print or save as PDF</button> <button class="btn" type="button" id="clear">Clear my answers</button></p>
+    </section>
+  </main>
+  <footer>Ms. Meyer &middot; Computer Science &amp; Math</footer>
+<script src="unity.js?v=2"></script>
+<script>
+(function () {
+  // Frame rate demo: left turns 1.5 degrees per frame, right turns 90 degrees per second
+  var g = function (i) { return document.getElementById(i); }, c = g("fps"), x = c.getContext("2d"), run = false, a = 0, b = 0, last = 0, acc = 0;
+  function arrow(cx, ang, t, s) {
+    x.save(); x.translate(cx, 105); x.strokeStyle = "#d3c6e2"; x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 76, 0, 7); x.stroke();
+    x.rotate(ang * Math.PI / 180); x.fillStyle = "#6a3d9a"; x.beginPath(); x.moveTo(0, -70); x.lineTo(16, -34); x.lineTo(5, -34); x.lineTo(5, 40); x.lineTo(-5, 40); x.lineTo(-5, -34); x.lineTo(-16, -34); x.closePath(); x.fill(); x.restore();
+    x.textAlign = "center"; x.fillStyle = "#1f2430"; x.font = "bold 16px system-ui,sans-serif"; x.fillText(t, cx, 210); x.font = "15px system-ui,sans-serif"; x.fillText(s, cx, 236);
+  }
+  function draw() {
+    var f = +g("ff").value; g("ffo").textContent = f; x.clearRect(0, 0, c.width, c.height);
+    arrow(230, a, "Rotate(0, 1.5f, 0)", Math.round(1.5 * f) + " degrees per second"); arrow(650, b, "Rotate(0, 90 * Time.deltaTime, 0)", "90 degrees per second");
+    g("fres").textContent = f === 60 ? "At 60 frames per second, both turn at the same speed. Try 30 and 120." : "At " + f + " frames per second, the left arrow takes " + (360 / (1.5 * f)).toFixed(1) + " seconds to turn once. The right one still takes 4.0.";
+  }
+  function tick(t) {
+    if (!run) return;
+    acc += Math.min(.2, (t - last) / 1000); last = t; var dt = 1 / +g("ff").value;
+    while (acc >= dt) { acc -= dt; a = (a + 1.5) % 360; b = (b + 90 * dt) % 360; }
+    draw(); requestAnimationFrame(tick);
+  }
+  g("ff").addEventListener("input", draw);
+  g("fgo").addEventListener("click", function () { run = !run; this.textContent = run ? "Stop" : "Start"; if (run) { a = b = acc = 0; last = performance.now(); requestAnimationFrame(tick); } });
+  draw();
+})();
+</script>
+</body>
+</html>

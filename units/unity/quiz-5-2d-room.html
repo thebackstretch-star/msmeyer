@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unity Quiz 5: The 2D Room | Ms. Meyer</title>
+<link rel="canonical" href="https://msmeyercs.com/units/unity/quiz-5-2d-room.html">
+<link rel="stylesheet" href="../../style.css?v=8">
+<link rel="stylesheet" href="unity.css?v=3">
+</head>
+<body class="theme-languages">
+  <header>
+    <div class="header-inner">
+      <p class="site-title"><a href="../../index.html">Ms. Meyer</a></p>
+      <p class="tagline">Computer Science &amp; Math</p>
+      <nav class="tabs">
+        <a href="../../index.html">Home</a>
+        <a href="../../cs-foundations.html">CS Foundations</a>
+        <a href="../../ap-csp.html">AP CSP</a>
+        <a href="../../cs-languages.html" class="active">CS Languages</a>
+        <a href="../../ap-csa.html">AP CSA</a>
+        <a href="../../houk.html">Houk</a>
+      </nav>
+    </div>
+  </header>
+  <main class="doc">
+    <p class="no-print"><a href="lesson-5-2d-room.html">&larr; Lesson 5</a></p>
+    <h1 style="margin:0 0 8px;font-size:1.7rem">Quiz 5: The 2D Room</h1>
+    <p>Work on your own, without notes or Unity open. Your answers aren't saved until you turn them in, so don't close the page early.</p>
+    <p class="name-line"><label>First name and last initial: <input type="text" id="name" data-name autocomplete="off" maxlength="40"></label></p>
+    <form class="card check" data-check="L5-QUIZ" data-done=""><h3 style="margin-top:0">Eight questions</h3><p>Choose the best answer for each one.</p><fieldset data-q="1"><legend>1. Which component draws a flat picture?</legend><label><input type="radio" name="L5-QUIZ-1" value="a"> <span>Mesh Renderer</span></label><label><input type="radio" name="L5-QUIZ-1" value="b"> <span>Box Collider 2D</span></label><label><input type="radio" name="L5-QUIZ-1" value="c"> <span>Audio Source</span></label><label><input type="radio" name="L5-QUIZ-1" value="d"> <span>Sprite Renderer</span></label></fieldset><fieldset data-q="2"><legend>2. The floor is 0, the rug is 1 and the cat is 10 in Order in Layer. What's on top?</legend><label><input type="radio" name="L5-QUIZ-2" value="a"> <span>The cat</span></label><label><input type="radio" name="L5-QUIZ-2" value="b"> <span>Whichever was added first</span></label><label><input type="radio" name="L5-QUIZ-2" value="c"> <span>The floor</span></label><label><input type="radio" name="L5-QUIZ-2" value="d"> <span>The rug</span></label></fieldset><fieldset data-q="3"><legend>3. What is special about an orthographic camera?</legend><label><input type="radio" name="L5-QUIZ-3" value="a"> <span>It only shows black and white</span></label><label><input type="radio" name="L5-QUIZ-3" value="b"> <span>It follows the player by itself</span></label><label><input type="radio" name="L5-QUIZ-3" value="c"> <span>It makes far things look smaller</span></label><label><input type="radio" name="L5-QUIZ-3" value="d"> <span>Things look the same size at any distance</span></label></fieldset><fieldset data-q="4"><legend>4. Which pair will bump into each other?</legend><label><input type="radio" name="L5-QUIZ-4" value="a"> <span>Sprite Renderer and Sprite Renderer</span></label><label><input type="radio" name="L5-QUIZ-4" value="b"> <span>Box Collider 2D and Circle Collider 2D</span></label><label><input type="radio" name="L5-QUIZ-4" value="c"> <span>Box Collider and Box Collider 2D</span></label><label><input type="radio" name="L5-QUIZ-4" value="d"> <span>Box Collider 2D and Mesh Collider</span></label></fieldset><fieldset data-q="5"><legend>5. Why set Gravity Scale to 0 in a top-down room?</legend><label><input type="radio" name="L5-QUIZ-5" value="a"> <span>It draws objects on top</span></label><label><input type="radio" name="L5-QUIZ-5" value="b"> <span>Otherwise objects can't collide</span></label><label><input type="radio" name="L5-QUIZ-5" value="c"> <span>It makes objects lighter to push</span></label><label><input type="radio" name="L5-QUIZ-5" value="d"> <span>Otherwise objects fall toward the bottom of the screen</span></label></fieldset><fieldset data-q="6"><legend>6. You want a box to stop soon after it's pushed. What do you raise?</legend><label><input type="radio" name="L5-QUIZ-6" value="a"> <span>Order in Layer</span></label><label><input type="radio" name="L5-QUIZ-6" value="b"> <span>Linear Damping</span></label><label><input type="radio" name="L5-QUIZ-6" value="c"> <span>Gravity Scale</span></label><label><input type="radio" name="L5-QUIZ-6" value="d"> <span>Sprite Mode</span></label></fieldset><fieldset data-q="7"><legend>7. What do you do to a sprite sheet before you can animate it?</legend><label><input type="radio" name="L5-QUIZ-7" value="a"> <span>Give it a script</span></label><label><input type="radio" name="L5-QUIZ-7" value="b"> <span>Add gravity to it</span></label><label><input type="radio" name="L5-QUIZ-7" value="c"> <span>Make it 3D</span></label><label><input type="radio" name="L5-QUIZ-7" value="d"> <span>Slice it into frames</span></label></fieldset><fieldset data-q="8"><legend>8. Which method runs when something enters a 2D trigger?</legend><label><input type="radio" name="L5-QUIZ-8" value="a"> <span><code>OnTriggerEnter</code></span></label><label><input type="radio" name="L5-QUIZ-8" value="b"> <span><code>OnTriggerEnter2D</code></span></label><label><input type="radio" name="L5-QUIZ-8" value="c"> <span><code>Update2D</code></span></label><label><input type="radio" name="L5-QUIZ-8" value="d"> <span><code>Start</code></span></label></fieldset><label class="q" for="L5-QUIZ-text">9. What did you change in your puzzle after watching someone play it, and why?</label><textarea id="L5-QUIZ-text" data-text data-required></textarea><p class="no-print" style="margin:14px 0 0"><button class="btn" type="submit">Turn in my quiz</button></p><p class="status" role="status"></p></form>
+
+  </main>
+  <footer>Ms. Meyer &middot; Computer Science &amp; Math</footer>
+<script src="unity.js?v=2"></script>
+</body>
+</html>

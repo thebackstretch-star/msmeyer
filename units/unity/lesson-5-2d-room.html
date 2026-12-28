@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unity Lesson 5: The 2D Room | Ms. Meyer</title>
+<link rel="canonical" href="https://msmeyercs.com/units/unity/lesson-5-2d-room.html">
+<link rel="stylesheet" href="../../style.css?v=8">
+<link rel="stylesheet" href="unity.css?v=3">
+</head>
+<body class="theme-languages">
+  <header>
+    <div class="header-inner">
+      <p class="site-title"><a href="../../index.html">Ms. Meyer</a></p>
+      <p class="tagline">Computer Science &amp; Math</p>
+      <nav class="tabs">
+        <a href="../../index.html">Home</a>
+        <a href="../../cs-foundations.html">CS Foundations</a>
+        <a href="../../ap-csp.html">AP CSP</a>
+        <a href="../../cs-languages.html" class="active">CS Languages</a>
+        <a href="../../ap-csa.html">AP CSA</a>
+        <a href="../../houk.html">Houk</a>
+      </nav>
+    </div>
+  </header>
+  <main class="doc">
+    <p class="no-print"><a href="index.html">&larr; Unity unit</a></p>
+    <h1 style="margin:0 0 8px;font-size:1.7rem">Lesson 5: The 2D Room</h1>
+    <p>Build a room again, this time from above and completely flat. You'll push furniture around to reach every collectible, then design a puzzle for a classmate.</p>
+    <p class="no-print"><a class="btn" href="https://docs.google.com/presentation/d/1MBTH-fG2mSNvmpvgR2GyUHsmh_JkZZAaOehK7gKrY_c/present" target="_blank" rel="noopener">Open the intro slides</a></p>
+    <p class="name-line"><label>First name and last initial: <input type="text" id="name" data-name autocomplete="off" maxlength="40"></label></p>
+    <div class="jump no-print"><a href="#schedule">Schedule</a><a href="#words">Vocabulary</a><a href="#p1">1. 2D basics</a><a href="#p2">2. Layers and 2D physics</a><a href="#p3">3. Sprite animation</a><a href="#practice">Extra practice</a><a href="#early">Done early?</a><a href="#yours">Make it yours</a><a href="#quiz">Quiz</a><a href="#rubric">Rubric</a></div>
+    <p class="no-print">Your notes and check marks save in this browser, on this laptop only. Progress checks go to Ms. Meyer when you press Send. When you finish, print this page or save it as a PDF to turn it in.</p>
+
+    <section class="card" id="schedule">
+      <h2>Schedule: days 32 to 39</h2>
+      <div class="table"><table><thead><tr><th>Day</th><th>Work on</th><th>Done when</th></tr></thead><tbody><tr><td>32</td><td>Intro slides, warm-up, start Part 1</td><td>The scene is open in 2D view with a player that moves</td></tr><tr><td>33</td><td>Part 1: walls and colliders</td><td>The walls keep the player in</td></tr><tr><td>34</td><td>Part 2: furniture you can push</td><td>Light furniture slides easily and heavy furniture doesn't</td></tr><tr><td>35</td><td>Part 2: collectibles and counter</td><td>The counter goes down as you collect</td></tr><tr><td>36</td><td>Part 3: an animated pet</td><td>The pet moves its legs or tail, and you can nudge it</td></tr><tr><td>37</td><td>Make it yours, day 1</td><td>Your puzzle can be solved</td></tr><tr><td>38</td><td>Make it yours, day 2</td><td>You fixed something after watching a classmate play</td></tr><tr><td>39</td><td>Puzzle swap, quiz</td><td>You've played two puzzles, and your quiz is turned in</td></tr></tbody></table></div>
+
+      <h3>Warm-up</h3>
+      <p>Think of a 2D game, such as a platformer or a top-down puzzle.</p>
+      <label class="q" for="w1">What can a 3D game do that a 2D game can't? What is easier in 2D?</label><textarea id="w1" data-save></textarea>
+<label class="q" for="w2">In a flat picture, how do you know the cat is on top of the rug and not under it?</label><textarea id="w2" data-save></textarea>
+
+    </section>
+
+    <section id="words">
+      <h2>Vocabulary</h2>
+      <div class="table"><table><thead><tr><th>Word</th><th>What it means</th></tr></thead><tbody><tr><td><strong>Sprite</strong></td><td>A flat 2D picture used in a game.</td></tr><tr><td><strong>Sprite Renderer</strong></td><td>The component that draws a sprite.</td></tr><tr><td><strong>Order in Layer</strong></td><td>Which sprite is drawn on top. Higher numbers go in front.</td></tr><tr><td><strong>Orthographic camera</strong></td><td>A flat view with no perspective. Far things don't look smaller.</td></tr><tr><td><strong>Rigidbody 2D</strong></td><td>Physics for flat objects. It doesn't work with 3D colliders.</td></tr><tr><td><strong>Gravity Scale</strong></td><td>How strongly gravity pulls. For a top-down room, it's 0.</td></tr><tr><td><strong>Damping</strong></td><td>Slows a moving object, like friction. Older versions call it drag.</td></tr><tr><td><strong>Sprite sheet</strong></td><td>One image that holds many frames of an animation.</td></tr></tbody></table></div>
+
+      <h3>Think of it in Python</h3><p>Drawing a 2D scene is like sorting a list and drawing each item in turn. Whatever is drawn last ends up on top.</p><pre><code>sprites = [("cat", 10), ("floor", 0), ("rug", 1)]
+for name, order in sorted(sprites, key=lambda s: s[1]):
+    print("draw", name)   # floor, rug, cat</code></pre>
+
+    </section>
+
+    <section id="p1">
+      <h2>Part 1: Set up a flat world</h2>
+      <p class="no-print"><a class="btn" href="https://learn.unity.com/pathway/unity-essentials/unit/2d-essentials/tutorial/set-up-a-2d-room?version=6.3" target="_blank" rel="noopener">Unity tutorial: Set up a 2D room (20 min)</a></p>
+      <p><strong>Watch for:</strong> the ending <strong>2D</strong>. Rigidbody and Rigidbody 2D are different components, and they ignore each other.</p>
+      <label class="q" for="a1">Why is Gravity Scale set to 0 in this room?</label><textarea id="a1" data-save></textarea>
+<label class="q" for="a2">What would happen if the player had a Box Collider and the wall had a Box Collider 2D?</label><textarea id="a2" data-save></textarea>
+
+      
+      
+      <h3>Checkpoint</h3>
+      <ul class="checks"><li><label><input type="checkbox" id="c11" data-save><span>The player moves with the arrow keys and doesn't drift.</span></label></li><li><label><input type="checkbox" id="c12" data-save><span>All four walls keep the player in.</span></label></li><li><label><input type="checkbox" id="c13" data-save><span>The walls are grouped under one parent.</span></label></li><li><label><input type="checkbox" id="c14" data-save><span>The Game view is set to 16:9.</span></label></li></ul>
+
+      <p><strong>Stuck?</strong> If the player slides off the bottom of the screen, set <strong>Gravity Scale</strong> to 0. If it goes through walls, look for a component missing its <strong>2D</strong>.</p>
+      <form class="card check" data-check="L5-A" data-done="c1"><h3 style="margin-top:0">Progress check: Part 1</h3><p>Three quick questions, to show Ms. Meyer how it's going. This isn't a test. You can review and send it again.</p><fieldset data-q="1"><legend>1. What is a sprite?</legend><label><input type="radio" name="L5-A-1" value="a"> <span>A sound effect</span></label><label><input type="radio" name="L5-A-1" value="b"> <span>A flat picture used in a game</span></label><label><input type="radio" name="L5-A-1" value="c"> <span>A kind of script</span></label><label><input type="radio" name="L5-A-1" value="d"> <span>A 3D model</span></label></fieldset><fieldset data-q="2"><legend>2. In a top-down room, your player keeps sliding to the bottom of the screen. What do you change?</legend><label><input type="radio" name="L5-A-2" value="a"> <span>Set Gravity Scale to 0</span></label><label><input type="radio" name="L5-A-2" value="b"> <span>Raise the player's Mass</span></label><label><input type="radio" name="L5-A-2" value="c"> <span>Turn on Is Trigger</span></label><label><input type="radio" name="L5-A-2" value="d"> <span>Add a second wall</span></label></fieldset><fieldset data-q="3"><legend>3. A player with a Rigidbody 2D goes through a wall. The wall has a Box Collider. What's wrong?</legend><label><input type="radio" name="L5-A-3" value="a"> <span>The player is too fast</span></label><label><input type="radio" name="L5-A-3" value="b"> <span>The wall is the wrong color</span></label><label><input type="radio" name="L5-A-3" value="c"> <span>The wall needs a script</span></label><label><input type="radio" name="L5-A-3" value="d"> <span>The wall needs a Box Collider 2D</span></label></fieldset><fieldset data-conf><legend>How sure do you feel about this part?</legend><label><input type="radio" name="L5-A-conf" value="1"> <span>1: I'm lost</span></label><label><input type="radio" name="L5-A-conf" value="2"> <span>2: I need some help</span></label><label><input type="radio" name="L5-A-conf" value="3"> <span>3: I've mostly got it</span></label><label><input type="radio" name="L5-A-conf" value="4"> <span>4: I could teach it</span></label></fieldset><label class="q" for="L5-A-text">Anything you&#39;re stuck on? (optional)</label><textarea id="L5-A-text" data-text></textarea><p class="no-print" style="margin:14px 0 0"><button class="btn" type="submit">Send my progress check</button></p><p class="status" role="status"></p></form>
+    </section>
+
+    <section id="p2">
+      <h2>Part 2: A puzzle you can push</h2>
+      <p class="no-print"><a class="btn" href="https://learn.unity.com/pathway/unity-essentials/unit/2d-essentials/tutorial/complete-your-2d-puzzle-game?version=6.3" target="_blank" rel="noopener">Unity tutorial: Complete your 2D puzzle game (20 min)</a></p>
+      <p><strong>Watch for:</strong> three numbers on each piece of furniture: <strong>Mass</strong>, <strong>Linear Damping</strong> and <strong>Angular Damping</strong>.</p>
+      <label class="q" for="b1">What does each of the three numbers change about how a chair moves?</label><textarea id="b1" data-save></textarea>
+<label class="q" for="b2">In Lesson 4 you wrote OnTriggerEnter. What is its name in 2D, and what type is its parameter?</label><textarea id="b2" data-save></textarea>
+
+      <h3>Try it: who's on top?</h3>
+      <p>Change the Order in Layer numbers until the cat sits on the rug and hides behind the table.</p>
+      <div class="card no-print">
+        <div id="stack" role="img" aria-label="A rug, a cat and a table drawn on top of each other"><div class="sp rug">rug</div><div class="sp cat">cat</div><div class="sp tab">table</div></div>
+        <div class="demo-controls">
+          <label>Rug <input type="number" id="o-rug" min="0" max="20" value="5"></label>
+          <label>Cat <input type="number" id="o-cat" min="0" max="20" value="2"></label>
+          <label>Table <input type="number" id="o-tab" min="0" max="20" value="3"></label>
+        </div>
+        <p id="ores" aria-live="polite" style="margin-bottom:0"></p>
+      </div>
+      
+      <h3>Checkpoint</h3>
+      <ul class="checks"><li><label><input type="checkbox" id="c21" data-save><span>The rug is under everything else.</span></label></li><li><label><input type="checkbox" id="c22" data-save><span>Light furniture slides when pushed, and heavy furniture resists.</span></label></li><li><label><input type="checkbox" id="c23" data-save><span>Furniture stops soon after I let go.</span></label></li><li><label><input type="checkbox" id="c24" data-save><span>The counter goes down by 1 for each collectible.</span></label></li></ul>
+
+      <p><strong>Stuck?</strong> If furniture slides forever, raise its <strong>Linear Damping</strong>. If a sprite vanishes, its Order in Layer may be lower than the floor's.</p>
+      <form class="card check" data-check="L5-B" data-done="c2"><h3 style="margin-top:0">Progress check: Part 2</h3><p>Three quick questions, to show Ms. Meyer how it's going. This isn't a test. You can review and send it again.</p><fieldset data-q="1"><legend>1. The rug covers the player. What do you change?</legend><label><input type="radio" name="L5-B-1" value="a"> <span>Is Trigger</span></label><label><input type="radio" name="L5-B-1" value="b"> <span>Mass</span></label><label><input type="radio" name="L5-B-1" value="c"> <span>Gravity Scale</span></label><label><input type="radio" name="L5-B-1" value="d"> <span>Order in Layer</span></label></fieldset><fieldset data-q="2"><legend>2. A chair keeps sliding long after you let go. What do you raise?</legend><label><input type="radio" name="L5-B-2" value="a"> <span>Order in Layer</span></label><label><input type="radio" name="L5-B-2" value="b"> <span>Linear Damping</span></label><label><input type="radio" name="L5-B-2" value="c"> <span>Gravity Scale</span></label><label><input type="radio" name="L5-B-2" value="d"> <span>The player's speed</span></label></fieldset><fieldset data-q="3"><legend>3. You want a sofa to be hard to push. What do you raise?</legend><label><input type="radio" name="L5-B-3" value="a"> <span>Its Mass</span></label><label><input type="radio" name="L5-B-3" value="b"> <span>Its color</span></label><label><input type="radio" name="L5-B-3" value="c"> <span>Its Y position</span></label><label><input type="radio" name="L5-B-3" value="d"> <span>Its Order in Layer</span></label></fieldset><fieldset data-conf><legend>How sure do you feel about this part?</legend><label><input type="radio" name="L5-B-conf" value="1"> <span>1: I'm lost</span></label><label><input type="radio" name="L5-B-conf" value="2"> <span>2: I need some help</span></label><label><input type="radio" name="L5-B-conf" value="3"> <span>3: I've mostly got it</span></label><label><input type="radio" name="L5-B-conf" value="4"> <span>4: I could teach it</span></label></fieldset><label class="q" for="L5-B-text">Anything you&#39;re stuck on? (optional)</label><textarea id="L5-B-text" data-text></textarea><p class="no-print" style="margin:14px 0 0"><button class="btn" type="submit">Send my progress check</button></p><p class="status" role="status"></p></form>
+    </section>
+
+    <section id="p3">
+      <h2>Part 3: An animated pet</h2>
+      <p class="no-print"><a class="btn" href="https://learn.unity.com/pathway/unity-essentials/unit/2d-essentials/tutorial/add-an-animated-pet?version=6.3" target="_blank" rel="noopener">Unity tutorial: Add an animated pet (15 min)</a></p>
+      <p><strong>Watch for:</strong> <strong>Sprite Mode</strong>. One image holds eight pictures, and Unity needs you to say so before it can cut them apart.</p>
+      <label class="q" for="d1">What does slicing do?</label><textarea id="d1" data-save></textarea>
+<label class="q" for="d2">How does a row of still pictures turn into movement?</label><textarea id="d2" data-save></textarea>
+
+      
+      
+      <h3>Checkpoint</h3>
+      <ul class="checks"><li><label><input type="checkbox" id="c31" data-save><span>The pet is animated in Play mode.</span></label></li><li><label><input type="checkbox" id="c32" data-save><span>It appears on top of the rug.</span></label></li><li><label><input type="checkbox" id="c33" data-save><span>The player can nudge it, and it stops on its own.</span></label></li><li><label><input type="checkbox" id="c34" data-save><span>I saved the scene.</span></label></li></ul>
+
+      <p><strong>Stuck?</strong> If the pet shows up as one wide strip of pictures, set <strong>Sprite Mode</strong> to Multiple, apply it, and slice again.</p>
+      <form class="card check" data-check="L5-C" data-done="c3"><h3 style="margin-top:0">Progress check: Part 3</h3><p>Three quick questions, to show Ms. Meyer how it's going. This isn't a test. You can review and send it again.</p><fieldset data-q="1"><legend>1. What is a sprite sheet?</legend><label><input type="radio" name="L5-C-1" value="a"> <span>One image that holds many frames</span></label><label><input type="radio" name="L5-C-1" value="b"> <span>A list of scripts</span></label><label><input type="radio" name="L5-C-1" value="c"> <span>A 3D model made of paper</span></label><label><input type="radio" name="L5-C-1" value="d"> <span>A page of notes about sprites</span></label></fieldset><fieldset data-q="2"><legend>2. Your cat appears as a strip of eight cats side by side. What did you skip?</legend><label><input type="radio" name="L5-C-2" value="a"> <span>Adding a Collider</span></label><label><input type="radio" name="L5-C-2" value="b"> <span>Saving the scene</span></label><label><input type="radio" name="L5-C-2" value="c"> <span>Setting Gravity Scale</span></label><label><input type="radio" name="L5-C-2" value="d"> <span>Slicing the sprite sheet</span></label></fieldset><fieldset data-q="3"><legend>3. Why does the pet get Order in Layer 10?</legend><label><input type="radio" name="L5-C-3" value="a"> <span>So it has ten frames</span></label><label><input type="radio" name="L5-C-3" value="b"> <span>So it's harder to push</span></label><label><input type="radio" name="L5-C-3" value="c"> <span>So it's drawn above the rugs and floor</span></label><label><input type="radio" name="L5-C-3" value="d"> <span>So it moves ten times faster</span></label></fieldset><fieldset data-conf><legend>How sure do you feel about this part?</legend><label><input type="radio" name="L5-C-conf" value="1"> <span>1: I'm lost</span></label><label><input type="radio" name="L5-C-conf" value="2"> <span>2: I need some help</span></label><label><input type="radio" name="L5-C-conf" value="3"> <span>3: I've mostly got it</span></label><label><input type="radio" name="L5-C-conf" value="4"> <span>4: I could teach it</span></label></fieldset><label class="q" for="L5-C-text">Anything you&#39;re stuck on? (optional)</label><textarea id="L5-C-text" data-text></textarea><p class="no-print" style="margin:14px 0 0"><button class="btn" type="submit">Send my progress check</button></p><p class="status" role="status"></p></form>
+    </section>
+
+    <section id="practice">
+      <h2>Extra practice</h2>
+      <p>Use this if a progress check felt shaky. It isn't graded.</p>
+      <h3>Debug it</h3>
+      <p>Pick the most likely cause or fix. You'll see right away whether you got it.</p>
+      <fieldset class="prac" data-answer="b"><legend>1. The player spins around after bumping into a chair.</legend><button class="btn" type="button" data-v="a">Raise Gravity Scale</button> <button class="btn" type="button" data-v="b">Raise Angular Damping</button> <button class="btn" type="button" data-v="c">Lower Order in Layer</button> <p class="why" hidden>Angular Damping slows spinning. You can also freeze rotation in the Rigidbody 2D's constraints.</p><p class="status" role="status"></p></fieldset>
+<fieldset class="prac" data-answer="c"><legend>2. You copy OnTriggerEnter from Lesson 4 into a 2D script, and it never runs.</legend><button class="btn" type="button" data-v="a">Add a second trigger</button> <button class="btn" type="button" data-v="b">Move it to Update()</button> <button class="btn" type="button" data-v="c">Use OnTriggerEnter2D</button> <p class="why" hidden>2D physics calls its own versions of these methods.</p><p class="status" role="status"></p></fieldset>
+<fieldset class="prac" data-answer="a"><legend>3. A sprite is in the Hierarchy but you can't see it. The floor is at order 0, and the sprite is at -1.</legend><button class="btn" type="button" data-v="a">It's drawn under the floor</button> <button class="btn" type="button" data-v="b">It has no Collider</button> <button class="btn" type="button" data-v="c">It was deleted</button> <p class="why" hidden>Lower numbers are drawn first, so the floor covers it.</p><p class="status" role="status"></p></fieldset>
+<fieldset class="prac" data-answer="a"><legend>4. A round table catches on corners as it slides.</legend><button class="btn" type="button" data-v="a">Give it a Circle Collider 2D</button> <button class="btn" type="button" data-v="b">Give it more Mass</button> <button class="btn" type="button" data-v="c">Give it a second Sprite Renderer</button> <p class="why" hidden>The collider's shape decides how it hits things, whatever the picture looks like.</p><p class="status" role="status"></p></fieldset>
+<fieldset class="prac" data-answer="b"><legend>5. One wall blocks the player, but the furniture leaves through a gap.</legend><button class="btn" type="button" data-v="a">Turn off gravity</button> <button class="btn" type="button" data-v="b">Stretch the walls until they meet</button> <button class="btn" type="button" data-v="c">Raise the furniture's order</button> <p class="why" hidden>Check the green collider outlines at the corners.</p><p class="status" role="status"></p></fieldset>
+
+      <h3>Build it</h3>
+      <ul><li><strong>Warm-up: layer cake.</strong> Stack five sprites in an order you choose by changing only Order in Layer.</li><li><strong>Next step: ice room.</strong> Make a room where everything slides a long way. Then make one that feels like mud.</li><li><strong>Challenge: one-way door.</strong> Build a gap that only one piece of furniture can fit through.</li></ul>
+    </section>
+
+    <section id="early">
+      <h2>Done early?</h2>
+      <p>Pick any challenge once your checkpoints are done. Copy your scene first (select it in the Project window and press <strong>Ctrl+D</strong>), so your finished work stays safe.</p>
+      <div class="table"><table><thead><tr><th>Challenge</th><th>Time</th><th>What to do</th></tr></thead><tbody><tr><td><strong>Color themes</strong></td><td><span class="nowrap">15 min</span></td><td>Recolor the walls and furniture with the Color setting on each Sprite Renderer. Try a night version.</td></tr><tr><td><strong>Second pet</strong></td><td><span class="nowrap">15 min</span></td><td>Add the other animal, and give it a different mass.</td></tr><tr><td><strong>Draw your own sprite</strong></td><td><span class="nowrap">30 min</span></td><td>Make a small PNG with a clear background in any drawing program. Import it and use it in the room.</td></tr><tr><td><strong>Second level</strong></td><td><span class="nowrap">1 class</span></td><td>Duplicate your scene and make a harder version that uses the same furniture.</td></tr></tbody></table></div>
+    </section>
+
+    <section class="card" id="yours">
+      <h2>Make it yours: your own puzzle</h2>
+      <p>Design a room where the player has to move things in the right order to reach every collectible. Unity suggests looking up Sokoban puzzles for ideas.</p>
+      <label class="q" for="y1">Sketch your room on paper. What is the trick a player has to figure out?</label><textarea id="y1" data-save></textarea>
+
+      <h3>It must have</h3>
+      <ul class="checks"><li><label><input type="checkbox" id="cy1" data-save><span>It can be solved, and you've solved it twice</span></label></li><li><label><input type="checkbox" id="cy2" data-save><span>At least one move matters: do it wrong and you have to rethink</span></label></li><li><label><input type="checkbox" id="cy3" data-save><span>At least three pieces of furniture, and one that can't move</span></label></li><li><label><input type="checkbox" id="cy4" data-save><span>At least five collectibles, and the counter works</span></label></li><li><label><input type="checkbox" id="cy5" data-save><span>An animated pet</span></label></li><li><label><input type="checkbox" id="cy6" data-save><span>One change you made after watching someone play</span></label></li></ul>
+
+      <h3>Puzzle swap</h3><p>Trade seats and play two puzzles. The designer watches and doesn't give hints.</p><label class="q" for="g1">Puzzle 1: designer, where I got stuck, one suggestion</label><textarea id="g1" data-save></textarea>
+<label class="q" for="g2">Puzzle 2: designer, where I got stuck, one suggestion</label><textarea id="g2" data-save></textarea>
+
+    </section>
+
+    <section id="quiz">
+      <h2>Quiz</h2>
+      <p>When you're finished, close this page and take the quiz without your notes. It has eight questions and one written answer.</p>
+      <p class="no-print"><a class="btn" href="quiz-5-2d-room.html">Go to the quiz</a></p>
+    </section>
+
+    <section id="rubric">
+      <h2>Rubric: The 2D Room</h2>
+      <div class="table"><table><thead><tr><th>Points</th><th>Part</th><th>Full points when</th></tr></thead><tbody>
+<tr><td class="pts">_____/15</td><td><strong>Room setup</strong></td><td>The walls hold, the view is right, and nothing drifts.</td></tr>
+<tr><td class="pts">_____/15</td><td><strong>Layers</strong></td><td>Every sprite is drawn in the right order.</td></tr>
+<tr><td class="pts">_____/20</td><td><strong>Physics</strong></td><td>Mass and damping make furniture feel light, heavy or stuck on purpose.</td></tr>
+<tr><td class="pts">_____/25</td><td><strong>Puzzle</strong></td><td>It can be solved, it takes some thought, and the counter works.</td></tr>
+<tr><td class="pts">_____/10</td><td><strong>Pet</strong></td><td>It's animated and can be nudged.</td></tr>
+<tr><td class="pts">_____/10</td><td><strong>Notes and playtest</strong></td><td>Every notes question is answered, and you changed something because of a playtest.</td></tr>
+<tr><td class="pts">_____/5</td><td><strong>Progress checks</strong></td><td>All three were sent.</td></tr>
+</tbody><tfoot><tr><td class="pts">_____/100</td><td colspan="2"><strong>Total</strong></td></tr></tfoot></table></div>
+      <p>A part that works some of the time, or is missing a piece, earns part of its points. The quiz has its own grade.</p>
+      <p class="no-print"><button class="btn" type="button" id="print">Print or save as PDF</button> <button class="btn" type="button" id="clear">Clear my answers</button></p>
+    </section>
+  </main>
+  <footer>Ms. Meyer &middot; Computer Science &amp; Math</footer>
+<script src="unity.js?v=2"></script>
+<script>
+(function () {
+  // Order in Layer demo
+  var g = function (i) { return document.getElementById(i); }, n = ["rug", "cat", "tab"];
+  function draw() {
+    var o = n.map(function (k) { return Math.max(0, Math.min(20, Math.round(+g("o-" + k).value || 0))); });
+    n.forEach(function (k, i) { document.querySelector("#stack ." + k).style.zIndex = o[i]; });
+    var ok = o[0] < o[1] && o[1] < o[2], tie = o[0] === o[1] || o[1] === o[2] || o[0] === o[2];
+    g("ores").textContent = tie ? "Two sprites have the same number, so you can't count on which one is on top. Give each its own." : ok ? "That's it: rug, then cat, then table." : "Drawn first to last: " + n.map(function (k, i) { return [o[i], k === "tab" ? "table" : k]; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (p) { return p[1]; }).join(", ") + ". Not yet.";
+  }
+  n.forEach(function (k) { g("o-" + k).addEventListener("input", draw); }); draw();
+})();
+</script>
+</body>
+</html>

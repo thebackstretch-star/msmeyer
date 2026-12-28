@@ -41,6 +41,16 @@
 .status.good{color:#1f6b35}
 .prac .btn{margin:4px 4px 4px 0}
 .prac .btn[aria-pressed=true]{background:var(--accent);color:#fff}
+canvas{display:block;width:100%;height:auto}
+.card canvas{border:1px solid var(--line);border-radius:10px;background:#fbf9fe}
+.demo-controls input[type=number]{width:64px;font:inherit;padding:4px 6px}
+.doc summary{cursor:pointer;color:var(--accent);font-weight:600}
+.doc details{margin:2px 0 8px}
+#stack{position:relative;height:220px;border:1px solid var(--line);border-radius:10px;background:#efe3cf;overflow:hidden;isolation:isolate}
+.sp{position:absolute;display:flex;align-items:flex-end;justify-content:center;font-weight:700;color:#fff;padding-bottom:6px}
+.sp.rug{left:12%;top:60px;width:62%;height:130px;border-radius:70px;background:#6a3d9a;justify-content:flex-start;padding-left:40px;align-items:center}
+.sp.cat{left:38%;top:45px;width:110px;height:110px;border-radius:50%;background:#b34700}
+.sp.tab{left:48%;top:85px;width:150px;height:90px;border-radius:8px;background:#4c3a24}
 @media print{
   header,footer,.jump,.no-print{display:none!important}
   .card{border:0;padding:0}

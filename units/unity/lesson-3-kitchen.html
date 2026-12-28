@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unity Lesson 3: The Kitchen | Ms. Meyer</title>
+<link rel="canonical" href="https://msmeyercs.com/units/unity/lesson-3-kitchen.html">
+<link rel="stylesheet" href="../../style.css?v=8">
+<link rel="stylesheet" href="unity.css?v=3">
+</head>
+<body class="theme-languages">
+  <header>
+    <div class="header-inner">
+      <p class="site-title"><a href="../../index.html">Ms. Meyer</a></p>
+      <p class="tagline">Computer Science &amp; Math</p>
+      <nav class="tabs">
+        <a href="../../index.html">Home</a>
+        <a href="../../cs-foundations.html">CS Foundations</a>
+        <a href="../../ap-csp.html">AP CSP</a>
+        <a href="../../cs-languages.html" class="active">CS Languages</a>
+        <a href="../../ap-csa.html">AP CSA</a>
+        <a href="../../houk.html">Houk</a>
+      </nav>
+    </div>
+  </header>
+  <main class="doc">
+    <p class="no-print"><a href="index.html">&larr; Unity unit</a></p>
+    <h1 style="margin:0 0 8px;font-size:1.7rem">Lesson 3: The Kitchen</h1>
+    <p>Make a silent kitchen sound alive. You'll add music, a boiling pot that gets louder as you walk up to it, and birds outside the window.</p>
+    <p class="no-print"><a class="btn" href="https://docs.google.com/presentation/d/1lLknHek8G6r13pL3yU2rFmAvFQYECf5YC1vwpXihpYY/present" target="_blank" rel="noopener">Open the intro slides</a></p>
+    <p class="name-line"><label>First name and last initial: <input type="text" id="name" data-name autocomplete="off" maxlength="40"></label></p>
+    <div class="jump no-print"><a href="#schedule">Schedule</a><a href="#words">Vocabulary</a><a href="#p1">1. 3D sound</a><a href="#p2">2. Layers of sound</a><a href="#p3">3. Distance and balance</a><a href="#practice">Extra practice</a><a href="#early">Done early?</a><a href="#yours">Make it yours</a><a href="#quiz">Quiz</a><a href="#rubric">Rubric</a></div>
+    <p class="no-print">Your notes and check marks save in this browser, on this laptop only. Progress checks go to Ms. Meyer when you press Send. When you finish, print this page or save it as a PDF to turn it in.</p>
+
+    <section class="card" id="schedule">
+      <h2>Schedule: days 14 to 18</h2>
+      <div class="table"><table><thead><tr><th>Day</th><th>Work on</th><th>Done when</th></tr></thead><tbody><tr><td>14</td><td>Intro slides, listening warm-up, Part 1</td><td>The pot bubbles, and it gets louder as you walk up to it</td></tr><tr><td>15</td><td>Part 2: music and birds</td><td>Music plays quietly, and birds call from outside</td></tr><tr><td>16</td><td>Part 3: mix it</td><td>You can hear every sound, and none covers the others</td></tr><tr><td>17</td><td>Make it yours</td><td>Your own soundscape tells a story</td></tr><tr><td>18</td><td>Listening walk, quiz</td><td>Two classmates have listened, and your quiz is turned in</td></tr></tbody></table></div>
+
+      <h3>Warm-up</h3>
+      <p>Close your eyes and listen to the classroom for 30 seconds.</p>
+      <label class="q" for="w1">List every sound you heard. Mark each one near or far.</label><textarea id="w1" data-save></textarea>
+<label class="q" for="w2">Which sounds went on the whole time, and which happened once in a while?</label><textarea id="w2" data-save></textarea>
+
+    </section>
+
+    <section id="words">
+      <h2>Vocabulary</h2>
+      <div class="table"><table><thead><tr><th>Word</th><th>What it means</th></tr></thead><tbody><tr><td><strong>Audio clip</strong></td><td>A sound file, such as bubbling water or a song.</td></tr><tr><td><strong>Audio Source</strong></td><td>The component that plays a clip. It acts like a speaker.</td></tr><tr><td><strong>Audio Listener</strong></td><td>The component that hears. It acts like the player's ears, and it's usually on the camera.</td></tr><tr><td><strong>Loop</strong></td><td>Start the clip again when it ends.</td></tr><tr><td><strong>Play on Awake</strong></td><td>Start playing as soon as the scene starts.</td></tr><tr><td><strong>2D sound</strong></td><td>Equally loud everywhere, like background music.</td></tr><tr><td><strong>3D sound</strong></td><td>Changes with distance and direction, like a real object.</td></tr><tr><td><strong>Spatial Blend</strong></td><td>The setting that goes from 2D (0) to 3D (1).</td></tr></tbody></table></div>
+
+      <h3>Think of it in Python</h3><p>For a 3D sound with Unity's default settings, volume drops as distance grows. Out to the Min Distance, you hear it at full volume.</p><pre><code>def heard(distance, min_distance=1):
+    if distance &lt;= min_distance:
+        return 1.0
+    return min_distance / distance
+
+print(heard(2))    # 0.5
+print(heard(10))   # 0.1</code></pre>
+
+    </section>
+
+    <section id="p1">
+      <h2>Part 1: A pot that bubbles</h2>
+      <p class="no-print"><a class="btn" href="https://learn.unity.com/pathway/unity-essentials/unit/audio-essentials/tutorial/create-an-immersive-soundscape?version=6.3" target="_blank" rel="noopener">Unity tutorial: Create an immersive soundscape, steps 1 to 5 (20 min)</a></p>
+      <p><strong>Watch for:</strong> what changes when you set <strong>Spatial Blend</strong> to 1. Walk away from the pot, then turn your head.</p>
+      <label class="q" for="a1">The scene needs a source and a listener. What does each one do, and which objects have them in this kitchen?</label><textarea id="a1" data-save></textarea>
+<label class="q" for="a2">Why does the boiling clip need Loop turned on?</label><textarea id="a2" data-save></textarea>
+
+      <h3>Try it: how far can you hear it?</h3>
+      <p>Put on headphones or keep the volume low. Start the sound, then drag the listener away from the pot.</p>
+      <div class="card no-print">
+        <canvas id="aud" width="880" height="240" role="img" aria-label="A pot and a listener. Volume drops as the listener moves away."></canvas>
+        <div class="demo-controls">
+          <label>Distance <input type="range" id="ad" min="0.5" max="20" step="0.5" value="4"> <output id="ado">4 m</output></label>
+          <label>Spatial Blend <input type="range" id="ab" min="0" max="1" step="0.1" value="1"> <output id="abo">1.0</output></label>
+          <label>Min Distance <input type="range" id="am" min="1" max="8" step="1" value="1"> <output id="amo">1 m</output></label>
+          <button class="btn" type="button" id="aplay">Start the sound</button>
+        </div>
+        <p id="ares" aria-live="polite" style="margin-bottom:0"></p>
+      </div>
+      <p>This is a simple model of Unity's default rolloff.</p>
+      
+      <h3>Checkpoint</h3>
+      <ul class="checks"><li><label><input type="checkbox" id="c11" data-save><span>The pot is on a burner, and it steams in Play mode.</span></label></li><li><label><input type="checkbox" id="c12" data-save><span>The bubbling loops without stopping.</span></label></li><li><label><input type="checkbox" id="c13" data-save><span>It gets louder as I walk toward it.</span></label></li><li><label><input type="checkbox" id="c14" data-save><span>When I turn, the sound moves from one ear to the other.</span></label></li></ul>
+
+      <p><strong>Stuck?</strong> No sound at all? Check that <strong>Mute Audio</strong> is off in the Game view, the laptop isn't muted, and the clip is assigned.</p>
+      <form class="card check" data-check="L3-A" data-done="c1"><h3 style="margin-top:0">Progress check: Part 1</h3><p>Three quick questions, to show Ms. Meyer how it's going. This isn't a test. You can review and send it again.</p><fieldset data-q="1"><legend>1. Which component plays a sound?</legend><label><input type="radio" name="L3-A-1" value="a"> <span>Rigidbody</span></label><label><input type="radio" name="L3-A-1" value="b"> <span>Mesh Renderer</span></label><label><input type="radio" name="L3-A-1" value="c"> <span>Audio Listener</span></label><label><input type="radio" name="L3-A-1" value="d"> <span>Audio Source</span></label></fieldset><fieldset data-q="2"><legend>2. The pot is just as loud from across the room. Which setting fixes that?</legend><label><input type="radio" name="L3-A-2" value="a"> <span>Add a second Audio Listener</span></label><label><input type="radio" name="L3-A-2" value="b"> <span>Set Volume to 1</span></label><label><input type="radio" name="L3-A-2" value="c"> <span>Set Spatial Blend to 1</span></label><label><input type="radio" name="L3-A-2" value="d"> <span>Turn on Loop</span></label></fieldset><fieldset data-q="3"><legend>3. The bubbling plays for a few seconds and stops for good. What did you forget?</legend><label><input type="radio" name="L3-A-3" value="a"> <span>A Collider</span></label><label><input type="radio" name="L3-A-3" value="b"> <span>Play on Awake</span></label><label><input type="radio" name="L3-A-3" value="c"> <span>Spatial Blend</span></label><label><input type="radio" name="L3-A-3" value="d"> <span>Loop</span></label></fieldset><fieldset data-conf><legend>How sure do you feel about this part?</legend><label><input type="radio" name="L3-A-conf" value="1"> <span>1: I'm lost</span></label><label><input type="radio" name="L3-A-conf" value="2"> <span>2: I need some help</span></label><label><input type="radio" name="L3-A-conf" value="3"> <span>3: I've mostly got it</span></label><label><input type="radio" name="L3-A-conf" value="4"> <span>4: I could teach it</span></label></fieldset><label class="q" for="L3-A-text">Anything you&#39;re stuck on? (optional)</label><textarea id="L3-A-text" data-text></textarea><p class="no-print" style="margin:14px 0 0"><button class="btn" type="submit">Send my progress check</button></p><p class="status" role="status"></p></form>
+    </section>
+
+    <section id="p2">
+      <h2>Part 2: Music and birds</h2>
+      <p class="no-print"><a class="btn" href="https://learn.unity.com/pathway/unity-essentials/unit/audio-essentials/tutorial/create-an-immersive-soundscape?version=6.3" target="_blank" rel="noopener">Unity tutorial: Create an immersive soundscape, steps 6 to 8 (20 min)</a></p>
+      <p><strong>Watch for:</strong> which sounds are 2D and which are 3D. Ask yourself: is this sound coming from a real place in the room?</p>
+      <label class="q" for="b1">Why is the background music 2D when the pot is 3D?</label><textarea id="b1" data-save></textarea>
+<label class="q" for="b2">The birds have Play on Awake turned off. What starts them instead, and why is that better?</label><textarea id="b2" data-save></textarea>
+
+      
+      
+      <h3>Checkpoint</h3>
+      <ul class="checks"><li><label><input type="checkbox" id="c21" data-save><span>Background Music is its own GameObject, loops, and is quiet enough to hear the pot over it.</span></label></li><li><label><input type="checkbox" id="c22" data-save><span>At least two birds call from different spots outside.</span></label></li><li><label><input type="checkbox" id="c23" data-save><span>The birds don't all start at once.</span></label></li><li><label><input type="checkbox" id="c24" data-save><span>I saved the scene.</span></label></li></ul>
+
+      <p><strong>Stuck?</strong> If the birds never sing, check that each one has the <strong>Play Sound at Random Intervals</strong> component, and wait out the longest time.</p>
+      <form class="card check" data-check="L3-B" data-done="c2"><h3 style="margin-top:0">Progress check: Part 2</h3><p>Three quick questions, to show Ms. Meyer how it's going. This isn't a test. You can review and send it again.</p><fieldset data-q="1"><legend>1. Which sound should usually be 2D?</legend><label><input type="radio" name="L3-B-1" value="a"> <span>Background music</span></label><label><input type="radio" name="L3-B-1" value="b"> <span>A barking dog</span></label><label><input type="radio" name="L3-B-1" value="c"> <span>A radio on a shelf</span></label><label><input type="radio" name="L3-B-1" value="d"> <span>A dripping tap</span></label></fieldset><fieldset data-q="2"><legend>2. All your birds sing the instant the scene starts. Which setting should be off?</legend><label><input type="radio" name="L3-B-2" value="a"> <span>Loop</span></label><label><input type="radio" name="L3-B-2" value="b"> <span>Spatial Blend</span></label><label><input type="radio" name="L3-B-2" value="c"> <span>Volume</span></label><label><input type="radio" name="L3-B-2" value="d"> <span>Play on Awake</span></label></fieldset><fieldset data-q="3"><legend>3. The music hides the boiling pot. What's the best fix?</legend><label><input type="radio" name="L3-B-3" value="a"> <span>Lower the music's Volume</span></label><label><input type="radio" name="L3-B-3" value="b"> <span>Turn off Loop on the music</span></label><label><input type="radio" name="L3-B-3" value="c"> <span>Move the camera</span></label><label><input type="radio" name="L3-B-3" value="d"> <span>Delete the pot</span></label></fieldset><fieldset data-conf><legend>How sure do you feel about this part?</legend><label><input type="radio" name="L3-B-conf" value="1"> <span>1: I'm lost</span></label><label><input type="radio" name="L3-B-conf" value="2"> <span>2: I need some help</span></label><label><input type="radio" name="L3-B-conf" value="3"> <span>3: I've mostly got it</span></label><label><input type="radio" name="L3-B-conf" value="4"> <span>4: I could teach it</span></label></fieldset><label class="q" for="L3-B-text">Anything you&#39;re stuck on? (optional)</label><textarea id="L3-B-text" data-text></textarea><p class="no-print" style="margin:14px 0 0"><button class="btn" type="submit">Send my progress check</button></p><p class="status" role="status"></p></form>
+    </section>
+
+    <section id="p3">
+      <h2>Part 3: Mix it</h2>
+      <p class="no-print"><a class="btn" href="https://learn.unity.com/pathway/unity-essentials/unit/audio-essentials/tutorial/audio-essentials-more-things-to-try?version=6.3" target="_blank" rel="noopener">Unity tutorial: More things to try: the easy challenge, a fridge hum (20 min)</a></p>
+      <p><strong>Watch for:</strong> <strong>Min Distance</strong> and <strong>Max Distance</strong>. A fridge should fade within a few steps. Birds can carry much farther.</p>
+      <label class="q" for="d1">Copy your final settings for the pot, the fridge and the music: Volume, Spatial Blend, Min Distance.</label><textarea id="d1" data-save></textarea>
+<label class="q" for="d2">Raise the fridge's Min Distance from 1 to 5. What changes, and why?</label><textarea id="d2" data-save></textarea>
+
+      
+      
+      <h3>Checkpoint</h3>
+      <ul class="checks"><li><label><input type="checkbox" id="c31" data-save><span>The fridge hums, and you only notice it when you're close.</span></label></li><li><label><input type="checkbox" id="c32" data-save><span>Standing anywhere, I can tell where the pot is with my eyes closed.</span></label></li><li><label><input type="checkbox" id="c33" data-save><span>No sound covers up another one.</span></label></li></ul>
+
+      <p><strong>Stuck?</strong> If one sound takes over, turn everything down, then bring sounds up one at a time.</p>
+      <form class="card check" data-check="L3-C" data-done="c3"><h3 style="margin-top:0">Progress check: Part 3</h3><p>Three quick questions, to show Ms. Meyer how it's going. This isn't a test. You can review and send it again.</p><fieldset data-q="1"><legend>1. With default settings, what happens to a 3D sound as you walk away?</legend><label><input type="radio" name="L3-C-1" value="a"> <span>It gets louder</span></label><label><input type="radio" name="L3-C-1" value="b"> <span>It stays the same</span></label><label><input type="radio" name="L3-C-1" value="c"> <span>It gets quieter</span></label><label><input type="radio" name="L3-C-1" value="d"> <span>It speeds up</span></label></fieldset><fieldset data-q="2"><legend>2. You want to hear a waterfall at full volume from farther away. What do you raise?</legend><label><input type="radio" name="L3-C-2" value="a"> <span>Pitch</span></label><label><input type="radio" name="L3-C-2" value="b"> <span>Scale of the camera</span></label><label><input type="radio" name="L3-C-2" value="c"> <span>The number of Audio Listeners</span></label><label><input type="radio" name="L3-C-2" value="d"> <span>Min Distance</span></label></fieldset><fieldset data-q="3"><legend>3. What's the best way to balance many sounds?</legend><label><input type="radio" name="L3-C-3" value="a"> <span>Turn them all down, then raise them one at a time</span></label><label><input type="radio" name="L3-C-3" value="b"> <span>Make every sound 2D</span></label><label><input type="radio" name="L3-C-3" value="c"> <span>Turn every Volume to 1</span></label><label><input type="radio" name="L3-C-3" value="d"> <span>Delete all but one</span></label></fieldset><fieldset data-conf><legend>How sure do you feel about this part?</legend><label><input type="radio" name="L3-C-conf" value="1"> <span>1: I'm lost</span></label><label><input type="radio" name="L3-C-conf" value="2"> <span>2: I need some help</span></label><label><input type="radio" name="L3-C-conf" value="3"> <span>3: I've mostly got it</span></label><label><input type="radio" name="L3-C-conf" value="4"> <span>4: I could teach it</span></label></fieldset><label class="q" for="L3-C-text">Anything you&#39;re stuck on? (optional)</label><textarea id="L3-C-text" data-text></textarea><p class="no-print" style="margin:14px 0 0"><button class="btn" type="submit">Send my progress check</button></p><p class="status" role="status"></p></form>
+    </section>
+
+    <section id="practice">
+      <h2>Extra practice</h2>
+      <p>Use this if a progress check felt shaky. It isn't graded.</p>
+      <h3>Debug it</h3>
+      <p>Pick the most likely cause or fix. You'll see right away whether you got it.</p>
+      <fieldset class="prac" data-answer="b"><legend>1. The scene is silent. The Audio Source looks right, but no object has an Audio Listener.</legend><button class="btn" type="button" data-v="a">Raise the Volume</button> <button class="btn" type="button" data-v="b">Put an Audio Listener on the camera</button> <button class="btn" type="button" data-v="c">Add a second Audio Source</button> <p class="why" hidden>Without a listener, nothing can hear. A scene needs one, and only one.</p><p class="status" role="status"></p></fieldset>
+<fieldset class="prac" data-answer="b"><legend>2. The Console warns that there are two Audio Listeners in the scene.</legend><button class="btn" type="button" data-v="a">Add a third</button> <button class="btn" type="button" data-v="b">Remove one of them</button> <button class="btn" type="button" data-v="c">Mute the scene</button> <p class="why" hidden>You probably added a second camera. Keep the listener on the one the player uses.</p><p class="status" role="status"></p></fieldset>
+<fieldset class="prac" data-answer="a"><legend>3. A ticking clock sounds the same from every room.</legend><button class="btn" type="button" data-v="a">Its Spatial Blend is 0</button> <button class="btn" type="button" data-v="b">Its Volume is 1</button> <button class="btn" type="button" data-v="c">Its Loop is on</button> <p class="why" hidden>At 0, the sound is fully 2D. Slide it to 1.</p><p class="status" role="status"></p></fieldset>
+<fieldset class="prac" data-answer="a"><legend>4. A door creak plays when the scene starts, before anyone opens the door.</legend><button class="btn" type="button" data-v="a">Turn off Play on Awake</button> <button class="btn" type="button" data-v="b">Lower Spatial Blend</button> <button class="btn" type="button" data-v="c">Turn off Loop</button> <p class="why" hidden>Play on Awake starts the clip as soon as the scene does.</p><p class="status" role="status"></p></fieldset>
+<fieldset class="prac" data-answer="b"><legend>5. The fridge hum has a gap of silence every few seconds.</legend><button class="btn" type="button" data-v="a">It's too far away</button> <button class="btn" type="button" data-v="b">The clip has silence at its end</button> <button class="btn" type="button" data-v="c">Loop is off</button> <p class="why" hidden>Loop restarts the whole clip, including any silence. Pick a clip that loops smoothly.</p><p class="status" role="status"></p></fieldset>
+
+      <h3>Build it</h3>
+      <ul><li><strong>Warm-up: ticking clock.</strong> Add one 3D sound to an object in the kitchen and set how far it carries.</li><li><strong>Next step: rainstorm.</strong> Layer three weather sounds so the storm seems to be outside.</li><li><strong>Challenge: treasure hunt.</strong> Hide one 3D sound somewhere in the room. A classmate finds it with their eyes off the screen.</li></ul>
+    </section>
+
+    <section id="early">
+      <h2>Done early?</h2>
+      <p>Pick any challenge once your checkpoints are done. Copy your scene first (select it in the Project window and press <strong>Ctrl+D</strong>), so your finished work stays safe.</p>
+      <div class="table"><table><thead><tr><th>Challenge</th><th>Time</th><th>What to do</th></tr></thead><tbody><tr><td><strong>Reverb zone</strong></td><td><span class="nowrap">15 min</span></td><td>Make the kitchen echo like a cave, then like a real room. It's the expert challenge in Unity's <a href="https://learn.unity.com/pathway/unity-essentials/unit/audio-essentials/tutorial/audio-essentials-more-things-to-try?version=6.3" target="_blank" rel="noopener">More things to try</a>.</td></tr><tr><td><strong>Record your own</strong></td><td><span class="nowrap">20 min</span></td><td>Record a real sound with your laptop, such as a tap or a drawer. Import it and use it as a 3D sound.</td></tr><tr><td><strong>Sound for your bedroom</strong></td><td><span class="nowrap">20 min</span></td><td>Go back to Lesson 2 and add music and one 3D sound to your room.</td></tr><tr><td><strong>Same room, two moods</strong></td><td><span class="nowrap">1 class</span></td><td>Duplicate the scene. Make one cozy and one creepy by changing only sound and light.</td></tr></tbody></table></div>
+    </section>
+
+    <section class="card" id="yours">
+      <h2>Make it yours: your own soundscape</h2>
+      <p>Tell a story with sound alone. Someone listening with their eyes closed should be able to say where they are and what's going on.</p>
+      <label class="q" for="y1">What is the story or place? What should a listener figure out?</label><textarea id="y1" data-save></textarea>
+
+      <h3>It must have</h3>
+      <ul class="checks"><li><label><input type="checkbox" id="cy1" data-save><span>At least five sounds, and at least three of them 3D</span></label></li><li><label><input type="checkbox" id="cy2" data-save><span>Background music or background noise that loops smoothly</span></label></li><li><label><input type="checkbox" id="cy3" data-save><span>At least one sound that plays at random times</span></label></li><li><label><input type="checkbox" id="cy4" data-save><span>Every sound comes from the right place</span></label></li><li><label><input type="checkbox" id="cy5" data-save><span>Credit for any sound that didn't come with the project</span></label></li></ul>
+
+      <h3>Listening walk</h3><p>Visit two kitchens. Listen with your eyes closed while the owner walks around, then write what you think is happening.</p><label class="q" for="g1">Kitchen 1: designer, what I heard, where I think I was</label><textarea id="g1" data-save></textarea>
+<label class="q" for="g2">Kitchen 2: designer, what I heard, where I think I was</label><textarea id="g2" data-save></textarea>
+
+    </section>
+
+    <section id="quiz">
+      <h2>Quiz</h2>
+      <p>When you're finished, close this page and take the quiz without your notes. It has eight questions and one written answer.</p>
+      <p class="no-print"><a class="btn" href="quiz-3-kitchen.html">Go to the quiz</a></p>
+    </section>
+
+    <section id="rubric">
+      <h2>Rubric: The Kitchen</h2>
+      <div class="table"><table><thead><tr><th>Points</th><th>Part</th><th>Full points when</th></tr></thead><tbody>
+<tr><td class="pts">_____/25</td><td><strong>3D sound</strong></td><td>At least three sounds change with distance and direction, and come from the right objects.</td></tr>
+<tr><td class="pts">_____/15</td><td><strong>Background</strong></td><td>Music or background noise loops smoothly and stays in the background.</td></tr>
+<tr><td class="pts">_____/20</td><td><strong>Balance</strong></td><td>Every sound can be heard, and none covers the others.</td></tr>
+<tr><td class="pts">_____/20</td><td><strong>Story</strong></td><td>A listener can tell where they are and what's happening.</td></tr>
+<tr><td class="pts">_____/15</td><td><strong>Notes and listening walk</strong></td><td>Every notes question is answered, and two kitchens have thoughtful comments.</td></tr>
+<tr><td class="pts">_____/5</td><td><strong>Progress checks</strong></td><td>All three were sent.</td></tr>
+</tbody><tfoot><tr><td class="pts">_____/100</td><td colspan="2"><strong>Total</strong></td></tr></tfoot></table></div>
+      <p>A part that works some of the time, or is missing a piece, earns part of its points. The quiz has its own grade.</p>
+      <p class="no-print"><button class="btn" type="button" id="print">Print or save as PDF</button> <button class="btn" type="button" id="clear">Clear my answers</button></p>
+    </section>
+  </main>
+  <footer>Ms. Meyer &middot; Computer Science &amp; Math</footer>
+<script src="unity.js?v=2"></script>
+<script>
+(function () {
+  // Distance demo, a simple model of default rolloff: full volume to Min Distance, then min / distance
+  var g = function (i) { return document.getElementById(i); }, c = g("aud"), x = c.getContext("2d"), ctx = null, gain, on = false;
+  function vol() { var d = +g("ad").value, b = +g("ab").value, m = +g("am").value; return (1 - b) + b * Math.min(1, m / d); }
+  function X(d) { return 90 + d * 37; }
+  function draw() {
+    var d = +g("ad").value, b = +g("ab").value, m = +g("am").value, v = vol(), i;
+    g("ado").textContent = d + " m"; g("abo").textContent = b.toFixed(1); g("amo").textContent = m + " m";
+    x.clearRect(0, 0, c.width, c.height); x.font = "15px system-ui,sans-serif";
+    x.beginPath(); x.moveTo(X(0), 190);
+    for (i = 0; i <= 20; i += .1) x.lineTo(X(i), 190 - 140 * ((1 - b) + b * Math.min(1, m / Math.max(i, .01))));
+    x.lineTo(X(20), 190); x.closePath(); x.fillStyle = "#e4d6f3"; x.fill();
+    x.fillStyle = "#4a4458"; x.fillText("loud", 30, 56); x.fillText("silent", 30, 194);
+    [0, 5, 10, 15, 20].forEach(function (k) { x.fillText(k + " m", X(k) - 10, 216); });
+    x.fillStyle = "#b34700"; x.beginPath(); x.arc(X(0), 190, 11, 0, 7); x.fill(); x.fillText("pot", X(0) - 12, 235);
+    x.strokeStyle = "#6a3d9a"; x.lineWidth = 3; x.beginPath(); x.moveTo(X(d), 190); x.lineTo(X(d), 190 - 140 * v); x.stroke();
+    x.fillStyle = "#6a3d9a"; x.beginPath(); x.arc(X(d), 190, 11, 0, 7); x.fill(); x.fillText("you", X(d) - 12, 235);
+    g("ares").textContent = "You hear the pot at " + Math.round(v * 100) + "% of its volume." + (b === 0 ? " With Spatial Blend at 0, distance doesn't matter." : "");
+    if (ctx) gain.gain.setTargetAtTime(on ? v * .35 : 0, ctx.currentTime, .05);
+  }
+  g("aplay").addEventListener("click", function () {
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      var n = ctx.sampleRate * 2, buf = ctx.createBuffer(1, n, ctx.sampleRate), a = buf.getChannelData(0), last = 0, i;
+      for (i = 0; i < n; i++) { last = (last + .04 * (Math.random() * 2 - 1)) / 1.02; a[i] = last * 3 * (.6 + .4 * Math.sin(i / n * Math.PI * 2 * 9) * Math.sin(i / n * Math.PI * 2 * 4)); }
+      var s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; gain = ctx.createGain(); gain.gain.value = 0; s.connect(gain); gain.connect(ctx.destination); s.start();
+    }
+    ctx.resume(); on = !on; this.textContent = on ? "Stop the sound" : "Start the sound"; draw();
+  });
+  ["ad", "ab", "am"].forEach(function (i) { g(i).addEventListener("input", draw); }); draw();
+})();
+</script>
+</body>
+</html>

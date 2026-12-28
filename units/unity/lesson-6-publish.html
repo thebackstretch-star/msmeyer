@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unity Lesson 6: Put It Together | Ms. Meyer</title>
+<link rel="canonical" href="https://msmeyercs.com/units/unity/lesson-6-publish.html">
+<link rel="stylesheet" href="../../style.css?v=8">
+<link rel="stylesheet" href="unity.css?v=3">
+</head>
+<body class="theme-languages">
+  <header>
+    <div class="header-inner">
+      <p class="site-title"><a href="../../index.html">Ms. Meyer</a></p>
+      <p class="tagline">Computer Science &amp; Math</p>
+      <nav class="tabs">
+        <a href="../../index.html">Home</a>
+        <a href="../../cs-foundations.html">CS Foundations</a>
+        <a href="../../ap-csp.html">AP CSP</a>
+        <a href="../../cs-languages.html" class="active">CS Languages</a>
+        <a href="../../ap-csa.html">AP CSA</a>
+        <a href="../../houk.html">Houk</a>
+      </nav>
+    </div>
+  </header>
+  <main class="doc">
+    <p class="no-print"><a href="index.html">&larr; Unity unit</a></p>
+    <h1 style="margin:0 0 8px;font-size:1.7rem">Lesson 6: Put It Together</h1>
+    <p>Your rooms are finished, but only you can play them. Connect them with a menu, build the project for the web and share it.</p>
+    <p class="no-print"><a class="btn" href="https://docs.google.com/presentation/d/1LwmynUO_9HEMEMCJJTUXnfj1JWpyuoAg-5R3FLf_bLg/present" target="_blank" rel="noopener">Open the intro slides</a></p>
+    <p class="name-line"><label>First name and last initial: <input type="text" id="name" data-name autocomplete="off" maxlength="40"></label></p>
+    <div class="jump no-print"><a href="#schedule">Schedule</a><a href="#words">Vocabulary</a><a href="#p1">1. Scenes and menus</a><a href="#p2">2. Web build</a><a href="#p3">3. Video</a><a href="#practice">Extra practice</a><a href="#early">Done early?</a><a href="#yours">Make it yours</a><a href="#quiz">Quiz</a><a href="#rubric">Rubric</a></div>
+    <p class="no-print">Your notes and check marks save in this browser, on this laptop only. Progress checks go to Ms. Meyer when you press Send. When you finish, print this page or save it as a PDF to turn it in.</p>
+
+    <section class="card" id="schedule">
+      <h2>Schedule: days 40 to 44</h2>
+      <div class="table"><table><thead><tr><th>Day</th><th>Work on</th><th>Done when</th></tr></thead><tbody><tr><td>40</td><td>Intro slides, warm-up, start Part 1</td><td>The menu shows your name</td></tr><tr><td>41</td><td>Part 1: working buttons</td><td>Every button opens the right room</td></tr><tr><td>42</td><td>Part 2: build for the web</td><td>The build finishes, and you've tested it</td></tr><tr><td>43</td><td>Part 2: publish. Part 3: record a video</td><td>A classmate has opened your link</td></tr><tr><td>44</td><td>Portfolio showcase, quiz</td><td>You've presented, and your quiz is turned in</td></tr></tbody></table></div>
+
+      <h3>Warm-up</h3>
+      <p>Think about the last game or app you opened for the first time.</p>
+      <label class="q" for="w1">What did you see in the first ten seconds? What made you keep going or quit?</label><textarea id="w1" data-save></textarea>
+<label class="q" for="w2">What has to happen before a project on your laptop can run on someone else's?</label><textarea id="w2" data-save></textarea>
+
+    </section>
+
+    <section id="words">
+      <h2>Vocabulary</h2>
+      <div class="table"><table><thead><tr><th>Word</th><th>What it means</th></tr></thead><tbody><tr><td><strong>Build</strong></td><td>A finished copy of your game that runs without the Unity Editor.</td></tr><tr><td><strong>Platform</strong></td><td>Where a build runs, such as Windows, a phone or the web.</td></tr><tr><td><strong>Build Profiles</strong></td><td>The window where you choose the platform and the scenes.</td></tr><tr><td><strong>Scene List</strong></td><td>The scenes that go into the build. If a scene isn't listed, it won't load.</td></tr><tr><td><strong>WebGL</strong></td><td>The technology that lets a browser show 3D graphics.</td></tr><tr><td><strong>Player Settings</strong></td><td>The game's name, icon and screen size.</td></tr><tr><td><strong>Portfolio</strong></td><td>A collection of your work that shows what you can do.</td></tr></tbody></table></div>
+
+      
+    </section>
+
+    <section id="p1">
+      <h2>Part 1: Build the menu</h2>
+      <p class="no-print"><a class="btn" href="https://learn.unity.com/pathway/unity-essentials/unit/publishing-essentials/tutorial/build-your-portfolio-project?version=6.7" target="_blank" rel="noopener">Unity tutorial: Build your portfolio project (20 min)</a></p>
+      <p><strong>Watch for:</strong> the <strong>Scene List</strong>. A menu button can only open a scene that's on it.</p>
+      <label class="q" for="a1">At first the menu buttons don't work. What do you change to fix them, and why does that work?</label><textarea id="a1" data-save></textarea>
+<label class="q" for="a2">What three things should a stranger understand from your menu in five seconds?</label><textarea id="a2" data-save></textarea>
+
+      
+      
+      <h3>Checkpoint</h3>
+      <ul class="checks"><li><label><input type="checkbox" id="c11" data-save><span>My name and a title are on the menu.</span></label></li><li><label><input type="checkbox" id="c12" data-save><span>Every button opens the right scene.</span></label></li><li><label><input type="checkbox" id="c13" data-save><span>The menu looks designed, not left as it was.</span></label></li><li><label><input type="checkbox" id="c14" data-save><span>The product name and icon are set.</span></label></li></ul>
+
+      <p><strong>Stuck?</strong> If a button does nothing, open <strong>File &gt; Build Profiles</strong> and check that its scene is in the list and ticked.</p>
+      <form class="card check" data-check="L6-A" data-done="c1"><h3 style="margin-top:0">Progress check: Part 1</h3><p>Three quick questions, to show Ms. Meyer how it's going. This isn't a test. You can review and send it again.</p><fieldset data-q="1"><legend>1. A menu button should open the kitchen, but nothing happens. What do you check first?</legend><label><input type="radio" name="L6-A-1" value="a"> <span>The camera's Field of View</span></label><label><input type="radio" name="L6-A-1" value="b"> <span>Whether the kitchen is in the Scene List</span></label><label><input type="radio" name="L6-A-1" value="c"> <span>The kitchen's floor color</span></label><label><input type="radio" name="L6-A-1" value="d"> <span>Whether the kitchen has music</span></label></fieldset><fieldset data-q="2"><legend>2. What is a build?</legend><label><input type="radio" name="L6-A-2" value="a"> <span>A type of script</span></label><label><input type="radio" name="L6-A-2" value="b"> <span>A folder of prefabs</span></label><label><input type="radio" name="L6-A-2" value="c"> <span>A saved scene</span></label><label><input type="radio" name="L6-A-2" value="d"> <span>A copy of the game that runs without the Editor</span></label></fieldset><fieldset data-q="3"><legend>3. Where do you change the game's name and icon?</legend><label><input type="radio" name="L6-A-3" value="a"> <span>The Audio Source</span></label><label><input type="radio" name="L6-A-3" value="b"> <span>The Game view</span></label><label><input type="radio" name="L6-A-3" value="c"> <span>Player Settings</span></label><label><input type="radio" name="L6-A-3" value="d"> <span>The Hierarchy</span></label></fieldset><fieldset data-conf><legend>How sure do you feel about this part?</legend><label><input type="radio" name="L6-A-conf" value="1"> <span>1: I'm lost</span></label><label><input type="radio" name="L6-A-conf" value="2"> <span>2: I need some help</span></label><label><input type="radio" name="L6-A-conf" value="3"> <span>3: I've mostly got it</span></label><label><input type="radio" name="L6-A-conf" value="4"> <span>4: I could teach it</span></label></fieldset><label class="q" for="L6-A-text">Anything you&#39;re stuck on? (optional)</label><textarea id="L6-A-text" data-text></textarea><p class="no-print" style="margin:14px 0 0"><button class="btn" type="submit">Send my progress check</button></p><p class="status" role="status"></p></form>
+    </section>
+
+    <section id="p2">
+      <h2>Part 2: Publish it</h2>
+      <p class="no-print"><a class="btn" href="https://learn.unity.com/pathway/unity-essentials/unit/publishing-essentials/tutorial/publish-to-webgl-1?version=6.7" target="_blank" rel="noopener">Unity tutorial: Publish to WebGL (20 min)</a></p>
+      <p><strong>Watch for:</strong> the clock. The first web build can take ten minutes or more, so start it early and do your notes while it runs.</p>
+      <label class="q" for="b1">While it builds: why does a web build take so much longer than pressing Play?</label><textarea id="b1" data-save></textarea>
+<label class="q" for="b2">List everything in your project that you didn't make, and where it came from.</label><textarea id="b2" data-save></textarea>
+
+      <p><strong>Before you upload:</strong> check with Ms. Meyer about where to publish and which name to show. Use your first name only, and leave out your last name, school and any photos of people.</p>
+      
+      <h3>Checkpoint</h3>
+      <ul class="checks"><li><label><input type="checkbox" id="c21" data-save><span>The web build finished with no errors.</span></label></li><li><label><input type="checkbox" id="c22" data-save><span>I tested every button in the browser.</span></label></li><li><label><input type="checkbox" id="c23" data-save><span>It's published where Ms. Meyer asked.</span></label></li><li><label><input type="checkbox" id="c24" data-save><span>A classmate opened it on another laptop.</span></label></li><li><label><input type="checkbox" id="c25" data-save><span>My credits are in the description.</span></label></li></ul>
+
+      <p><strong>Stuck?</strong> If <strong>Web</strong> is grayed out or missing in Build Profiles, that laptop needs the Web Build Support module from Unity Hub. Tell Ms. Meyer.</p>
+      <form class="card check" data-check="L6-B" data-done="c2"><h3 style="margin-top:0">Progress check: Part 2</h3><p>Three quick questions, to show Ms. Meyer how it's going. This isn't a test. You can review and send it again.</p><fieldset data-q="1"><legend>1. Which platform do you choose so people can play in a browser?</legend><label><input type="radio" name="L6-B-1" value="a"> <span>Web</span></label><label><input type="radio" name="L6-B-1" value="b"> <span>Editor</span></label><label><input type="radio" name="L6-B-1" value="c"> <span>Android</span></label><label><input type="radio" name="L6-B-1" value="d"> <span>Windows</span></label></fieldset><fieldset data-q="2"><legend>2. Your published game has a bug. What do you do?</legend><label><input type="radio" name="L6-B-2" value="a"> <span>Edit the web page by hand</span></label><label><input type="radio" name="L6-B-2" value="b"> <span>Tell players to restart</span></label><label><input type="radio" name="L6-B-2" value="c"> <span>Fix it in Unity, build again and upload the new version</span></label><label><input type="radio" name="L6-B-2" value="d"> <span>Delete the project</span></label></fieldset><fieldset data-q="3"><legend>3. Which one belongs in your credits?</legend><label><input type="radio" name="L6-B-3" value="a"> <span>A cube you made</span></label><label><input type="radio" name="L6-B-3" value="b"> <span>Your own script</span></label><label><input type="radio" name="L6-B-3" value="c"> <span>The name of your laptop</span></label><label><input type="radio" name="L6-B-3" value="d"> <span>A free sound you downloaded</span></label></fieldset><fieldset data-conf><legend>How sure do you feel about this part?</legend><label><input type="radio" name="L6-B-conf" value="1"> <span>1: I'm lost</span></label><label><input type="radio" name="L6-B-conf" value="2"> <span>2: I need some help</span></label><label><input type="radio" name="L6-B-conf" value="3"> <span>3: I've mostly got it</span></label><label><input type="radio" name="L6-B-conf" value="4"> <span>4: I could teach it</span></label></fieldset><label class="q" for="L6-B-text">Anything you&#39;re stuck on? (optional)</label><textarea id="L6-B-text" data-text></textarea><p class="no-print" style="margin:14px 0 0"><button class="btn" type="submit">Send my progress check</button></p><p class="status" role="status"></p></form>
+    </section>
+
+    <section id="p3">
+      <h2>Part 3: Show it off</h2>
+      <p class="no-print"><a class="btn" href="https://learn.unity.com/pathway/unity-essentials/unit/publishing-essentials/tutorial/capture-a-video-of-your-project?version=6.7" target="_blank" rel="noopener">Unity tutorial: Capture a video of your project (15 min)</a></p>
+      <p><strong>Watch for:</strong> the first five seconds of your video. Open on your best moment, not an empty menu.</p>
+      <label class="q" for="d1">Plan your video: what will you show first, next and last?</label><textarea id="d1" data-save></textarea>
+
+      
+      
+      <h3>Checkpoint</h3>
+      <ul class="checks"><li><label><input type="checkbox" id="c31" data-save><span>The video is 30 to 60 seconds long.</span></label></li><li><label><input type="checkbox" id="c32" data-save><span>It shows at least three rooms.</span></label></li><li><label><input type="checkbox" id="c33" data-save><span>It opens on something interesting.</span></label></li></ul>
+
+      <p><strong>Stuck?</strong> If you can't install the Recorder package, use the laptop's own screen recorder.</p>
+          </section>
+
+    <section id="practice">
+      <h2>Extra practice</h2>
+      <p>Use this if a progress check felt shaky. It isn't graded.</p>
+      <h3>Debug it</h3>
+      <p>Pick the most likely cause or fix. You'll see right away whether you got it.</p>
+      <fieldset class="prac" data-answer="a"><legend>1. Your build works, but it opens in the kitchen instead of the menu.</legend><button class="btn" type="button" data-v="a">Move the menu to the top of the Scene List</button> <button class="btn" type="button" data-v="b">Delete the kitchen</button> <button class="btn" type="button" data-v="c">Rename the menu</button> <p class="why" hidden>The first scene in the list loads first.</p><p class="status" role="status"></p></fieldset>
+<fieldset class="prac" data-answer="b"><legend>2. A room looks right in the Editor but is missing from the build.</legend><button class="btn" type="button" data-v="a">It has too many lights</button> <button class="btn" type="button" data-v="b">It isn't in the Scene List</button> <button class="btn" type="button" data-v="c">It has no script</button> <p class="why" hidden>Only the listed scenes are packaged.</p><p class="status" role="status"></p></fieldset>
+<fieldset class="prac" data-answer="b"><legend>3. You publish, then find a typo on the menu.</legend><button class="btn" type="button" data-v="a">Edit it on the website</button> <button class="btn" type="button" data-v="b">Fix it, rebuild and upload again</button> <button class="btn" type="button" data-v="c">Leave it</button> <p class="why" hidden>The published copy is separate from your project, so it needs a new build.</p><p class="status" role="status"></p></fieldset>
+<fieldset class="prac" data-answer="a"><legend>4. A friend opens your project folder and can't play the game.</legend><button class="btn" type="button" data-v="a">Send them the build</button> <button class="btn" type="button" data-v="b">Send them a screenshot</button> <button class="btn" type="button" data-v="c">Send them one script</button> <p class="why" hidden>The project needs the Unity Editor. A build doesn't.</p><p class="status" role="status"></p></fieldset>
+
+      <h3>Build it</h3>
+      <ul><li><strong>Warm-up: ten-second test.</strong> Show someone your menu for ten seconds, hide it, and ask what the project is about.</li><li><strong>Next step: way back.</strong> Find a way for players to return to the menu from a room.</li><li><strong>Challenge: loading order.</strong> Plan which room a new visitor should see first, and design the menu to lead them there.</li></ul>
+    </section>
+
+    <section id="early">
+      <h2>Done early?</h2>
+      <p>Pick any challenge once your checkpoints are done. Copy your scene first (select it in the Project window and press <strong>Ctrl+D</strong>), so your finished work stays safe.</p>
+      <div class="table"><table><thead><tr><th>Challenge</th><th>Time</th><th>What to do</th></tr></thead><tbody><tr><td><strong>Bonus: art gallery</strong></td><td><span class="nowrap">1 to 2 classes</span></td><td>Fill a gallery with models and art. It's one of the options in Unity's <a href="https://learn.unity.com/pathway/unity-essentials/unit/publishing-essentials/tutorial/add-a-bonus-scene-1?version=6.7" target="_blank" rel="noopener">Add a bonus scene</a>.</td></tr><tr><td><strong>Bonus: one big house</strong></td><td><span class="nowrap">1 to 2 classes</span></td><td>Join your 3D rooms into one house you can walk through. It's on the same page.</td></tr><tr><td><strong>Polish pass</strong></td><td><span class="nowrap">30 min</span></td><td>Pick your weakest room and fix the three things that bother you most.</td></tr><tr><td><strong>Narrated tour</strong></td><td><span class="nowrap">20 min</span></td><td>Record a second video that explains one hard problem and how you solved it.</td></tr></tbody></table></div>
+    </section>
+
+    <section class="card" id="yours">
+      <h2>Make it yours: your portfolio</h2>
+      <p>Get your house ready for visitors.</p>
+      <label class="q" for="y1">Which room are you proudest of, and what does it show you can do?</label><textarea id="y1" data-save></textarea>
+
+      <h3>It must have</h3>
+      <ul class="checks"><li><label><input type="checkbox" id="cy1" data-save><span>A menu that fits your style</span></label></li><li><label><input type="checkbox" id="cy2" data-save><span>At least four rooms that open from the menu</span></label></li><li><label><input type="checkbox" id="cy3" data-save><span>A published build that works on another laptop</span></label></li><li><label><input type="checkbox" id="cy4" data-save><span>A 30 to 60 second video</span></label></li><li><label><input type="checkbox" id="cy5" data-save><span>Credits for everything you didn't make</span></label></li></ul>
+
+      <h3>Showcase</h3><p>Take two minutes: show one room, explain one hard problem, and answer one question.</p><label class="q" for="g1">Showcase 1: presenter, something I learned from them</label><textarea id="g1" data-save></textarea>
+<label class="q" for="g2">Showcase 2: presenter, something I learned from them</label><textarea id="g2" data-save></textarea>
+
+    </section>
+
+    <section id="quiz">
+      <h2>Quiz</h2>
+      <p>When you're finished, close this page and take the quiz without your notes. It has six questions and one written answer.</p>
+      <p class="no-print"><a class="btn" href="quiz-6-publish.html">Go to the quiz</a></p>
+    </section>
+
+    <section id="rubric">
+      <h2>Rubric: Put It Together</h2>
+      <div class="table"><table><thead><tr><th>Points</th><th>Part</th><th>Full points when</th></tr></thead><tbody>
+<tr><td class="pts">_____/20</td><td><strong>Menu</strong></td><td>It has your name and a title, looks designed, and every button works.</td></tr>
+<tr><td class="pts">_____/25</td><td><strong>Published build</strong></td><td>It runs in a browser on another laptop, with no broken rooms.</td></tr>
+<tr><td class="pts">_____/15</td><td><strong>Video</strong></td><td>It's 30 to 60 seconds, shows at least three rooms and starts strong.</td></tr>
+<tr><td class="pts">_____/20</td><td><strong>Showcase</strong></td><td>You show one room and explain a hard problem clearly.</td></tr>
+<tr><td class="pts">_____/10</td><td><strong>Credits</strong></td><td>Everything you didn't make is listed with its source.</td></tr>
+<tr><td class="pts">_____/5</td><td><strong>Notes</strong></td><td>Every notes question is answered.</td></tr>
+<tr><td class="pts">_____/5</td><td><strong>Progress checks</strong></td><td>Both were sent.</td></tr>
+</tbody><tfoot><tr><td class="pts">_____/100</td><td colspan="2"><strong>Total</strong></td></tr></tfoot></table></div>
+      <p>A part that works some of the time, or is missing a piece, earns part of its points. The quiz has its own grade.</p>
+      <p class="no-print"><button class="btn" type="button" id="print">Print or save as PDF</button> <button class="btn" type="button" id="clear">Clear my answers</button></p>
+    </section>
+  </main>
+  <footer>Ms. Meyer &middot; Computer Science &amp; Math</footer>
+<script src="unity.js?v=2"></script>
+</body>
+</html>
