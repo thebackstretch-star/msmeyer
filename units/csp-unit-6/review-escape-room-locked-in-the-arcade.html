@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Locked in the Arcade: Pre-Lists Review</title>
+<meta name="description" content="AP CSP escape room that reviews variables, conditionals and functions before the lists unit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one room at a time under a row of five brass padlocks; clue cards on the left, the combination dials on the right. Single after-hours dark look by choice. */
+[hidden]{display:none!important}
+body{margin:0}img{max-width:100%}
+:root{
+  --bg:#130d26; --panel:#1c1535; --panel2:#251c45; --line:#3b2f63; --ink:#e9eef3; --muted:#b3a8d1;
+  --brass:#ffd166; --brass-dk:#94701c; --ok:#5cc98a; --ok-soft:#173326; --bad:#ff8070; --bad-soft:#3a1c19; --code:#0c0a1c;
+  --f-display:"Bungee","Arial Black",Impact,sans-serif;
+  --f-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --f-code:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.55;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:28px 60px;
+  background-image:radial-gradient(ellipse at 50% -10%, #3a2468 0%, transparent 60%);background-attachment:fixed}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1,h2{font-family:var(--f-display);font-weight:400;margin:0;line-height:1.1;letter-spacing:.01em;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,60px);color:var(--brass)}
+h2{font-size:clamp(22px,3.4vw,30px)}
+p{margin:0}
+code{font-family:var(--f-code);font-size:.9em;background:var(--code);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+
+/* top bar */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.tag{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.clock{font-family:var(--f-code);font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums;border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+
+/* padlock row */
+.locks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.lk{display:flex;flex-direction:column;align-items:center;gap:6px;background:transparent;border:0;color:var(--muted);padding:6px 2px;border-radius:12px}
+.lk svg{width:54px;height:64px}
+.lk .nm{font-size:12.5px;text-align:center;line-height:1.25}
+.lk.cur{color:var(--ink)}
+.lk.cur .body{fill:var(--brass)}
+.lk.open .body{fill:var(--ok)}
+.lk .body{fill:#3a4757;transition:fill .3s}
+.lk .shackle{fill:none;stroke:#6f7f92;stroke-width:7;stroke-linecap:round;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.lk.cur .shackle{stroke:var(--brass)}
+.lk.open .shackle{stroke:var(--ok);transform:translateY(-9px) rotate(-14deg);transform-origin:40px 30px}
+.lk .kh{fill:var(--bg)}
+
+/* panels */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px}
+.intro{display:flex;flex-direction:column;gap:16px}
+.intro .story{font-size:19px;max-width:62ch;color:#d3dbe4}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:720px){.rules{grid-template-columns:minmax(0,1fr)}}
+.rules div{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:15.5px}
+.rules b{display:block;color:var(--brass);font-size:13px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted);font-weight:700}
+.field input{font:inherit;font-size:17px;color:var(--ink);background:var(--code);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;width:260px;max-width:100%}
+.btn{background:var(--brass);color:#1a1205;border:0;border-radius:12px;padding:12px 22px;font-weight:700;font-size:17px;box-shadow:0 4px 0 var(--brass-dk)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--brass-dk)}
+.btn.ghost{background:transparent;color:var(--brass);border:1.5px solid var(--brass);box-shadow:none}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;padding:0;font-size:14px}
+
+/* room */
+.room{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:820px){.room{grid-template-columns:minmax(0,1fr)}}
+.roomhead{display:flex;flex-direction:column;gap:8px;grid-column:1 / -1}
+.skill{align-self:flex-start;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--bg);background:var(--brass);border-radius:999px;padding:3px 10px}
+.roomhead .story{color:#c8d2dd;max-width:66ch}
+.clues{display:flex;flex-direction:column;gap:12px;min-width:0}
+.clue{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.clue .pos{font-family:var(--f-display);font-size:20px;width:38px;height:38px;border-radius:10px;background:var(--code);border:1px solid var(--brass-dk);color:var(--brass);display:grid;place-items:center}
+.clue pre{margin:0;font-family:var(--f-code);font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;color:#dfe7ef}
+.clue .k{color:#e6b45c}.clue .s{color:#9fd39a}.clue .c{color:#7d8ea3}
+.clue .ask{font-size:14.5px;color:var(--muted);margin-top:4px}
+.hintbtn{background:none;border:1px dashed var(--line);color:var(--muted);border-radius:8px;padding:3px 10px;font-size:13.5px;margin-top:8px}
+.hintbtn:hover{border-color:var(--brass);color:var(--brass)}
+.hint{margin-top:8px;font-size:14.5px;background:#2a2415;border:1px solid var(--brass-dk);border-radius:8px;padding:8px 10px;color:#f0dfb8}
+
+/* the lock */
+.vault{background:linear-gradient(180deg,#2d2352,#1e1639);border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:16px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px)}
+@media (max-width:820px){.vault{position:static}}
+.dials{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.dial{display:flex;flex-direction:column;align-items:center;gap:4px}
+.dial button{width:52px;height:30px;border-radius:8px;background:var(--code);border:1px solid var(--line);color:var(--muted);font-size:14px}
+.dial button:hover{color:var(--brass);border-color:var(--brass)}
+.dial input{width:58px;height:72px;text-align:center;font-family:var(--f-display);font-size:38px;color:var(--brass);background:#0a0e13;border:2px solid var(--brass-dk);border-radius:12px;caret-color:transparent;text-transform:uppercase}
+.dial input:focus{border-color:var(--brass)}
+.dial .lab{font-family:var(--f-display);font-size:13px;color:var(--muted)}
+.vault.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.fb{width:100%;border-radius:12px;padding:10px 14px;font-size:15.5px;text-align:center}
+.fb.no{background:var(--bad-soft);border:1px solid var(--bad);color:#ffd2cb}
+.fb.ok{background:var(--ok-soft);border:1px solid var(--ok);color:#c9f3d9}
+.pips{display:flex;gap:6px}
+.pips i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--muted)}
+.pips i.on{background:var(--ok);border-color:var(--ok)}
+.tries{font-size:13.5px;color:var(--muted)}
+
+/* finish */
+.done{display:flex;flex-direction:column;gap:18px}
+.stats{display:flex;gap:12px;flex-wrap:wrap}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 16px;min-width:140px}
+.stat b{display:block;font-family:var(--f-display);font-size:30px;color:var(--brass);font-variant-numeric:tabular-nums;font-weight:400}
+.stat span{font-size:13.5px;color:var(--muted)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px;min-width:560px}
+th{text-align:left;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1.5px solid var(--line);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}
+td.n{font-variant-numeric:tabular-nums}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.chip.g{background:var(--ok-soft);color:var(--ok);border:1px solid var(--ok)}
+.chip.y{background:#2e2614;color:var(--brass);border:1px solid var(--brass-dk)}
+.chip.r{background:var(--bad-soft);color:var(--bad);border:1px solid var(--bad)}
+textarea{width:100%;font-family:var(--f-code);font-size:13.5px;background:var(--code);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
+.small{font-size:14px;color:var(--muted)}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== art + effects ===== */
+.heroWrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 18px 40px -18px #000}
+.heroWrap::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 2px,transparent 2px 4px);pointer-events:none}
+.hero{display:block;width:100%;height:auto}
+.twinkle{animation:tw 4s ease-in-out infinite}
+@keyframes tw{50%{opacity:.15}}
+.glow{animation:gl 3.2s ease-in-out infinite}
+@keyframes gl{50%{opacity:.55}}
+.flick{animation:fl 6s steps(1) infinite}
+@keyframes fl{0%,92%,100%{opacity:.85}94%{opacity:.2}96%{opacity:.7}}
+.beam{transform-box:view-box;transform-origin:600px 205px;animation:sweep 5s ease-in-out infinite}
+@keyframes sweep{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+.blink{transform-box:fill-box;transform-origin:center;animation:bl 5s infinite}
+@keyframes bl{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.beacon{animation:gl 1.6s ease-in-out infinite}
+.swing{transform-box:fill-box;transform-origin:50% 0;animation:sw 3s ease-in-out infinite}
+@keyframes sw{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.exit{animation:gl 2.4s ease-in-out infinite}
+.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+.snd{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:4px 12px;font-size:13.5px}
+.snd[aria-pressed="true"]{color:var(--brass);border-color:var(--brass-dk)}
+.barR{display:flex;gap:8px;align-items:center}
+.roomhead.scene{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}
+.htext{display:flex;flex-direction:column;gap:8px;min-width:0}
+.sceneart{width:150px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.sceneart svg{width:130px;height:auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
+.sceneart.pop svg{animation:pop .6s cubic-bezier(.3,1.8,.5,1)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.18) rotate(-4deg)}100%{transform:scale(1)}}
+.sceneart.wobble svg{animation:wob .45s}
+@keyframes wob{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+.robot{width:120px;height:auto}
+.bubble{position:relative;background:#e9eef3;color:#141b24;font-family:var(--f-code);font-size:12.5px;font-weight:600;border-radius:10px;padding:6px 10px;text-align:center;max-width:150px;line-height:1.35}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);border:7px solid transparent;border-top-color:#e9eef3;border-bottom:0}
+.bubble.bad{background:#ffd8d2}.bubble.bad::after{border-top-color:#ffd8d2}
+.bubble.ok{background:#c9f3d9}.bubble.ok::after{border-top-color:#c9f3d9}
+@media (max-width:560px){.roomhead.scene{grid-template-columns:minmax(0,1fr)}.sceneart{width:auto;flex-direction:row;justify-content:flex-start}.sceneart svg{width:90px}}
+.avatar{width:42px;height:42px;flex:none;border-radius:50%}
+.person .who{justify-content:flex-start}
+.person .who .pose{margin-left:auto}
+.ico{width:18px;height:18px;vertical-align:-3px;margin-right:4px;color:var(--brass)}
+.teaser{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) auto;gap:16px;align-items:center}
+.teaser .heroWrap{border-radius:10px}
+@media (max-width:700px){.teaser{grid-template-columns:minmax(0,1fr)}}
+.finale{display:flex;justify-content:center}
+.finale svg{width:min(260px,60vw);height:auto;animation:pop .8s cubic-bezier(.3,1.8,.5,1)}
+@media (prefers-reduced-motion: reduce){.twinkle,.glow,.flick,.beam,.blink,.beacon,.swing,.exit{animation:none!important}}
+pre,code,textarea{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.recap{margin:8px 0 10px;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15.5px}
+.back{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="bar">
+    <span class="tag">AP CSP · Pre-lists review</span>
+    <span class="barR"><span id="sndslot"></span><span class="clock" id="clock" aria-label="Time elapsed">00:00</span></span>
+  </div>
+  <div class="locks" id="locks" aria-label="Your progress through the five locks"></div>
+  <div id="stage"></div>
+  <a class="back" href="../../ap-csp.html">← Back to AP CSP</a>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ===== shared art, effects and sound for the escape rooms ===== */
+var ART=(function(){
+  /* confetti */
+  function confetti(){
+    try{ if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; }catch(e){}
+    var c=document.createElement("canvas"); c.className="confetti"; document.body.appendChild(c);
+    var x=c.getContext("2d"), W=c.width=window.innerWidth, H=c.height=window.innerHeight, P=[], cols=["#d9a441","#5cc98a","#7fd8ff","#ff8070","#e9eef3","#f2c46e"];
+    for(var i=0;i<140;i++) P.push({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*12,vy:-Math.random()*13-4,s:Math.random()*7+4,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[i%cols.length]});
+    var t0=performance.now();
+    (function f(t){var dt=t-t0; x.clearRect(0,0,W,H);
+      P.forEach(function(p){p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.globalAlpha=Math.max(0,1-dt/2600);x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore();});
+      if(dt<2600) requestAnimationFrame(f); else c.remove();})(t0);
+  }
+
+  /* sound (off until the student turns it on) */
+  var AC=null, on=false;
+  try{on=localStorage.getItem("csp-escape-sound")==="1";}catch(e){}
+  function tone(f,d,type,when,vol){if(!AC) return; var o=AC.createOscillator(),g=AC.createGain(); o.type=type||"sine"; o.frequency.value=f; g.gain.setValueAtTime(vol||.12,AC.currentTime+when); g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+when+d); o.connect(g); g.connect(AC.destination); o.start(AC.currentTime+when); o.stop(AC.currentTime+when+d+.02);}
+  function sfx(kind){if(!on) return; try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
+    if(kind==="ok"){tone(523,.14,"triangle",0);tone(659,.14,"triangle",.1);tone(784,.22,"triangle",.2);}
+    else if(kind==="bad"){tone(140,.28,"square",0,.07);tone(110,.3,"square",.12,.06);}
+    else if(kind==="win"){[523,659,784,1047,784,1047].forEach(function(f,i){tone(f,.18,"triangle",i*.12);});}
+    else tone(880,.04,"square",0,.03);}
+  function soundButton(){var b=document.createElement("button"); b.type="button"; b.className="snd";
+    function lab(){b.textContent=on?"Sound: on":"Sound: off"; b.setAttribute("aria-pressed",String(on));}
+    b.addEventListener("click",function(){on=!on; try{localStorage.setItem("csp-escape-sound",on?"1":"0");}catch(e){} lab(); if(on) sfx("ok");}); lab(); return b;}
+
+  return {confetti:confetti,sfx:sfx,soundButton:soundButton};
+})();
+
+document.getElementById("sndslot").appendChild(ART.soundButton());
+
+
+var RECAP=[["Variables", "A variable holds one value at a time. Assigning a new value replaces the old one."], ["Boolean expressions", "&& needs both sides true. || needs at least one. ! flips true and false."], ["Conditionals", "An if / else if / else chain runs only the first branch whose condition is true. Check the exact cutoffs: > does not include the number, and >= does."], ["Functions", "Defining a function does not run it. The code inside runs each time the function is called, and global variables keep their values between calls."], ["All three together", "Trace one call at a time. Update the variables, find the first true condition, then run every line in that branch."]];
+/* arcade scene */
+function arcade(){
+  var cols=["#ff5fa2","#4fd1e8","#ffd166","#9b7bff","#5cc98a","#ff8a5c"],s="";
+  for(var i=0;i<6;i++){var x=60+i*150,c=cols[i];
+    s+='<g><path d="M'+x+' 120 h104 v40 l-10 60 h10 v110 h-104 v-110 h10 l-10 -60z" fill="#2a2148" stroke="'+c+'" stroke-width="3"/>'+
+      '<rect class="glow" style="animation-delay:'+(i*.4)+'s" x="'+(x+8)+'" y="126" width="88" height="24" rx="4" fill="'+c+'" opacity=".85"/>'+
+      '<rect x="'+(x+14)+'" y="160" width="76" height="52" rx="4" fill="#0c0a1c"/>'+
+      '<rect x="'+(x+24)+'" y="'+(170+(i%3)*8)+'" width="12" height="12" fill="'+c+'"/><rect x="'+(x+48)+'" y="'+(192-(i%2)*14)+'" width="10" height="10" fill="#e9eef3"/><rect x="'+(x+68)+'" y="'+(174+(i%2)*16)+'" width="12" height="12" fill="'+cols[(i+2)%6]+'"/>'+
+      '<rect x="'+(x+2)+'" y="224" width="100" height="16" rx="3" fill="#3b2f63"/><circle cx="'+(x+26)+'" cy="228" r="6" fill="#ff8070"/><circle cx="'+(x+62)+'" cy="231" r="4" fill="#ffd166"/><circle cx="'+(x+78)+'" cy="231" r="4" fill="#5cc98a"/>'+
+      '<rect x="'+(x+40)+'" y="268" width="24" height="32" rx="3" fill="#0c0a1c" stroke="'+c+'" stroke-width="2"/></g>';}
+  return '<svg class="hero" viewBox="0 0 1200 380" role="img" aria-label="A dark arcade with six glowing game cabinets and a padlocked exit door">'+
+    '<defs><linearGradient id="aw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1236"/><stop offset="1" stop-color="#120c26"/></linearGradient></defs>'+
+    '<rect width="1200" height="380" fill="url(#aw)"/><rect y="330" width="1200" height="50" fill="#0c0819"/>'+
+    '<text x="505" y="82" text-anchor="middle" font-family="Bungee, Arial Black, sans-serif" font-size="54" fill="none" stroke="#ff5fa2" stroke-width="2.5" class="flick">ARCADE</text>'+s+
+    '<rect x="1000" y="90" width="140" height="240" rx="6" fill="#241b42" stroke="#4a3d78" stroke-width="5"/>'+
+    '<rect x="1030" y="50" width="80" height="26" rx="4" fill="#2a1414"/><text x="1070" y="69" text-anchor="middle" font-family="Bungee, Arial Black, sans-serif" font-size="16" fill="#ff6b5b" class="exit">EXIT</text>'+
+    '<g class="swing"><path d="M1058 205 v-14 a12 12 0 0 1 24 0 v14" fill="none" stroke="#ffd166" stroke-width="6"/><rect x="1050" y="203" width="40" height="34" rx="7" fill="#ffd166"/><circle cx="1070" cy="217" r="4" fill="#241b42"/><rect x="1068" y="219" width="4" height="10" fill="#241b42"/></g></svg>';
+}
+/* one picture for each lock */
+var PIC=[
+ '<rect x="14" y="26" width="92" height="48" rx="8" fill="#ffd166"/><circle cx="14" cy="50" r="9" fill="#1c1535"/><circle cx="106" cy="50" r="9" fill="#1c1535"/><path d="M34 26 v48 M86 26 v48" stroke="#1c1535" stroke-width="3" stroke-dasharray="5 5"/><text x="60" y="59" text-anchor="middle" font-family="Bungee, Arial Black, sans-serif" font-size="22" fill="#1c1535">1UP</text>',
+ '<rect x="52" y="8" width="16" height="84" fill="#4a3d78"/><rect x="24" y="14" width="72" height="30" rx="6" fill="#4fd1e8"/><text x="60" y="36" text-anchor="middle" font-family="Bungee, Arial Black, sans-serif" font-size="18" fill="#1c1535">T / F</text><path d="M34 54 h52 M40 66 h40 M34 78 h52" stroke="#9b7bff" stroke-width="5" stroke-linecap="round"/>',
+ '<rect x="26" y="6" width="68" height="88" rx="8" fill="#9b7bff"/><rect x="33" y="13" width="54" height="44" rx="4" fill="#0c0a1c"/><circle cx="46" cy="47" r="8" fill="#ff5fa2"/><circle cx="62" cy="49" r="7" fill="#ffd166"/><circle cx="76" cy="47" r="8" fill="#5cc98a"/><path d="M60 13 v14 m-8 8 l8 -8 l8 8" stroke="#e9eef3" stroke-width="3" fill="none"/><rect x="42" y="68" width="36" height="16" rx="3" fill="#0c0a1c"/>',
+ '<rect x="20" y="58" width="80" height="34" rx="8" fill="#ff5fa2"/><rect x="42" y="24" width="7" height="38" fill="#e9eef3"/><circle cx="45" cy="20" r="12" fill="#ff8070"/><circle cx="74" cy="72" r="8" fill="#ffd166"/><circle cx="90" cy="66" r="5" fill="#5cc98a"/>',
+ '<rect x="34" y="4" width="52" height="92" rx="4" fill="#5cc98a"/><rect x="42" y="12" width="36" height="26" rx="3" fill="#0c0a1c"/><text x="60" y="30" text-anchor="middle" font-family="Bungee, Arial Black, sans-serif" font-size="12" fill="#ff8070">EXIT</text><circle cx="76" cy="58" r="5" fill="#ffd166"/>'
+].map(function(x){return '<svg viewBox="0 0 120 100" aria-hidden="true">'+x+'</svg>';});
+/* Five locks. Each digit or letter comes from tracing App Lab JavaScript. */
+var LOCKS=[
+ {
+  "name": "Lock 1",
+  "skill": "Variables",
+  "story": "The ticket counter runs on App Lab code. Trace it from top to bottom, then read the four digits.",
+  "setup": "var tickets = 4;\nvar bonus = 3;\ntickets = tickets + bonus;\nbonus = tickets - 2;\ntickets = tickets + 1;",
+  "clues": [
+   {
+    "code": "tickets",
+    "ask": "Digit 1 is the final value of this variable.",
+    "hint": "A variable only keeps its newest value. tickets changes twice."
+   },
+   {
+    "code": "bonus",
+    "ask": "Digit 2 is the final value of this variable.",
+    "hint": "Line 4 uses the value tickets has at that moment, not the value it ends with."
+   },
+   {
+    "code": "tickets - bonus",
+    "ask": "Digit 3 is the value of this expression.",
+    "hint": "Use the final value of each variable."
+   },
+   {
+    "code": "console.log(\"tickets\");",
+    "ask": "Digit 4 is how many characters this displays.",
+    "hint": "Quotation marks make it a string. The computer displays the word itself, not the value of the variable."
+   }
+  ]
+ },
+ {
+  "name": "Lock 2",
+  "skill": "Boolean expressions",
+  "story": "The ride scanner checks each rule and picks a digit. Decide whether each expression is true or false.",
+  "setup": "var age = 14;\nvar height = 50;\nvar hasPass = false;",
+  "clues": [
+   {
+    "code": "age >= 14 && hasPass",
+    "ask": "If this is true, digit 1 is 6. If it is false, digit 1 is 2.",
+    "hint": "&& needs both sides to be true. Check hasPass."
+   },
+   {
+    "code": "height >= 48 || hasPass",
+    "ask": "If this is true, digit 2 is 9. If it is false, digit 2 is 4.",
+    "hint": "|| needs only one side to be true."
+   },
+   {
+    "code": "!hasPass && age < 16",
+    "ask": "If this is true, digit 3 is 1. If it is false, digit 3 is 7.",
+    "hint": "! flips a Boolean. hasPass is false, so what is !hasPass?"
+   },
+   {
+    "code": "age != 14 || height < 50",
+    "ask": "If this is true, digit 4 is 3. If it is false, digit 4 is 6.",
+    "hint": "Check each side by itself. Is 14 different from 14? Is 50 less than 50?"
+   }
+  ]
+ },
+ {
+  "name": "Lock 3",
+  "skill": "Conditionals",
+  "story": "The prize machine turns a score into a digit. Each clue is a different player's score.",
+  "setup": "if (score >= 90) {\n  digit = 9;\n} else if (score >= 70) {\n  digit = 4;\n} else if (score > 50) {\n  digit = 7;\n} else {\n  digit = 1;\n}",
+  "clues": [
+   {
+    "code": "score = 70;",
+    "ask": "Digit 1 is the value of digit after the code runs.",
+    "hint": "Start at the top. Is 70 >= 90? If not, check the next condition."
+   },
+   {
+    "code": "score = 50;",
+    "ask": "Digit 2 is the value of digit after the code runs.",
+    "hint": "Look closely at the third condition. Does > include 50?"
+   },
+   {
+    "code": "score = 95;",
+    "ask": "Digit 3 is the value of digit after the code runs.",
+    "hint": "95 makes more than one condition true, but only the first true branch runs."
+   },
+   {
+    "code": "score = 69;",
+    "ask": "Digit 4 is the value of digit after the code runs.",
+    "hint": "69 is just short of one cutoff. Keep going down the chain."
+   }
+  ]
+ },
+ {
+  "name": "Lock 4",
+  "skill": "Functions",
+  "story": "The last game still has power. The clues run in order, so each one starts with the coins left over from the clue before it.",
+  "setup": "var coins = 2;\n\nfunction insertCoin() {\n  coins = coins + 3;\n}\n\nfunction playRound() {\n  coins = coins - 1;\n}",
+  "clues": [
+   {
+    "code": "// no functions called yet",
+    "ask": "Digit 1 is the value of coins.",
+    "hint": "Defining a function does not run it. Code inside a function waits for a call."
+   },
+   {
+    "code": "insertCoin();",
+    "ask": "Digit 2 is the value of coins now.",
+    "hint": "Start from your digit 1, then run the code inside insertCoin."
+   },
+   {
+    "code": "playRound();\nplayRound();",
+    "ask": "Digit 3 is the value of coins now.",
+    "hint": "Two calls means the function runs twice. Start from your digit 2."
+   },
+   {
+    "code": "insertCoin();\ninsertCoin();\nplayRound();",
+    "ask": "Digit 4 is the value of coins now.",
+    "hint": "Start from your digit 3. Run three calls, one at a time."
+   }
+  ]
+ },
+ {
+  "name": "Lock 5",
+  "skill": "All three together",
+  "story": "The exit door is a word lock. One function uses variables and a conditional to pick each letter. The clues run in order, so power carries over.",
+  "setup": "var power = 3;\nvar letter = \"\";\n\nfunction press(amount) {\n  power = power + amount;\n  if (power > 10) {\n    letter = \"A\";\n    power = 2;\n  } else if (power == 8) {\n    letter = \"P\";\n  } else if (power > 8) {\n    letter = \"L\";\n  } else {\n    letter = \"Y\";\n  }\n}",
+  "letters": true,
+  "clues": [
+   {
+    "code": "press(5);",
+    "ask": "Letter 1 is the value of letter.",
+    "hint": "amount is 5, so power becomes 3 + 5. Which condition is the first one that is true?"
+   },
+   {
+    "code": "press(2);",
+    "ask": "Letter 2 is the value of letter now.",
+    "hint": "power starts at 8 this time. Is 10 > 10?"
+   },
+   {
+    "code": "press(4);",
+    "ask": "Letter 3 is the value of letter now.",
+    "hint": "Find the new power first. Then read every line in the branch that runs, because power changes again."
+   },
+   {
+    "code": "press(3);",
+    "ask": "Letter 4 is the value of letter now.",
+    "hint": "The last branch set power to 2. Start from there."
+   }
+  ]
+ }
+];
+function SCENE(box,i,st){box.className="sceneart"; box.innerHTML=PIC[i]; void box.offsetWidth; if(st==="bad") box.classList.add("wobble"); if(st==="ok") box.classList.add("pop");}
+var K=[[15, 12, 10, 14], [9, 16, 8, 13], [11, 8, 16, 14], [9, 12, 10, 15], [87, 83, 72, 96]];
+function key(i){return K[i].map(function(c){return String.fromCharCode(c+(c>40?-7:41));}).join("");}
+
+/* state */
+var SK="csp-u6-review-escape-v1";
+var st={name:"",start:0,end:0,cur:0,tries:[0,0,0,0,0],hints:[[],[],[],[],[]],started:false};
+try{var raw=localStorage.getItem(SK); if(raw){var p=JSON.parse(raw); if(p&&p.tries) st=Object.assign(st,p);}}catch(e){}
+function save(){try{localStorage.setItem(SK,JSON.stringify(st));}catch(e){}}
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function hl(src){var re=/("(?:[^"\\]|\\.)*")|\b(var|function|if|else|true|false)\b/g,o="",l=0,m;while((m=re.exec(src))){o+=esc(src.slice(l,m.index))+'<span class="'+(m[1]?"s":"k")+'">'+esc(m[0])+"</span>";l=re.lastIndex;}return o+esc(src.slice(l));}
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+
+/* padlocks */
+var lockSVG='<svg viewBox="0 0 80 96" aria-hidden="true"><path class="shackle" d="M20 46 V30 a20 20 0 0 1 40 0 V46"/><rect class="body" x="8" y="42" width="64" height="50" rx="10"/><circle class="kh" cx="40" cy="62" r="7"/><rect class="kh" x="37" y="64" width="6" height="14" rx="3"/></svg>';
+function drawLocks(){var box=document.getElementById("locks"); box.innerHTML="";
+  LOCKS.forEach(function(L,i){var open=i<st.cur||st.end; var b=el("div","lk"+(open?" open":"")+(!st.end&&st.started&&i===st.cur?" cur":""),lockSVG+'<span class="nm">'+esc(L.name)+'<br>'+esc(L.skill)+'</span>');
+    b.setAttribute("aria-label",L.name+", "+L.skill+(open?", unlocked":(i===st.cur&&st.started?", current lock":", locked"))); box.appendChild(b);});}
+
+/* clock */
+function fmt(ms){var s=Math.max(0,Math.floor(ms/1000));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
+setInterval(function(){var c=document.getElementById("clock"); if(!st.started){c.textContent="00:00";return;} c.textContent=fmt((st.end||Date.now())-st.start);},500);
+
+/* screens */
+var stage=document.getElementById("stage");
+function intro(){
+  stage.innerHTML="";
+  var p=el("div","panel intro");
+  p.appendChild(el("div","heroWrap",arcade()));
+  p.appendChild(el("h1",null,"Locked in the arcade"));
+  p.appendChild(el("p","story","It is closing time at the arcade, and the doors lock before you can get out. Five locks stand between you and the parking lot. Every one of them runs on App Lab code that you already know: variables, conditionals and functions. Trace each one on paper. Do not run the code!"));
+  var r=el("div","rules");
+  r.innerHTML='<div><b>Crack the code</b>Each clue gives you one digit (or letter) of the combination, in order.</div><div><b>Feedback</b>A wrong try tells you how many positions are right, but not which ones.</div><div><b>Hints</b>After two wrong tries, hint buttons appear. Using one is fine. It just gets noted in your report.</div>';
+  p.appendChild(r);
+  var row=el("div","row");
+  var f=el("label","field","Your name (for your results)"); var inp=el("input"); inp.id="nm"; inp.autocomplete="off"; inp.value=st.name||""; inp.placeholder="First name and last initial"; f.appendChild(inp); row.appendChild(f);
+  var go=el("button","btn",st.started?"Keep going":"Start the clock"); go.type="button"; row.appendChild(go);
+  p.appendChild(row);
+  go.addEventListener("click",function(){st.name=inp.value.trim(); if(!st.started){st.started=true; st.start=Date.now();} save(); drawLocks(); st.end?finish():room();});
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter") go.click();});
+  stage.appendChild(p);
+}
+
+function room(){
+  stage.innerHTML=""; drawLocks();
+  var i=st.cur, L=LOCKS[i], code=key(i), n=code.length;
+  var p=el("div","panel room");
+  var head=el("div","roomhead scene"); var htx=el("div","htext"); htx.appendChild(el("span","skill",esc(L.skill))); htx.appendChild(el("h2",null,esc(L.name)+" of 5")); htx.appendChild(el("p","story",esc(L.story))); head.appendChild(htx);
+  var scene=el("div","sceneart"); head.appendChild(scene); p.appendChild(head); SCENE(scene,i,"start");
+  var clues=el("div","clues");
+  if(L.setup){var s=el("div","clue"); s.style.gridTemplateColumns="minmax(0,1fr)"; s.innerHTML='<pre>'+hl(L.setup)+'</pre>'; clues.appendChild(s);}
+  var hintBtns=[];
+  L.clues.forEach(function(c,k){
+    var d=el("div","clue"); d.appendChild(el("div","pos",String(k+1)));
+    var body=el("div"); body.style.minWidth="0"; body.appendChild(el("pre",null,hl(c.code))); body.appendChild(el("div","ask",esc(c.ask)));
+    var hb=el("button","hintbtn","Show a hint"); hb.type="button"; hb.hidden=true;
+    var hint=el("div","hint",esc(c.hint)); hint.hidden=true;
+    if(st.hints[i].indexOf(k)>=0){hint.hidden=false;}
+    hb.addEventListener("click",function(){if(st.hints[i].indexOf(k)<0){st.hints[i].push(k); save();} hint.hidden=false; hb.hidden=true;});
+    body.appendChild(hb); body.appendChild(hint); d.appendChild(body); clues.appendChild(d); hintBtns.push({b:hb,h:hint});
+  });
+  p.appendChild(clues);
+
+  var v=el("div","vault");
+  v.appendChild(el("div","tag",L.letters?"Word lock":"Combination lock"));
+  var dials=el("div","dials"), inputs=[];
+  for(var k=0;k<n;k++){(function(k){
+    var d=el("div","dial"); var up=el("button",null,"▲"); up.type="button"; up.setAttribute("aria-label","next "+(L.letters?"letter":"digit")+" for position "+(k+1));
+    var inp=el("input"); inp.id="d"+i+"_"+k; inp.maxLength=1; inp.inputMode=L.letters?"text":"numeric"; inp.autocomplete="off"; inp.value=L.letters?"A":"0"; inp.setAttribute("aria-label","position "+(k+1));
+    var dn=el("button",null,"▼"); dn.type="button"; dn.setAttribute("aria-label","previous "+(L.letters?"letter":"digit")+" for position "+(k+1));
+    function step(dir){var a=L.letters?"ABCDEFGHIJKLMNOPQRSTUVWXYZ":"0123456789"; var x=a.indexOf(inp.value.toUpperCase()); if(x<0)x=0; inp.value=a[(x+dir+a.length)%a.length]; fb.hidden=true; ART.sfx("tick");}
+    up.addEventListener("click",function(){step(1);}); dn.addEventListener("click",function(){step(-1);});
+    inp.addEventListener("keydown",function(e){
+      if(e.key==="ArrowUp"){e.preventDefault();step(1);} else if(e.key==="ArrowDown"){e.preventDefault();step(-1);}
+      else if(e.key==="Enter"){e.preventDefault();tryIt();}
+      else if(e.key==="ArrowLeft"&&k>0){inputs[k-1].focus();} else if(e.key==="ArrowRight"&&k<n-1){inputs[k+1].focus();}
+      else if(e.key.length===1){var ok=L.letters?/[a-z]/i.test(e.key):/[0-9]/.test(e.key); e.preventDefault(); if(ok){inp.value=e.key.toUpperCase(); fb.hidden=true; if(k<n-1) inputs[k+1].focus();}}
+    });
+    inp.addEventListener("focus",function(){inp.select();});
+    d.appendChild(up); d.appendChild(inp); d.appendChild(dn); d.appendChild(el("span","lab",String(k+1))); dials.appendChild(d); inputs.push(inp);})(k);}
+  v.appendChild(dials);
+  var tryB=el("button","btn","Try the lock"); tryB.type="button"; v.appendChild(tryB);
+  var pips=el("div","pips"); pips.setAttribute("aria-hidden","true"); for(var q=0;q<n;q++) pips.appendChild(el("i")); v.appendChild(pips);
+  var fb=el("div","fb"); fb.hidden=true; fb.setAttribute("aria-live","polite"); v.appendChild(fb);
+  var tr=el("div","tries"); v.appendChild(tr);
+  p.appendChild(v);
+  stage.appendChild(p);
+
+  function showTries(){tr.textContent=st.tries[i]?("Tries so far: "+st.tries[i]):""; if(st.tries[i]>=2) hintBtns.forEach(function(x){if(x.h.hidden) x.b.hidden=false;});}
+  function tryIt(){
+    var guess=inputs.map(function(x){return x.value.toUpperCase();}).join("");
+    st.tries[i]++; save();
+    var right=0; for(var z=0;z<n;z++) if(guess[z]===code[z]) right++;
+    Array.prototype.forEach.call(pips.children,function(pp,z){pp.className=z<right?"on":"";});
+    if(right===n){
+      ART.sfx("ok"); ART.confetti(); SCENE(scene,i,"ok"); fb.className="fb ok"; fb.textContent="Click! "+L.name+" is open."; fb.hidden=false; tryB.disabled=true;
+      st.cur++; if(st.cur>=LOCKS.length) st.end=Date.now(); save(); drawLocks();
+      setTimeout(function(){st.end?finish():room(); window.scrollTo({top:0,behavior:"smooth"});},1100);
+    } else {
+      fb.className="fb no"; fb.textContent=right+" of "+n+" "+(L.letters?"letters":"digits")+" are right. The lock won't budge."+(st.tries[i]===2?" Hint buttons are now available.":""); fb.hidden=false;
+      v.classList.remove("shake"); void v.offsetWidth; v.classList.add("shake"); ART.sfx("bad"); SCENE(scene,i,"bad");
+    }
+    showTries();
+  }
+  tryB.addEventListener("click",tryIt);
+  showTries();
+}
+
+function finish(){
+  stage.innerHTML=""; drawLocks();
+  var p=el("div","panel done");
+  setTimeout(function(){ART.confetti(); ART.sfx("win");},150);
+  p.appendChild(el("div","finale",'<svg viewBox="0 0 80 96" aria-hidden="true"><path d="M20 46 V30 a20 20 0 0 1 40 0 V46" transform="translate(0,-10) rotate(-18 40 30)" fill="none" stroke="#5cc98a" stroke-width="7" stroke-linecap="round"/><rect x="8" y="42" width="64" height="50" rx="10" fill="#5cc98a"/><circle cx="40" cy="62" r="7" fill="#0f141b"/><rect x="37" y="64" width="6" height="14" rx="3" fill="#0f141b"/></svg>'));
+  p.appendChild(el("h1",null,"You escaped!"));
+  p.appendChild(el("p","story","The arcade door swings open. Show Ms. Meyer your results, or copy them below."));
+  var total=st.tries.reduce(function(a,b){return a+b;},0), hints=st.hints.reduce(function(a,b){return a+b.length;},0), first=st.tries.filter(function(t,i){return t===1&&!st.hints[i].length;}).length;
+  var s=el("div","stats");
+  s.innerHTML='<div class="stat"><b>'+fmt(st.end-st.start)+'</b><span>Escape time</span></div><div class="stat"><b>'+first+'/5</b><span>Locks opened on the first try</span></div><div class="stat"><b>'+total+'</b><span>Total tries</span></div><div class="stat"><b>'+hints+'</b><span>Hints used</span></div>';
+  p.appendChild(s);
+  var tw=el("div","tw"); var t=el("table");
+  var rows=LOCKS.map(function(L,i){var tr=st.tries[i],h=st.hints[i].length; var lvl=(tr===1&&!h)?["g","Ready"]:(h?["r","Review this"]:["y","Almost there"]);
+    return '<tr><td>'+esc(L.name)+'</td><td>'+esc(L.skill)+'</td><td class="n">'+tr+'</td><td class="n">'+h+'</td><td><span class="chip '+lvl[0]+'">'+lvl[1]+'</span></td></tr>';}).join("");
+  t.innerHTML='<thead><tr><th>Lock</th><th>Skill</th><th>Tries</th><th>Hints</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody>';
+  tw.appendChild(t); p.appendChild(tw);
+  p.appendChild(el("p","small","<b>Ready</b> means first try with no hints. <b>Almost there</b> means it took more than one try. <b>Review this</b> means a hint was needed."));
+  var txt=(st.name?st.name:"(no name)")+" | Pre-lists review escape room | time "+fmt(st.end-st.start)+"\n"+LOCKS.map(function(L,i){return L.name+" ("+L.skill+"): "+st.tries[i]+" tr"+(st.tries[i]===1?"y":"ies")+", "+st.hints[i].length+" hint"+(st.hints[i].length===1?"":"s");}).join("\n");
+  var ta=el("textarea"); ta.id="res"; ta.rows=7; ta.readOnly=true; ta.value=txt; p.appendChild(ta);
+  var row=el("div","row"); var cp=el("button","btn","Copy my results"); cp.type="button"; var msg=el("span","small"); row.appendChild(cp); row.appendChild(msg);
+  var again=el("button","link","Play again"); again.type="button"; row.appendChild(again); p.appendChild(row);
+  var nx=el("div","panel"); nx.style.background="var(--panel2)";
+  nx.innerHTML='<div class="tag" style="color:var(--brass)">What to remember</div><ul class="recap">'+RECAP.map(function(r){return '<li><b>'+esc(r[0])+'.</b> '+esc(r[1])+'</li>';}).join("")+'</ul><p class="small"><b>Coming next:</b> one variable holds one value. What if the arcade had to track 500 scores? That is where lists come in.</p>';
+  p.appendChild(nx);
+  cp.addEventListener("click",function(){var done=function(){msg.textContent="Copied. Paste it wherever your teacher asked.";};
+    try{navigator.clipboard.writeText(txt).then(done,function(){ta.select();msg.textContent="Press Ctrl+C (or ⌘+C) to copy the selected text.";});}catch(e){ta.select();msg.textContent="Press Ctrl+C (or ⌘+C) to copy the selected text.";}});
+  var armed=false; again.addEventListener("click",function(){ if(!armed){armed=true; again.textContent="Click again to erase these results and restart"; setTimeout(function(){armed=false; again.textContent="Play again";},4000); return;}
+    st={name:st.name,start:0,end:0,cur:0,tries:[0,0,0,0,0],hints:[[],[],[],[],[]],started:false}; save(); intro(); drawLocks();});
+  stage.appendChild(p);
+}
+
+drawLocks();
+if(st.started&&st.end) finish(); else if(st.started) room(); else intro();
+})();
+</script>
+</body>
+</html>
