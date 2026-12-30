@@ -40,7 +40,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--brass);outline-
 .clock{font-family:var(--f-code);font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums;border:1px solid var(--line);border-radius:999px;padding:4px 12px}
 
 /* padlock row */
-.locks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.locks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
 .lk{display:flex;flex-direction:column;align-items:center;gap:6px;background:transparent;border:0;color:var(--muted);padding:6px 2px;border-radius:12px}
 .lk svg{width:54px;height:64px}
 .lk .nm{font-size:12.5px;text-align:center;line-height:1.25}
@@ -171,6 +171,7 @@ textarea{width:100%;font-family:var(--f-code);font-size:13.5px;background:var(--
 .finale svg{width:min(260px,60vw);height:auto;animation:pop .8s cubic-bezier(.3,1.8,.5,1)}
 @media (prefers-reduced-motion: reduce){.twinkle,.glow,.flick,.beam,.blink,.beacon,.swing,.exit{animation:none!important}}
 pre,code,textarea{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.bonusbox{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;border-color:var(--brass-dk)}.bonusbox p{margin-top:4px;max-width:56ch}
 .recap{margin:8px 0 10px;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15.5px}
 .back{color:var(--muted);font-size:14px}
 </style>
@@ -248,9 +249,10 @@ var PIC=[
  '<rect x="52" y="8" width="16" height="84" fill="#4a3d78"/><rect x="24" y="14" width="72" height="30" rx="6" fill="#4fd1e8"/><text x="60" y="36" text-anchor="middle" font-family="Bungee, Arial Black, sans-serif" font-size="18" fill="#1c1535">T / F</text><path d="M34 54 h52 M40 66 h40 M34 78 h52" stroke="#9b7bff" stroke-width="5" stroke-linecap="round"/>',
  '<rect x="26" y="6" width="68" height="88" rx="8" fill="#9b7bff"/><rect x="33" y="13" width="54" height="44" rx="4" fill="#0c0a1c"/><circle cx="46" cy="47" r="8" fill="#ff5fa2"/><circle cx="62" cy="49" r="7" fill="#ffd166"/><circle cx="76" cy="47" r="8" fill="#5cc98a"/><path d="M60 13 v14 m-8 8 l8 -8 l8 8" stroke="#e9eef3" stroke-width="3" fill="none"/><rect x="42" y="68" width="36" height="16" rx="3" fill="#0c0a1c"/>',
  '<rect x="20" y="58" width="80" height="34" rx="8" fill="#ff5fa2"/><rect x="42" y="24" width="7" height="38" fill="#e9eef3"/><circle cx="45" cy="20" r="12" fill="#ff8070"/><circle cx="74" cy="72" r="8" fill="#ffd166"/><circle cx="90" cy="66" r="5" fill="#5cc98a"/>',
- '<rect x="34" y="4" width="52" height="92" rx="4" fill="#5cc98a"/><rect x="42" y="12" width="36" height="26" rx="3" fill="#0c0a1c"/><text x="60" y="30" text-anchor="middle" font-family="Bungee, Arial Black, sans-serif" font-size="12" fill="#ff8070">EXIT</text><circle cx="76" cy="58" r="5" fill="#ffd166"/>'
+ '<rect x="34" y="4" width="52" height="92" rx="4" fill="#5cc98a"/><rect x="42" y="12" width="36" height="26" rx="3" fill="#0c0a1c"/><text x="60" y="30" text-anchor="middle" font-family="Bungee, Arial Black, sans-serif" font-size="12" fill="#ff8070">EXIT</text><circle cx="76" cy="58" r="5" fill="#ffd166"/>',
+ '<path d="M60 6 l14 28 31 4 -23 21 6 31 -28 -15 -28 15 6 -31 -23 -21 31 -4z" fill="#ffd166"/><circle cx="60" cy="52" r="8" fill="#1c1535"/><path d="M57 54 h6 v16 h-6z" fill="#1c1535"/>'
 ].map(function(x){return '<svg viewBox="0 0 120 100" aria-hidden="true">'+x+'</svg>';});
-/* Five locks. Each digit or letter comes from tracing App Lab JavaScript. */
+/* Five locks and a bonus. Each digit or letter comes from tracing App Lab JavaScript. */
 var LOCKS=[
  {
   "name": "Lock 1",
@@ -367,40 +369,70 @@ var LOCKS=[
  {
   "name": "Lock 5",
   "skill": "All three together",
-  "story": "The exit door is a word lock. One function uses variables and a conditional to pick each letter. The clues run in order, so power carries over.",
-  "setup": "var power = 3;\nvar letter = \"\";\n\nfunction press(amount) {\n  power = power + amount;\n  if (power > 10) {\n    letter = \"A\";\n    power = 2;\n  } else if (power == 8) {\n    letter = \"P\";\n  } else if (power > 8) {\n    letter = \"L\";\n  } else {\n    letter = \"Y\";\n  }\n}",
+  "story": "The exit door is a word lock. Every clue makes the same two calls, but the letters come out different. The clues run in order, so power carries over.",
+  "setup": "var power = 6;\nvar letter = \"\";\n\nfunction boost() {\n  power = power + 2;\n}\n\nfunction press() {\n  if (power > 10) {\n    letter = \"A\";\n    power = 2;\n  } else if (power == 8) {\n    letter = \"P\";\n  } else if (power > 8) {\n    letter = \"L\";\n  } else {\n    letter = \"Y\";\n  }\n}",
   "letters": true,
   "clues": [
    {
-    "code": "press(5);",
+    "code": "boost();\npress();",
     "ask": "Letter 1 is the value of letter.",
-    "hint": "amount is 5, so power becomes 3 + 5. Which condition is the first one that is true?"
+    "hint": "boost runs first, so power becomes 6 + 2. Then press looks for the first condition that is true."
    },
    {
-    "code": "press(2);",
+    "code": "boost();\npress();",
     "ask": "Letter 2 is the value of letter now.",
-    "hint": "power starts at 8 this time. Is 10 > 10?"
+    "hint": "power starts at 8 this time. After boost, is 10 > 10?"
    },
    {
-    "code": "press(4);",
+    "code": "boost();\npress();",
     "ask": "Letter 3 is the value of letter now.",
     "hint": "Find the new power first. Then read every line in the branch that runs, because power changes again."
    },
    {
-    "code": "press(3);",
+    "code": "boost();\npress();",
     "ask": "Letter 4 is the value of letter now.",
-    "hint": "The last branch set power to 2. Start from there."
+    "hint": "The last clue ended by setting power to 2. Start from there."
+   }
+  ]
+ },
+ {
+  "name": "Bonus lock",
+  "skill": "Expert challenge",
+  "bonus": true,
+  "story": "You found a hidden door behind the prize counter. One function calls another function here, so trace slowly. The clues run in order, so level and lives carry over.",
+  "setup": "var level = 1;\nvar lives = 3;\nvar letter = \"\";\n\nfunction loseLife() {\n  lives = lives - 1;\n  if (lives == 0) {\n    level = 2;\n    lives = 3;\n  }\n}\n\nfunction levelUp() {\n  level = level + 2;\n  if (level > 5 && lives < 3) {\n    loseLife();\n  }\n}\n\nfunction showLetter() {\n  if (lives == 3) {\n    if (level == 1) {\n      letter = \"L\";\n    } else if (level == 2) {\n      letter = \"T\";\n    } else {\n      letter = \"I\";\n    }\n  } else if (level >= 5) {\n    letter = \"S\";\n  } else {\n    letter = \"E\";\n  }\n}",
+  "letters": true,
+  "clues": [
+   {
+    "code": "showLetter();",
+    "ask": "Letter 1 is the value of letter.",
+    "hint": "Nothing has changed yet: level is 1 and lives is 3."
+   },
+   {
+    "code": "levelUp();\nshowLetter();",
+    "ask": "Letter 2 is the value of letter now.",
+    "hint": "level becomes 3. && needs both sides true, so does loseLife run?"
+   },
+   {
+    "code": "loseLife();\nlevelUp();\nshowLetter();",
+    "ask": "Letter 3 is the value of letter now.",
+    "hint": "After loseLife, lives is 2. level becomes 5. Is 5 > 5?"
+   },
+   {
+    "code": "loseLife();\nlevelUp();\nshowLetter();",
+    "ask": "Letter 4 is the value of letter now.",
+    "hint": "lives drops to 1 and level becomes 7. Now levelUp calls loseLife too. What happens when lives reaches 0?"
    }
   ]
  }
 ];
 function SCENE(box,i,st){box.className="sceneart"; box.innerHTML=PIC[i]; void box.offsetWidth; if(st==="bad") box.classList.add("wobble"); if(st==="ok") box.classList.add("pop");}
-var K=[[15, 12, 10, 14], [9, 16, 8, 13], [11, 8, 16, 14], [9, 12, 10, 15], [87, 83, 72, 96]];
+var K=[[15, 12, 10, 14], [9, 16, 8, 13], [11, 8, 16, 14], [9, 12, 10, 15], [87, 83, 72, 96], [83, 80, 90, 91]];
 function key(i){return K[i].map(function(c){return String.fromCharCode(c+(c>40?-7:41));}).join("");}
 
 /* state */
-var SK="csp-u6-review-escape-v1";
-var st={name:"",start:0,end:0,cur:0,tries:[0,0,0,0,0],hints:[[],[],[],[],[]],started:false};
+var SK="csp-u6-review-escape-v2";
+var st={name:"",start:0,end:0,cur:0,tries:[0,0,0,0,0,0],hints:[[],[],[],[],[],[]],bonus:false,started:false};
 try{var raw=localStorage.getItem(SK); if(raw){var p=JSON.parse(raw); if(p&&p.tries) st=Object.assign(st,p);}}catch(e){}
 function save(){try{localStorage.setItem(SK,JSON.stringify(st));}catch(e){}}
 
@@ -410,9 +442,10 @@ function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null
 
 /* padlocks */
 var lockSVG='<svg viewBox="0 0 80 96" aria-hidden="true"><path class="shackle" d="M20 46 V30 a20 20 0 0 1 40 0 V46"/><rect class="body" x="8" y="42" width="64" height="50" rx="10"/><circle class="kh" cx="40" cy="62" r="7"/><rect class="kh" x="37" y="64" width="6" height="14" rx="3"/></svg>';
+var inBonus=false;
 function drawLocks(){var box=document.getElementById("locks"); box.innerHTML="";
-  LOCKS.forEach(function(L,i){var open=i<st.cur||st.end; var b=el("div","lk"+(open?" open":"")+(!st.end&&st.started&&i===st.cur?" cur":""),lockSVG+'<span class="nm">'+esc(L.name)+'<br>'+esc(L.skill)+'</span>');
-    b.setAttribute("aria-label",L.name+", "+L.skill+(open?", unlocked":(i===st.cur&&st.started?", current lock":", locked"))); box.appendChild(b);});}
+  LOCKS.forEach(function(L,i){var open=L.bonus?st.bonus:(i<st.cur||st.end); var isCur=L.bonus?(inBonus&&!st.bonus):(!st.end&&st.started&&i===st.cur); var b=el("div","lk"+(open?" open":"")+(isCur?" cur":""),lockSVG+'<span class="nm">'+esc(L.name)+'<br>'+esc(L.skill)+'</span>');
+    b.setAttribute("aria-label",L.name+", "+L.skill+(open?", unlocked":(isCur?", current lock":", locked"))); box.appendChild(b);});}
 
 /* clock */
 function fmt(ms){var s=Math.max(0,Math.floor(ms/1000));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
@@ -425,7 +458,7 @@ function intro(){
   var p=el("div","panel intro");
   p.appendChild(el("div","heroWrap",arcade()));
   p.appendChild(el("h1",null,"Locked in the arcade"));
-  p.appendChild(el("p","story","It is closing time at the arcade, and the doors lock before you can get out. Five locks stand between you and the parking lot. Every one of them runs on App Lab code that you already know: variables, conditionals and functions. Trace each one on paper. Do not run the code!"));
+  p.appendChild(el("p","story","It is closing time at the arcade, and the doors lock before you can get out. Five locks stand between you and the parking lot. Every one of them runs on App Lab code that you already know: variables, conditionals and functions. Work on your own and trace each one on paper. Do not run the code! If you finish early, a bonus lock is waiting."));
   var r=el("div","rules");
   r.innerHTML='<div><b>Crack the code</b>Each clue gives you one digit (or letter) of the combination, in order.</div><div><b>Feedback</b>A wrong try tells you how many positions are right, but not which ones.</div><div><b>Hints</b>After two wrong tries, hint buttons appear. Using one is fine. It just gets noted in your report.</div>';
   p.appendChild(r);
@@ -442,7 +475,7 @@ function room(){
   stage.innerHTML=""; drawLocks();
   var i=st.cur, L=LOCKS[i], code=key(i), n=code.length;
   var p=el("div","panel room");
-  var head=el("div","roomhead scene"); var htx=el("div","htext"); htx.appendChild(el("span","skill",esc(L.skill))); htx.appendChild(el("h2",null,esc(L.name)+" of 5")); htx.appendChild(el("p","story",esc(L.story))); head.appendChild(htx);
+  var head=el("div","roomhead scene"); var htx=el("div","htext"); htx.appendChild(el("span","skill",esc(L.skill))); htx.appendChild(el("h2",null,esc(L.name)+(L.bonus?"":" of 5"))); htx.appendChild(el("p","story",esc(L.story))); head.appendChild(htx);
   var scene=el("div","sceneart"); head.appendChild(scene); p.appendChild(head); SCENE(scene,i,"start");
   var clues=el("div","clues");
   if(L.setup){var s=el("div","clue"); s.style.gridTemplateColumns="minmax(0,1fr)"; s.innerHTML='<pre>'+hl(L.setup)+'</pre>'; clues.appendChild(s);}
@@ -491,7 +524,7 @@ function room(){
     Array.prototype.forEach.call(pips.children,function(pp,z){pp.className=z<right?"on":"";});
     if(right===n){
       ART.sfx("ok"); ART.confetti(); SCENE(scene,i,"ok"); fb.className="fb ok"; fb.textContent="Click! "+L.name+" is open."; fb.hidden=false; tryB.disabled=true;
-      st.cur++; if(st.cur>=LOCKS.length) st.end=Date.now(); save(); drawLocks();
+      st.cur++; if(L.bonus){st.bonus=true; inBonus=false;} else if(st.cur>=5) st.end=Date.now(); save(); drawLocks();
       setTimeout(function(){st.end?finish():room(); window.scrollTo({top:0,behavior:"smooth"});},1100);
     } else {
       fb.className="fb no"; fb.textContent=right+" of "+n+" "+(L.letters?"letters":"digits")+" are right. The lock won't budge."+(st.tries[i]===2?" Hint buttons are now available.":""); fb.hidden=false;
@@ -510,27 +543,31 @@ function finish(){
   p.appendChild(el("div","finale",'<svg viewBox="0 0 80 96" aria-hidden="true"><path d="M20 46 V30 a20 20 0 0 1 40 0 V46" transform="translate(0,-10) rotate(-18 40 30)" fill="none" stroke="#5cc98a" stroke-width="7" stroke-linecap="round"/><rect x="8" y="42" width="64" height="50" rx="10" fill="#5cc98a"/><circle cx="40" cy="62" r="7" fill="#0f141b"/><rect x="37" y="64" width="6" height="14" rx="3" fill="#0f141b"/></svg>'));
   p.appendChild(el("h1",null,"You escaped!"));
   p.appendChild(el("p","story","The arcade door swings open. Show Ms. Meyer your results, or copy them below."));
-  var total=st.tries.reduce(function(a,b){return a+b;},0), hints=st.hints.reduce(function(a,b){return a+b.length;},0), first=st.tries.filter(function(t,i){return t===1&&!st.hints[i].length;}).length;
+  var T5=st.tries.slice(0,5), H5=st.hints.slice(0,5), total=T5.reduce(function(a,b){return a+b;},0), hints=H5.reduce(function(a,b){return a+b.length;},0), first=T5.filter(function(t,i){return t===1&&!st.hints[i].length;}).length;
   var s=el("div","stats");
   s.innerHTML='<div class="stat"><b>'+fmt(st.end-st.start)+'</b><span>Escape time</span></div><div class="stat"><b>'+first+'/5</b><span>Locks opened on the first try</span></div><div class="stat"><b>'+total+'</b><span>Total tries</span></div><div class="stat"><b>'+hints+'</b><span>Hints used</span></div>';
   p.appendChild(s);
   var tw=el("div","tw"); var t=el("table");
-  var rows=LOCKS.map(function(L,i){var tr=st.tries[i],h=st.hints[i].length; var lvl=(tr===1&&!h)?["g","Ready"]:(h?["r","Review this"]:["y","Almost there"]);
+  var rows=LOCKS.filter(function(L){return !L.bonus||st.tries[5];}).map(function(L,i){var tr=st.tries[i],h=st.hints[i].length; var lvl=(L.bonus&&!st.bonus)?["y","Not open yet"]:(tr===1&&!h)?["g","Ready"]:(h?["r","Review this"]:["y","Almost there"]);
     return '<tr><td>'+esc(L.name)+'</td><td>'+esc(L.skill)+'</td><td class="n">'+tr+'</td><td class="n">'+h+'</td><td><span class="chip '+lvl[0]+'">'+lvl[1]+'</span></td></tr>';}).join("");
   t.innerHTML='<thead><tr><th>Lock</th><th>Skill</th><th>Tries</th><th>Hints</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody>';
   tw.appendChild(t); p.appendChild(tw);
   p.appendChild(el("p","small","<b>Ready</b> means first try with no hints. <b>Almost there</b> means it took more than one try. <b>Review this</b> means a hint was needed."));
-  var txt=(st.name?st.name:"(no name)")+" | Pre-lists review escape room | time "+fmt(st.end-st.start)+"\n"+LOCKS.map(function(L,i){return L.name+" ("+L.skill+"): "+st.tries[i]+" tr"+(st.tries[i]===1?"y":"ies")+", "+st.hints[i].length+" hint"+(st.hints[i].length===1?"":"s");}).join("\n");
+  var txt=(st.name?st.name:"(no name)")+" | Pre-lists review escape room | time "+fmt(st.end-st.start)+"\n"+LOCKS.filter(function(L){return !L.bonus||st.tries[5];}).map(function(L,i){return L.name+" ("+L.skill+"): "+st.tries[i]+" tr"+(st.tries[i]===1?"y":"ies")+", "+st.hints[i].length+" hint"+(st.hints[i].length===1?"":"s")+(L.bonus?(st.bonus?" (opened)":" (not opened yet)"):"");}).join("\n");
   var ta=el("textarea"); ta.id="res"; ta.rows=7; ta.readOnly=true; ta.value=txt; p.appendChild(ta);
   var row=el("div","row"); var cp=el("button","btn","Copy my results"); cp.type="button"; var msg=el("span","small"); row.appendChild(cp); row.appendChild(msg);
   var again=el("button","link","Play again"); again.type="button"; row.appendChild(again); p.appendChild(row);
+  var bx=el("div","panel bonusbox");
+  if(st.bonus){bx.innerHTML='<div><div class="tag" style="color:var(--brass)">Bonus lock open</div><p>The password was LIST. Remember that word. You will need it in the next lesson.</p></div>';}
+  else{bx.innerHTML='<div><div class="tag" style="color:var(--brass)">Finished early?</div><p>There is a hidden bonus lock. It is harder than the first five, and it does not change your escape time.</p></div>'; var bb=el("button","btn",st.tries[5]?"Go back to the bonus lock":"Try the bonus lock"); bb.type="button"; bb.addEventListener("click",function(){inBonus=true; room(); window.scrollTo(0,0);}); bx.appendChild(bb);}
+  p.appendChild(bx);
   var nx=el("div","panel"); nx.style.background="var(--panel2)";
   nx.innerHTML='<div class="tag" style="color:var(--brass)">What to remember</div><ul class="recap">'+RECAP.map(function(r){return '<li><b>'+esc(r[0])+'.</b> '+esc(r[1])+'</li>';}).join("")+'</ul><p class="small"><b>Coming next:</b> one variable holds one value. What if the arcade had to track 500 scores? That is where lists come in.</p>';
   p.appendChild(nx);
   cp.addEventListener("click",function(){var done=function(){msg.textContent="Copied. Paste it wherever your teacher asked.";};
     try{navigator.clipboard.writeText(txt).then(done,function(){ta.select();msg.textContent="Press Ctrl+C (or ⌘+C) to copy the selected text.";});}catch(e){ta.select();msg.textContent="Press Ctrl+C (or ⌘+C) to copy the selected text.";}});
   var armed=false; again.addEventListener("click",function(){ if(!armed){armed=true; again.textContent="Click again to erase these results and restart"; setTimeout(function(){armed=false; again.textContent="Play again";},4000); return;}
-    st={name:st.name,start:0,end:0,cur:0,tries:[0,0,0,0,0],hints:[[],[],[],[],[]],started:false}; save(); intro(); drawLocks();});
+    st={name:st.name,start:0,end:0,cur:0,tries:[0,0,0,0,0,0],hints:[[],[],[],[],[],[]],bonus:false,started:false}; inBonus=false; save(); intro(); drawLocks();});
   stage.appendChild(p);
 }
 
