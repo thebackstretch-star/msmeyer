@@ -199,6 +199,8 @@ table.schedule a { color: var(--accent); font-weight: 600; }
 
 ul.resources { padding-left: 20px; margin: 0; }
 ul.resources li { margin-bottom: 6px; }
+ul.resources.sub { margin-top: 6px; padding-left: 28px; }
+.unit-subtitle { margin: -12px 0 12px; font-size: 1.1rem; color: var(--muted); }
 
 .placeholder { color: var(--muted); font-style: italic; }
 
